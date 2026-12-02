@@ -1,0 +1,51 @@
+{
+  "worldGenMs": 100,
+  "fastMatchMs": 40.05,
+  "fullAIMatchMs": 52.9,
+  "heapStartMB": 32,
+  "saveStartMB": 2.44,
+  "season1": {
+    "heapMB": 16,
+    "saveMB": 3.51,
+    "players": 2342,
+    "active": 2226,
+    "news": 253
+  },
+  "season2": {
+    "heapMB": 18,
+    "saveMB": 4.12,
+    "players": 2582,
+    "active": 2399,
+    "news": 400
+  },
+  "season3": {
+    "heapMB": 20,
+    "saveMB": 4.51,
+    "players": 2719,
+    "active": 2574,
+    "news": 400
+  },
+  "season4": {
+    "heapMB": 21,
+    "saveMB": 4.95,
+    "players": 2912,
+    "active": 2717,
+    "news": 400
+  },
+  "season5": {
+    "heapMB": 22,
+    "saveMB": 5.39,
+    "players": 3096,
+    "active": 2704,
+    "news": 400
+  },
+  "season6": {
+    "heapMB": 23,
+    "saveMB": 5.78,
+    "players": 3240,
+    "active": 2701,
+    "news": 400
+  },
+  "avgWeekMs": 1012,
+  "maxWeekMs": 2056
+}

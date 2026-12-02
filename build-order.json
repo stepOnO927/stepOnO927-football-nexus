@@ -1,0 +1,32 @@
+{
+ "logic": [
+  "src/core/rng.js",
+  "src/data/names.js",
+  "src/data/realdb.js",
+  "src/core/model.js",
+  "src/core/skills.js",
+  "src/core/avatar.js",
+  "src/engine/formations.js",
+  "src/engine/match.js",
+  "src/engine/ai.js",
+  "src/sim/news.js",
+  "src/sim/club.js",
+  "src/core/worldgen.js",
+  "src/sim/season.js",
+  "src/sim/discipline.js",
+  "src/sim/market.js",
+  "src/sim/auction.js",
+  "src/sim/save.js"
+ ],
+ "ui": [
+  "src/ui/core.js",
+  "src/ui/player.js",
+  "src/ui/menu.js",
+  "src/ui/career.js",
+  "src/ui/lineup.js",
+  "src/ui/matchview.js",
+  "src/ui/training.js",
+  "src/ui/auctionview.js",
+  "src/ui/main.js"
+ ]
+}

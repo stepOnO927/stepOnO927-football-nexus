@@ -1,0 +1,397 @@
+// 比赛界面：Canvas 渲染器（与逻辑解耦）+ 玩家操作 + AI 驱动 + 换人/战术/回放
+(function (NX) {
+  'use strict';
+  const { h, App, Screens, go, toast, modal, confirm, Settings, sfx, ovrBadge, face, sel } = NX.UI;
+  const U = NX.U, MG = NX.MG, Mt = NX.Match;
+  const L = 105, W = 68;
+
+  // ---------------- 渲染器 ----------------
+  function Renderer(canvas, S) {
+    const R = { S, disp: {}, ball: { x: S.ball.x, y: S.ball.y, z: 0 }, steps: [], cur: null, fx: [], busy: false, hover: null, sel: null, mode: null, preview: null, range: null, marks: true, replay: null, flash: 0, crowd: [] };
+    for (const id in S.P) R.disp[id] = { x: S.P[id].x, y: S.P[id].y };
+    for (let i = 0; i < 160; i++) R.crowd.push({ x: Math.random(), y: Math.random(), c: Math.random() < .5 ? S.teams[0].colors[0] : S.teams[1].colors[0], p: Math.random() * 6 });
+    let scale = 1, ox = 0, oy = 0;
+    function layout() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(300, r.width * dpr); canvas.height = Math.max(200, r.height * dpr);
+      scale = Math.min(canvas.width / (L + 10), canvas.height / (W + 10)); ox = (canvas.width - L * scale) / 2; oy = (canvas.height - W * scale) / 2;
+    }
+    R.toPx = (x, y) => [ox + x * scale, oy + y * scale];
+    R.toPitch = (cx, cy) => { const r = canvas.getBoundingClientRect(); const dpr = canvas.width / r.width; return [((cx - r.left) * dpr - ox) / scale, ((cy - r.top) * dpr - oy) / scale]; };
+    R.layout = layout;
+    // 将逻辑层产生的动画事件转为时间线
+    R.consume = (anims, instant) => {
+      const steps = [];
+      let moves = null;
+      for (const a of anims) {
+        if (a.t === 'move') { if (!moves) { moves = { kind: 'moves', list: [], fx: [] }; steps.push(moves); } moves.list.push(a); continue; }
+        moves = null;
+        if (a.t === 'ball') steps.push({ kind: 'ball', a, fx: [] });
+        else if (a.t === 'reset') steps.push({ kind: 'snap', fx: [] });
+        else { const last = steps[steps.length - 1] || (steps.push({ kind: 'wait', fx: [] }), steps[steps.length - 1]); last.fx.push(a); if (a.t === 'goal' || a.t === 'banner') steps.push({ kind: 'wait', dur: a.t === 'goal' ? 1300 : 700, fx: [] }); }
+      }
+      if (R.recording) R.recording.push(...anims);
+      if (instant || !Settings.matchAnim) { for (const st of steps) for (const f of st.fx) startFx(f, true); R.sync(); return Promise.resolve(); }
+      R.steps.push(...steps); R.busy = true;
+      return new Promise(res => { R.onIdle = res; });
+    };
+    R.sync = () => { for (const id in S.P) { R.disp[id] = R.disp[id] || {}; R.disp[id].x = S.P[id].x; R.disp[id].y = S.P[id].y; } R.ball.x = S.ball.x; R.ball.y = S.ball.y; R.ball.z = 0; };
+    function startFx(f, quiet) {
+      const now = performance.now();
+      if (f.t === 'goal') { R.flash = now; if (!quiet) sfx('goal'); R.fx.push({ t: 'burst', team: f.team, id: f.id, at: now, dur: 1600 }); R.banner(`GOAL!`, S.teams[f.team].colors[0]); }
+      else if (f.t === 'banner') R.banner(f.text);
+      else if (f.t === 'card') { if (!quiet) sfx('card'); R.fx.push({ t: 'card', id: f.id, color: f.color, at: now, dur: 1400 }); }
+      else if (f.t === 'skill') { if (!quiet) sfx('skill'); R.fx.push({ t: 'skill', id: f.id, name: f.name, at: now, dur: 1500 }); }
+      else if (f.t === 'text') R.fx.push({ t: 'text', x: f.x, y: f.y, text: f.text, color: f.color, at: now, dur: 1000 });
+      else if (f.t === 'save') R.fx.push({ t: 'save', id: f.id, x: f.x, y: f.y, at: now, dur: 700 });
+    }
+    R.banner = () => {};
+    function advance(now) {
+      const sp = Settings.animSpeed || 1;
+      if (!R.cur && R.steps.length) {
+        const st = R.steps.shift();
+        st.t0 = now;
+        if (st.kind === 'moves') { st.from = st.list.map(a => ({ id: a.id, x: R.disp[a.id] ? R.disp[a.id].x : a.fx, y: R.disp[a.id] ? R.disp[a.id].y : a.fy })); st.dur = 320 / sp; }
+        else if (st.kind === 'ball') { const d = Math.hypot(st.a.x - st.a.fx, st.a.y - st.a.fy); st.dur = Math.min(900, 160 + d * (st.a.shot ? 9 : 14)) / sp; }
+        else if (st.kind === 'snap') { R.sync(); st.dur = 10; }
+        else st.dur = (st.dur || 250) / sp;
+        for (const f of st.fx) startFx(f);
+        R.cur = st;
+      }
+      const st = R.cur; if (!st) { if (R.busy) { R.busy = false; R.sync(); if (R.onIdle) { const f = R.onIdle; R.onIdle = null; f(); } } return; }
+      const k = Math.min(1, (now - st.t0) / st.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      if (st.kind === 'moves') st.list.forEach((a, i) => { const f = st.from[i]; R.disp[a.id] = { x: f.x + (a.x - f.x) * e, y: f.y + (a.y - f.y) * e }; });
+      if (st.kind === 'ball') { R.ball.x = st.a.fx + (st.a.x - st.a.fx) * e; R.ball.y = st.a.fy + (st.a.y - st.a.fy) * e; R.ball.z = st.a.arc || st.a.shot ? Math.sin(Math.PI * k) * (st.a.arc ? 6 : 1.5) : 0; }
+      if (k >= 1) R.cur = null;
+    }
+    function draw(now) {
+      const c = canvas.getContext('2d'); const cw = canvas.width, ch = canvas.height;
+      c.clearRect(0, 0, cw, ch);
+      // 观众席与灯光
+      const lightK = 0.6 + 0.4 * Math.sin(now / 1800);
+      c.fillStyle = '#050a14'; c.fillRect(0, 0, cw, ch);
+      if (!Settings.lowfx) for (const p of R.crowd) { const x = p.x * cw, y = p.y < .5 ? p.y * oy * 1.6 : ch - (p.y - .5) * oy * 1.6; c.globalAlpha = .25 + .2 * Math.sin(now / 400 + p.p); c.fillStyle = p.c; c.fillRect(x, y, 3, 3); }
+      c.globalAlpha = 1;
+      const [px0, py0] = R.toPx(0, 0);
+      // 草皮条纹
+      for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#0d4a33' : '#0f533a'; c.fillRect(px0 + i * L / 12 * scale, py0, L / 12 * scale + 1, W * scale); }
+      const g = c.createRadialGradient(cw / 2, ch / 2, 0, cw / 2, ch / 2, cw * .6); g.addColorStop(0, `rgba(120,220,255,${.06 * lightK})`); g.addColorStop(1, 'rgba(0,0,0,.25)'); c.fillStyle = g; c.fillRect(px0, py0, L * scale, W * scale);
+      if (R.flash && now - R.flash < 500) { c.fillStyle = `rgba(255,255,255,${.35 * (1 - (now - R.flash) / 500)})`; c.fillRect(0, 0, cw, ch); }
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(1, scale * .15);
+      const line = (x1, y1, x2, y2) => { const a = R.toPx(x1, y1), b = R.toPx(x2, y2); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+      const rect = (x, y, w2, h2) => { const a = R.toPx(x, y); c.strokeRect(a[0], a[1], w2 * scale, h2 * scale); };
+      rect(0, 0, L, W); line(L / 2, 0, L / 2, W);
+      c.beginPath(); c.arc(...R.toPx(L / 2, W / 2), 9.15 * scale, 0, 7); c.stroke();
+      rect(0, W / 2 - 20.16, 16.5, 40.32); rect(L - 16.5, W / 2 - 20.16, 16.5, 40.32); rect(0, W / 2 - 9.16, 5.5, 18.32); rect(L - 5.5, W / 2 - 9.16, 5.5, 18.32);
+      c.fillStyle = 'rgba(255,255,255,.85)'; [[11, W / 2], [L - 11, W / 2], [L / 2, W / 2]].forEach(([x, y]) => { c.beginPath(); c.arc(...R.toPx(x, y), scale * .35, 0, 7); c.fill(); });
+      c.lineWidth = scale * .35; c.strokeStyle = '#fff'; line(0, W / 2 - 3.66, 0, W / 2 + 3.66); line(L, W / 2 - 3.66, L, W / 2 + 3.66);
+      c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; rect(-1.5, W / 2 - 3.66, 1.5, 7.32); rect(L, W / 2 - 3.66, 1.5, 7.32);
+      // 越位线（当前进攻方）
+      if (S.phase === 'attack' && !S.ended) { const att = S.poss; const d = MG.onPitch(S, 1 - att).map(o => MG.prog(att, o.x)).sort((a, b) => b - a); if (d.length > 1 && d[1] > L / 2) { const x = att === 0 ? d[1] : L - d[1]; c.strokeStyle = 'rgba(255,200,69,.35)'; c.setLineDash([4, 6]); line(x, 0, x, W); c.setLineDash([]); } }
+      // 范围
+      if (R.range) { c.strokeStyle = 'rgba(51,209,255,.5)'; c.fillStyle = 'rgba(51,209,255,.07)'; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.beginPath(); c.arc(...R.toPx(R.range.x, R.range.y), R.range.r * scale, 0, 7); c.fill(); c.stroke(); c.setLineDash([]); }
+      // 盯人线
+      if (R.marks) for (const m of Object.values(S.P)) { if (m.off || !m.mark || !S.P[m.mark]) continue; const a = R.disp[m.id], b = R.disp[m.mark]; if (!a || !b) continue; c.strokeStyle = 'rgba(255,200,69,.45)'; c.setLineDash([3, 4]); c.lineWidth = 1.2; const p1 = R.toPx(a.x, a.y), p2 = R.toPx(b.x, b.y); c.beginPath(); c.moveTo(...p1); c.lineTo(...p2); c.stroke(); c.setLineDash([]); }
+      // 预览线
+      if (R.preview && R.preview.line) { const pv = R.preview; const col = pv.p > .7 ? '#3ee08f' : pv.p > .4 ? '#ffc845' : '#ff4d5e'; c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash([8, 5]); c.lineDashOffset = -now / 30; const a = R.toPx(pv.line[0], pv.line[1]), b = R.toPx(pv.line[2], pv.line[3]); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); c.font = `bold ${Math.round(scale * 2.2)}px sans-serif`; c.fillStyle = col; c.fillText(Math.round(pv.p * 100) + '%', b[0] + 8, b[1] - 8); if (pv.line2) { const d2 = R.toPx(pv.line2[0], pv.line2[1]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(...b); c.lineTo(...d2); c.stroke(); } }
+      // 球员
+      const rad = Math.max(6, scale * 1.35);
+      const ballOwner = S.ball.owner;
+      for (const m of Object.values(S.P)) {
+        if (m.off || !S.teams[m.team].on.includes(m.id)) continue;
+        const d = R.disp[m.id] || m; const [x, y] = R.toPx(d.x, d.y);
+        const T = S.teams[m.team];
+        c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + 2, y + rad * .7, rad, rad * .45, 0, 0, 7); c.fill();
+        const col = m.ref.pos === 'GK' ? (m.team === 0 ? '#ffd23f' : '#9b5de5') : T.colors[0];
+        c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+        c.lineWidth = 2; c.strokeStyle = T.colors[1] || '#fff'; c.stroke();
+        if (ballOwner === m.id) { c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, rad + 3.5 + Math.sin(now / 150), 0, 7); c.stroke(); }
+        if (R.sel === m.id) { c.strokeStyle = '#33d1ff'; c.lineWidth = 3; c.shadowColor = '#33d1ff'; c.shadowBlur = 12; c.beginPath(); c.arc(x, y, rad + 6, 0, 7); c.stroke(); c.shadowBlur = 0; }
+        if (R.hover === m.id) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, rad + 5, 0, 7); c.stroke(); }
+        c.fillStyle = luminance(col) > .55 ? '#071022' : '#fff'; c.font = `bold ${Math.round(rad * .95)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(m.slot + 1), x, y + .5);
+        c.font = `${Math.round(rad * .8)}px sans-serif`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(m.ref.short.slice(0, 8), x, y + rad + rad * .8);
+        // 体力条
+        c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - rad, y - rad - 6, rad * 2, 3); c.fillStyle = m.stamina > 60 ? '#3ee08f' : m.stamina > 35 ? '#ffc845' : '#ff4d5e'; c.fillRect(x - rad, y - rad - 6, rad * 2 * m.stamina / 100, 3);
+        if (m.yellow) { c.fillStyle = '#ffd23f'; c.fillRect(x + rad - 2, y - rad - 2, 4, 6); }
+        if (m.injured) { c.fillStyle = '#ff8a3d'; c.font = `bold ${Math.round(rad)}px sans-serif`; c.fillText('+', x - rad, y - rad); }
+      }
+      // 球
+      const [bx, by] = R.toPx(R.ball.x, R.ball.y);
+      c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(bx + 1, by + 2, scale * .55, scale * .3, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(bx, by - R.ball.z * scale, Math.max(3.5, scale * .55), 0, 7); c.fill(); c.strokeStyle = '#111'; c.lineWidth = 1; c.stroke();
+      // 特效
+      R.fx = R.fx.filter(f => now - f.at < f.dur);
+      for (const f of R.fx) {
+        const k = (now - f.at) / f.dur;
+        if (f.t === 'text') { const [x, y] = R.toPx(f.x, f.y); c.globalAlpha = 1 - k; c.fillStyle = f.color || '#fff'; c.font = `bold ${Math.round(scale * 2.4)}px sans-serif`; c.fillText(f.text, x, y - k * 30); c.globalAlpha = 1; }
+        if (f.t === 'skill') { const d = R.disp[f.id]; if (!d) continue; const [x, y] = R.toPx(d.x, d.y); c.globalAlpha = 1 - k; c.strokeStyle = '#a66bff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, rad + 6 + k * 40, 0, 7); c.stroke(); c.fillStyle = '#e3d1ff'; c.font = `bold ${Math.round(scale * 2.2)}px sans-serif`; c.fillText('★ ' + f.name, x, y - rad - 18 - k * 20); c.globalAlpha = 1; }
+        if (f.t === 'card') { const d = R.disp[f.id]; if (!d) continue; const [x, y] = R.toPx(d.x, d.y); c.globalAlpha = 1 - k * .7; c.fillStyle = f.color === 'red' ? '#ff2e3e' : '#ffd23f'; c.fillRect(x - 8, y - rad - 40 + k * 10, 16, 22); c.globalAlpha = 1; }
+        if (f.t === 'burst') { const d = R.disp[f.id] || { x: L / 2, y: W / 2 }; const [x, y] = R.toPx(d.x, d.y); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.fillStyle = i % 2 ? S.teams[f.team].colors[0] : '#ffc845'; c.globalAlpha = 1 - k; c.beginPath(); c.arc(x + Math.cos(a) * k * 90, y + Math.sin(a) * k * 90, 3, 0, 7); c.fill(); } c.globalAlpha = 1; }
+        if (f.t === 'save') { const [x, y] = R.toPx(f.x, f.y); c.globalAlpha = 1 - k; c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + k * 25, 0, 7); c.stroke(); c.globalAlpha = 1; }
+      }
+    }
+    function luminance(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
+    let raf;
+    function loop(now) { if (!canvas.isConnected) return; raf = requestAnimationFrame(loop); advance(now); draw(now); }
+    R.start = () => { layout(); raf = requestAnimationFrame(loop); };
+    R.stop = () => cancelAnimationFrame(raf);
+    return R;
+  }
+
+  function lum(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
+  // ---------------- 比赛界面 ----------------
+  Screens.match = (params) => {
+    const S = Mt.create(params.spec);
+    const w = params.world;
+    const canvas = h('canvas', { id: 'pitch' });
+    const R = Renderer(canvas, S);
+    App.matchS = S; App.matchR = R;
+    const stage = h('div', { class: 'match-stage' });
+    const st = { mode: null, pending: null, auto: false, paused: false, speedSkip: false, aiTimer: null, replay: null, ended: false };
+    const humanCtrl = t => S.teams[t].ctrl === 'human' || S.teams[t].ctrl === 'key';
+    const isKey = t => S.teams[t].ctrl === 'key';
+    function actingTeam() { if (S.phase === 'attack') return S.poss; if (S.phase === 'defense') return 1 - S.poss; if (S.phase === 'shootout' && S.shootout) return S.shootout.turn % 2; return -1; }
+    function humanActs() {
+      const t = actingTeam(); if (t < 0 || st.auto) return false;
+      if (!humanCtrl(t)) return false;
+      if (isKey(t)) { const c = Mt.carrier(S); if (!c) return false; if (S.phase === 'attack') return MG.prog(S.poss, c.x) >= 68 || (S.setPiece && S.setPiece.type === 'penalty'); if (S.phase === 'defense') return MG.prog(S.poss, c.x) >= 65; return true; }
+      return true;
+    }
+    // ---- 侧栏 ----
+    const sb = h('div', { class: 'scoreboard' });
+    const phaseBox = h('div', { class: 'panel', style: { margin: '8px', padding: '10px' } });
+    const selBox = h('div', { style: { padding: '0 10px' } });
+    const actBox = h('div', { style: { padding: '8px 10px' } });
+    const pvBox = h('div', { class: 'preview', style: { margin: '0 10px' } }, '选择球员与行动，悬停目标查看预估成功率。');
+    const logBox = h('div', { class: 'log scroll' });
+    const toolBox = h('div', { class: 'row wrap', style: { padding: '8px 10px', gap: '6px', borderTop: '1px solid var(--line)' } });
+    R.banner = (text, color) => { const b = h('div', { class: 'banner', style: { color: color || '#fff' } }, text); stage.appendChild(b); setTimeout(() => b.remove(), 1000); };
+    function renderSB() {
+      const [a, b] = S.teams;
+      sb.innerHTML = '';
+      sb.append(h('div', { class: 'row' }, h('span', { style: { width: '14px', height: '14px', borderRadius: '3px', background: a.colors[0] } }), h('b', null, a.name)), h('div', { class: 'sc' }, `${a.score} - ${b.score}`), h('div', { class: 'row' }, h('b', null, b.name), h('span', { style: { width: '14px', height: '14px', borderRadius: '3px', background: b.colors[0] } })),
+        h('div', { class: 'mono cyan' }, `${Math.min(S.minute, 130)}'${S.half === 1 && S.minute >= 45 || S.half === 2 && S.minute >= 90 ? ' +' : ''}`), h('span', { class: 'tag' }, S.half <= 2 ? `第${S.half === 1 ? '一' : '二'}半场` : '加时'), S.shootout ? h('span', { class: 'tag warn' }, `点球 ${a.pens}-${b.pens}`) : null, h('span', { class: 'dim', style: { fontSize: '11px' } }, S.weather.cn));
+    }
+    function apBar(n, max, def) { return h('div', { class: 'apbar' + (def ? ' def' : '') }, Array.from({ length: Math.max(max, n) }, (_, i) => h('i', { class: i < n ? 'on' : '' }))); }
+    function renderPhase() {
+      phaseBox.innerHTML = '';
+      const t = actingTeam();
+      if (S.ended) { phaseBox.append(h('b', null, '比赛结束')); return; }
+      if (S.phase === 'halftime') { phaseBox.append(h('b', null, '休息时间'), h('div', { class: 'hint' }, '可换人或调整战术后继续')); return; }
+      if (S.phase === 'shootout') { phaseBox.append(h('b', null, '点球大战'), h('div', { class: 'hint' }, `${S.teams[t].name} 主罚`)); return; }
+      const T = S.teams[t];
+      const label = S.phase === 'attack' ? `${T.short} 进攻回合` : `${T.short} 防守阶段`;
+      phaseBox.append(h('div', { class: 'row between' }, h('b', { style: { color: lum(T.colors[0]) > .35 ? T.colors[0] : '#dce8f7' } }, label), h('span', { class: 'tag' + (humanActs() ? ' good' : '') }, humanActs() ? '你的操作' : 'AI 思考中')),
+        S.phase === 'attack' ? h('div', { class: 'col', style: { gap: '4px', marginTop: '6px' } }, h('div', { class: 'row between hint' }, '行动点 AP', apBar(T.ap, T.apMax || 6)), h('div', { class: 'row between hint' }, `${S.teams[1 - t].short} 防守反应点`, apBar(S.teams[1 - t].react, S.teams[1 - t].reactMax || 1, true))) :
+          h('div', { class: 'row between hint', style: { marginTop: '6px' } }, '防守行动点 DP', apBar(T.dp, T.dpMax || 3, true)),
+        S.setPiece ? h('div', { class: 'tag warn', style: { marginTop: '6px' } }, { freekick: '任意球', corner: '角球', penalty: '点球', throwin: '界外球', goalkick: '球门球' }[S.setPiece.type]) : null,
+        S.activeBonds && S.activeBonds[t] && S.activeBonds[t].length ? h('div', { class: 'hint', style: { marginTop: '6px' } }, '激活羁绊：' + S.activeBonds[t].map(b => b.name).join('、')) : null);
+    }
+    function selPlayer() { return R.sel ? S.P[R.sel] : null; }
+    function renderSel() {
+      selBox.innerHTML = '';
+      const m = selPlayer(); if (!m) return;
+      selBox.appendChild(h('div', { class: 'row', style: { gap: '8px' } }, face(m.ref, 40, null), h('div', { class: 'grow' }, h('b', null, `${m.slot + 1}. ${m.ref.name}`), h('div', { class: 'hint' }, `${m.ref.pos} · 评分 ${m.ref.ovr} · 体力 ${Math.round(m.stamina)}${m.injured ? ' · 受伤' : ''}${m.yellow ? ' · 黄牌' : ''}`)), h('div', { class: 'row wrap', style: { gap: '3px', maxWidth: '120px' } }, m.skills.map(NX.UI.skillChip))));
+    }
+    function setMode(mode) { st.mode = mode; st.pending = null; R.preview = null; const m = selPlayer(); R.range = null; if (m && (mode === 'carry' || mode === 'dribble')) R.range = { x: m.x, y: m.y, r: Mt.carryRange(S, m) + (mode === 'dribble' ? 4 : 0) }; if (m && (mode === 'move' || mode === 'dmove')) R.range = { x: m.x, y: m.y, r: Mt.moveRange(S, m) }; renderActs(); }
+    function renderActs() {
+      actBox.innerHTML = '';
+      if (S.ended) return;
+      if (S.phase === 'halftime') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '休息时间：可以先换人或调整战术'), h('button', { class: 'btn primary', onclick: () => { if (R.busy) return; Mt.resumeAfterBreak(S); startRecording(); R.consume(S.anim.splice(0)).then(step); updateAll(); } }, '继续比赛 ▶'))); return; }
+      if (!humanActs()) { actBox.appendChild(h('div', { class: 'hint' }, st.auto ? 'AI 代打中…' : '等待对手…')); return; }
+      const T = S.teams[actingTeam()];
+      if (S.phase === 'shootout') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '选择射门方向（门将会猜测方向）'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => doShootout(i) }, l))))); return; }
+      const m = selPlayer();
+      if (S.phase === 'attack') {
+        if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
+        if (!m || m.team !== S.poss) { actBox.appendChild(h('div', { class: 'hint' }, '点击己方球员以选择')); }
+        else if (S.ball.owner === m.id) {
+          const btn = (k, label, ap, extra) => h('button', { class: 'btn' + (st.mode === k ? ' sel' : ''), disabled: T.ap < ap || (extra && extra.disabled), onclick: () => { if (k === 'shot' || k === 'header') { run(() => Mt.act(S, { type: k, from: m.id })); } else setMode(k); }, onmouseenter: () => { if (k === 'shot' || k === 'header') showPv({ type: k, from: m.id }, [m.x, m.y, MG.goalX(m.team), W / 2]); } }, label, h('small', null, ap + ' AP'));
+          const carryCost = 1 + Math.min(2, m.carries || 0);
+          actBox.appendChild(h('div', { class: 'actgrid' }, btn('pass', '传球', 1), btn('through', '直塞', 2), btn('carry', '带球', carryCost), btn('dribble', '盘带突破', 2 + Math.min(2, m.carries || 0)), btn('shot', '射门', 3), m.fromCross ? btn('header', '头球攻门', 2) : btn('onetwo', '撞墙配合', 2, { disabled: !(m.bondMates || []).length })));
+        } else actBox.appendChild(h('div', { class: 'actgrid' }, h('button', { class: 'btn' + (st.mode === 'move' ? ' sel' : ''), disabled: T.ap < 1 || m.moved, onclick: () => setMode('move') }, '移动', h('small', null, '1 AP')), h('button', { class: 'btn', disabled: T.ap < 1 || m.moved, onclick: () => run(() => Mt.act(S, { type: 'run', from: m.id })) }, '无球跑位', h('small', null, '1 AP · 自动'))));
+        if (m && m.team === S.poss) { const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger !== 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px', gap: '4px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.act(S, { type: 'skill', from: m.id, skill: d.id })) }, `⚡${d.name} ${d.ap}AP`); }))); }
+        actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.act(S, { type: 'end' })) }, `结束回合（剩余 ${T.ap} AP）`)));
+      } else if (S.phase === 'defense') {
+        if (!m || m.team === S.poss) actBox.appendChild(h('div', { class: 'hint' }, '点击己方防守球员以选择'));
+        else {
+          const pv = Mt.defPreview(S, { type: 'press', id: m.id });
+          actBox.appendChild(h('div', { class: 'actgrid' }, h('button', { class: 'btn' + (st.mode === 'dmove' ? ' sel' : ''), disabled: T.dp < 1, onclick: () => setMode('dmove') }, '移动', h('small', null, '1 DP')), h('button', { class: 'btn' + (st.mode === 'mark' ? ' sel' : ''), disabled: T.dp < 1, onclick: () => setMode('mark') }, '盯人', h('small', null, '1 DP')),
+            h('button', { class: 'btn', disabled: !pv.ok, title: pv.ok ? '' : pv.warn.join('；'), onclick: () => run(() => Mt.defAct(S, { type: 'press', id: m.id })), onmouseenter: () => { pvBox.innerHTML = ''; pvBox.append(pv.ok ? h('div', null, `逼抢成功率 `, h('b', null, Math.round(pv.p * 100) + '%'), h('div', { class: 'hint' }, '失败后该球员本回合被突破；有一定犯规风险')) : h('div', { class: 'bad' }, pv.warn.join('；'))); } }, '逼抢', h('small', null, pv.ok ? Math.round(pv.p * 100) + '% · 2 DP' : '距离过远'))));
+          const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger === 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.defAct(S, { type: 'dskill', id: m.id, skill: d.id })) }, `⚡${d.name}`); })));
+        }
+        actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.defAct(S, { type: 'dend' })) }, `结束防守阶段（剩余 ${T.dp} DP）`)));
+      }
+    }
+    function renderLog() {
+      logBox.innerHTML = '';
+      S.events.slice(-120).reverse().forEach(e => { if (e.minor && !App.showMinor) return; logBox.appendChild(h('div', { class: e.type }, h('span', { class: 'mono dim' }, e.min + "' "), e.text)); });
+    }
+    function renderTools() {
+      toolBox.innerHTML = '';
+      const myTeams = [0, 1].filter(t => S.teams[t].ctrl !== 'ai');
+      toolBox.append(
+        myTeams.length ? h('button', { class: 'btn sm', onclick: subsModal }, '换人') : null,
+        myTeams.length ? h('button', { class: 'btn sm', onclick: tacticsModal }, '战术') : null,
+        myTeams.length ? h('button', { class: 'btn sm ' + (st.auto ? 'primary' : ''), onclick: () => { st.auto = !st.auto; updateAll(); step(); } }, st.auto ? 'AI代打：开' : 'AI代打') : null,
+        h('button', { class: 'btn sm ' + (st.paused ? 'primary' : ''), onclick: () => { st.paused = !st.paused; updateAll(); if (!st.paused) step(); } }, st.paused ? '▶ 继续' : '⏸ 暂停'),
+        h('select', { onchange: e => { Settings.animSpeed = +e.target.value; NX.UI.saveSettings(); } }, [0.5, 1, 1.5, 2, 3].map(v => h('option', { value: v, selected: Settings.animSpeed === v ? true : null }, v + 'x'))),
+        st.replay ? h('button', { class: 'btn sm', onclick: playReplay }, '⟲ 进球回放') : null,
+        h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: App.showMinor ? true : null, onchange: e => { App.showMinor = e.target.checked; renderLog(); } }), '详细日志'),
+        h('button', { class: 'btn sm', onclick: async () => { if (!await confirm('立即模拟剩余比赛？（使用同一比赛引擎，AI 接管双方）', '快速完成')) return; st.speedSkip = true; S.teams.forEach(T => T.ctrl = 'ai'); Mt.simulate(S); S.anim.length = 0; R.sync(); finishUI(); } }, '⏩ 快速完成'),
+        params.fixture ? null : h('button', { class: 'btn sm ghost', onclick: async () => { if (await confirm('放弃这场比赛并返回？')) { R.stop(); params.back ? params.back() : go('menu'); } } }, '退出'));
+    }
+    function updateAll() { renderSB(); renderPhase(); renderSel(); renderActs(); renderLog(); renderTools(); }
+    // ---- 执行与推进 ----
+    function autoSelect() {
+      if (!humanActs()) { R.sel = null; return; }
+      const t = actingTeam();
+      if (S.phase === 'attack') { const c = Mt.carrier(S); if (!R.sel || !S.P[R.sel] || S.P[R.sel].team !== t || S.P[R.sel].off || S.ball.owner !== st.lastOwner) R.sel = c ? c.id : null; st.lastOwner = S.ball.owner; }
+      if (S.phase === 'defense' && (!R.sel || S.P[R.sel].team !== t)) { const c = Mt.carrier(S); const near = MG.onPitch(S, t).filter(m => m.ref.pos !== 'GK').sort((a, b) => U.dist(a, c) - U.dist(b, c))[0]; R.sel = near ? near.id : null; }
+    }
+    async function run(fn) {
+      if (R.busy || S.ended) return;
+      const before = S.events.length;
+      const turnBefore = S.turnIdx;
+      if (!st.recStart) startRecording();
+      const r = fn();
+      if (r && r.ok === false && r.why) { toast(r.why, 'bad'); return; }
+      st.mode = null; R.preview = null; R.range = null;
+      const anims = S.anim.splice(0);
+      const goal = anims.some(a => a.t === 'goal');
+      await R.consume(anims);
+      if (goal) saveReplay();
+      if (S.events.length !== before) renderLog();
+      void turnBefore;
+      step();
+    }
+    function startRecording() { st.recStart = { pos: Object.fromEntries(Object.values(S.P).map(m => [m.id, [m.x, m.y]])), ball: [S.ball.x, S.ball.y] }; R.recording = []; }
+    function saveReplay() { if (st.recStart) st.replay = { start: st.recStart, anims: R.recording.slice() }; }
+    async function playReplay() {
+      if (!st.replay || R.busy) return;
+      const cur = { pos: Object.fromEntries(Object.values(S.P).map(m => [m.id, [m.x, m.y]])), ball: [S.ball.x, S.ball.y] };
+      for (const id in st.replay.start.pos) R.disp[id] = { x: st.replay.start.pos[id][0], y: st.replay.start.pos[id][1] };
+      R.ball.x = st.replay.start.ball[0]; R.ball.y = st.replay.start.ball[1];
+      R.banner('REPLAY', '#33d1ff');
+      const rec = R.recording; R.recording = null;
+      await R.consume(st.replay.anims.filter(a => a.t !== 'reset'));
+      R.recording = rec; void cur; R.sync();
+    }
+    function doShootout(dir) { const r = Mt.shootoutKick(S, dir); if (r) R.banner(r.scored ? '罚进！' : '罚失！', r.scored ? '#3ee08f' : '#ff4d5e'); updateAll(); step(); }
+    function step() {
+      clearTimeout(st.aiTimer);
+      if (S.ended) return finishUI();
+      if (st.paused || R.busy) { updateAll(); return; }
+      // 阶段自动推进
+      if (S.phase === 'attack' && Mt.needsAdvance(S)) { Mt.endAttack(S); startRecording(); return R.consume(S.anim.splice(0)).then(step); }
+      if (S.phase === 'defense' && S.teams[1 - S.poss].dp <= 0) { Mt.endDefense(S); startRecording(); return R.consume(S.anim.splice(0)).then(step); }
+      if (S.phase === 'halftime' && !humanCtrl(0) && !humanCtrl(1)) { Mt.resumeAfterBreak(S); return R.consume(S.anim.splice(0)).then(step); }
+      autoSelect(); updateAll();
+      if (humanActs()) return;
+      if (S.phase === 'halftime') { if (st.auto) { Mt.resumeAfterBreak(S); return R.consume(S.anim.splice(0)).then(step); } return; }
+      // AI 行动
+      st.aiTimer = setTimeout(() => {
+        if (st.paused || R.busy || S.ended) return;
+        const t = actingTeam();
+        if (S.phase === 'shootout') { doShootout(null); return; }
+        if (S.phase === 'attack') {
+          if (S.setPiece && S.setPiece.type === 'penalty') return run(() => Mt.penaltyKick(S, NX.AI.penDir(S)));
+          const a = NX.AI.chooseAttack(S, t);
+          return run(() => { const r = Mt.act(S, a); if (!r.ok) S.teams[t].ap = 0; return { ok: true }; });
+        }
+        if (S.phase === 'defense') { const a = NX.AI.chooseDefense(S, t); return run(() => { const r = Mt.defAct(S, a); if (!r.ok) S.teams[t].dp = 0; return { ok: true }; }); }
+      }, Math.max(60, 260 / (Settings.animSpeed || 1)));
+    }
+    function finishUI() {
+      if (st.ended) { return; }
+      st.ended = true; updateAll();
+      if (params.onEnd) { try { params.onEnd(S); } catch (e) { console.error(e); toast('结果写入失败：' + e.message, 'bad'); } }
+      sfx('whistle');
+      setTimeout(() => resultModal(), 600);
+    }
+    function resultModal() {
+      const [a, b] = S.teams;
+      const row = (l, x, y) => h('tr', null, h('td', null, x), h('td', { style: { textAlign: 'center' }, class: 'dim' }, l), h('td', { style: { textAlign: 'right' } }, y));
+      const ps = Mt.playerStats(S);
+      const rt = t => ps.filter(p => p.team === t && p.st.mins > 0).sort((x, y) => y.st.rating - x.st.rating).map(p => { const pl = S.P['m' + t + '_' + p.pid].ref; return h('div', { class: 'row between hint' }, h('span', null, pl.short, p.st.goals ? ' ⚽'.repeat(p.st.goals) : '', p.st.assists ? ' 🅰'.repeat(p.st.assists) : '', p.red ? ' 🟥' : p.yellow ? ' 🟨' : ''), h('b', { class: p.st.rating >= 7.5 ? 'good' : p.st.rating < 6 ? 'bad' : '' }, p.st.rating.toFixed(1))); });
+      modal(h('div', { class: 'col', style: { width: '720px' } }, h('div', { class: 'row', style: { justifyContent: 'center', gap: '20px', fontSize: '22px', fontWeight: 900 } }, a.name, h('span', { class: 'mono' }, `${a.score} - ${b.score}`), b.name), S.result.pens ? h('div', { class: 'hint', style: { textAlign: 'center' } }, `点球大战 ${S.result.pens[0]}-${S.result.pens[1]}`) : null,
+        h('div', { class: 'grid', style: { gridTemplateColumns: '1fr 1.3fr 1fr' } }, h('div', { class: 'panel' }, h('h3', null, a.short + ' 评分'), rt(0)),
+          h('table', { class: 't' }, h('tbody', null, row('控球回合', a.stats.possTurns, b.stats.possTurns), row('射门', a.stats.shots, b.stats.shots), row('射正', a.stats.onTarget, b.stats.onTarget), row('xG(预期进球)', a.stats.xg.toFixed(2), b.stats.xg.toFixed(2)), row('传球成功', `${a.stats.passOk}/${a.stats.passes}`, `${b.stats.passOk}/${b.stats.passes}`), row('抢断', a.stats.tackles, b.stats.tackles), row('扑救', a.stats.saves, b.stats.saves), row('角球', a.stats.corners, b.stats.corners), row('越位', a.stats.offsides, b.stats.offsides), row('犯规', a.stats.fouls, b.stats.fouls), row('黄/红牌', `${a.stats.yellows}/${a.stats.reds}`, `${b.stats.yellows}/${b.stats.reds}`), row('技能释放', a.stats.skills, b.stats.skills))),
+          h('div', { class: 'panel' }, h('h3', null, b.short + ' 评分'), rt(1))),
+        h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn primary', onclick: () => { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); R.stop(); params.back ? params.back() : go('menu'); } }, params.fixture ? '返回俱乐部' : '返回'))), { title: params.title || '比赛结果', locked: true });
+    }
+    // ---- 换人 / 战术 ----
+    function subsModal() {
+      const t = [0, 1].find(x => S.teams[x].ctrl !== 'ai'); if (t == null) return;
+      if (R.busy) return toast('请等待动画结束', 'bad');
+      const T = S.teams[t]; let out = null;
+      const box = h('div', { class: 'grid g2', style: { width: '620px' } });
+      const draw = () => {
+        box.innerHTML = '';
+        box.append(h('div', { class: 'col' }, h('b', null, '场上（选择换下）'), T.on.map(id => S.P[id]).filter(m => !m.off).map(m => h('div', { class: 'benchp', style: { borderColor: out === m.id ? 'var(--cyan)' : '' }, onclick: () => { out = m.id; draw(); } }, ovrBadge(m.ref.ovr), h('span', { class: 'grow' }, `${m.ref.short} ${m.ref.pos}`), h('span', { class: m.stamina < 45 ? 'bad' : 'dim' }, '体力 ' + Math.round(m.stamina)), m.injured ? h('span', { class: 'tag bad' }, '伤') : null))),
+          h('div', { class: 'col' }, h('b', null, `替补（剩余换人 ${T.subsLeft}）`), T.bench.map(id => S.P[id]).map(m => h('div', { class: 'benchp', onclick: () => { if (!out) return toast('先选择换下的球员', 'bad'); const r = Mt.substitute(S, t, out, m.id); if (!r.ok) return toast(r.why, 'bad'); toast('换人完成'); out = null; R.sync(); draw(); updateAll(); } }, ovrBadge(m.ref.ovr), h('span', { class: 'grow' }, `${m.ref.short} ${m.ref.pos}`)))));
+      };
+      draw(); modal(box, { title: '换人' });
+    }
+    function tacticsModal() {
+      const t = [0, 1].find(x => S.teams[x].ctrl !== 'ai'); if (t == null) return;
+      const T = S.teams[t];
+      modal(h('div', { class: 'col', style: { width: '380px' } }, ['line', 'width', 'defWidth', 'press', 'tempo'].map(k => h('label', { class: 'col' }, h('span', { class: 'dim' }, NX.Tactics.LABELS[k] + '：' + T.tactics[k]), h('input', { type: 'range', min: 1, max: 5, value: T.tactics[k], oninput: e => { T.tactics[k] = +e.target.value; e.target.previousSibling.textContent = NX.Tactics.LABELS[k] + '：' + T.tactics[k]; } }))),
+        h('label', { class: 'col' }, h('span', { class: 'dim' }, '防守反应策略'), sel(['balanced', '均衡'], ['aggressive', '积极'], ['conservative', '保守'])(T.reactPolicy, v => T.reactPolicy = v)),
+        h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: T.tactics.counter ? true : null, onchange: e => T.tactics.counter = e.target.checked }), '反击策略')), { title: '临场战术' });
+    }
+    // ---- 鼠标交互 ----
+    function hitPlayer(px, py) { let best = null, bd = 2.6; for (const m of Object.values(S.P)) { if (m.off || !S.teams[m.team].on.includes(m.id)) continue; const d = Math.hypot(m.x - px, m.y - py); if (d < bd) { bd = d; best = m; } } return best; }
+    function showPv(action, line, line2) {
+      const pv = Mt.preview(S, action);
+      R.preview = { p: pv.ok ? (pv.pReact != null ? Math.min(pv.p, (pv.p + pv.pReact) / 2) : pv.p) : 0, line, line2 };
+      pvBox.innerHTML = '';
+      pvBox.append(h('div', null, '预估成功率 ', h('b', { class: pv.p > .7 ? 'good' : pv.p > .4 ? 'warn' : 'bad' }, Math.round(pv.p * 100) + '%'), pv.pReact != null ? h('span', { class: 'dim' }, `（若对手反应：${Math.round(pv.pReact * 100)}%）`) : null, h('span', { class: 'dim' }, ` · 消耗 ${pv.ap} AP`), pv.xg != null ? h('span', { class: 'dim' }, ` · xG ${pv.xg.toFixed(2)}`) : null),
+        pv.warn.length ? h('div', { class: 'bad' }, pv.warn.join('；')) : null, pv.risk.length ? h('div', { class: 'hint' }, '防守干扰：' + pv.risk.join('，')) : null);
+      return pv;
+    }
+    canvas.addEventListener('mousemove', e => {
+      const [x, y] = R.toPitch(e.clientX, e.clientY);
+      const hp = hitPlayer(x, y); R.hover = hp ? hp.id : null;
+      if (!humanActs() || R.busy) return;
+      const m = selPlayer(); if (!m) return;
+      if (st.mode === 'pass' && hp && hp.team === m.team && hp !== m) showPv({ type: 'pass', from: m.id, to: hp.id }, [m.x, m.y, hp.x, hp.y]);
+      else if (st.mode === 'through' && st.pending && st.pending.to) { const r = S.P[st.pending.to]; showPv({ type: 'through', from: m.id, to: r.id, x, y }, [m.x, m.y, x, y], [r.x, r.y]); }
+      else if (st.mode === 'onetwo' && st.pending && st.pending.to) { const r = S.P[st.pending.to]; showPv({ type: 'onetwo', from: m.id, to: r.id, x, y }, [m.x, m.y, r.x, r.y], [x, y]); }
+      else if (st.mode === 'carry' || st.mode === 'dribble') showPv({ type: st.mode, from: m.id, x, y }, [m.x, m.y, x, y]);
+      else if (st.mode === 'move' || st.mode === 'dmove') { R.preview = { p: 1, line: [m.x, m.y, x, y] }; }
+    });
+    canvas.addEventListener('click', e => {
+      if (R.busy || S.ended || !humanActs()) return;
+      const [x, y] = R.toPitch(e.clientX, e.clientY);
+      const hp = hitPlayer(x, y);
+      const m = selPlayer(); const t = actingTeam();
+      sfx('click');
+      if (S.phase === 'attack' && m) {
+        if (st.mode === 'pass') { if (hp && hp.team === m.team && hp !== m) return run(() => Mt.act(S, { type: 'pass', from: m.id, to: hp.id })); }
+        else if (st.mode === 'through') { if (!st.pending && hp && hp.team === m.team && hp !== m) { st.pending = { to: hp.id }; pvBox.textContent = `接应者：${hp.ref.short}，再点击球场选择直塞落点`; return; } if (st.pending) return run(() => Mt.act(S, { type: 'through', from: m.id, to: st.pending.to, x, y })); }
+        else if (st.mode === 'onetwo') { if (!st.pending && hp && (m.bondMates || []).includes(hp.id)) { st.pending = { to: hp.id }; pvBox.textContent = `搭档：${hp.ref.short}，再点击前插位置`; return; } if (!st.pending) return toast('请选择羁绊搭档：' + (m.bondMates || []).map(id => S.P[id].ref.short).join('、'), 'bad'); return run(() => Mt.act(S, { type: 'onetwo', from: m.id, to: st.pending.to, x, y })); }
+        else if (st.mode === 'carry' || st.mode === 'dribble') return run(() => Mt.act(S, { type: st.mode, from: m.id, x, y }));
+        else if (st.mode === 'move') return run(() => Mt.act(S, { type: 'move', from: m.id, x, y }));
+      }
+      if (S.phase === 'defense' && m) {
+        if (st.mode === 'dmove') return run(() => Mt.defAct(S, { type: 'dmove', id: m.id, x, y }));
+        if (st.mode === 'mark' && hp && hp.team !== m.team) return run(() => Mt.defAct(S, { type: 'mark', id: m.id, target: hp.id }));
+      }
+      if (hp && hp.team === t) { R.sel = hp.id; st.mode = null; R.range = null; R.preview = null; pvBox.textContent = '选择行动'; renderSel(); renderActs(); }
+      else if (hp) NX.UI.showPlayer(hp.ref, w && w.clubs ? w : null, { noActions: true });
+    });
+    document.addEventListener('keydown', function onKey(e) {
+      if (!canvas.isConnected) return document.removeEventListener('keydown', onKey);
+      if (e.key === 'Escape') { setMode(null); R.preview = null; }
+      if (e.key === ' ' && humanActs() && !R.busy) { e.preventDefault(); if (S.phase === 'attack') run(() => Mt.act(S, { type: 'end' })); else if (S.phase === 'defense') run(() => Mt.defAct(S, { type: 'dend' })); }
+    });
+    addEventListener('resize', () => R.layout());
+    stage.append(sb, canvas, h('div', { class: 'hint', style: { padding: '4px 2px' } }, '点击己方球员选择 · 选择行动后悬停目标查看成功率 · 空格=结束回合 · Esc=取消 · 黄色虚线=越位线'));
+    const view = h('div', { class: 'screen match' }, stage, h('div', { class: 'match-side' }, phaseBox, selBox, actBox, pvBox, h('div', { class: 'row between', style: { padding: '6px 12px 0' } }, h('b', null, '比赛事件'), h('span', { class: 'dim' }, params.title || '')), logBox, toolBox));
+    setTimeout(() => { R.start(); startRecording(); R.consume(S.anim.splice(0), true); step(); }, 30);
+    return view;
+  };
+})(globalThis.NX = globalThis.NX || {});
