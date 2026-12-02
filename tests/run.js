@@ -127,7 +127,7 @@ test('08 不存在无限行动点漏洞', () => {
   const mx = Math.max(...Object.values(perTurn));
   assert(neg === 0, '出现负数行动点'); assert(mx <= 12, '单回合行动次数异常：' + mx); assert(S.ended, '比赛未结束');
   // 尝试非法行动：AP 不足时射门
-  const S2 = NX.Match.create({ home: mk(80), away: mk(80), seed: 'ap2' }); const c = NX.Match.carrier(S2); S2.teams[0].ap = 2; const r = NX.Match.act(S2, { type: 'shot', from: c.id }); assert(!r.ok, 'AP 不足时仍能射门');
+  const S2 = NX.Match.create({ home: mk(80), away: mk(80), seed: 'ap2' }); const c = NX.Match.carrier(S2); S2.teams[0].ap = NX.Match.AP.shot - 1; const r = NX.Match.act(S2, { type: 'shot', from: c.id }); assert(!r.ok, 'AP 不足时仍能射门');
   // 连续带球成本递增
   const S3 = NX.Match.create({ home: mk(80), away: mk(80), seed: 'ap3' }); const c3 = NX.Match.carrier(S3); const costs = [];
   for (let i = 0; i < 3; i++) { const pv = NX.Match.preview(S3, { type: 'carry', from: c3.id, x: c3.x - 3, y: c3.y }); costs.push(pv.ap); NX.Match.act(S3, { type: 'carry', from: c3.id, x: c3.x - 3, y: c3.y }); if (S3.poss !== 0) break; }

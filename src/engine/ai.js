@@ -3,6 +3,7 @@
   'use strict';
   const { clamp, sigmoid, dist } = NX.U;
   const MG = NX.MG, Sk = NX.Skills;
+  const W = 68;
   const NOISE = { casual: 0.12, normal: 0.055, hard: 0.028, expert: 0.012, legend: 0.004 };
   const LOOK = { casual: 0, normal: 0, hard: 1, expert: 1, legend: 1 };
 
@@ -27,67 +28,114 @@
     return c;
   }
   // 一步前瞻：若到达该位置后仍有射门行动点，则以真实射门成功率估值
-  function shotPot(S, m, x, y) {
+  function shotPot(S, m, x, y, header) {
     if (MG.goalDist(m.team, x, y) > 30) return 0;
     const ox = m.x, oy = m.y; m.x = x; m.y = y;
-    const sc = NX.Match.calcShot(S, m, false, null);
+    const sc = NX.Match.calcShot(S, m, !!header, null);
+    if (header) { m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW * 0.45 + 0.03 * sc.pOT) * NX.TUNE.lookK; } // 传中后的争顶：需要先赢得落点
     m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW + 0.05 * sc.pOT * sc.keep) * NX.TUNE.lookK;
   }
   function nearestTo(S, team, x, y, excl) { let b = null, bd = 1e9; for (const o of MG.onPitch(S, 1 - team)) { if (o.ref.pos === 'GK' || o === excl) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return bd < 12 ? b : null; }
+  const LEVEL = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 };
+  // 两步前瞻：接球后下一步最佳传球/射门的价值（高难度使用，不改变任何属性）
+  function nextBest(S, rec, x, y, team) {
+    const ox = rec.x, oy = rec.y; rec.x = x; rec.y = y;
+    let best = 0;
+    try {
+      best = shotPot(S, rec, x, y);
+      const mates = MG.onPitch(S, team).filter(m => m !== rec && m.ref.pos !== 'GK' && MG.prog(team, m.x) > MG.prog(team, x) - 5).map(m => ({ m, v: posValue(S, team, m.x, m.y) })).sort((p, q) => q.v - p.v).slice(0, 3);
+      // 下一步的期望值必须扣除下一脚传球失败的代价，否则“取最大值”会系统性高估冒险传球
+      for (const { m, v } of mates) { const k = NX.Match.passKind(S, rec, m.x, m.y); const pc = NX.Match.calcPass(S, rec, m.x, m.y, k, m, null); if (!pc.offside) best = Math.max(best, pc.p * Math.max(v, shotPot(S, m, m.x, m.y) * 0.9) - (1 - pc.p) * lossCost(S, team, (x + m.x) / 2, (y + m.y) / 2, 0)); }
+    } finally { rec.x = ox; rec.y = oy; }
+    return best;
+  }
+  // 传球效用 = 成功率 × (当前价值 + 推进/机会收益 × 个人与战术权重) − 失败率 × 丢球代价 × 安全权重 + 战术契合
   function chooseAttack(S, team) {
     const T = S.teams[team], D = S.teams[1 - team];
     const c = NX.Match.carrier(S);
     if (!c || c.team !== team) return { type: 'end' };
-    const diff = S.difficulty || 'normal';
-    const noise = NOISE[diff] != null ? NOISE[diff] : 0.05;
+    if (c.ref.pos === 'GK' && NX.Keeper && !S.setPiece) { const d = NX.Keeper.distribute(S, c); if (d.type === 'pass') { record(S, c, d.opts.slice(0, 6).map(o => ({ label: d.label === o.label ? d.label : o.label, to: o.m.ref.short, p: +o.p.toFixed(2), u: +o.v.toFixed(3) })), d.label); return { type: 'pass', from: c.id, to: d.to }; } }
+    const diff = T.difficulty || S.difficulty || 'normal'; // 难度可按球队设置（AI 一方），仅影响决策质量
+    const level = LEVEL[diff] != null ? LEVEL[diff] : 1;
+    const pr = c.prof || NX.Profiles.make(c);
+    const st = T.strat || { risk: .5, direct: .5, mode: 'balanced' };
+    const noise = (NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
     const r = S.rng;
     const opts = [];
     const reactF = D.react > 0 ? 0.9 : 1;
-    const cur = posValue(S, team, c.x, c.y, c);
+    const cur = posValue(S, team, c.x, c.y, c) + (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(NX.Space.build(S, team), c.x, c.y).control - 0.5);
     const loss = lossCost(S, team, c.x, c.y, cur);
-    const disc = (cost, x) => (T.ap - cost >= 3 || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
+    const disc = (cost, x) => (T.ap - cost >= NX.Match.AP.shot || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
     const late = S.minute >= 80 && T.score < D.score;
+    const safeMul = 0.75 + 0.25 * pr.safety * (1.5 - st.risk);
+    const wMul = w => 0.75 + 0.25 * w;
+    const SPM = NX.Space.build(S, team);
+    const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
+    const look = (rec, x, y, cost, aerial) => {
+      let v = posValue(S, team, x, y, rec) + ctl(x, y);
+      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial) * 0.95);
+      if (level >= 3 && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+      return v;
+    };
+    // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
+    const ps = T.pstate || 'stable';
+    const urg = ps === 'fast' || ps === 'regained' ? 1.7 : st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'allOut' ? 1.25 : 1;
+    const util = (p, v, w, lossAt, cost, x, fit) => p * disc(cost, x) * (cur + (v - cur) * wMul(w) * (v > cur ? urg : 1)) - (1 - p) * lossAt * safeMul + (fit || 0);
     // 射门
-    if (T.ap >= 3 || (c.fromCross && T.ap >= 2)) {
+    if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
       const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
       const s = NX.Match.calcShot(S, c, header, null);
-      let ev = s.d > 35 ? -1 : s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01;
+      let ev = s.d > 35 ? -1 : (s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
       if (late) ev *= 1.4;
-      if (T.ap <= (header ? 2 : 3)) ev *= 1.15;
-      opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot' });
+      if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
+      opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
     }
-    // 传球
+    const cp = MG.prog(team, c.x);
+    // 传球（脚下 / 提前量 / 回做 / 转移 / 传中）
     for (const id of T.on) {
       const m = S.P[id]; if (m === c || m.off) continue;
-      const kind = NX.Match.passKind(S, c, m.x, m.y);
+      const lp = NX.Match.leadPoint(S, c, m);
+      const kind = NX.Match.passKind(S, c, lp.x, lp.y);
       const cost = kind === 'pass' ? 1 : 2; if (cost > T.ap) continue;
-      let pc = NX.Match.calcPass(S, c, m.x, m.y, kind, m, null);
+      let pc = NX.Match.calcPass(S, c, lp.x, lp.y, kind, m, null);
       if (pc.offside) continue;
-      if (D.react > 0) { if (S.fast) pc = Object.assign({}, pc, { p: pc.p * 0.9 }); else { const rd = nearestTo(S, team, (c.x + m.x) / 2, (c.y + m.y) / 2); if (rd) { const pr = NX.Match.calcPass(S, c, m.x, m.y, kind, m, rd.id); pc = Object.assign({}, pc, { p: (pc.p + pr.p * 2) / 3 }); } } }
-      let v = posValue(S, team, m.x, m.y, m);
-      if (T.ap - cost >= 3 && (!S.fast || MG.goalDist(team, m.x, m.y) < 24)) v = Math.max(v, shotPot(S, m, m.x, m.y) * 0.95);
-      const p = pc.p;
-      let ev = p * disc(cost, m.x) * v - (1 - p) * lossCost(S, team, (c.x + m.x) / 2, (c.y + m.y) / 2, cur);
-      if (T.tactics.passing === 'short' && kind === 'pass') ev += 0.004;
-      if (T.tactics.passing === 'long' && kind !== 'pass') ev += 0.004;
-      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev, kind: kind === 'pass' ? 'pass' : 'longPass' });
+      if (D.react > 0) { if (S.fast) pc = Object.assign({}, pc, { p: pc.p * 0.9 }); else { const rd = nearestTo(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2); if (rd) { const prr = NX.Match.calcPass(S, c, lp.x, lp.y, kind, m, rd.id); pc = Object.assign({}, pc, { p: (pc.p + prr.p * 2) / 3 }); } } }
+      let v = look(m, lp.x, lp.y, cost, kind === 'cross');
+      const mp = MG.prog(team, lp.x), dy = Math.abs(lp.y - c.y);
+      // 空间控制项已包含在 look() 中：接球点越处于本方控制区域（对手难以先到），价值越高（传球、带球、直塞统一使用）
+      let label = kind === 'cross' ? '传中' : kind === 'long' ? '长传' : '短传', w = v > cur ? pr.progress : 1, fit = 0;
+      if (kind === 'cross') { w = pr.cross; if (st.mode === 'wingPlay') fit += 0.006; }
+      else if (dy > 28 && kind === 'long') { label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004; }
+      else if (cp > 88 && mp < cp - 2 && (MG.inBox(team, lp.x, lp.y) || MG.goalDist(team, lp.x, lp.y) < 22) && (c.y < 20 || c.y > W - 20)) { label = '倒三角回传'; w = pr.chance * 1.1; fit += 0.008; v *= 1.2; /* 回做球：防守者面向本方球门、门将需重新站位 → 射门质量更高 */ }
+      else if (lp.lead > 2) { label = '提前量传球'; fit += 0.002; }
+      else if (mp < cp - 6) { label = '回传'; w = pr.safety; }
+      if (st.mode === 'possession' && kind === 'pass') fit += 0.004;
+      if ((st.mode === 'longBall' || st.mode === 'counter') && kind !== 'pass' && mp > cp) fit += 0.005;
+      if (T.tactics.passing === 'short' && kind === 'pass') fit += 0.004;
+      if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
+      if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
+      const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
+      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
       if ((c.bondMates || []).includes(m.id) && T.ap >= 2 && dist(c, m) < 22) {
         const gx = MG.goalX(team), dir = Math.sign(gx - c.x);
         const tx = clamp(c.x + dir * 11, 1, 104), ty = clamp(c.y + (34 - c.y) * 0.2, 2, 66);
         const pv = NX.Match.preview(S, { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty });
-        if (pv.ok) opts.push({ a: { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty }, ev: pv.p * disc(2, tx) * posValue(S, team, tx, ty) - (1 - pv.p) * loss, kind: 'pass' });
+        if (pv.ok) opts.push({ a: { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty }, ev: pv.p * disc(2, tx) * posValue(S, team, tx, ty) - (1 - pv.p) * loss, kind: 'pass', label: '撞墙配合', p: pv.p });
       }
-      // 直塞
-      if (T.ap >= 2 && MG.prog(team, m.x) > MG.prog(team, c.x) - 4 && NX.M.FAMILY[m.ref.pos] !== 'D') {
+      // 直塞：优先传向正在前插球员的跑动路线（身后空间）
+      if (T.ap >= 2 && MG.prog(team, m.x) > cp - 4 && NX.M.FAMILY[m.ref.pos] !== 'D' || (T.ap >= 2 && m.plan && m.plan.beh === 'overlap')) {
         const gx = MG.goalX(team), dir = Math.sign(gx - m.x);
-        for (const k of (S.fast ? [9] : [6, 11])) {
-          const tx = clamp(m.x + dir * k, 1, 104), ty = clamp(m.y + (34 - m.y) * 0.25, 2, 66);
-          const tc = NX.Match.calcThrough(S, c, m, tx, ty, null);
+        const pts = [];
+        if (m.plan && m.plan.beh === 'runInBehind' && m.plan.target && m.plan.target.behind) pts.push(m.plan.target.behind);
+        else if (m.plan && ['runInBehind', 'overlap', 'giveAndGo'].includes(m.plan.beh) && m.plan.target) { const tg = m.plan.target; pts.push({ x: clamp(tg.x + dir * 6, 1, 104), y: tg.y }); }
+        for (const k of (S.fast ? [9] : [6, 11])) pts.push({ x: clamp(m.x + dir * k, 1, 104), y: clamp(m.y + (34 - m.y) * 0.25, 2, 66) });
+        for (const pt of pts.slice(0, S.fast ? 2 : 3)) {
+          const tc = NX.Match.calcThrough(S, c, m, pt.x, pt.y, null);
           if (tc.p <= 0) continue;
-          let v = posValue(S, team, tx, ty);
-          if (T.ap - 2 >= 3) v = Math.max(v, shotPot(S, m, tx, ty) * 0.95);
-          opts.push({ a: { type: 'through', from: c.id, to: m.id, x: tx, y: ty }, ev: tc.p * reactF * disc(2, tx) * v - (1 - tc.p) * lossCost(S, team, (c.x + tx) / 2, (c.y + ty) / 2, cur), kind: 'through' });
+          const v2 = look(m, pt.x, pt.y, 2);
+          const fit = (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'centralPenetration' ? 0.005 : 0) + (m.plan && m.plan.beh === 'runInBehind' ? 0.003 : 0);
+          opts.push({ a: { type: 'through', from: c.id, to: m.id, x: pt.x, y: pt.y }, ev: util(tc.p * reactF, v2, pr.through, lossCost(S, team, (c.x + pt.x) / 2, (c.y + pt.y) / 2, cur), 2, pt.x, fit), kind: 'through', label: '直塞身后', p: tc.p, to: m });
         }
       }
     }
@@ -97,59 +145,52 @@
     for (const angDeg of (S.fast ? [0, 35, -35] : [0, 35, -35, 70, -70])) {
       const ang = angDeg * Math.PI / 180;
       const tx = clamp(c.x + Math.cos(ang) * dir * range, 1, 104), ty = clamp(c.y + Math.sin(ang) * range, 1.5, 66.5);
-      let v = posValue(S, team, tx, ty);
       let cc = NX.Match.calcCarry(S, c, tx, ty, null);
-      if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const pr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + pr.p * 2) / 3 }; } } }
-      if (T.ap - 1 - Math.min(2, c.carries || 0) >= 3) v = Math.max(v, shotPot(S, c, tx, ty));
+      if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const prr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + prr.p * 2) / 3 }; } } }
       const cCost = 1 + Math.min(2, c.carries || 0); if (cCost > T.ap) continue;
-      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: cc.p * disc(cCost, tx) * v - (cCost - 1) * 0.01 - (1 - cc.p) * lossCost(S, team, tx, ty, cur), kind: 'carry' });
+      let v = posValue(S, team, tx, ty) + ctl(tx, ty);
+      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty));
+      const inward = (c.y < W / 2) === (ty > c.y) && Math.abs(angDeg) >= 35;
+      const w = inward ? pr.cutInside * 0.6 + pr.progress * 0.4 : pr.progress;
+      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
       if (T.ap >= 2 + Math.min(2, c.carries || 0) && angDeg !== 70 && angDeg !== -70) {
         const r2 = range + 3; const dx = clamp(c.x + Math.cos(ang) * dir * r2, 1, 104), dy = clamp(c.y + Math.sin(ang) * r2, 1.5, 66.5);
         let dc = NX.Match.calcDribble(S, c, dx, dy, null);
-        if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const pr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + pr.p * 2) / 3 }); } }
-        let dv = posValue(S, team, dx, dy); if (T.ap - 2 - Math.min(2, c.carries || 0) >= 3) dv = Math.max(dv, shotPot(S, c, dx, dy));
-        if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: dc.p * disc(2, dx) * dv - (1 - dc.p) * loss * 1.1, kind: 'dribble' });
+        if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const prr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + prr.p * 2) / 3 }); } }
+        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy));
+        if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: util(dc.p, dv, pr.dribble, loss * 1.1, 2, dx, 0), kind: 'dribble', label: `突破 ${dc.def.ref.short}`, p: dc.p });
       }
     }
-    // 保持（结束回合）
-    opts.push({ a: { type: 'end' }, ev: cur * (S.stallCount[team] >= 2 ? 0.5 : 0.65) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0), kind: 'end' });
+    // 保持球权（结束回合，让队友完成跑位）
+    const holdEv = cur * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
+    opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
     opts.sort((a, b) => b.ev - a.ev);
     let best = opts[0];
     if (diff === 'casual' && r.chance(0.15)) best = opts[Math.min(opts.length - 1, r.int(0, 3))];
-    // 技能：若最佳行动与技能加成相关且行动点允许，则先释放技能
+    // 技能
     for (const sid of c.skills) {
       const d = Sk.get(sid); if (!d || !d.active) continue;
       if (!Sk.canUse(S, c, sid).ok) continue;
       const relevant = (best.kind === 'shot' && (d.eff.shot || d.eff.longShot)) || (best.kind === 'dribble' && (d.eff.dribble || d.eff.evade)) || (best.kind === 'carry' && d.eff.carry) || (best.kind === 'through' && d.eff.through) || ((best.kind === 'pass' || best.kind === 'longPass') && (d.eff.pass || d.eff.oppIntercept || d.eff.longPass));
       const apSkill = d.eff.apTeam && T.ap >= 3;
       const costOK = T.ap - d.ap >= (best.a.type === 'end' ? 1 : NX.Match.preview(S, best.a).ap);
-      if ((relevant || apSkill) && costOK && (d.ult ? best.kind === 'shot' || S.minute > 60 : true)) return { type: 'skill', from: c.id, skill: sid };
+      if ((relevant || apSkill) && costOK && (d.ult ? best.kind === 'shot' || S.minute > 60 : true)) { record(S, c, opts, '发动技能 ' + d.name); return { type: 'skill', from: c.id, skill: sid }; }
     }
-    // 无球跑位支援
-    if (best.a.type === 'end' && T.ap >= 1) {
-      if ((T._runTurn || 0) !== S.turnIdx) { T._runTurn = S.turnIdx; T._runs = 0; }
-      if (T._runs < 2) {
-        let bm = null, gain = 0.01;
-        for (const id of T.on) {
-          const m = S.P[id]; if (m === c || m.off || m.moved || m.ref.pos === 'GK' || NX.M.FAMILY[m.ref.pos] === 'D') continue;
-          const v0 = posValue(S, team, m.x, m.y);
-          const rr = NX.Match.moveRange(S, m);
-          const tx = clamp(m.x + dir * rr * 0.8, 1, 104);
-          const fake = { team, x: tx, y: m.y };
-          if (NX.Match.isOffside(S, fake)) continue;
-          const g = posValue(S, team, tx, m.y) - v0;
-          if (g > gain) { gain = g; bm = m; }
-        }
-        if (bm) { T._runs++; return { type: 'run', from: bm.id }; }
-      }
-    }
-    // 高难度：一步前瞻，若传给更好位置的队友后可直接射门则加权
-    if (LOOK[diff] && best.kind !== 'shot') {
+    if (level >= 2 && best.kind !== 'shot') {
       const shotOpt = opts.find(o => o.kind === 'shot');
-      if (shotOpt && shotOpt.ev > best.ev * 0.92 && T.ap <= 3) best = shotOpt;
+      if (shotOpt && shotOpt.ev > best.ev * 0.92 && T.ap <= NX.Match.AP.shot + 1) best = shotOpt;
     }
+    // 传切：短传向前后，传球人按个人倾向前插要回球（多步进攻套路）
+    if (best.kind === 'pass' && best.to && MG.prog(team, best.to.x) > cp - 3 && c.ref.pos !== 'GK' && NX.M.FAMILY[c.ref.pos] !== 'D' && r.chance(clamp(0.25 * pr.runInBehind + 0.15 * pr.findSpace, 0, 0.6))) {
+      S._giveGo = { id: c.id, at: S.clock };
+    }
+    record(S, c, opts, best.label);
     return best.a;
+  }
+  function record(S, c, opts, chosen) {
+    if (!S.decisions) return;
+    S.decisions[c.id] = { t: +(S.clock || 0).toFixed(1), min: Math.floor(S.minute), name: c.ref.short, chosen, opts: opts.slice(0, 7).map(o => ({ label: o.label + (o.to ? ' → ' + (o.to.ref ? o.to.ref.short : o.to) : ''), p: o.p != null ? +(+o.p).toFixed(2) : null, u: o.ev != null ? +o.ev.toFixed(3) : o.u, cmp: o.cmp || null })) };
   }
 
   function chooseDefense(S, team) {
@@ -174,7 +215,7 @@
     const threats = MG.onPitch(S, c.team).filter(m => m !== c && m.ref.pos !== 'GK').map(m => ({ m, v: posValue(S, c.team, m.x, m.y) })).sort((a, b) => b.v - a.v);
     for (const th of threats.slice(0, 3)) {
       if (th.v < 0.035) break;
-      const marked = MG.onPitch(S, team).some(d => d.mark === th.m.id);
+      const marked = MG.onPitch(S, team).some(d => d.mark === th.m.id || d.markOn === th.m.id);
       if (marked) continue;
       const cand = mine.filter(d => dist(d, th.m) < NX.Match.moveRange(S, d) + 2).sort((a, b) => dist(a, th.m) - dist(b, th.m))[0];
       if (cand) { D._used[cand.id] = 1; return { type: 'mark', id: cand.id, target: th.m.id }; }
@@ -189,5 +230,5 @@
     return { type: 'dend' };
   }
   function penDir(S) { return S.rng.weighted([0, 1, 2], d => d === 1 ? 0.5 : 1); }
-  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ };
+  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});

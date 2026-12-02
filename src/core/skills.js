@@ -58,7 +58,7 @@
     fastOpp: (S, m) => { const n = MG.nearestOpp(S, m); return n.o && n.d < 12 && n.o.ref.main && n.o.ref.main.PAC >= 88; },
   };
   const COUNTER_CN = { none: '无直接反制（只能通过阵型规避）', tightMark: '2.5米内贴身盯防可使效果减半', doubleTeam: '两名以上防守球员包夹可使效果减半', fatigue: '自身体力低于35时效果减半', pressed: '高压逼抢（4米内）可使效果减半', fastOpp: '面对速度≥88的对手时效果减半' };
-  const STAT_CN = { pass: '短传', longPass: '长传', through: '直塞', cross: '传中', dribble: '盘带突破', carry: '带球推进距离(米)', move: '无球移动距离(米)', shot: '射门', header: '头球', longShot: '远射', freeKick: '任意球', penalty: '点球', tackle: '抢断', intercept: '拦截', block: '封堵射门', press: '逼抢范围(米)', save: '扑救', sweep: '门将出击', composure: '抗压冷静', oppIntercept: '传球难以被拦截', evade: '难以被抢断', staminaSave: '体力消耗降低(%)', apTeam: '全队额外行动点', reactTeam: '全队额外防守反应点', rebound: '补射抢点概率(%)', offsideSmart: '自动规避越位', foulDraw: '造犯规概率(%)' };
+  const STAT_CN = { pass: '短传', longPass: '长传', through: '直塞', cross: '传中', dribble: '盘带突破', carry: '带球推进距离(米)', move: '无球移动距离(米)', shot: '射门', header: '头球', longShot: '远射', freeKick: '任意球', penalty: '点球', tackle: '抢断', intercept: '拦截', block: '封堵射门', press: '逼抢范围(米)', save: '扑救', sweep: '门将出击', composure: '抗压冷静', oppIntercept: '传球难以被拦截', evade: '难以被抢断', staminaSave: '体力消耗降低(%)', apTeam: '全队额外行动点', reactTeam: '全队额外防守反应点', rebound: '补射抢点概率(%)', offsideSmart: '自动规避越位', foulDraw: '造犯规概率(%)', reflex: '门将反应', reach: '扑救覆盖范围', oneOnOne: '单刀处理', aerial: '高空球处理', kickDist: '门将开球距离', penSave: '点球扑救', gkPos: '门将站位' };
   const CAT_CN = { passive: '被动技能', active: '主动技能', defense: '防守反应技能', support: '团队辅助技能', ultimate: '终极技能', bond: '羁绊技能', captain: '队长技能', conditional: '特殊条件触发', trait: '普通特性' };
 
   const DEFS = {};
@@ -99,7 +99,16 @@
     suarez_hunter: '禁区猎手|conditional|inBox|shot:8,rebound:30|self|0|0|tightMark|A|提升二点球处理及机会把握',
     neymar_phantom: '幻影突破|active|attacking|dribble:16,foulDraw:15|self|1|2|doubleTeam|A|假动作后获得突破优势',
     neuer_sweep: '禁区之外|passive|always|sweep:16,longPass:8|self|0|0|none|G|主动出击处理身后球',
-    cech_wall: '最后一堵墙|conditional|tight|save:12|self|0|0|none|G|增强关键时刻的扑救能力',
+    cech_wall: '最后一堵墙|conditional|tight|save:12,aerial:4|self|0|0|none|G|增强关键时刻的扑救与高空球处理',
+    // 以下门将技能为游戏机制设计，不代表真实球员的官方能力评价
+    buffon_calm: '门神定力|passive|always|gkPos:4,save:5|self|0|0|none|G|站位误差更小，射门前的准备更充分',
+    casillas_reflex: '圣伊戈尔|passive|always|reflex:9,oneOnOne:2|self|0|0|none|G|极快的反应，擅长近距离扑救与单刀',
+    vds_cmd: '后防指挥官|support|defending|gkPos:3,aerial:5,intercept:3|area:18|0|0|none|G|稳定指挥防线，提升禁区内高空球处理',
+    courtois_reach: '长臂覆盖|passive|always|reach:4,aerial:5|self|0|0|none|G|扑救覆盖范围更大，擅长处理传中',
+    degea_feet: '脚扑本能|passive|always|reflex:10,save:3|self|0|0|none|G|近距离反应极快，常用脚完成扑救',
+    oblak_pos: '完美站位|passive|always|gkPos:5,save:4|self|0|0|none|G|几乎没有站位误差，压缩射门角度',
+    ederson_kick: '发动机长传|passive|always|kickDist:12,longPass:10|self|0|0|none|G|门将长传可直接发动进攻',
+    emart_pen: '点球心理战|passive|always|penSave:10,oneOnOne:2|self|0|0|none|G|点球与单刀时更容易读懂射手意图',
     modric_metro: '中场节拍器|active|attacking|apTeam:1,pass:6|self|1|4|pressed|M|优化连续组织进攻效率',
     muller_space: '空间阅读者|passive|attacking|move:5,offsideSmart:1,shot:5|self|0|0|tightMark|AM|提高无球跑位质量',
     kdb_vision: '穿透性视野|passive|always|through:14,longPass:6|self|0|0|pressed|M|增强穿透防线的直塞球',

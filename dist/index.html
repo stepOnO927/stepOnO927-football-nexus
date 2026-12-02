@@ -217,7 +217,7 @@ body.lowfx *{animation:none!important;transition:none!important}
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.1.0-genesis';
+  NX.VERSION = '0.2.0-engine-v2';
   NX.SAVE_VERSION = 1;
 })(globalThis.NX = globalThis.NX || {});
 
@@ -391,7 +391,7 @@ inzaghi07|因扎吉|Filippo Inzaghi|ITA|1973|2007|MIL|ST|-|74,87,62,72,26,62|
 gilardino|吉拉迪诺|Alberto Gilardino|ITA|1982|2007|MIL|ST|-|74,82,62,72,30,74|
 oddo|奥多|Massimo Oddo|ITA|1976|2007|MIL|RB|-|74,60,76,70,76,70|
 kaladze|卡拉泽|Kakha Kaladze|GEO|1978|2007|MIL|CB|LB|70,50,64,62,82,80|
-vds|范德萨|Edwin van der Sar|NED|1970|2008|MUN|GK|-|84,84,86,88,76,84|
+vds|范德萨|Edwin van der Sar|NED|1970|2008|MUN|GK|-|84,84,86,88,76,84|vds_cmd
 ferdinand|费迪南德|Rio Ferdinand|ENG|1978|2008|MUN|CB|-|78,48,72,70,89,82|
 vidic|维迪奇|Nemanja Vidić|SRB|1981|2008|MUN|CB|-|66,50,58,56,90,88|
 evra08|埃弗拉|Patrice Evra|FRA|1981|2008|MUN|LB|-|84,58,76,78,80,76|
@@ -476,7 +476,7 @@ kewell|科威尔|Harry Kewell|AUS|1978|2005|LIV|LM|-|80,74,76,80,36,62|
 baros|巴罗什|Milan Baroš|CZE|1981|2005|LIV|ST|-|82,78,62,78,30,72|
 cisse|西塞|Djibril Cissé|FRA|1981|2005|LIV|ST|-|90,78,60,74,30,76|
 smicer|斯米切尔|Vladimír Šmicer|CZE|1973|2005|LIV|CAM|RM|72,76,76,78,40,62|
-buffon15|布冯|Gianluigi Buffon|ITA|1978|2015|JUV|GK|-|84,86,82,88,76,72|
+buffon15|布冯|Gianluigi Buffon|ITA|1978|2015|JUV|GK|-|84,86,82,88,76,72|buffon_calm
 lichtsteiner|利希施泰纳|Stephan Lichtsteiner|SUI|1984|2015|JUV|RB|RM|82,60,74,72,78,78|
 bonucci|博努奇|Leonardo Bonucci|ITA|1987|2015|JUV|CB|-|60,56,80,64,85,78|
 chiellini|基耶利尼|Giorgio Chiellini|ITA|1984|2015|JUV|CB|LB|68,50,60,58,89,86|
@@ -524,8 +524,13 @@ benzema22|本泽马|Karim Benzema|FRA|1987|2022|RMA|ST|-|76,90,84,88,40,78|
 haaland23|哈兰德|Erling Haaland|NOR|2000|2023|MCI|ST|-|90,93,66,80,40,90|
 kane18|凯恩|Harry Kane|ENG|1993|2018|TOT|ST|-|70,92,82,80,44,82|
 ibra09|伊布拉希莫维奇|Zlatan Ibrahimović|SWE|1981|2009|INT|ST|-|74,88,80,86,34,88|
-casillas08|卡西利亚斯|Iker Casillas|ESP|1981|2008|RMA|GK|-|90,92,80,86,72,70|
+casillas08|卡西利亚斯|Iker Casillas|ESP|1981|2008|RMA|GK|-|90,92,80,86,72,70|casillas_reflex
 kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
+courtois22|库尔图瓦|Thibaut Courtois|BEL|1992|2022|RMA|GK|-|88,86,84,88,74,76|courtois_reach
+degea18|德赫亚|David de Gea|ESP|1990|2018|MUN|GK|-|88,92,80,84,74,72|degea_feet
+oblak16|奥布拉克|Jan Oblak|SVN|1993|2016|ATM|GK|-|88,88,86,90,72,70|oblak_pos
+ederson19|埃德森|Ederson|BRA|1993|2019|MCI|GK|-|82,84,80,84,84,92|ederson_kick
+emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|GK|-|84,84,80,84,78,76|emart_pen
 `;
   const NAT = {
     ESP: ['西班牙', '🇪🇸'], FRA: ['法国', '🇫🇷'], BRA: ['巴西', '🇧🇷'], MEX: ['墨西哥', '🇲🇽'], CIV: ['科特迪瓦', '🇨🇮'], MLI: ['马里', '🇲🇱'],
@@ -534,7 +539,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     ENG: ['英格兰', '🏴'], SRB: ['塞尔维亚', '🇷🇸'], KOR: ['韩国', '🇰🇷'], SWE: ['瑞典', '🇸🇪'], AUT: ['奥地利', '🇦🇹'], SUI: ['瑞士', '🇨🇭'],
     ROU: ['罗马尼亚', '🇷🇴'], MKD: ['北马其顿', '🇲🇰'], NGA: ['尼日利亚', '🇳🇬'], GHA: ['加纳', '🇬🇭'], POL: ['波兰', '🇵🇱'], IRL: ['爱尔兰', '🇮🇪'],
     FIN: ['芬兰', '🇫🇮'], NOR: ['挪威', '🇳🇴'], AUS: ['澳大利亚', '🇦🇺'], CHI: ['智利', '🇨🇱'], URU: ['乌拉圭', '🇺🇾'], BEL: ['比利时', '🇧🇪'],
-    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'],
+    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'], SVN: ['斯洛文尼亚', '🇸🇮'],
   };
   // 已与维基百科对应赛季页面的阵容名单逐一核对“该球员属于该赛季该俱乐部一线队”（2026-12 核对）。
   // 核对范围仅限身份/赛季/俱乐部归属；六维数值始终是游戏设计值。
@@ -547,6 +552,8 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     'FCB:2013': 'https://en.wikipedia.org/wiki/2012%E2%80%9313_FC_Bayern_Munich_season',
     'CHE:2012': 'https://en.wikipedia.org/wiki/2011%E2%80%9312_Chelsea_F.C._season',
     'JUV:2015': 'https://en.wikipedia.org/wiki/2014%E2%80%9315_Juventus_FC_season',
+    'INT:2010': 'https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season',
+    'LIV:2005': 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Liverpool_F.C._season',
   };
   const players = RAW.trim().split('\n').map(line => {
     const [key, cn, latin, nat, birth, year, club, pos, alt, attrs, skill] = line.split('|');
@@ -567,7 +574,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     JUV: { name: '尤文图斯', latin: 'Juventus', era: 2015, country: 'ITA', city: 'Torino', stadium: 'Juventus Stadium', colors: ['#111111', '#ffffff'], coach: 'Massimiliano Allegri', coachCn: '阿莱格里', coachSkill: null, formation: '3-5-2', template: 'balanced' },
   };
   // 其它真实俱乐部名称（仅用于显示“该赛季所属俱乐部”）
-  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
+  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', ATM: '马德里竞技', AVL: '阿斯顿维拉', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
   // 历史羁绊（成员以“人物”计，任意年代版本同时在阵即可激活）
   const BONDS = [
     { id: 'msn', name: 'MSN', members: ['Lionel Messi', 'Luis Suárez', 'Neymar'], effect: 'combo_attack' },
@@ -748,7 +755,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     fastOpp: (S, m) => { const n = MG.nearestOpp(S, m); return n.o && n.d < 12 && n.o.ref.main && n.o.ref.main.PAC >= 88; },
   };
   const COUNTER_CN = { none: '无直接反制（只能通过阵型规避）', tightMark: '2.5米内贴身盯防可使效果减半', doubleTeam: '两名以上防守球员包夹可使效果减半', fatigue: '自身体力低于35时效果减半', pressed: '高压逼抢（4米内）可使效果减半', fastOpp: '面对速度≥88的对手时效果减半' };
-  const STAT_CN = { pass: '短传', longPass: '长传', through: '直塞', cross: '传中', dribble: '盘带突破', carry: '带球推进距离(米)', move: '无球移动距离(米)', shot: '射门', header: '头球', longShot: '远射', freeKick: '任意球', penalty: '点球', tackle: '抢断', intercept: '拦截', block: '封堵射门', press: '逼抢范围(米)', save: '扑救', sweep: '门将出击', composure: '抗压冷静', oppIntercept: '传球难以被拦截', evade: '难以被抢断', staminaSave: '体力消耗降低(%)', apTeam: '全队额外行动点', reactTeam: '全队额外防守反应点', rebound: '补射抢点概率(%)', offsideSmart: '自动规避越位', foulDraw: '造犯规概率(%)' };
+  const STAT_CN = { pass: '短传', longPass: '长传', through: '直塞', cross: '传中', dribble: '盘带突破', carry: '带球推进距离(米)', move: '无球移动距离(米)', shot: '射门', header: '头球', longShot: '远射', freeKick: '任意球', penalty: '点球', tackle: '抢断', intercept: '拦截', block: '封堵射门', press: '逼抢范围(米)', save: '扑救', sweep: '门将出击', composure: '抗压冷静', oppIntercept: '传球难以被拦截', evade: '难以被抢断', staminaSave: '体力消耗降低(%)', apTeam: '全队额外行动点', reactTeam: '全队额外防守反应点', rebound: '补射抢点概率(%)', offsideSmart: '自动规避越位', foulDraw: '造犯规概率(%)', reflex: '门将反应', reach: '扑救覆盖范围', oneOnOne: '单刀处理', aerial: '高空球处理', kickDist: '门将开球距离', penSave: '点球扑救', gkPos: '门将站位' };
   const CAT_CN = { passive: '被动技能', active: '主动技能', defense: '防守反应技能', support: '团队辅助技能', ultimate: '终极技能', bond: '羁绊技能', captain: '队长技能', conditional: '特殊条件触发', trait: '普通特性' };
 
   const DEFS = {};
@@ -789,7 +796,16 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     suarez_hunter: '禁区猎手|conditional|inBox|shot:8,rebound:30|self|0|0|tightMark|A|提升二点球处理及机会把握',
     neymar_phantom: '幻影突破|active|attacking|dribble:16,foulDraw:15|self|1|2|doubleTeam|A|假动作后获得突破优势',
     neuer_sweep: '禁区之外|passive|always|sweep:16,longPass:8|self|0|0|none|G|主动出击处理身后球',
-    cech_wall: '最后一堵墙|conditional|tight|save:12|self|0|0|none|G|增强关键时刻的扑救能力',
+    cech_wall: '最后一堵墙|conditional|tight|save:12,aerial:4|self|0|0|none|G|增强关键时刻的扑救与高空球处理',
+    // 以下门将技能为游戏机制设计，不代表真实球员的官方能力评价
+    buffon_calm: '门神定力|passive|always|gkPos:4,save:5|self|0|0|none|G|站位误差更小，射门前的准备更充分',
+    casillas_reflex: '圣伊戈尔|passive|always|reflex:9,oneOnOne:2|self|0|0|none|G|极快的反应，擅长近距离扑救与单刀',
+    vds_cmd: '后防指挥官|support|defending|gkPos:3,aerial:5,intercept:3|area:18|0|0|none|G|稳定指挥防线，提升禁区内高空球处理',
+    courtois_reach: '长臂覆盖|passive|always|reach:4,aerial:5|self|0|0|none|G|扑救覆盖范围更大，擅长处理传中',
+    degea_feet: '脚扑本能|passive|always|reflex:10,save:3|self|0|0|none|G|近距离反应极快，常用脚完成扑救',
+    oblak_pos: '完美站位|passive|always|gkPos:5,save:4|self|0|0|none|G|几乎没有站位误差，压缩射门角度',
+    ederson_kick: '发动机长传|passive|always|kickDist:12,longPass:10|self|0|0|none|G|门将长传可直接发动进攻',
+    emart_pen: '点球心理战|passive|always|penSave:10,oneOnOne:2|self|0|0|none|G|点球与单刀时更容易读懂射手意图',
     modric_metro: '中场节拍器|active|attacking|apTeam:1,pass:6|self|1|4|pressed|M|优化连续组织进攻效率',
     muller_space: '空间阅读者|passive|attacking|move:5,offsideSmart:1,shot:5|self|0|0|tightMark|AM|提高无球跑位质量',
     kdb_vision: '穿透性视野|passive|always|through:14,longPass:6|self|0|0|pressed|M|增强穿透防线的直塞球',
@@ -1102,6 +1118,841 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   NX.Tactics = { TEMPLATES, fromTemplate, LABELS: { line: '防线高度', width: '进攻宽度', defWidth: '防守宽度', press: '逼抢强度', tempo: '比赛节奏' } };
 })(globalThis.NX = globalThis.NX || {});
 
+/* ==== src/engine/space.js ==== */
+// 空间分析系统：基于“双方预计到达时间”的动态控制图，而不是球员之间的直线距离
+// 每个 5×5 米格子评估：进攻价值、控制度（谁先到）、防守压力、射门角度、越位风险、丢球风险
+(function (NX) {
+  'use strict';
+  const MG = NX.MG;
+  const L = 105, W = 68, CS = 5, NX_ = 21, NY = 14;
+  const REACT = 0.3;
+  function speed(m) { const s = (m.ref.sub.spd || 50) * 0.6 + (m.ref.sub.acc || 50) * 0.4; return (4.6 + s * 0.035) * (0.8 + 0.2 * Math.min(1, m.stamina / 70)); }
+  // 到达时间：反应 + 距离/速度（面向错误方向时多一次转身）
+  function tReach(m, x, y, team) {
+    const d = Math.hypot(x - m.x, y - m.y);
+    let t = REACT + d / speed(m);
+    if (team != null && m.team !== team) { /* 防守方需要回身 */ const back = MG.prog(m.team, x) < MG.prog(m.team, m.x) - 3; if (back) t += 0.25; }
+    return t;
+  }
+  // 静态格子信息（进攻价值/射门角度只与位置和进攻方向有关）预先计算一次
+  const STATIC = [null, null];
+  function statics(team) {
+    if (STATIC[team]) return STATIC[team];
+    const arr = new Array(NX_ * NY);
+    for (let i = 0; i < NX_; i++) for (let j = 0; j < NY; j++) {
+      const x = i * CS + CS / 2, y = j * CS + CS / 2, pr = MG.prog(team, x);
+      const sq = NX.AI ? NX.AI.shotQ(team, x, y) : 0;
+      arr[i * NY + j] = { x, y, pr, value: 0.03 + 0.07 * Math.pow(pr / L, 1.6) + 0.6 * sq, angle: MG.goalAngle(team, x, y) };
+    }
+    if (NX.AI) STATIC[team] = arr;
+    return arr;
+  }
+  function offLineOf(S, team) { const d = MG.onPitch(S, 1 - team).map(o => MG.prog(team, o.x)).sort((a, b) => b - a); return d.length > 1 ? Math.max(L / 2, d[1]) : L; }
+  function build(S, team) {
+    const key = S.spaceVer + ':' + team;
+    if (S._space && S._space[team] && S._space[team].key === key) return S._space[team];
+    const att = MG.onPitch(S, team), def = MG.onPitch(S, 1 - team);
+    const offLine = offLineOf(S, team);
+    const st = statics(team);
+    // 预先提取位置与速度，避免在 294 个格子 × 22 名球员的循环中重复计算
+    const na = att.length, nd = def.length;
+    const ax = new Float64Array(na), ay = new Float64Array(na), av = new Float64Array(na);
+    const dx = new Float64Array(nd), dy = new Float64Array(nd), dv = new Float64Array(nd), dp = new Float64Array(nd);
+    att.forEach((m, k) => { ax[k] = m.x; ay[k] = m.y; av[k] = 1 / speed(m); });
+    def.forEach((o, k) => { dx[k] = o.x; dy[k] = o.y; dv[k] = 1 / speed(o); dp[k] = MG.prog(o.team, o.x); });
+    // 惰性计算：只有被查询到的格子才计算（AI 每次只关心局部区域），检查器需要时可一次性计算全部
+    const cells = new Array(NX_ * NY);
+    const calc = c => {
+      const s0 = st[c], x = s0.x, y = s0.y;
+      let ta = 99, td = 99, press = 0;
+      for (let k = 0; k < na; k++) { const t = REACT + Math.hypot(x - ax[k], y - ay[k]) * av[k]; if (t < ta) ta = t; }
+      const pdef = L - s0.pr;
+      for (let k = 0; k < nd; k++) { const d = Math.hypot(x - dx[k], y - dy[k]); let t = REACT + d * dv[k]; if (pdef < dp[k] - 3) t += 0.25; if (t < td) td = t; if (d < 8) press += (8 - d) / 8; }
+      const control = 1 / (1 + Math.exp(-(td - ta) * 2.2));
+      return (cells[c] = { x, y, ta, td, control, press, value: s0.value, offside: s0.pr > offLine + 0.5, angle: s0.angle, risk: 1 - control });
+    };
+    const out = { key, team, cells, offLine, get: c => cells[c] || calc(c), all() { for (let c = 0; c < cells.length; c++) if (!cells[c]) calc(c); return cells; } };
+    if (!S._space || S._space.ver !== S.spaceVer) S._space = { ver: S.spaceVer };
+    S._space[team] = out;
+    return out;
+  }
+  function cellAt(sp, x, y) { const i = Math.max(0, Math.min(NX_ - 1, Math.floor(x / CS))), j = Math.max(0, Math.min(NY - 1, Math.floor(y / CS))); return sp.get(i * NY + j); }
+  // 在指定区域内寻找最佳空当（可加入权重函数）
+  function bestSpace(S, team, cx, cy, r, scoreFn) {
+    const sp = build(S, team); let best = null, bv = -1e9;
+    const i0 = Math.max(0, Math.floor((cx - r) / CS)), i1 = Math.min(NX_ - 1, Math.floor((cx + r) / CS)), j0 = Math.max(0, Math.floor((cy - r) / CS)), j1 = Math.min(NY - 1, Math.floor((cy + r) / CS));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const cx2 = i * CS + CS / 2, cy2 = j * CS + CS / 2;
+      const d = Math.hypot(cx2 - cx, cy2 - cy); if (d > r) continue;
+      const c = sp.get(i * NY + j);
+      const v = scoreFn ? scoreFn(c, d) : c.value * c.control - (c.offside ? 1 : 0);
+      if (v > bv) { bv = v; best = c; }
+    }
+    return best;
+  }
+  function invalidate(S) { S.spaceVer = (S.spaceVer || 0) + 1; }
+  NX.Space = { offLineOf, build, cellAt, bestSpace, invalidate, tReach, speed, CS, NX: NX_, NY };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/engine/profiles.js ==== */
+// 球员行为画像：位置职责 + 六维/子属性 + 性格 + 技能 + 真实球员风格 → 独立的行为与决策权重
+// 不同球员不会使用完全相同的决策权重
+(function (NX) {
+  'use strict';
+  const clamp = NX.U.clamp;
+  const BASE = {
+    // 进攻无球行为权重                        决策权重                                                         防守
+    GK: { support: .2, findSpace: 0, width: 0, runInBehind: 0, overlap: 0, cutInside: 0, dropDeep: 0, boxAttack: 0, edgeBox: 0, restDef: 1, safety: 1.4, progress: .6, chance: .3, through: .2, switchPlay: .5, cross: 0, dribble: 0, shoot: 0, longShot: 0, pressEager: 0, coverSense: 1, laneRead: .6, lunge: 0, markTight: 0 },
+    CB: { support: .5, findSpace: .2, width: .1, runInBehind: 0, overlap: 0, cutInside: 0, dropDeep: .1, boxAttack: .15, edgeBox: 0, restDef: 1.4, safety: 1.35, progress: .7, chance: .3, through: .4, switchPlay: .6, cross: .1, dribble: .3, shoot: .3, longShot: .1, pressEager: .55, coverSense: 1.2, laneRead: 1, lunge: .5, markTight: 1.1 },
+    LB: { support: .8, findSpace: .5, width: 1.2, runInBehind: .3, overlap: 1, cutInside: .1, dropDeep: .1, boxAttack: .1, edgeBox: .2, restDef: .8, safety: 1.15, progress: .9, chance: .6, through: .5, switchPlay: .6, cross: 1, dribble: .6, shoot: .4, longShot: .2, pressEager: .8, coverSense: 1, laneRead: .9, lunge: .6, markTight: 1 },
+    CDM: { support: 1.2, findSpace: .6, width: .2, runInBehind: .1, overlap: 0, cutInside: 0, dropDeep: .9, boxAttack: .1, edgeBox: .6, restDef: 1.3, safety: 1.25, progress: .9, chance: .5, through: .6, switchPlay: 1, cross: .2, dribble: .4, shoot: .5, longShot: .5, pressEager: .9, coverSense: 1.4, laneRead: 1.2, lunge: .7, markTight: .9 },
+    CM: { support: 1.1, findSpace: 1, width: .3, runInBehind: .5, overlap: .1, cutInside: .2, dropDeep: .6, boxAttack: .4, edgeBox: .9, restDef: .7, safety: 1, progress: 1, chance: .8, through: .8, switchPlay: .9, cross: .3, dribble: .7, shoot: .7, longShot: .7, pressEager: .9, coverSense: 1, laneRead: 1, lunge: .7, markTight: .8 },
+    CAM: { support: .9, findSpace: 1.4, width: .2, runInBehind: .8, overlap: 0, cutInside: .4, dropDeep: .5, boxAttack: .7, edgeBox: 1, restDef: .2, safety: .8, progress: 1.1, chance: 1.3, through: 1.2, switchPlay: .6, cross: .3, dribble: 1, shoot: 1, longShot: .9, pressEager: .8, coverSense: .5, laneRead: .7, lunge: .6, markTight: .5 },
+    LM: { support: .8, findSpace: .9, width: 1.2, runInBehind: .7, overlap: .4, cutInside: .5, dropDeep: .3, boxAttack: .5, edgeBox: .5, restDef: .4, safety: .9, progress: 1.05, chance: 1, through: .7, switchPlay: .6, cross: 1.1, dribble: 1, shoot: .8, longShot: .6, pressEager: .8, coverSense: .7, laneRead: .7, lunge: .6, markTight: .7 },
+    LW: { support: .5, findSpace: 1, width: 1.3, runInBehind: 1, overlap: 0, cutInside: .8, dropDeep: .2, boxAttack: .8, edgeBox: .4, restDef: .1, safety: .7, progress: 1.15, chance: 1.2, through: .7, switchPlay: .4, cross: 1, dribble: 1.3, shoot: 1.1, longShot: .7, pressEager: .9, coverSense: .4, laneRead: .5, lunge: .6, markTight: .5 },
+    ST: { support: .5, findSpace: 1, width: .2, runInBehind: 1.3, overlap: 0, cutInside: .2, dropDeep: .4, boxAttack: 1.5, edgeBox: .3, restDef: 0, safety: .7, progress: 1.1, chance: 1.3, through: .6, switchPlay: .3, cross: .3, dribble: .9, shoot: 1.4, longShot: .6, pressEager: 1, coverSense: .2, laneRead: .4, lunge: .7, markTight: .3 },
+    CF: { support: .9, findSpace: 1.3, width: .2, runInBehind: .9, overlap: 0, cutInside: .3, dropDeep: 1, boxAttack: 1.1, edgeBox: .6, restDef: 0, safety: .8, progress: 1.1, chance: 1.3, through: 1, switchPlay: .4, cross: .3, dribble: 1.1, shoot: 1.2, longShot: .8, pressEager: .9, coverSense: .3, laneRead: .5, lunge: .6, markTight: .3 },
+  };
+  BASE.RB = BASE.LB; BASE.RM = BASE.LM; BASE.RW = BASE.LW;
+  // 真实球员风格（游戏机制设计，不代表官方能力评价）
+  const STYLE = {
+    'Lionel Messi': { cutInside: 1.8, findSpace: 1.6, dribble: 1.8, chance: 1.5, through: 1.3, halfSpace: 1.6, shoot: 1.3 },
+    'Cristiano Ronaldo': { boxAttack: 2, runInBehind: 1.6, shoot: 1.7, longShot: 1.3, cross: .6, dribble: 1.2 },
+    'Xavi': { dropDeep: 1.8, support: 1.8, safety: 1.5, switchPlay: 1.2, tempo: 1.5, dribble: .6, shoot: .5 },
+    'Andrés Iniesta': { findSpace: 1.6, dribble: 1.5, support: 1.3, chance: 1.3 },
+    'Sergio Busquets': { coverSense: 2, laneRead: 2, restDef: 1.8, safety: 1.5, lunge: .4, dribble: .5 },
+    'Paolo Maldini': { coverSense: 1.8, laneRead: 1.7, lunge: .3, pressEager: .6, markTight: 1.3 },
+    'Fabio Cannavaro': { laneRead: 1.9, coverSense: 1.5, lunge: .5 },
+    'Manuel Neuer': { sweeper: 2, distLong: 1.4, safety: 1.1 },
+    'Kevin De Bruyne': { through: 2, chance: 1.7, cross: 1.4, longShot: 1.4, safety: .8 },
+    'Andrea Pirlo': { switchPlay: 2, through: 1.6, dropDeep: 1.5, safety: 1.1, dribble: .5 },
+    'Thomas Müller': { runInBehind: 1.6, findSpace: 2, boxAttack: 1.5, dribble: .6 },
+    'Thierry Henry': { cutInside: 1.7, runInBehind: 1.5, dribble: 1.4, shoot: 1.3 },
+    'Arjen Robben': { cutInside: 2, dribble: 1.6, longShot: 1.6, shoot: 1.4, cross: .5 },
+    'Franck Ribéry': { dribble: 1.7, cross: 1.2, cutInside: 1.2 },
+    'Ronaldinho': { dribble: 2, chance: 1.6, through: 1.4, findSpace: 1.3 },
+    'Ronaldo Nazário': { runInBehind: 1.7, dribble: 1.8, shoot: 1.5 },
+    'Zinedine Zidane': { dribble: 1.5, findSpace: 1.4, safety: 1.2, chance: 1.3 },
+    'Kaká': { dribble: 1.5, runInBehind: 1.4, progress: 1.4 },
+    'Luka Modrić': { support: 1.5, switchPlay: 1.4, through: 1.3, tempo: 1.3 },
+    'Toni Kroos': { switchPlay: 1.8, safety: 1.5, longShot: 1.2, dropDeep: 1.3 },
+    'Gennaro Gattuso': { pressEager: 1.9, lunge: 1.4, safety: 1.3 },
+    'David Beckham': { cross: 2, switchPlay: 1.6, width: 1.3 },
+    'Roberto Carlos': { overlap: 2, longShot: 1.8, width: 1.5 },
+    'Luis Suárez': { boxAttack: 1.7, runInBehind: 1.4, pressEager: 1.4 },
+    'Neymar': { dribble: 1.9, cutInside: 1.6, chance: 1.3 },
+    'Dani Alves': { overlap: 1.9, width: 1.4, cross: 1.3 },
+    'Marcelo': { overlap: 1.7, dribble: 1.4, findSpace: 1.3 },
+    'Filippo Inzaghi': { runInBehind: 2, boxAttack: 1.8, dribble: .4 },
+    'Dennis Bergkamp': { dropDeep: 1.6, through: 1.7, findSpace: 1.5 },
+    "N'Golo Kanté": { pressEager: 1.8, coverSense: 1.5, laneRead: 1.6 },
+    'Patrick Vieira': { coverSense: 1.4, progress: 1.3, dribble: 1.1 },
+    'Virgil van Dijk': { laneRead: 1.7, lunge: .4, coverSense: 1.4 },
+    'Erling Haaland': { runInBehind: 1.8, boxAttack: 2, shoot: 1.6 },
+    'Robert Lewandowski': { boxAttack: 1.8, dropDeep: 1.1, shoot: 1.5 },
+    'Kylian Mbappé': { runInBehind: 2, dribble: 1.5, shoot: 1.4 },
+    'Ederson': { distLong: 2, safety: .9 },
+    'Gianluigi Buffon': { safety: 1.2, claim: 1.1 },
+    'Iker Casillas': { claim: .75, sweeper: .6 },
+    'Edwin van der Sar': { claim: 1.3, distLong: 1.2, safety: 1.2 },
+    'Petr Čech': { claim: 1.35 },
+    'Thibaut Courtois': { claim: 1.4 },
+    'David de Gea': { claim: .85, sweeper: .7 },
+    'Jan Oblak': { safety: 1.3, claim: 1.1 },
+    'Emiliano Martínez': { claim: 1.15, sweeper: 1.1 },
+  };
+  function make(m) {
+    const p = m.ref, pos = p.pos, b = Object.assign({ halfSpace: 1, tempo: 1, sweeper: 0, distLong: 1, claim: 1 }, BASE[pos] || BASE.CM);
+    const s = p.sub;
+    const n = (k, mid = 65) => ((s[k] || mid) - mid) / 30; // 属性偏离
+    // 属性 → 行为倾向
+    b.dribble *= 1 + n('dri') * 0.6 + n('agi') * 0.2; b.shoot *= 1 + n('fin') * 0.5; b.longShot *= 1 + n('lsh') * 0.8;
+    b.through *= 1 + n('vis') * 0.7; b.switchPlay *= 1 + n('lpa') * 0.6; b.cross *= 1 + n('crs') * 0.8;
+    b.runInBehind *= 1 + n('spd') * 0.7 + n('acc') * 0.3; b.overlap *= 1 + n('sta') * 0.5 + n('spd') * 0.4;
+    b.boxAttack *= 1 + n('hea') * 0.4 + n('fin') * 0.3; b.pressEager *= 1 + n('sta') * 0.4 + n('tkl') * 0.2; b.laneRead *= 1 + n('int') * 0.5 + n('awr') * 0.4;
+    b.coverSense *= 1 + n('awr') * 0.6; b.lunge *= 1 + n('tkl') * 0.3 - n('awr') * 0.4;
+    if (pos === 'GK') { b.sweeper = clamp(((s.out || 60) - 60) / 25, 0, 1.4); b.distLong = 1 + ((s.kic || 60) - 65) / 40; b.claim = 1 + ((s.out || 60) - 65) / 40; }
+    // 惯用脚：逆足边锋更倾向内切
+    if (p.foot && (pos === 'LW' || pos === 'LM') && p.foot === '右') b.cutInside *= 1.5;
+    if (p.foot && (pos === 'RW' || pos === 'RM') && p.foot === '左') b.cutInside *= 1.5;
+    // 性格
+    const per = p.personality;
+    if (per === 'ambitious' || per === 'lone') { b.dribble *= 1.15; b.shoot *= 1.2; b.safety *= 0.9; }
+    if (per === 'model') { b.safety *= 1.1; b.restDef *= 1.1; }
+    if (per === 'casual') { b.restDef *= 0.85; b.pressEager *= 0.85; }
+    if (per === 'bigheart') b.chance *= 1.1;
+    if (per === 'fragile') b.safety *= 1.15;
+    if (per === 'leader') b.coverSense *= 1.1;
+    // 技能 → 行为（技能存在 = 球员懂得利用它）
+    for (const id of (p.skills || [])) {
+      const d = NX.Skills.get(id); if (!d) continue;
+      if (d.eff.through) b.through *= 1.2; if (d.eff.dribble || d.eff.evade) b.dribble *= 1.15; if (d.eff.shot || d.eff.longShot) b.shoot *= 1.15;
+      if (d.eff.intercept) b.laneRead *= 1.15; if (d.eff.cross) b.cross *= 1.2; if (d.eff.move) b.findSpace *= 1.15; if (d.eff.sweep) b.sweeper += .5;
+    }
+    if (p.person && STYLE[p.person]) for (const [k, v] of Object.entries(STYLE[p.person])) b[k] = (b[k] || 1) * v;
+    // 足球智商：视野 + 防守意识 + 冷静 + 经验（年龄）→ 决策噪声与行为承诺
+    const exp = clamp(((p.age || 26) - 18) / 14, 0, 1);
+    b.iq = clamp(((s.vis || 55) * 0.35 + (s.awr || 55) * 0.25 + (s.cmp || 55) * 0.25 + exp * 100 * 0.15) / 100, 0.3, 1);
+    if (pos === 'GK') b.iq = clamp(((s.gpo || 60) * 0.6 + exp * 100 * 0.4) / 100, 0.3, 1);
+    return b;
+  }
+  NX.Profiles = { make, BASE, STYLE };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/engine/brain.js ==== */
+// 多层级比赛 AI（v2）
+//  第一层  球队战略 AI   strategy()：比分/时间/体力/实力差/对手战术/球权状态 → 全队策略
+//  第二层  战术小组 AI   assign()  ：后防线/中场/前场/左右路/临时逼抢小组的协同与职责分配
+//  第三层  球员个人 AI   choose()  ：每名球员基于画像权重、空间分析与行为惯性选择行为计划
+//  第四层  动作执行      tick()    ：在每次行动消耗的真实比赛时间内，按行为计划连续移动（受速度/体力/时间限制）
+// 决策与动画分离：tick() 只修改位置并输出带时间戳的动画轨迹。
+(function (NX) {
+  'use strict';
+  const { clamp, dist } = NX.U;
+  const MG = NX.MG, SP = NX.Space;
+  const L = 105, W = 68;
+  const fam = m => NX.M.FAMILY[m.ref.pos];
+  const isKeeper = m => m.ref.pos === 'GK' || m.slotRole === 'GK';
+  const isFB = m => ['LB', 'RB'].includes(m.slotRole) || (fam(m) === 'D' && (m.anchorFy < 0.25 || m.anchorFy > 0.75));
+  const BEH_CN = { hold: '保持阵型', support: '接应持球者', findSpace: '寻找空位', width: '拉开宽度', runInBehind: '贴身反越位前插', overlap: '套边', cutInside: '内切肋部', dropDeep: '回撤接球', boxAttack: '包抄禁区', edgeBox: '禁区弧顶抢第二落点', restDef: '留守保护', coverFB: '补位边后卫', coverCB: '补位中卫', giveAndGo: '传切前插', receive: '跑向接球点', cmd: '执行指令（教练/玩家）',
+    press: '第一防守人·施压', cover: '第二防守人·协防', blockLane: '第三防守人·封堵线路', mark: '盯防', zone: '区域站位', holdLine: '保持防线', recover: '回追', protectBox: '保护禁区', counterPress: '丢球后反抢', coverGoal: '回撤保护球门', contain: '延缓（保持距离）', keeper: '门将站位', restart: '定位球站位' };
+  const SPRINT = new Set(['press', 'counterPress', 'recover', 'runInBehind', 'overlap', 'giveAndGo', 'receive', 'coverGoal']);
+  const JOG = new Set(['hold', 'zone', 'restDef', 'width', 'holdLine', 'keeper']);
+
+  function init(S) {
+    S.clock = 0; S.possSince = 0; S.lastPoss = S.poss; S.spaceVer = 1; S.patterns = {}; S.decisions = {}; S.brainStats = { switches: 0, autoMoves: 0 };
+    for (const m of Object.values(S.P)) setup(S, m);
+    S.teams.forEach((T, i) => { T.strat = strategy(S, i); });
+  }
+  function setup(S, m) {
+    const T = S.teams[m.team], sl = T.slots[m.slot] || T.slots[1];
+    m.slotRole = sl ? sl[0] : m.ref.pos; m.anchorFx = sl ? sl[1] : 0.4; m.anchorFy = sl ? sl[2] : 0.5;
+    m.prof = NX.Profiles.make(m); m.plan = null; m.distRun = 0;
+  }
+
+  // ======================= 第一层：球队战略 =======================
+  function strategy(S, t) {
+    const T = S.teams[t], O = S.teams[1 - t];
+    const diff = T.score - O.score, min = S.minute;
+    const on = MG.onPitch(S, t), onO = MG.onPitch(S, 1 - t);
+    const avg = a => a.reduce((x, m) => x + m.ref.ovr, 0) / Math.max(1, a.length);
+    const gap = avg(on) - avg(onO);
+    const sta = on.reduce((x, m) => x + m.stamina, 0) / Math.max(1, on.length);
+    const tac = T.tactics;
+    let mode = 'balanced', inMode = 'midBlock';
+    const level = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[T.difficulty || S.difficulty] ?? 1;
+    const aware = T.ctrl === 'human' || level >= 1;
+    if (tac.passing === 'short' && tac.tempo <= 3) mode = 'possession';
+    else if (tac.counter || tac.template === 'lowblock') mode = 'counter';
+    else if (tac.passing === 'long') mode = 'longBall';
+    else if (tac.tempo >= 4) mode = 'fastAttack';
+    if (aware) {
+      // 针对对手：对手防守窄 → 边路；对手高防线 → 打身后/长传；对手低位 → 中路渗透+外围倒脚
+      if (level >= 3) { if (O.tactics.defWidth <= 2) mode = 'wingPlay'; else if (O.tactics.line >= 4) mode = 'longBall'; else if (O.tactics.line <= 2 && mode !== 'counter') mode = 'centralPenetration'; }
+      if (gap < -5 && level >= 2 && mode !== 'possession') mode = 'counter';
+      if (min >= 75 && diff < 0) mode = 'allOut';
+      else if (min >= 78 && diff > 0) mode = sta < 55 ? 'slowDown' : 'solidDefense';
+      else if (min >= 60 && diff < 0 && level >= 1) mode = mode === 'counter' ? 'fastAttack' : mode;
+    }
+    if (tac.press >= 4) inMode = 'highPress'; else if (tac.line <= 2 || mode === 'counter' || mode === 'solidDefense') inMode = 'lowBlock';
+    if (mode === 'allOut') inMode = 'highPress';
+    if (sta < 45 && inMode === 'highPress' && aware) inMode = 'midBlock';
+    const W8 = {
+      balanced: { risk: .5, direct: .5, width: 1, tempo: 1, restDef: 2 }, possession: { risk: .35, direct: .25, width: 1.05, tempo: .8, restDef: 2 },
+      fastAttack: { risk: .6, direct: .7, width: 1, tempo: 1.3, restDef: 2 }, counter: { risk: .55, direct: .85, width: 1.1, tempo: 1.4, restDef: 3 },
+      longBall: { risk: .55, direct: .9, width: 1.05, tempo: 1.1, restDef: 2 }, wingPlay: { risk: .5, direct: .5, width: 1.35, tempo: 1, restDef: 2 },
+      centralPenetration: { risk: .55, direct: .55, width: .85, tempo: 1, restDef: 2 }, slowDown: { risk: .2, direct: .2, width: 1.1, tempo: .6, restDef: 3 },
+      solidDefense: { risk: .3, direct: .5, width: 1, tempo: .9, restDef: 3 }, allOut: { risk: .95, direct: .85, width: 1.1, tempo: 1.4, restDef: 1 },
+    }[mode];
+    const CN = { balanced: '均衡', possession: '控球', fastAttack: '快速推进', counter: '防守反击', longBall: '长传进攻', wingPlay: '边路进攻', centralPenetration: '中路渗透', slowDown: '拖慢节奏', solidDefense: '稳固防守', allOut: '紧急进攻', highPress: '高位逼抢', midBlock: '中位防守', lowBlock: '低位防守' };
+    return Object.assign({ mode, inMode, cn: CN[mode], inCn: CN[inMode], gap: +gap.toFixed(1), sta: Math.round(sta), level }, W8);
+  }
+
+  // ======================= 球权状态 =======================
+  // 1 本方稳定控球 2 本方快速进攻 3 本方丢失球权 4 本方紧急反抢 5 对方稳定控球 6 对方快速反击 7 本方重新获得球权 8 死球及定位球
+  function possState(S, t) {
+    if (S.setPiece) return 'dead';
+    const since = S.clock - S.possSince;
+    const has = S.poss === t;
+    const c = NX.Match.carrier(S);
+    const ahead = c ? MG.onPitch(S, 1 - c.team).filter(o => MG.prog(c.team, o.x) > MG.prog(c.team, c.x)).length : 10;
+    if (has) { if (since < 3) return 'regained'; if (since < 12 && ahead <= 6) return 'fast'; return 'stable'; }
+    const T = S.teams[t];
+    if (since < 5 && (T.strat.inMode !== 'lowBlock' || MG.prog(t, S.ball.x) > 55)) return 'counterpress';
+    if (since < 3) return 'lost';
+    if (since < 12 && ahead <= 6) return 'oppCounter';
+    return 'oppStable';
+  }
+  const STATE_CN = { stable: '本方稳定控球', fast: '本方快速进攻', lost: '本方丢失球权', counterpress: '本方紧急反抢', oppStable: '对方稳定控球', oppCounter: '对方快速反击', regained: '本方重新获得球权', dead: '死球/定位球' };
+  function onPossession(S, newTeam) {
+    if (S.lastPoss === newTeam) return;
+    S.lastPoss = newTeam; S.possSince = S.clock; S.gkLoop = 0;
+    // 球权变化后立即取消已失去意义的旧行为
+    for (const m of Object.values(S.P)) { if (m.plan && m.plan.beh !== 'cmd') m.plan = null; if (m.team === newTeam) m.markOn = null; }
+    SP.invalidate(S);
+  }
+
+  // ======================= 动态阵型锚点 =======================
+  function lineHeight(S, t) { // 本方后防线距本方底线的距离
+    const T = S.teams[t], st = T.strat, tac = T.tactics;
+    const ballP = MG.prog(t, S.ball.x);
+    let h = st.inMode === 'highPress' ? 42 : st.inMode === 'lowBlock' ? 18 : 30;
+    h += (tac.line - 3) * 4;
+    h = Math.min(h, Math.max(10, ballP - 6));       // 防线不能高过足球太多
+    h = Math.max(h, Math.min(ballP - 35, 50));      // 球在前场时整体前压
+    h = clamp(h, 6, 55);
+    // 防线整体移动有惯性：小幅变化不调整（避免随每次传球前后抖动）
+    if (T._lh != null && Math.abs(h - T._lh) < 2.5 && S.poss !== t) return T._lh;
+    T._lh = h; return h;
+  }
+  function anchor(S, m) {
+    const t = m.team, T = S.teams[t], tac = T.tactics, st = T.strat;
+    const fx = m.anchorFx, fy = m.anchorFy, ballP = MG.prog(t, S.ball.x), by = S.ball.y;
+    let px, py;
+    if (m.slotRole === 'GK') return null;
+    if (S.poss === t) {
+      const phase = ballP < 40 ? 'build' : ballP < 70 ? 'progress' : 'final';
+      const base = { build: 10, progress: 20, final: 32 }[phase] + (tac.line - 3) * 2;
+      px = base + fx * 66;
+      if (phase !== 'build' && isFB(m) && m.prof.overlap > 0.7 && tac.width >= 3) px += 8;          // 边后卫压上
+      if (phase === 'build' && m.slotRole === 'CDM' && tac.passing === 'short') { px = base + 4; }      // 后腰回撤到中卫之间（3-2-5 / 2-3-5）
+      const wMul = (0.8 + tac.width * 0.055) * st.width;
+      py = W / 2 + (fy - 0.5) * W * wMul;
+      if (['LW', 'RW', 'LM', 'RM'].includes(m.slotRole) && m.prof.cutInside > 1.2 && phase === 'final') py = W / 2 + (fy - 0.5) * W * 0.55; // 内切型边锋进入肋部
+      py += (by - W / 2) * 0.12;
+    } else {
+      const lh = lineHeight(S, t);
+      const span = st.inMode === 'lowBlock' ? 28 : st.inMode === 'highPress' ? 38 : 33;
+      let f = fx;
+      if (['LW', 'RW'].includes(m.slotRole) && !tac.counter && st.inMode !== 'highPress') f -= 0.2;   // 4-5-1 回收
+      px = lh - 2 + Math.max(0, f - 0.17) / 0.6 * span;
+      if (fam(m) === 'D') px = lh;                                                                     // 后防线保持一条线
+      if (tac.counter && fam(m) === 'A') px = Math.max(px, 45);                                       // 反击：前锋留在前场
+      const comp = 0.5 + tac.defWidth * 0.06;
+      py = W / 2 + (fy - 0.5) * W * comp + (by - W / 2) * 0.35;
+    }
+    const x = t === 0 ? clamp(px, 2, L - 2) : L - clamp(px, 2, L - 2);
+    return { x, y: clamp(py, 2, W - 2) };
+  }
+
+  // ======================= 第二层 + 第三层：职责分配与行为选择 =======================
+  function dangerOf(S, team, m) { const sp = SP.build(S, team); const c = SP.cellAt(sp, m.x, m.y); return c.value * (0.4 + 0.6 * c.control) + (MG.inBox(team, m.x, m.y) ? 0.08 : 0); }
+  function setPlan(S, m, beh, target, dur, reason, extra) {
+    const prev = m.plan;
+    if (prev && prev.beh !== beh) S.brainStats.switches++;
+    m.plan = Object.assign({ beh, target, since: S.clock, until: S.clock + dur, reason, cn: BEH_CN[beh] || beh }, extra || {});
+  }
+  function planValid(S, m) {
+    const p = m.plan; if (!p) return false;
+    if (p.beh === 'cmd') return S.clock < p.until;
+    if (S.clock >= p.until) return false;
+    if (p.target && Math.hypot(p.target.x - m.x, p.target.y - m.y) < 1.2 && !['mark', 'press', 'cover', 'blockLane', 'holdLine', 'zone', 'hold', 'keeper'].includes(p.beh)) return false; // 已到达
+    return true;
+  }
+  function assign(S) {
+    const c = NX.Match.carrier(S);
+    for (const t of [0, 1]) {
+      const T = S.teams[t];
+      if (!T._stratAt || S.clock - T._stratAt > 30) { T.strat = strategy(S, t); T._stratAt = S.clock; }
+      T.pstate = possState(S, t);
+    }
+    if (S.setPiece) return;
+    if (!c) return;
+    assignAttack(S, c.team, c);
+    assignDefense(S, 1 - c.team, c);
+  }
+  function behTarget(S, m, beh, c) {
+    const t = m.team, a = anchor(S, m) || { x: m.x, y: m.y };
+    const gx = MG.goalX(t), dir = t === 0 ? 1 : -1;
+    const sp = SP.build(S, t);
+    const mates = MG.onPitch(S, t).filter(o => o !== m);
+    const crowd = (x, y) => mates.reduce((s, o) => { const d = Math.hypot(o.x - x, o.y - y); return s + (d < 7 ? (7 - d) / 7 : 0); }, 0);
+    const laneOpen = (x, y) => { const P0 = { x: c.x, y: c.y }, P1 = { x, y }; let k = 1; for (const o of MG.opps(S, c)) { const s = NX.U.segDist(o, P0, P1); if (s.t > 0.1 && s.d < 3) k *= s.d / 3; } return k; };
+    switch (beh) {
+      case 'hold': case 'restDef': {
+        if (beh === 'restDef') { const back = Math.max(MG.prog(t, c.x) - 32, 14); const x = t === 0 ? Math.min(a.x, back) : Math.max(a.x, L - back); return { x, y: a.y * 0.6 + W / 2 * 0.4 }; }
+        return a;
+      }
+      case 'support': {
+        const best = SP.bestSpace(S, t, (c.x + a.x) / 2, (c.y + a.y) / 2, 14, (cell, d) => { const dc = Math.hypot(cell.x - c.x, cell.y - c.y); if (dc < 7 || dc > 22) return -9; return cell.control * 0.6 + laneOpen(cell.x, cell.y) * 0.8 - crowd(cell.x, cell.y) * 0.4 - Math.hypot(cell.x - a.x, cell.y - a.y) / 40 + cell.value * 2; });
+        return best ? { x: best.x, y: best.y } : a;
+      }
+      case 'findSpace': {
+        const best = SP.bestSpace(S, t, a.x + dir * 6, a.y, 14, cell => (cell.offside ? -9 : cell.value * 3 * cell.control + cell.control * 0.3 - crowd(cell.x, cell.y) * 0.5 - Math.hypot(cell.x - a.x, cell.y - a.y) / 45));
+        return best ? { x: best.x, y: best.y } : a;
+      }
+      case 'width': return { x: a.x, y: m.anchorFy < 0.5 ? 3 : W - 3 };
+      case 'runInBehind': {
+        const off = sp.offLine; const x = t === 0 ? off - 0.6 : L - off + 0.6;
+        return { x, y: clamp(m.y + (W / 2 - m.y) * 0.15, 6, W - 6), behind: { x: t === 0 ? Math.min(L - 6, off + 10) : Math.max(6, L - off - 10), y: clamp(m.y + (W / 2 - m.y) * 0.25, 6, W - 6) } };
+      }
+      case 'overlap': { const wing = mates.find(o => ['LW', 'LM', 'RW', 'RM'].includes(o.slotRole) && Math.abs(o.anchorFy - m.anchorFy) < 0.3); const bx = wing ? wing.x + dir * 8 : a.x + dir * 18; return { x: clamp(bx, 3, L - 3), y: m.anchorFy < 0.5 ? 4 : W - 4 }; }
+      case 'cutInside': return { x: clamp(a.x + dir * 4, 3, L - 3), y: m.anchorFy < 0.5 ? 22 : W - 22 };
+      case 'dropDeep': { const off = sp.offLine; const x = t === 0 ? off - 16 : L - off + 16; return { x, y: clamp(m.y + (W / 2 - m.y) * 0.5, 8, W - 8) }; }
+      case 'boxAttack': { const slot = m._boxSlot || 0; const near = c.y < W / 2 ? 1 : -1; const ys = [W / 2 - near * 4.5, W / 2, W / 2 + near * 6]; return { x: gx - dir * [5.5, 10, 6.5][slot], y: ys[slot] }; }
+      case 'edgeBox': return { x: gx - dir * 19, y: W / 2 + (m.anchorFy - 0.5) * 18 };
+      case 'coverFB': { const fb = mates.find(o => o.id === m._coverFor); const fa = (fb && anchor(S, fb)) || a; return { x: (fa.x + a.x) / 2 - dir * 4, y: fa.y * 0.7 + W / 2 * 0.3 }; }
+      case 'coverCB': return { x: t === 0 ? Math.max(8, Math.min(a.x, MG.prog(t, c.x) - 12)) : Math.min(L - 8, Math.max(a.x, L - MG.prog(t, c.x) + 12)), y: W / 2 };
+      case 'giveAndGo': { const best = SP.bestSpace(S, t, m.x + dir * 11, m.y + (W / 2 - m.y) * 0.2, 10, cell => (cell.offside ? -9 : cell.value * 3 + cell.control)); return best ? { x: best.x, y: best.y } : { x: m.x + dir * 10, y: m.y }; }
+    }
+    return a;
+  }
+  function assignAttack(S, t, c) {
+    const T = S.teams[t], st = T.strat, ps = T.pstate;
+    const players = MG.onPitch(S, t).filter(m => m !== c && !isKeeper(m));
+    const cp = MG.prog(t, c.x);
+    const wide = c.y < 18 || c.y > W - 18;
+    const finalThird = cp > 68;
+    const fast = ps === 'fast' || ps === 'regained';
+    // 1. 留守人数（战略决定）
+    const restN = st.restDef;
+    const restCands = players.slice().sort((a, b) => (b.prof.restDef - a.prof.restDef) * 2 + (MG.prog(t, a.x) - MG.prog(t, b.x)) / 20);
+    const rest = new Set(restCands.slice(0, restN).map(m => m.id));
+    // 2. 禁区包抄名额（边路传中机会）
+    let boxSlots = 0;
+    const decided = [];
+    for (const m of players) {
+      if (m.plan && m.plan.beh === 'cmd' && planValid(S, m)) continue;
+      if (m.plan && (m.plan.beh === 'receive' || m.plan.beh === 'giveAndGo') && planValid(S, m)) continue;
+      const pr = m.prof;
+      const ctx = {
+        hold: 0.35, restDef: rest.has(m.id) ? 3 : 0,
+        support: Math.hypot(m.x - c.x, m.y - c.y) < 25 ? 0.9 * pr.support : 0.25 * pr.support,
+        findSpace: 0.8 * pr.findSpace * (finalThird ? 1.1 : 1),
+        width: wide && Math.abs(m.y - c.y) < 20 ? 0.1 : 0.7 * pr.width * st.width,
+        runInBehind: (cp > 40 ? 1 : 0.4) * pr.runInBehind * (fast ? 1.5 : 1) * st.direct * 1.4,
+        overlap: isFB(m) && cp > 40 && Math.abs(c.y - m.y) < 30 ? 1.0 * pr.overlap * st.width : 0,
+        cutInside: ['LW', 'RW', 'LM', 'RM'].includes(m.slotRole) ? 0.8 * pr.cutInside * (finalThird ? 1.2 : 0.8) : 0,
+        dropDeep: (['ST', 'CF', 'CAM', 'CM', 'CDM'].includes(m.slotRole) ? 0.6 : 0.1) * pr.dropDeep * (cp < 45 ? 1.3 : 0.8),
+        boxAttack: finalThird && wide && fam(m) !== 'D' ? 1.3 * pr.boxAttack : finalThird ? 0.35 * pr.boxAttack : 0,
+        edgeBox: finalThird && fam(m) === 'M' ? 0.75 * pr.edgeBox : 0,
+      };
+      if (st.mode === 'possession') { ctx.support *= 1.3; ctx.dropDeep *= 1.2; ctx.runInBehind *= 0.7; }
+      if (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'longBall') { ctx.runInBehind *= 1.35; ctx.support *= 0.85; }
+      if (st.mode === 'wingPlay') { ctx.width *= 1.4; ctx.overlap *= 1.3; ctx.boxAttack *= 1.2; }
+      if (st.mode === 'centralPenetration') { ctx.cutInside *= 1.3; ctx.findSpace *= 1.2; ctx.width *= 0.7; }
+      if (st.mode === 'allOut') { ctx.boxAttack *= 1.4; ctx.runInBehind *= 1.2; }
+      if (st.mode === 'slowDown') { ctx.support *= 1.3; ctx.runInBehind *= 0.5; ctx.hold = 0.7; }
+      if (fam(m) === 'D' && !isFB(m)) { ctx.runInBehind = 0; ctx.boxAttack *= cp > 85 ? 1 : 0; ctx.cutInside = 0; ctx.width = 0; ctx.findSpace *= 0.3; ctx.hold = 1.2; }
+      if (m.stamina < 30) { for (const k of ['runInBehind', 'overlap', 'boxAttack']) ctx[k] *= 0.4; ctx.hold += 0.4; }
+      // 行为惯性：未到期且仍有意义的计划保持不变（承诺）；只有计划到期、目标达成或行为失去意义时才重新决策
+      const cur = planValid(S, m) ? m.plan.beh : null;
+      if (cur && ctx[cur] != null && ctx[cur] > 0.15 && !(cur === 'restDef' && !rest.has(m.id))) { decided.push({ m, best: cur, scores: m.plan.scores || {}, cur, kept: true }); continue; }
+      const noise = (1.15 - pr.iq) * 0.35;
+      let best = null, bv = -1;
+      const scores = {};
+      for (const k in ctx) { let v = ctx[k]; if (!v) continue; v *= 1 + S.rng.normal(0, noise); if (cur === k) v += 0.45; else if (cur) v -= 0.2; scores[k] = +v.toFixed(2); if (v > bv) { bv = v; best = k; } }
+      decided.push({ m, best: best || 'hold', scores, cur });
+    }
+    // 3. 小组协同
+    const byBeh = b => decided.filter(d => d.best === b);
+    // 包抄人数限制为 3，分配近门柱/点球点/远门柱
+    byBeh('boxAttack').sort((a, b) => b.scores.boxAttack - a.scores.boxAttack).forEach((d, i) => { if (i < 3) d.m._boxSlot = i; else d.best = 'edgeBox'; });
+    // 套边 → 同侧边锋内切，最近的后腰/中场补位边后卫
+    for (const d of byBeh('overlap')) {
+      const wing = decided.find(o => ['LW', 'LM', 'RW', 'RM'].includes(o.m.slotRole) && Math.abs(o.m.anchorFy - d.m.anchorFy) < 0.3);
+      if (wing && wing.best === 'width') wing.best = 'cutInside';
+      const cov = decided.filter(o => ['CDM', 'CM'].includes(o.m.slotRole) && o.best !== 'boxAttack').sort((a, b) => dist(a.m, d.m) - dist(b.m, d.m))[0];
+      if (cov) { cov.best = 'coverFB'; cov.m._coverFor = d.m.id; }
+    }
+    // 中锋回撤 → 一名边锋前插身后
+    if (byBeh('dropDeep').some(d => ['ST', 'CF'].includes(d.m.slotRole))) { const w = decided.filter(o => ['LW', 'RW'].includes(o.m.slotRole)).sort((a, b) => (b.scores.runInBehind || 0) - (a.scores.runInBehind || 0))[0]; if (w) w.best = 'runInBehind'; }
+    // 中卫带球推进 → 后腰补位
+    if (fam(c) === 'D' && !isFB(c) && cp > 30) { const cdm = decided.find(o => o.m.slotRole === 'CDM'); if (cdm) cdm.best = 'coverCB'; }
+    // 保证持球人附近至少有两个接应点
+    const near = decided.filter(d => d.best === 'support').length;
+    if (near < 2) decided.filter(d => !['restDef', 'boxAttack', 'coverCB', 'coverFB'].includes(d.best) && fam(d.m) === 'M').sort((a, b) => dist(a.m, c) - dist(b.m, c)).slice(0, 2 - near).forEach(d => { d.best = 'support'; });
+    // 生成计划
+    for (const d of decided) {
+      const m = d.m;
+      if (d.cur === d.best && planValid(S, m)) {
+        const nt = behTarget(S, m, d.best, c), ot = m.plan.target;
+        if (ot && ['support', 'findSpace', 'dropDeep', 'edgeBox', 'coverFB', 'coverCB'].includes(d.best)) { const k = Math.hypot(nt.x - ot.x, nt.y - ot.y) < 5 ? 0.25 : 0.5; m.plan.target = Object.assign({}, nt, { x: ot.x + (nt.x - ot.x) * k, y: ot.y + (nt.y - ot.y) * k }); }
+        else m.plan.target = nt;
+        continue;
+      }
+      const dur = { runInBehind: 9, overlap: 10, boxAttack: 8, cutInside: 8, dropDeep: 6, support: 5, findSpace: 7, width: 9, restDef: 12, hold: 6, edgeBox: 8, coverFB: 10, coverCB: 8 }[d.best] || 6;
+      setPlan(S, m, d.best, behTarget(S, m, d.best, c), dur, reasonOf(d.best, m, c), { scores: d.scores });
+    }
+  }
+  function reasonOf(beh, m, c) {
+    return { support: `为持球的 ${c.ref.short} 提供安全传球线路`, findSpace: '在防线之间寻找无人控制的区域', width: '拉开宽度扯动对方防线', runInBehind: '在越位线上等待时机打身后', overlap: '从边路外侧套上制造人数优势', cutInside: '内切到肋部创造射门/直塞角度', dropDeep: '回撤到线间接球，拉出中卫', boxAttack: '传中机会出现，包抄禁区', edgeBox: '准备争抢禁区弧顶第二落点', restDef: '保持后场人数，预防反击', hold: '当前位置已经合理，保持阵型', coverFB: '边后卫套边后补位其身后空当', coverCB: '中卫前插后补位' }[beh] || '';
+  }
+  function assignDefense(S, t, c) {
+    const T = S.teams[t], st = T.strat, ps = T.pstate;
+    const defs = MG.onPitch(S, t).filter(m => !isKeeper(m) && !(m.plan && m.plan.beh === 'cmd' && planValid(S, m)));
+    const ownGoalX = t === 0 ? 0 : L;
+    const cDist = Math.hypot(c.x - ownGoalX, c.y - W / 2);
+    const tt = m => SP.tReach(m, c.x, c.y) + (fam(m) === 'D' && !isFB(m) && cDist > 30 ? 0.8 : 0) - m.prof.pressEager * 0.25 - (m.plan && ['press', 'counterPress', 'contain'].includes(m.plan.beh) ? 0.45 : m.plan && m.plan.beh === 'cover' ? 0.2 : 0);
+    const order = defs.slice().sort((a, b) => tt(a) - tt(b));
+    const used = new Set();
+    const plan = (m, beh, target, dur, reason, extra) => { used.add(m.id); if (m.plan && m.plan.beh === beh && planValid(S, m) && beh !== 'press') { m.plan.target = target; return; } setPlan(S, m, beh, target, dur, reason, extra); };
+    const goalSide = (k, off = 0) => { const dx = ownGoalX - c.x, dy = W / 2 - c.y, d = Math.hypot(dx, dy) || 1; return { x: c.x + dx / d * k, y: c.y + dy / d * k + off }; };
+    // 反抢 / 第一防守人
+    const counter = ps === 'counterpress';
+    const low = st.inMode === 'lowBlock' && cDist > 38;
+    const first = order[0];
+    if (first) {
+      if (low && !counter) plan(first, 'contain', goalSide(4.5), 3, '低位防守：延缓推进，不轻易上抢');
+      else plan(first, counter ? 'counterPress' : 'press', goalSide(1.6, (c.y < W / 2 ? -1 : 1) * 0.8), counter ? 4 : 3, counter ? '刚丢球，立即反抢' : '离持球人最近，负责施压并逼向边路');
+    }
+    if (order[1]) plan(order[1], counter ? 'counterPress' : 'cover', counter ? goalSide(3) : goalSide(7.5, (W / 2 - c.y) * 0.1), 4, counter ? '协同反抢' : '在第一防守人身后协防，防止被直接突破');
+    // 第三防守人：封堵最危险的传球线路
+    const threats = MG.onPitch(S, c.team).filter(o => o !== c && !isKeeper(o)).map(o => ({ o, v: dangerOf(S, c.team, o) })).sort((a, b) => b.v - a.v);
+    const third = order.slice(2).find(m => fam(m) !== 'D' || cDist < 30);
+    if (third && threats[0]) { const o = threats[0].o; plan(third, 'blockLane', { x: c.x + (o.x - c.x) * 0.5, y: c.y + (o.y - c.y) * 0.5 }, 3, `封堵 ${c.ref.short} → ${o.ref.short} 的传球线路`); }
+    // 后防线：保持一条线，必要时回追或保护禁区
+    const lh = lineHeight(S, t);
+    const lineX = t === 0 ? lh : L - lh;
+    for (const m of defs) {
+      if (used.has(m.id)) continue;
+      if (fam(m) === 'D') {
+        const a = anchor(S, m) || { x: m.x, y: m.y };
+        const behind = MG.prog(t, m.x) > MG.prog(t, c.x) + 4;
+        if (behind && (ps === 'oppCounter' || ps === 'lost')) plan(m, 'recover', { x: lineX, y: a.y }, 4, '被打穿身后，冲刺回追到防线');
+        else if (cDist < 24) plan(m, 'protectBox', { x: t === 0 ? Math.max(3, Math.min(lineX, 12)) : Math.min(L - 3, Math.max(lineX, L - 12)), y: a.y * 0.6 + W / 2 * 0.4 }, 3, '对方逼近禁区，收缩保护禁区');
+        else plan(m, 'holdLine', { x: lineX, y: a.y }, 4, '与其他后卫保持同一条防线（越位线）');
+      }
+    }
+    // 盯人：危险的无人看管球员 → 最近的未分配防守者（保持原有盯人对象，避免频繁换人）
+    const man = T.tactics.marking === 'man';
+    for (const { o, v } of threats.slice(0, man ? 6 : 5)) {
+      const prev = defs.find(m => m.markOn === o.id && !used.has(m.id));
+      if (v < (man ? 0.03 : 0.05) * (prev ? 0.55 : 1)) continue; // 已经在盯的人降低阈值（盯人惯性）
+      const cand = prev || defs.filter(m => !used.has(m.id) && (fam(m) !== 'D' || MG.inBox(c.team, o.x, o.y) || man)).sort((a, b) => dist(a, o) - dist(b, o))[0];
+      if (!cand || dist(cand, o) > (prev ? 28 : 22)) continue;
+      cand.markOn = o.id;
+      const k = 1.4 + (1.4 - cand.prof.markTight) * 1.5;
+      const dx = ownGoalX - o.x, dy = W / 2 - o.y, d = Math.hypot(dx, dy) || 1;
+      if (fam(cand) === 'D' && cand.plan && cand.plan.beh === 'holdLine' && !MG.inBox(c.team, o.x, o.y)) { used.add(cand.id); continue; }
+      plan(cand, 'mark', { x: o.x + dx / d * k, y: o.y + dy / d * k }, 5, `盯防危险球员 ${o.ref.short}`, { mark: o.id });
+    }
+    for (const m of defs) if (!used.has(m.id)) { const a = anchor(S, m) || { x: m.x, y: m.y }; const behind = MG.prog(t, m.x) > MG.prog(t, c.x) + 6; plan(m, behind && ps === 'oppCounter' ? 'recover' : 'zone', a, 4, behind ? '回追到球门侧' : '保持区域站位，压缩空间'); }
+  }
+
+  // ======================= 第四层：连续移动执行 =======================
+  function intensity(S, m) {
+    const b = m.plan ? m.plan.beh : 'hold';
+    if (m.stamina < 22) return 0.45;
+    if (SPRINT.has(b)) return 0.95;
+    if (JOG.has(b)) return 0.55;
+    return 0.75;
+  }
+  // dt：本次行动消耗的真实比赛时间（秒）。exclude：本次行动的执行者（其位移由动作本身决定）
+  function tick(S, dt, exclude, opts) {
+    if (dt <= 0) return;
+    S.clock += dt;
+    if (S.setPiece) return; // 定位球：双方保持定位球站位
+    const at0 = S.tickAt || 0;
+    if (S.poss !== S.lastPoss) onPossession(S, S.poss);
+    SP.invalidate(S);
+    assign(S);
+    const off = { 0: SP.offLineOf(S, 0), 1: SP.offLineOf(S, 1) };
+    for (const t of [0, 1]) for (const m of MG.onPitch(S, t)) {
+      if (exclude && exclude.has(m.id)) continue;
+      if (S.ball.owner === m.id) continue;
+      if (m.ref.pos === 'GK' || m.slotRole === 'GK') { NX.Keeper.position(S, m, dt); continue; }
+      if (!m.plan) continue;
+      let tg = m.plan.target;
+      if ((m.plan.beh === 'mark' || (m.plan.beh === 'cmd' && m.plan.mark && S.poss !== t)) && S.P[m.plan.mark] && !S.P[m.plan.mark].off) { const o = S.P[m.plan.mark]; const gx = t === 0 ? 0 : L; const dx = gx - o.x, dy = W / 2 - o.y, d = Math.hypot(dx, dy) || 1; tg = { x: o.x + dx / d * 1.8, y: o.y + dy / d * 1.8 }; }
+      if (!tg) continue;
+      // 目标死区：位置型行为的小幅目标变化不触发移动，避免来回抖动；小距离反向移动直接忽略
+      const DB = { holdLine: 1.8, zone: 2, hold: 2, restDef: 2, support: 1.5, width: 2, findSpace: 1.5, edgeBox: 1.5, protectBox: 1.2, coverFB: 1.5, coverCB: 1.5, cover: 1, blockLane: 1 }[m.plan.beh] || 0;
+      if (DB && m._tg && Math.hypot(tg.x - m._tg.x, tg.y - m._tg.y) < DB) tg = m._tg; else m._tg = { x: tg.x, y: tg.y };
+      if (DB && m._lv) { const dx = tg.x - m.x, dy = tg.y - m.y, dd = Math.hypot(dx, dy); if (dd < 3.5 && (dx * m._lv[0] + dy * m._lv[1]) / (dd * Math.hypot(m._lv[0], m._lv[1]) || 1) < -0.5) continue; }
+      const v = SP.speed(m) * intensity(S, m);
+      const d = Math.hypot(tg.x - m.x, tg.y - m.y);
+      if (d < 0.3) continue;
+      // 防守方需要先观察足球再移动：反应延迟由防守意识/预判决定（双方防守时同样适用）
+      const react = opts && opts.react && S.poss !== t ? clamp(0.55 - (m.ref.sub.awr || 55) * 0.0035 - (m.prof.laneRead - 1) * 0.15, 0.12, 0.5) : 0;
+      const step = Math.min(d, v * Math.max(0, dt - react));
+      if (step <= 0) continue;
+      let nx = m.x + (tg.x - m.x) / d * step, ny = m.y + (tg.y - m.y) / d * step;
+      // 进攻方无球球员守越位纪律（球不在飞向他时）
+      if (S.poss === t && S.ballFlightTo !== m.id && m.plan.beh !== 'cmd') {
+        const lim = off[t];
+        const pr = MG.prog(t, nx), bp = MG.prog(t, S.ball.x);
+        const disc = NX.Skills.mod(S, m, 'offsideSmart') > 0 ? 0.1 : 0.3 + (1 - m.prof.iq) * 0.6; // 反越位技能：贴线更紧
+        if (pr > lim - disc && pr > bp && pr > L / 2) { const cap = Math.max(bp, lim - disc); nx = t === 0 ? cap : L - cap; }
+      }
+      nx = clamp(nx, 0.5, L - 0.5); ny = clamp(ny, 0.5, W - 0.5);
+      const moved = Math.hypot(nx - m.x, ny - m.y);
+      if (moved < 0.05) continue;
+      const inten = intensity(S, m);
+      const save = clamp(NX.Skills.mod(S, m, 'staminaSave'), 0, 70);
+      m.stamina = clamp(m.stamina - moved * (inten > 0.9 ? 0.05 : inten > 0.7 ? 0.028 : 0.015) * (1 - save / 100) * (1.2 - (m.ref.sub.sta || 60) / 250), 0, 100);
+      m.distRun += moved; S.brainStats.autoMoves++;
+      const fx = m.x, fy = m.y; m.x = nx; m.y = ny; m._lv = [nx - fx, ny - fy];
+      if (!S.fast) S.anim.push({ t: 'move', id: m.id, fx, fy, x: nx, y: ny, at: at0, dur: Math.min(dt, Math.max(0.2, moved / v)), auto: true });
+    }
+    SP.invalidate(S);
+  }
+  // 回合之间的整体调整（防守阶段结束 / 时间推进时）
+  function reshape(S, secs) { tick(S, secs, null); }
+  function explain(S, m) {
+    const p = m.plan, T = S.teams[m.team];
+    return { name: m.ref.name, role: m.slotRole, beh: p ? p.cn : '—', reason: p ? p.reason : '', target: p && p.target ? { x: +p.target.x.toFixed(1), y: +p.target.y.toFixed(1) } : null, held: p ? +(S.clock - p.since).toFixed(1) : 0, left: p ? +Math.max(0, p.until - S.clock).toFixed(1) : 0, scores: p ? p.scores : null, stamina: Math.round(m.stamina), state: STATE_CN[T.pstate] || '', strat: T.strat ? `${T.strat.cn} / ${T.strat.inCn}` : '', run: Math.round(m.distRun) };
+  }
+  NX.ENGINE = 'v2';
+  NX.Brain = { init, setup, strategy, possState, onPossession, anchor, assign, tick, reshape, setPlan, planValid, lineHeight, explain, BEH_CN, STATE_CN, behTarget };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/engine/keeper.js ==== */
+// 门将独立 AI：动态站位 / 状态机 / 足球轨迹预测扑救 / 出击判断 / 单刀 / 传中处理 / 出球
+// 六项门将属性全部参与计算：扑救=覆盖范围与飞扑速度  反应=反应延迟  手控球=接球稳定/脱手  站位=站位误差  出击=出击判断与单刀  开球=出球质量
+// 公平性：门将只在“反应延迟”之后根据足球的实际轨迹行动；射门落点由射手的随机误差决定，门将不能预读结果。
+(function (NX) {
+  'use strict';
+  const { clamp, sigmoid } = NX.U;
+  const MG = NX.MG;
+  const L = 105, W = 68, HALF_GOAL = 3.66, BAR = 2.44;
+  const STATES = { alert: '常规警戒', adjust: '调整站位', set: '扑救准备', diveL: '左侧扑救', diveR: '右侧扑救', diveHigh: '高空扑救', diveLow: '低空扑救', rush: '主动出击', oneOnOne: '单刀封堵', claim: '接高空传中', hold: '持球保护', second: '扑救后的二次反应', recover: '回撤球门', build: '后场组织', throw: '手抛球', clear: '大脚解围', punch: '拳击解围' };
+  const g = (m, k) => (m.ref.sub[k] || 50) * (0.85 + 0.15 * Math.min(1, m.stamina / 60));
+  const mod = (S, m, k) => NX.Skills.mod(S, m, k);
+  function setState(S, gk, st, dur, reason) {
+    const k = gk.kst || (gk.kst = { log: [] });
+    if (k.state !== st) k.log.push({ t: +S.clock.toFixed(1), st, reason }), k.log.length > 30 && k.log.shift();
+    k.state = st; k.since = S.clock; k.until = S.clock + (dur || 0); k.reason = reason || '';
+  }
+  // ---------------- 动态站位 ----------------
+  function idealPosition(S, gk) {
+    const t = gk.team, gx = MG.goalX(1 - t) === 0 ? 0 : L; // 本方球门
+    const own = t === 0 ? 0 : L, dir = t === 0 ? 1 : -1;
+    const bx = S.ball.x, by = S.ball.y;
+    const c = NX.Match.carrier(S);
+    const T = S.teams[t];
+    if (S.poss === t) {
+      // 本方控球：前移提供回传线路；足球在本方危险区域时不离门太远
+      const bp = MG.prog(t, bx);
+      const depth = clamp(4 + (bp - 20) * 0.18 + (gk.prof ? gk.prof.sweeper * 4 : 0), 3, 18);
+      return { x: own + dir * depth, y: W / 2 + (by - W / 2) * 0.15, state: 'build', reason: '本方控球，前移提供回传选择' };
+    }
+    const d = Math.hypot(bx - own, by - W / 2);
+    // 角平分线：足球与两门柱夹角的平分方向
+    const a1 = Math.atan2(W / 2 - HALF_GOAL - by, own - bx), a2 = Math.atan2(W / 2 + HALF_GOAL - by, own - bx);
+    let bis = (a1 + a2) / 2; if (Math.abs(a1 - a2) > Math.PI) bis += Math.PI;
+    let depth;
+    const line = NX.Brain ? NX.Brain.lineHeight(S, t) : 25;
+    const shooterLsh = c ? (c.ref.sub.lsh || 50) : 50;
+    let state = 'alert', reason = '对方在禁区外组织进攻，保持准备距离';
+    if (d > 40) { depth = clamp(4 + (line - 20) * 0.25 + (gk.prof ? gk.prof.sweeper * 5 : 0), 3, 20); reason = '足球距离较远，根据防线高度前顶，准备处理身后球'; }
+    else if (d > 22) { depth = 3.2 - (shooterLsh > 75 ? 0.8 : 0); state = 'adjust'; reason = shooterLsh > 75 ? '对手具备远射能力，避免站位过于靠前（防吊射）' : '封堵射门角度'; }
+    else { depth = clamp(1 + d * 0.11, 1, 3); state = 'set'; reason = '对手进入危险区域，缩小射门角度准备扑救'; }
+    // 单刀：持球人在禁区内且与球门之间无防守球员
+    if (c && c.team !== t && MG.inBox(c.team, c.x, c.y) && NX.Skills.TRIG.oneOnOne(S, c)) {
+      const out = g(gk, 'out') + mod(S, gk, 'oneOnOne');
+      depth = clamp(Math.min(d - 3.5, 2 + out * 0.06), 1.5, 9); state = 'oneOnOne'; reason = '面对单刀：前出缩小角度并扩大防守面积';
+    }
+    let x = bx + Math.cos(bis) * (d - depth), y = by + Math.sin(bis) * (d - depth);
+    if (Math.abs(x - own) > depth + 0.5 || d <= depth) { x = own + dir * depth; y = W / 2 + (by - W / 2) * 0.25; }
+    // 站位误差：站位属性越低误差越大（按时间片稳定，不抖动）
+    const err = (100 - g(gk, 'gpo') - mod(S, gk, 'gkPos') * 3) / 100 * 1.4;
+    const n = Math.sin(NX.hashStr(gk.id + Math.floor(S.clock / 6)) % 628 / 100);
+    y += n * Math.max(0, err);
+    return { x: clamp(x, own === 0 ? 0.3 : L - 30, own === 0 ? 30 : L - 0.3), y: clamp(y, W / 2 - 9, W / 2 + 9), state, reason };
+  }
+  function position(S, gk, dt) {
+    const k = gk.kst || setState(S, gk, 'alert', 0, '开赛') || gk.kst;
+    if (k.state === 'recover' && S.clock < k.until) { /* 出击失败后回撤 */ }
+    const ip = idealPosition(S, gk);
+    const v = 4.2 + g(gk, 'out') * 0.02;
+    const d = Math.hypot(ip.x - gk.x, ip.y - gk.y);
+    if (!k.state || (k.state !== ip.state && !(k.state === 'recover' && S.clock < k.until))) setState(S, gk, ip.state, 0, ip.reason);
+    else if (k.state === 'recover' && d < 1) setState(S, gk, ip.state, 0, '回到合理位置');
+    if (d < (k.state === 'set' || k.state === 'oneOnOne' ? 0.2 : 0.7)) return; // 站位死区：远距离时不随足球左右抖动
+    const step = Math.min(d, v * dt);
+    const fx = gk.x, fy = gk.y;
+    gk.x += (ip.x - gk.x) / d * step; gk.y += (ip.y - gk.y) / d * step;
+    gk.plan = { beh: 'keeper', cn: STATES[gk.kst.state], reason: gk.kst.reason, target: { x: ip.x, y: ip.y }, since: gk.kst.since, until: S.clock + 1 };
+    if (!S.fast) S.anim.push({ t: 'move', id: gk.id, fx, fy, x: gk.x, y: gk.y, at: S.tickAt || 0, dur: Math.min(dt, Math.max(0.2, step / v)), auto: true });
+  }
+  // ---------------- 射门：轨迹、扑救模型 ----------------
+  function shotSetup(S, sh, gk, opts) {
+    const t = sh.team, gx = MG.goalX(t);
+    const d = MG.goalDist(t, sh.x, sh.y);
+    const sk = opts.sk;
+    // 射手选择目标：远离门将覆盖的一侧
+    const gy = gk ? gk.y : W / 2;
+    const leftGap = Math.abs(gy - (W / 2 - HALF_GOAL)), rightGap = Math.abs((W / 2 + HALF_GOAL) - gy);
+    const side = opts.side != null ? opts.side : (leftGap > rightGap ? -1 : 1);
+    const inside = 0.5 + (100 - sk) / 100 * 1.5 + (opts.pressed ? 0.4 : 0); // 射门能力越低，瞄准点离门柱越远（更靠近门将）
+    const aimY = W / 2 + side * (HALF_GOAL - inside);
+    const high = opts.high != null ? opts.high : (opts.header ? false : sk > 70 && d > 12);
+    const aimZ = opts.chip ? 1.9 : high ? 1.75 : 0.35;
+    const sigma = Math.max(0.35, d * (0.05 + (100 - sk) / 100 * 0.13) * (opts.header ? 1.35 : 1) * (opts.chip ? 1.2 : 1));
+    const sigmaZ = Math.max(0.15, d * (0.02 + (100 - sk) / 100 * 0.05));
+    const v = opts.chip ? 12 : opts.header ? 15 + (sh.ref.sub.hea || 50) * 0.08 : 15 + (sh.ref.sub.pow || 50) * 0.17 - Math.max(0, d - 25) * 0.1;
+    return { gx, d, aimY, aimZ, sigma, sigmaZ, v, side };
+  }
+  function reactionTime(S, gk, sh, extra) {
+    let r = 0.2 + (100 - g(gk, 'ref')) * 0.0042 - mod(S, gk, 'reflex') * 0.01;
+    // 视野遮挡：射门线路上门将前方的球员
+    const own = MG.goalX(sh.team);
+    for (const o of NX.Match.onPitch(S, 0).concat(NX.Match.onPitch(S, 1))) { if (o === gk || o === sh) continue; const s = NX.U.segDist(o, sh, { x: own, y: gk.y }); if (s.d < 1.1 && s.t > 0.15 && s.t < 0.9) r += 0.06; }
+    if (gk.stamina < 40) r += 0.05;
+    return clamp(r + (extra || 0), 0.12, 0.8);
+  }
+  // 给定实际落点，计算扑救结果（纯几何/时间判定 + 属性）
+  function saveChance(S, gk, sh, pt, setup, r) {
+    // 门将相对射门轨迹的最近点（适用于任何角度，包括底线附近的小角度射门）
+    const own = setup.gx, sx = sh.x, sy = sh.y;
+    const ex = own, ey = pt.y, dx = ex - sx, dy = ey - sy, len2 = dx * dx + dy * dy || 1;
+    const s = clamp(((gk.x - sx) * dx + (gk.y - sy) * dy) / len2, 0, 1);
+    const px = sx + dx * s, yi = sy + dy * s, zi = pt.z * (0.6 + 0.4 * s);
+    const tPlane = Math.hypot(px - sx, yi - sy) / setup.v;
+    const avail = tPlane - r;
+    const lateral = Math.hypot(gk.x - px, gk.y - yi), vert = Math.max(0, zi - 2.0);
+    const R0 = 1.0 + mod(S, gk, 'reach') * 0.1, R1 = 1.15 + g(gk, 'div') * 0.012 + mod(S, gk, 'reach') * 0.1;
+    const vd = 3.6 + g(gk, 'div') * 0.032;
+    const skill = (g(gk, 'div') * 0.4 + g(gk, 'ref') * 0.35 + g(gk, 'gpo') * 0.25) + mod(S, gk, 'save');
+    const need = Math.hypot(Math.max(0, lateral - R0), vert * 0.8);
+    let margin;
+    if (need <= 0) margin = avail + 0.3;
+    else margin = avail - need / vd - (need > R1 ? (need - R1) / 2.2 : 0);
+    const close = setup.d < 7 ? (g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 60) / 60 : 0;
+    const p = clamp(sigmoid(margin * 6.5 + (skill - 70) / 18 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
+    return { p, margin, lateral, yi, zi, tPlane, need };
+  }
+  // 射门结果（onTarget 由射手精度决定；门将只对实际轨迹做出反应）
+  function shotPoint(S, setup, onTarget) {
+    const r = S.rng;
+    if (onTarget) {
+      const ty = clamp(setup.aimY + r.normal(0, setup.sigma * 0.6), W / 2 - HALF_GOAL + 0.12, W / 2 + HALF_GOAL - 0.12);
+      const tz = clamp(setup.aimZ + r.normal(0, setup.sigmaZ), 0.05, BAR - 0.1);
+      return { y: ty, z: tz };
+    }
+    // 偏出：门柱附近 / 横梁上方 / 明显偏出
+    const side = r.chance(0.5) ? 1 : -1, u = r.next();
+    if (u < 0.1) return { y: W / 2 + side * (HALF_GOAL + 0.05), z: r.float(0.3, 2.2), post: true };
+    if (u < 0.16) return { y: W / 2 + r.float(-3, 3), z: BAR + 0.04, post: true, bar: true };
+    if (u < 0.45) return { y: W / 2 + r.float(-3.4, 3.4), z: r.float(2.6, 4.5) };
+    return { y: W / 2 + side * r.float(HALF_GOAL + 0.3, HALF_GOAL + 5), z: r.float(0.2, 2) };
+  }
+  function resolveShot(S, sh, gk, opts, onTarget) {
+    const r = S.rng;
+    const setup = shotSetup(S, sh, gk, opts);
+    const pt = shotPoint(S, setup, onTarget);
+    const out = { setup, target: pt, react: 0, result: null, gkTo: null, T: setup.d / setup.v };
+    if (!onTarget) {
+      out.result = pt.post ? 'post' : 'miss';
+      if (gk) { out.gkTo = { x: gk.x, y: gk.y + clamp(pt.y - gk.y, -1.2, 1.2) * 0.5 }; setState(S, gk, 'set', 0.5, pt.post ? '球击中门框' : '判断射门偏出球门，不做无谓扑救'); }
+      return out;
+    }
+    if (!gk) { out.result = 'goal'; return out; }
+    out.react = reactionTime(S, gk, sh, opts.deflected ? 0.15 : 0);
+    if (opts.chip) {
+      const depth = Math.abs(gk.x - setup.gx);
+      const pSave = chipSave(gk, depth);
+      if (r.chance(pSave)) { out.result = 'catch'; out.gkTo = { x: setup.gx + (gk.x - setup.gx) * 0.3, y: pt.y }; setState(S, gk, 'diveHigh', 0.8, '及时回撤，跃起摘下吊射'); }
+      else { out.result = 'goal'; out.gkTo = { x: setup.gx + (gk.x - setup.gx) * 0.5, y: pt.y }; setState(S, gk, 'recover', 1, '被吊射越过头顶'); }
+      return out;
+    }
+    const sc = saveChance(S, gk, sh, pt, setup, out.react);
+    out.save = sc;
+    const kind = sc.need <= 0 ? 'set' : pt.z > 1.6 ? 'diveHigh' : pt.z < 0.5 ? 'diveLow' : sc.yi < gk.y ? 'diveL' : 'diveR';
+    out.dive = kind;
+    out.gkTo = { x: gk.x + (setup.gx - gk.x) * 0.1, y: gk.y + clamp(sc.yi - gk.y, -3.4, 3.4) };
+    if (!r.chance(sc.p)) { out.result = 'goal'; setState(S, gk, kind, 0.8, sc.margin < -0.3 ? '射门角度太刁，鞭长莫及' : '奋力扑救但差之毫厘'); return out; }
+    const catchP = clamp(sigmoid((g(gk, 'han') - 60) / 12 - (setup.v - 22) / 7 - (sc.need > 0 ? 0.9 : 0) - (S.weather && S.weather.id === 'rain' ? 0.6 : 0) + mod(S, gk, 'save') * 0.03), 0.04, 0.95);
+    if (r.chance(catchP)) { out.result = 'catch'; setState(S, gk, kind === 'set' ? 'hold' : kind, 0.8, kind === 'set' ? '站位到位，稳稳接住' : '飞身扑救并将球抱住'); return out; }
+    const u = r.next();
+    const fumble = clamp((72 - g(gk, 'han')) / 180, 0.02, 0.2);
+    if (u < fumble) { out.result = 'fumble'; setState(S, gk, 'second', 1, '扑救脱手，准备二次反应'); }
+    else if (pt.z > 1.9 && u < 0.55) { out.result = 'tipOver'; setState(S, gk, 'diveHigh', 0.8, '单手将球托出横梁'); }
+    else if (u < 0.6) { out.result = 'parryWide'; setState(S, gk, kind, 0.8, '将球扑出底线'); }
+    else if (u < 0.8) { out.result = 'parrySide'; setState(S, gk, kind, 0.8, '将球扑向边路安全区域'); }
+    else { out.result = 'parryDanger'; setState(S, gk, 'second', 1, '扑救后球落在危险区域'); }
+    return out;
+  }
+  function chipSave(gk, depth) { const back = (depth - 4) / (2.5 + g(gk, 'gpo') * 0.02); return clamp(sigmoid(-back * 1.4 + 0.3) * 0.9, 0.05, 0.9); }
+  // 射正条件下的进球概率（AI/预览估计；对代表性落点取期望，不使用本次随机结果）
+  function estimate(S, sh, gk, opts) {
+    const setup = shotSetup(S, sh, gk, opts);
+    if (!gk) return { pG: 1, setup, react: 0 };
+    const r = reactionTime(S, gk, sh, 0);
+    if (opts.chip) return { pG: 1 - chipSave(gk, Math.abs(gk.x - setup.gx)), setup, react: r };
+    const ks = [-1.3, -0.5, 0.3, 1.0], wts = [0.2, 0.3, 0.3, 0.2];
+    let pG = 0;
+    ks.forEach((k, i) => {
+      const y = clamp(setup.aimY + k * setup.sigma * 0.6, W / 2 - HALF_GOAL + 0.12, W / 2 + HALF_GOAL - 0.12);
+      pG += wts[i] * (1 - saveChance(S, gk, sh, { y, z: setup.aimZ }, setup, r).p);
+    });
+    return { pG, setup, react: r };
+  }
+  // ---------------- 出击判断 ----------------
+  function sweepDecision(S, gk, pt, tAttacker) {
+    const own = MG.goalX(1 - gk.team) === 0 ? 0 : L;
+    const dGoal = Math.abs(pt.x - (gk.team === 0 ? 0 : L));
+    const inBox = MG.inOwnBox(gk.team, pt.x, pt.y);
+    const sweeper = gk.prof ? gk.prof.sweeper : 0;
+    const maxRange = inBox ? 99 : 16 + sweeper * 12 + mod(S, gk, 'sweep') * 0.6;
+    if (dGoal > maxRange + 16.5) return { go: false, reason: '足球距离球门太远，不出击' };
+    const v = 5.2 + g(gk, 'out') * 0.025 + mod(S, gk, 'sweep') * 0.05;
+    const react = 0.25 + (100 - g(gk, 'out')) * 0.003;
+    const tGK = react + Math.hypot(pt.x - gk.x, pt.y - gk.y) / v;
+    const caution = 0.35 - sweeper * 0.15 - (g(gk, 'out') - 60) / 200;
+    const go = tGK + caution < tAttacker;
+    return { go, tGK, margin: tAttacker - tGK, inBox, reason: go ? (inBox ? '判断能先于对手拿到球，果断出击' : '冲出禁区用脚解围身后球') : '对手会先到球，保持站位' };
+  }
+  // ---------------- 传中 / 角球 ----------------
+  function crossDecision(S, gk, land, attackersNear, defendersNear) {
+    if (!MG.inOwnBox(gk.team, land.x, land.y)) return { act: 'stay', reason: '落点在禁区外，留在门线' };
+    const reach = 4.2 + g(gk, 'out') * 0.025 + mod(S, gk, 'aerial') * 0.15 + (gk.prof ? (gk.prof.claim - 1) * 1.5 : 0);
+    const d = Math.hypot(land.x - gk.x, land.y - gk.y);
+    if (d > reach) return { act: 'stay', reason: '落点超出出击范围，指挥后卫争顶' };
+    const traffic = attackersNear + defendersNear * 0.5;
+    const catchP = clamp(sigmoid((g(gk, 'han') - 60) / 14 - traffic * 0.45 - d / reach + 0.9 + mod(S, gk, 'aerial') * 0.05), 0.1, 0.95);
+    if (traffic >= 3) return { act: 'punch', p: clamp(catchP + 0.15, 0, 0.95), reason: '禁区人群密集，选择拳击解围' };
+    return { act: 'claim', p: catchP, reason: '判断能够控制落点，出击接球' };
+  }
+  // ---------------- 出球 ----------------
+  function distribute(S, gk) {
+    const t = gk.team, mates = NX.Match.onPitch(S, t).filter(m => m !== gk);
+    const press = m => NX.MG.nearestOpp(S, m).d;
+    const opts = [];
+    const loop = (S.gkLoop || 0) >= 2;
+    const kic = g(gk, 'kic') + mod(S, gk, 'kickDist') * 2;
+    for (const m of mates) {
+      const d = Math.hypot(m.x - gk.x, m.y - gk.y), pr = press(m), prog = MG.prog(t, m.x);
+      const kind = NX.Match.passKind(S, gk, m.x, m.y);
+      const c = NX.Match.calcPass(S, gk, m.x, m.y, kind, m, null);
+      let v = c.p * (0.2 + prog / 105 * 0.6) - (1 - c.p) * (prog < 35 ? 0.9 : 0.3);
+      let label = d < 32 ? '短传' : '长传';
+      if (pr < 6 && prog < 35) v -= 0.4; // 不传给被逼抢的后卫
+      if (loop && prog < 30) v -= 1;      // 防止门将与后卫无限回传
+      if (d < 35 && pr > 10 && prog > 30 && S.possSince > S.clock - 4) { v += 0.15; label = '快速手抛球'; }
+      if (kind !== 'pass') v += (kic - 65) / 150 + (gk.prof ? (gk.prof.distLong - 1) * 0.15 : 0);
+      opts.push({ m, v, label, p: c.p, kind });
+    }
+    opts.sort((a, b) => b.v - a.v);
+    const best = opts[0];
+    const pressed = press(gk) < 7;
+    if ((!best || best.v < -0.1) && pressed) {
+      const tgt = mates.slice().sort((a, b) => MG.prog(t, b.x) - MG.prog(t, a.x))[0]; if (!tgt) return { type: 'end' };
+      setState(S, gk, 'clear', 0.5, '高压逼抢下没有安全选择，大脚解围');
+      return { type: 'pass', from: gk.id, to: tgt.id, label: '大脚解围', opts };
+    }
+    if (!best) return { type: 'end' };
+    setState(S, gk, best.label === '快速手抛球' ? 'throw' : 'build', 0.5, `${best.label}给 ${best.m.ref.short}（成功率 ${Math.round(best.p * 100)}%）`);
+    return { type: 'pass', from: gk.id, to: best.m.id, label: best.label, opts };
+  }
+  // ---------------- 点球 ----------------
+  function penalty(S, kicker, gk, dir, kickSkill) {
+    const r = S.rng;
+    // 门将在射门前做出判断（依据射手习惯与心理战技能），不能看到结果
+    const hist = S.penHist || (S.penHist = {}); const h = hist[kicker.ref.id] || [1, 1, 1];
+    const tot = h[0] + h[1] + h[2];
+    const read = clamp((g(gk, 'gpo') - 50) / 100 + mod(S, gk, 'penSave') * 0.04, 0, 0.6);
+    const w = [0, 1, 2].map(i => (i === 1 ? 0.6 : 1) * (1 - read) + read * h[i] / tot * 3);
+    const gkDir = r.weighted([0, 1, 2], i => w[i]);
+    h[dir]++; hist[kicker.ref.id] = h;
+    let p = clamp(sigmoid((kickSkill - (g(gk, 'div') * 0.5 + g(gk, 'ref') * 0.5) * 0.8) / 12 + 1.1 - mod(S, gk, 'penSave') * 0.05), 0.45, 0.95);
+    if (gkDir === dir) p *= dir === 1 ? 0.35 : 0.55; else p = Math.min(0.97, p + 0.1);
+    return { gkDir, p };
+  }
+  NX.Keeper = { STATES, position, idealPosition, resolveShot, shotSetup, estimate, saveChance, reactionTime, sweepDecision, crossDecision, distribute, penalty, setState };
+})(globalThis.NX = globalThis.NX || {});
+
 /* ==== src/engine/match.js ==== */
 // 回合制比赛引擎（纯逻辑，不依赖任何渲染）。动画层只读取 S.anim / S.events。
 (function (NX) {
@@ -1109,9 +1960,9 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   const { clamp, sigmoid, dist, segDist } = NX.U; const U_clamp = clamp;
   const MG = NX.MG, Sk = NX.Skills;
   const L = 105, W = 68;
-  NX.TUNE = Object.assign({ pG0: -0.15, pOT0: 2.3, shotW: 3.5, react: 1, reactK: 0.5, formSd: 5.5, lowBlock: 8, crowd: 2.5, vShot: 0.8, lookK: 0.7, ap: 6, autoTk: 0.4 }, NX.TUNE || {});
+  NX.TUNE = Object.assign({ pG0: -0.15, pOT0: 2.3, shotW: 3.5, react: 1, reactK: 0.5, formSd: 5.5, lowBlock: 8, crowd: 2.5, vShot: 0.8, lookK: 0.3, ap: 6, autoTk: 0.4, gk0: 0.3, dispK: 0.45, ctlK: 0.006 }, NX.TUNE || {});
   const BASE_AP = 6, BASE_DP = 3, BASE_REACT = 1;
-  const AP = { move: 1, run: 1, carry: 1, pass: 1, long: 2, through: 2, cross: 2, dribble: 2, shot: 3, header: 2, onetwo: 2 };
+  const AP = { move: 1, run: 1, carry: 1, pass: 1, long: 2, through: 2, cross: 2, dribble: 2, shot: 2, header: 2, onetwo: 2 }; // v2：射门 2 AP（连续移动的防守让进攻回合更短）
 
   // ---------- 创建 ----------
   function create(spec) {
@@ -1142,6 +1993,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     applyBonds(S, spec.dynBonds || {});
     const prevCur = CUR; CUR = S;
     resetKickoff(S, 0);
+    NX.Brain.init(S);
     S.phase = 'attack'; startAttack(S, true);
     log(S, 'info', `比赛开始！${S.teams[0].name} vs ${S.teams[1].name}　天气：${S.weather.cn}　主裁判：${S.refName}`);
     CUR = prevCur;
@@ -1210,9 +2062,23 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     S.events.push(e); if (S.events.length > S.maxEvents) S.events.shift();
     return e;
   }
-  function anim(S, a) { S.anim.push(a); }
-  function setPos(S, m, x, y) { const fx = m.x, fy = m.y; m.x = clamp(x, 0.5, L - 0.5); m.y = clamp(y, 0.5, W - 0.5); anim(S, { t: 'move', id: m.id, fx, fy, x: m.x, y: m.y }); }
-  function giveBall(S, m) { S.ball.owner = m.id; S.ball.x = m.x; S.ball.y = m.y; }
+  // 动画时间线：每个动画带 at（开始秒）与 dur（持续秒）。足球飞行推进时间游标，球员移动与之并行。
+  const BALL_V = { shot: 26, arc: 19, pass: 15 };
+  function anim(S, a) {
+    if (S.fast && (a.t === 'move' || a.t === 'own' || a.t === 'text')) return;
+    if (a.at == null) a.at = S.aclock || 0;
+    if (a.t === 'ball' && a.dur == null) { const d = Math.hypot(a.x - a.fx, a.y - a.fy); a.dur = Math.max(0.15, d / (a.shot ? BALL_V.shot : a.arc ? BALL_V.arc : BALL_V.pass) + (a.arc ? 0.25 : 0)); }
+    if (a.dur == null) a.dur = a.t === 'move' ? 0.45 : 0;
+    S.anim.push(a);
+    if (a.t === 'ball') { S.aclock = a.at + a.dur; S.ball.flight = { fx: a.fx, fy: a.fy, x: a.x, y: a.y, at: a.at, dur: a.dur, shot: !!a.shot }; }
+  }
+  function setPos(S, m, x, y, at, dur) {
+    const fx = m.x, fy = m.y; m.x = clamp(x, 0.5, L - 0.5); m.y = clamp(y, 0.5, W - 0.5);
+    const d = Math.hypot(m.x - fx, m.y - fy);
+    if (S._touched) S._touched.add(m.id);
+    anim(S, { t: 'move', id: m.id, fx, fy, x: m.x, y: m.y, at: at != null ? at : (S.aclock || 0), dur: dur != null ? dur : Math.max(0.3, d / (NX.Space ? NX.Space.speed(m) * 0.9 : 7)) });
+  }
+  function giveBall(S, m) { S.ball.owner = m.id; S.ball.x = m.x; S.ball.y = m.y; S.ball.flight = null; anim(S, { t: 'own', id: m.id }); }
   function moveRange(S, m) { return 5 + A(m, 'spd') * 0.05 + mod(S, m, 'move'); }
   function carryRange(S, m) { return 3 + A(m, 'acc') * 0.03 + A(m, 'spd') * 0.02 + mod(S, m, 'carry') + weatherMod(S, 'carry'); }
   function drain(S, m, v) { const save = clamp(mod(S, m, 'staminaSave'), 0, 70); m.stamina = clamp(m.stamina - v * (1 - save / 100) * (1.15 - A(m, 'sta') / 300), 0, 100); }
@@ -1278,7 +2144,8 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     while (S.sec >= 60) { S.sec -= 60; S.minute++; for (const m of Object.values(S.P)) if (!m.off && S.teams[m.team].on.includes(m.id)) m.st.mins++; }
     // 体力
     for (const t of [0, 1]) for (const m of onPitch(S, t)) drain(S, m, 0.22 + S.teams[t].tactics.press * 0.05 + (S.teams[t].tactics.tempo - 3) * 0.04);
-    updateShape(S);
+    S.aclock = 0;
+    if (!S.setPiece && S.phase !== 'halftime') NX.Brain.reshape(S, 3);
     aiManage(S);
     const ends = { 1: 45, 2: 90, 3: 105, 4: 120 };
     if (S.minute >= ends[S.half] + S.add[S.half]) endPeriod(S);
@@ -1319,9 +2186,11 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     }
     const fwd = onPitch(S, team).filter(m => m.ref.pos !== 'GK').sort((a, b) => MG.prog(team, b.x) - MG.prog(team, a.x));
     const k = fwd[0]; k.x = L / 2 - (team === 0 ? 0.6 : -0.6); k.y = W / 2;
+    for (const m of Object.values(S.P)) { m.moved = true; m.plan = null; m.markOn = null; }
+    const pos = {}; for (const m of Object.values(S.P)) pos[m.id] = [m.x, m.y];
+    anim(S, { t: 'reset', pos, ball: [k.x, k.y] });
     giveBall(S, k);
-    for (const m of Object.values(S.P)) m.moved = true;
-    anim(S, { t: 'reset' });
+    if (S.clock != null) { S.possSince = S.clock; S.lastPoss = team; }
   }
   // 阵型站位更新（含越位线约束、盯人、防线高度、宽度）
   function updateShape(S) {
@@ -1407,6 +2276,25 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     if (tac.tempo <= 1) s += 2;
     return s + home(S, a) - pressurePen(S, a);
   }
+  // 足球飞行时间（秒）：地面短传 / 直塞 / 空中长传与传中
+  function flightTime(S, a, d, kind) {
+    const v = kind === 'pass' ? 13 + (a.ref.sub.spa || 50) * 0.05 + (a.ref.sub.pow || 50) * 0.02 : kind === 'through' ? 16 + (a.ref.sub.vis || 50) * 0.03 : 18 + (a.ref.sub.lpa || 50) * 0.04;
+    return d / v + (kind === 'long' || kind === 'cross' ? 0.3 : 0);
+  }
+  // 提前量传球：接球人正在执行跑动计划时，传向其预计到达的位置，而不是当前位置
+  const LEAD_BEH = new Set(['runInBehind', 'overlap', 'giveAndGo', 'boxAttack', 'cutInside', 'findSpace', 'support', 'dropDeep', 'width', 'edgeBox', 'receive']);
+  function leadPoint(S, a, rec, kind) {
+    const p = rec.plan;
+    if (!p || !p.target || !LEAD_BEH.has(p.beh) || rec.ref.pos === 'GK') return { x: rec.x, y: rec.y, lead: 0 };
+    const tg = p.behind && p.beh === 'runInBehind' ? p.target : p.target;
+    const dx = tg.x - rec.x, dy = tg.y - rec.y, dd = Math.hypot(dx, dy);
+    if (dd < 0.8) return { x: rec.x, y: rec.y, lead: 0 };
+    const v = NX.Space.speed(rec) * 0.85;
+    let x = rec.x, y = rec.y;
+    for (let i = 0; i < 2; i++) { const tf = flightTime(S, a, Math.hypot(x - a.x, y - a.y), kind || passKind(S, a, x, y)); const run = Math.min(dd, v * tf, 7); x = rec.x + dx / dd * run; y = rec.y + dy / dd * run; }
+    // 越位只按传球瞬间的位置判定（isOffside 使用接球人当前位置），接球人在球传出后跑到防线身后是合法的
+    return { x: clamp(x, 1, L - 1), y: clamp(y, 1, W - 1), lead: Math.hypot(x - rec.x, y - rec.y) };
+  }
   // 传球成功率（含线路拦截、接球、争抢）
   function calcPass(S, a, tx, ty, kind, rec, reactDef) {
     const d = Math.hypot(tx - a.x, ty - a.y);
@@ -1414,11 +2302,14 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const df = kind === 'pass' ? 0.6 : 0.7;
     const pAcc = clamp(sigmoid((skill - 10 - d * df) / 9), 0.05, 0.99);
     const P0 = { x: a.x, y: a.y }, P1 = { x: tx, y: ty };
+    const tf = flightTime(S, a, d, kind);
     const ints = []; let keep = 1;
     const oppI = rec ? mod(S, a, 'oppIntercept') + mod(S, rec, 'oppIntercept') * 0.5 : mod(S, a, 'oppIntercept');
     for (const o of MG.opps(S, a)) {
       const sd = segDist(o, P0, P1); if (sd.t < 0.08) continue;
-      let reach = 1.5 + A(o, 'spd') * 0.012 + A(o, 'int') * 0.012 + mod(S, o, 'intercept') * 0.06;
+      // 拦截范围由“足球到达该点的时间”决定：慢速长距离地面球更容易被预判拦截
+      const ti = sd.t * tf;
+      let reach = Math.min(5.5, 0.9 + A(o, 'int') * 0.008 + mod(S, o, 'intercept') * 0.06 + Math.max(0, ti - 0.35) * NX.Space.speed(o) * (NX.TUNE.intK || 0.3) * (0.8 + 0.2 * (o.prof ? o.prof.laneRead : 1)));
       let bonus = 0;
       if (o.id === reactDef) { reach += 2.5 * NX.TUNE.reactK; bonus = 10 * NX.TUNE.reactK; }
       if (o.ref.pos === 'GK') { reach = 1.2 + mod(S, o, 'sweep') * 0.12; if (!MG.inOwnBox(o.team, sd.t * tx + (1 - sd.t) * a.x, ty)) continue; }
@@ -1434,25 +2325,31 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     if (rec) pCtl = clamp(sigmoid(((rec.ref.pos === 'GK' ? A(rec, 'han') : A(rec, 'ctl')) - 20 - (kind === 'pass' ? 0 : 10)) / 9), 0.5, 0.995);
     const p = pAcc * keep * pCtl;
     const offside = rec && kind !== 'through' && isOffside(S, rec) && MG.prog(a.team, rec.x) > MG.prog(a.team, a.x);
-    return { p: offside ? 0 : p, pAcc, ints, pCtl, skill, offside, kind, d };
+    return { p: offside ? 0 : p, pAcc, ints, pCtl, skill, offside, kind, d, tf };
   }
   function calcThrough(S, a, rec, tx, ty, reactDef) {
     const base = calcPass(S, a, tx, ty, 'through', rec, reactDef);
     const offside = isOffside(S, rec);
-    const recT = Math.hypot(tx - rec.x, ty - rec.y) / (A(rec, 'spd') * 0.6 + A(rec, 'acc') * 0.4 + mod(S, rec, 'move') * 3);
+    const running = rec.plan && ['runInBehind', 'giveAndGo', 'overlap'].includes(rec.plan.beh) ? 0.35 : 0;
+    const recT = NX.Space.tReach(rec, tx, ty) * (100 / (90 + A(rec, 'spd') * 0.15 + mod(S, rec, 'move') * 2)) - running;
+    const recEff = Math.max(recT, base.tf);
     let race = 1, raceBy = null;
     for (const o of MG.opps(S, a)) {
-      const dd = Math.hypot(tx - o.x, ty - o.y);
-      let sp = A(o, 'spd') * 0.6 + A(o, 'acc') * 0.4;
-      if (o.ref.pos === 'GK') { if (!MG.inOwnBox(o.team, tx, ty)) continue; sp = 40 + A(o, 'out') * 0.5 + mod(S, o, 'sweep') * 3; }
-      const hl = o.ref.pos === 'GK' ? 1 : 1 + Math.max(0, S.teams[o.team].tactics.line - 3) * 0.14; // 高位防线转身回追更慢
-      const ot = dd / Math.max(20, sp) * hl;
-      const pr = clamp(sigmoid((ot - recT) * 90), 0.05, 1);
+      let ot;
+      if (o.ref.pos === 'GK') {
+        const sd = NX.Keeper.sweepDecision(S, o, { x: tx, y: ty }, recEff);
+        if (!sd.go && !MG.inOwnBox(o.team, tx, ty)) continue;
+        ot = sd.tGK;
+      } else {
+        const hl = 1 + Math.max(0, S.teams[o.team].tactics.line - 3) * 0.1; // 高位防线转身回追更慢
+        ot = NX.Space.tReach(o, tx, ty, a.team) * hl - (o.id === reactDef ? 0.3 * NX.TUNE.reactK : 0) - (o.prof ? (o.prof.coverSense - 1) * 0.15 : 0);
+      }
+      const pr = clamp(sigmoid((ot - recEff) * 6 + 0.3), 0.05, 1);
       if (pr < race) { race = pr; raceBy = o; }
     }
-    const reachOK = Math.hypot(tx - rec.x, ty - rec.y) <= moveRange(S, rec) + 6;
+    const reachOK = recT <= 3.6;
     const p = offside || !reachOK ? 0 : base.p * race;
-    return Object.assign(base, { p, race, raceBy, offside, reachOK, kind: 'through' });
+    return Object.assign(base, { p, race, raceBy, offside, reachOK, kind: 'through', recT });
   }
   function dribbleSkill(S, a) { return A(a, 'dri') * .4 + A(a, 'agi') * .25 + A(a, 'ctl') * .2 + A(a, 'acc') * .15 + mod(S, a, 'dribble') + weatherMod(S, 'dribble') + home(S, a) - pressurePen(S, a) * 0.5; }
   function tackleSkill(S, o) {
@@ -1509,8 +2406,9 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     sk -= Math.max(0, crowd - 1) * NX.TUNE.crowd;
     const g = gkOf(S, opp(a.team));
     const gs = gkSkill(S, g);
-    const pOT = clamp(sigmoid((sk - 50) / 24 + NX.TUNE.pOT0 - d / 6) * (header ? 0.85 : 1), 0.03, 0.96);
-    const pG = clamp(sigmoid((sk - gs) / 12 + ang * 2.0 - 0.07 * d + NX.TUNE.pG0), 0.02, 0.92);
+    const pOT = clamp(sigmoid((sk - 50) / 24 + NX.TUNE.pOT0 - d / 6 + Math.min(0, ang - 0.3) * 3) * (header ? 0.85 : 1), 0.03, 0.96); // 小角度射门更难射正
+    const est = NX.Keeper.estimate(S, a, g, { sk, header });
+    const pG = clamp(est.pG, 0.01, 0.97);
     const goalPt = { x: MG.goalX(a.team), y: W / 2 };
     let keep = 1; const blocks = [];
     for (const o of MG.opps(S, a)) {
@@ -1523,7 +2421,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       blocks.push({ o, pb }); keep *= 1 - pb;
     }
     const p = keep * pOT * pG;
-    return { p, pOT, pG, keep, blocks, d, ang, sk, gs, g, xg: pOT * pG };
+    return { p, pOT, pG, keep, blocks, d, ang, sk, gs, g, xg: pOT * pG, react: est.react };
   }
 
   // ---------- 预览（玩家看到的预估成功率） ----------
@@ -1538,10 +2436,12 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     switch (act.type) {
       case 'pass': case 'cross': {
         const rec = S.P[act.to]; const kind = passKind(S, a, rec.x, rec.y, act.type === 'cross' ? 'cross' : null);
-        const c = calcPass(S, a, rec.x, rec.y, kind, rec, null); out.p = c.p; out.kind = kind; out.ap = AP[kind === 'pass' ? 'pass' : kind];
+        const lp = leadPoint(S, a, rec, kind); out.lead = lp;
+        const c = calcPass(S, a, lp.x, lp.y, kind, rec, null); out.p = c.p; out.kind = kind; out.ap = AP[kind === 'pass' ? 'pass' : kind];
+        if (lp.lead > 1) out.risk.push(`提前量传球：传向 ${rec.ref.short} 跑动路线前方 ${lp.lead.toFixed(1)} 米`);
         if (c.offside) out.warn.push('接球人处于越位位置！');
         c.ints.filter(i => i.pI > 0.05).forEach(i => out.risk.push(`${i.o.ref.short} 可能拦截 ${(i.pI * 100) | 0}%`));
-        if (react) { const b = best(id => calcPass(S, a, rec.x, rec.y, kind, rec, id).p, near({ x: (a.x + rec.x) / 2, y: (a.y + rec.y) / 2 }, Math.max(8, c.d / 2 + 4))); out.pReact = b.bp; }
+        if (react) { const b = best(id => calcPass(S, a, lp.x, lp.y, kind, rec, id).p, near({ x: (a.x + lp.x) / 2, y: (a.y + lp.y) / 2 }, Math.max(8, c.d / 2 + 4))); out.pReact = b.bp; }
         break;
       }
       case 'through': {
@@ -1644,9 +2544,10 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     if (!pv.ok) return { ok: false, why: pv.warn.join('；') };
     const isCarrier = S.ball.owner === a.id;
     if (['pass', 'cross', 'through', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
-    S.anim.length = 0;
+    S.anim.length = 0; S.aclock = 0; S._touched = new Set([a.id]);
     T.ap -= pv.ap;
     const spBefore = S.setPiece;
+    const scoreBefore = S.teams[0].score + S.teams[1].score;
     let res;
     switch (action.type) {
       case 'move': res = doMove(S, a, action.x, action.y); break;
@@ -1661,9 +2562,29 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       case 'skill': { T.ap += pv.ap; const d = Sk.use(S, a, action.skill); anim(S, { t: 'skill', id: a.id, name: d.name }); log(S, 'skill', `★ ${a.ref.short} 发动「${d.name}」：${d.desc}`, { team: a.team }); res = { ok: true }; break; }
     }
     if (S.setPiece && S.setPiece === spBefore && action.type !== 'move' && action.type !== 'run' && action.type !== 'skill') S.setPiece = null;
+    // 行动消耗的真实比赛时间内，其余球员按各自行为计划连续移动（双方同等受速度/体力/时间限制）
+    if (S._giveGo && S._giveGo.id === a.id && res && res.success && S.poss === a.team) { const nc = carrier(S); if (nc) { NX.Brain.setPlan(S, a, 'giveAndGo', NX.Brain.behTarget(S, a, 'giveAndGo', nc), 6, '传球后立即前插，准备接回传（传切配合）'); S.patterns.giveGo = (S.patterns.giveGo || 0) + 1; } }
+    S._giveGo = null;
+    const dt = actionTime(S, action, res || {});
+    const scored = S.teams[0].score + S.teams[1].score !== scoreBefore;
+    if (!scored && !(S.setPiece && S.setPiece !== spBefore)) { S.tickAt = 0; NX.Brain.tick(S, dt, S._touched, { react: true }); }
+    else S.clock += dt;
+    S._touched = null;
     return Object.assign({ ok: true }, res || {});
   }
-  function doMove(S, m, x, y) { setPos(S, m, x, y); m.moved = true; drain(S, m, 1.5); return {}; }
+  function actionTime(S, action, res) {
+    switch (action.type) {
+      case 'move': case 'run': return 2.2;
+      case 'carry': return 2.4; case 'dribble': return 2.8;
+      case 'pass': case 'cross': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
+      case 'shot': case 'header': return 1.4; case 'onetwo': return Math.max(2.5, (S.aclock || 2) + 0.5);
+      case 'skill': return 0.3;
+    }
+    return 0;
+  }
+  // 玩家/AI 指令：被指挥的球员保持该指令一段时间（行为承诺），之后回到自主行为
+  function cmdPlan(S, m, x, y, secs, extra) { NX.Brain.setPlan(S, m, 'cmd', { x, y }, secs, '执行指令', extra); }
+  function doMove(S, m, x, y) { setPos(S, m, x, y); m.moved = true; cmdPlan(S, m, m.x, m.y, 8); drain(S, m, 1.5); return {}; }
   // 无球跑位：自动寻找附近最有威胁且无人看管的空间
   function doRun(S, m) {
     const r = moveRange(S, m); let best = null, bv = -1e9;
@@ -1675,7 +2596,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       if (offs && !(mod(S, m, 'offsideSmart') > 0)) continue;
       if (v > bv) { bv = v; best = { x, y }; }
     }
-    if (best) doMove(S, m, best.x, best.y);
+    if (best) { doMove(S, m, best.x, best.y); cmdPlan(S, m, best.x, best.y, 6); }
     return {};
   }
   function noteTend(S, team, k) { S.teams[team].tendency[k] = (S.teams[team].tendency[k] || 0) + 1; S._actKind = k; }
@@ -1683,14 +2604,20 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const T = S.teams[a.team];
     const kind = passKind(S, a, rec.x, rec.y, forceCross ? 'cross' : null);
     noteTend(S, a.team, kind === 'pass' ? 'short' : kind === 'cross' ? 'wing' : 'long');
-    const mid = { x: (a.x + rec.x) / 2, y: (a.y + rec.y) / 2 };
-    const cands = MG.opps(S, a).filter(o => Math.hypot(o.x - mid.x, o.y - mid.y) < Math.max(8, dist(a, rec) / 2 + 4));
-    const rd = decideReaction(S, a, id => calcPass(S, a, rec.x, rec.y, kind, rec, id).p, cands, dangerOf(S, a.team, rec.x));
+    const lp = leadPoint(S, a, rec, kind);
+    const mid = { x: (a.x + lp.x) / 2, y: (a.y + lp.y) / 2 };
+    const cands = MG.opps(S, a).filter(o => Math.hypot(o.x - mid.x, o.y - mid.y) < Math.max(8, Math.hypot(a.x - lp.x, a.y - lp.y) / 2 + 4));
+    const rd = decideReaction(S, a, id => calcPass(S, a, lp.x, lp.y, kind, rec, id).p, cands, dangerOf(S, a.team, lp.x));
     if (rd) useReact(S, rd, { x: mid.x, y: mid.y }, '扑向传球线路');
-    const c = calcPass(S, a, rec.x, rec.y, kind, rec, rd ? rd.id : null);
+    const c = calcPass(S, a, lp.x, lp.y, kind, rec, rd ? rd.id : null);
     T.stats.passes++; a.st.passes++; drain(S, a, kind === 'pass' ? 1 : 1.6);
     if (c.offside) return offside(S, rec);
-    return resolvePass(S, a, rec, rec.x, rec.y, c, kind);
+    if (rec.ref.pos === 'GK') S.gkLoop = (S.gkLoop || 0) + 1; else if (MG.prog(a.team, lp.x) > 40) S.gkLoop = 0;
+    if (lp.lead > 0.5) { setPos(S, rec, lp.x, lp.y, 0, c.tf); if (lp.lead > 2) S.patterns.lead = (S.patterns.lead || 0) + 1; }
+    S.ballFlightTo = rec.id;
+    const res = resolvePass(S, a, rec, lp.x, lp.y, c, kind);
+    S.ballFlightTo = null;
+    return res;
   }
   function resolvePass(S, a, rec, tx, ty, c, kind) {
     const T = S.teams[a.team], r = S.rng;
@@ -1706,11 +2633,33 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     for (const it of c.ints) {
       if (r.chance(it.pI)) {
         const ix = a.x + (tx - a.x) * it.t, iy = a.y + (ty - a.y) * it.t;
-        anim(S, { t: 'ball', fx: a.x, fy: a.y, x: ix, y: iy, arc: false });
-        setPos(S, it.o, ix, iy);
+        const ti = Math.max(0.25, (c.tf || 1) * it.t);
+        anim(S, { t: 'ball', fx: a.x, fy: a.y, x: ix, y: iy, arc: false, dur: ti });
+        setPos(S, it.o, ix, iy, 0, ti);
         it.o.st.ints++; it.o.st.rating += 0.12; a.st.losses++; a.st.rating -= 0.05;
         log(S, 'int', `${it.o.ref.short} 拦截了 ${a.ref.short} 的传球！`, { team: it.o.team });
         turnover(S, it.o); return { ok: true, lost: true };
+      }
+    }
+    if (kind === 'cross' && rec) {
+      const gk = gkOf(S, opp(a.team));
+      if (gk && !gk.off) {
+        const near = (t2, rr) => onPitch(S, t2).filter(m => m !== gk && Math.hypot(m.x - tx, m.y - ty) < rr).length;
+        const cd = NX.Keeper.crossDecision(S, gk, { x: tx, y: ty }, near(a.team, 4), near(gk.team, 4));
+        if (cd.act !== 'stay') {
+          anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: true });
+          setPos(S, gk, tx, ty, Math.max(0, S.aclock - 0.6), 0.6);
+          if (r.chance(cd.p)) {
+            gk.st.rating += 0.1;
+            if (cd.act === 'claim') { NX.Keeper.setState(S, gk, 'claim', 0.8, cd.reason); log(S, 'save', `门将 ${gk.ref.short} 出击稳稳摘下传中球`, { team: gk.team }); turnover(S, gk); return { ok: true, lost: true }; }
+            NX.Keeper.setState(S, gk, 'punch', 0.8, cd.reason); log(S, 'save', `门将 ${gk.ref.short} 出击将传中球击出`, { team: gk.team });
+            const dir = gk.team === 0 ? 1 : -1;
+            return looseBall(S, tx + dir * r.float(12, 22), ty + r.float(-10, 10), gk);
+          }
+          NX.Keeper.setState(S, gk, 'recover', 1.5, '出击未能碰到球，急忙回撤');
+          log(S, 'gkerr', `门将 ${gk.ref.short} 出击判断失误！`, { team: gk.team }); gk.st.rating -= 0.2;
+          return looseBall(S, tx + r.float(-2, 2), ty + r.float(-2, 2), gk);
+        }
       }
     }
     if (rec && !r.chance(c.pCtl)) {
@@ -1719,8 +2668,8 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       return looseBall(S, tx + r.float(-3, 3), ty + r.float(-3, 3), rec);
     }
     // 成功
-    anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: kind !== 'pass' });
-    if (rec && (rec.x !== tx || rec.y !== ty)) setPos(S, rec, tx, ty);
+    anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: kind === 'long' || kind === 'cross', dur: c.tf });
+    if (rec && (Math.abs(rec.x - tx) > 0.05 || Math.abs(rec.y - ty) > 0.05)) setPos(S, rec, tx, ty, 0, c.tf || 0.6);
     T.stats.passOk++; a.st.passOk++; a.st.rating += kind === 'pass' ? 0.02 : 0.05;
     if (MG.inBox(a.team, tx, ty)) { a.st.key++; a.st.rating += 0.12; }
     S.passChain++; S.assistCand = a.id;
@@ -1740,12 +2689,15 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const c = calcThrough(S, a, rec, tx, ty, rd ? rd.id : null);
     S.teams[a.team].stats.passes++; a.st.passes++; drain(S, a, 1.6); drain(S, rec, 3);
     if (c.offside) return offside(S, rec);
+    S.patterns.through = (S.patterns.through || 0) + 1;
     if (!S.rng.chance(c.race)) {
-      const o = c.raceBy; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: true });
-      setPos(S, o, tx, ty); setPos(S, rec, rec.x + (tx - rec.x) * 0.7, rec.y + (ty - rec.y) * 0.7);
+      const o = c.raceBy; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: false, dur: c.tf });
+      setPos(S, o, tx, ty, 0, c.tf); setPos(S, rec, rec.x + (tx - rec.x) * 0.7, rec.y + (ty - rec.y) * 0.7, 0, c.tf);
+      if (o.ref.pos === 'GK') NX.Keeper.setState(S, o, 'rush', 0.8, '判断能先于对手拿到直塞球，果断出击');
       log(S, 'int', o.ref.pos === 'GK' ? `门将 ${o.ref.short} 果断出击，没收直塞球！` : `${o.ref.short} 抢先一步拿到直塞球`, { team: o.team });
       o.st.ints++; o.st.rating += 0.15; turnover(S, o); return { ok: true, lost: true };
     }
+    setPos(S, rec, tx, ty, 0, Math.max(c.tf, 0.4));
     return resolvePass(S, a, rec, tx, ty, Object.assign({}, c, { pCtl: c.pCtl }), 'through');
   }
   function offside(S, rec) {
@@ -1878,38 +2830,57 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const rd = decideReaction(S, a, id => calcShot(S, a, header, id).p, cands, 1);
     if (rd) useReact(S, rd, a, '飞身封堵');
     const c = calcShot(S, a, header, rd ? rd.id : null);
-    T.stats.shots++; a.st.shots++; T.stats.xg += c.xg; drain(S, a, 2);
+    T.stats.shots++; a.st.shots++; T.stats.xg += c.xg * c.keep; drain(S, a, 2);
     if (S._dbgShots) S._dbgShots.push({ d: c.d.toFixed(1), pOT: c.pOT.toFixed(2), pG: c.pG.toFixed(2), keep: c.keep.toFixed(2), sk: c.sk.toFixed(0), gs: c.gs.toFixed(0), team: a.team });
-    const gx = MG.goalX(a.team);
+    const gx = MG.goalX(a.team), dir = gx === L ? 1 : -1;
     for (const b of c.blocks) {
       if (r.chance(b.pb)) {
         log(S, 'block', `${b.o.ref.short} 封堵了 ${a.ref.short} 的射门`, { team: b.o.team });
-        b.o.st.rating += 0.15; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: b.o.x, y: b.o.y });
+        b.o.st.rating += 0.15; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: b.o.x, y: b.o.y, shot: true });
         if (r.chance(0.3)) { T.stats.corners++; setPiece(S, a.team, 'corner', gx === L ? L - 0.5 : 0.5, b.o.y < W / 2 ? 0.5 : W - 0.5, S.P[T.ck] && !S.P[T.ck].off ? S.P[T.ck] : a); return { ok: true }; }
         return looseBall(S, b.o.x + r.float(-5, 5), b.o.y + r.float(-5, 5), b.o);
       }
     }
-    const ty = W / 2 + r.float(-3.2, 3.2);
-    if (!r.chance(c.pOT)) {
-      const my = W / 2 + (r.chance(0.5) ? 1 : -1) * r.float(4.5, 9);
-      anim(S, { t: 'ball', fx: a.x, fy: a.y, x: gx, y: my, shot: true });
+    const onTarget = r.chance(c.pOT);
+    const g = c.g;
+    const out = NX.Keeper.resolveShot(S, a, g, { sk: c.sk, header }, onTarget);
+    const ty = out.target.y;
+    const t0 = S.aclock || 0;
+    const shotRec = { min: Math.floor(S.minute), shooter: a.ref.short, team: a.team, d: +c.d.toFixed(1), xg: +(c.xg * c.keep).toFixed(3), onTarget, result: out.result, react: +out.react.toFixed(2), T: +out.T.toFixed(2), save: out.save ? +out.save.p.toFixed(2) : null, dive: out.dive || null, gk: g ? g.ref.short : null };
+    (S.shotLog || (S.shotLog = [])).push(shotRec);
+    // 门将在反应延迟之后才开始移动（与足球飞行并行）
+    if (g && out.gkTo) setPos(S, g, out.gkTo.x, out.gkTo.y, t0 + out.react, Math.max(0.15, out.T - out.react));
+    if (out.result === 'miss' || out.result === 'post') {
+      anim(S, { t: 'ball', fx: a.x, fy: a.y, x: out.result === 'post' ? gx : gx + dir * 1.5, y: ty, shot: true, dur: out.T });
+      if (out.result === 'post') {
+        anim(S, { t: 'text', text: out.target.bar ? '击中横梁!' : '击中门柱!', x: gx - dir * 3, y: ty, color: '#ffc845' });
+        log(S, 'post', `${a.ref.short} 的${header ? '头球' : '射门'}击中${out.target.bar ? '横梁' : '门柱'}！`, { team: a.team });
+        return looseBall(S, gx - dir * r.float(4, 11), ty + r.float(-7, 7), g || a);
+      }
       log(S, 'shot', `${a.ref.short} ${header ? '头球' : '射门'}偏出！`, { team: a.team });
       a.st.rating -= 0.05;
       setPiece(S, D.idx, 'goalkick', gx === L ? L - 5.5 : 5.5, W / 2, gkOf(S, D.idx) || nearestOf(S, D.idx, gx, W / 2));
       return { ok: true };
     }
     T.stats.onTarget++;
-    if (r.chance(c.pG)) return goal(S, a, header, ty);
-    // 扑救
-    const g = c.g; D.stats.saves++;
-    if (g) { g.st.saves++; g.st.rating += 0.3; anim(S, { t: 'save', id: g.id, x: gx, y: ty }); }
-    anim(S, { t: 'ball', fx: a.x, fy: a.y, x: gx === L ? L - 1 : 1, y: ty, shot: true });
-    log(S, 'save', `${g ? g.ref.short : '门将'} 精彩扑救！化解了 ${a.ref.short} 的${header ? '头球' : '射门'}`, { team: D.idx });
+    if (out.result === 'goal') return goal(S, a, header, ty);
+    // 扑救：足球先飞到门将处，然后出现扑救效果
+    D.stats.saves++;
+    const gp = out.gkTo || { x: gx - dir, y: ty };
+    anim(S, { t: 'ball', fx: a.x, fy: a.y, x: gp.x, y: gp.y, shot: true, dur: out.T });
+    if (g) { g.st.saves++; g.st.rating += 0.3; anim(S, { t: 'save', id: g.id, x: gp.x, y: gp.y }); }
+    const kcn = { catch: '没收', parryWide: '扑出底线', parrySide: '扑向边路', parryDanger: '扑出（落点危险）', fumble: '扑救脱手', tipOver: '托出横梁' }[out.result] || '扑出';
+    log(S, 'save', `${g ? g.ref.short : '门将'} ${out.dive && out.dive !== 'set' ? '飞身' : ''}扑救！${kcn}了 ${a.ref.short} 的${header ? '头球' : '射门'}`, { team: D.idx, gkResult: out.result });
     a.st.rating += 0.05;
-    const roll = r.next();
-    if (roll < 0.6 && g) { setPos(S, g, gx === L ? L - 3 : 3, ty); turnover(S, g); return { ok: true, lost: true }; }
-    if (roll < 0.82) { T.stats.corners++; setPiece(S, a.team, 'corner', gx === L ? L - 0.5 : 0.5, ty < W / 2 ? 0.5 : W - 0.5, S.P[T.ck] && !S.P[T.ck].off ? S.P[T.ck] : a); return { ok: true }; }
-    return looseBall(S, (gx === L ? L - 7 : 7) + r.float(-3, 3), ty + r.float(-6, 6), g || a);
+    const corner = () => { T.stats.corners++; setPiece(S, a.team, 'corner', gx === L ? L - 0.5 : 0.5, ty < W / 2 ? 0.5 : W - 0.5, S.P[T.ck] && !S.P[T.ck].off ? S.P[T.ck] : a); return { ok: true }; };
+    switch (out.result) {
+      case 'catch': if (g) { turnover(S, g); return { ok: true, lost: true }; } return corner();
+      case 'parryWide': case 'tipOver': return corner();
+      case 'parrySide': return looseBall(S, gx - dir * r.float(5, 10), ty < W / 2 ? ty - r.float(10, 16) : ty + r.float(10, 16), g || a);
+      case 'parryDanger': return looseBall(S, gx - dir * r.float(5, 9), ty + r.float(-4, 4), g || a);
+      case 'fumble': return looseBall(S, gp.x - dir * r.float(1, 3), gp.y + r.float(-2.5, 2.5), g || a);
+    }
+    return corner();
   }
   function goal(S, a, header, ty) {
     const T = S.teams[a.team], gx = MG.goalX(a.team);
@@ -1966,10 +2937,9 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   function penaltyKick(S, dir) {
     const T = S.teams[S.poss], a = carrier(S), D = S.teams[opp(S.poss)], g = gkOf(S, D.idx), r = S.rng;
     if (!S.setPiece || S.setPiece.type !== 'penalty') return { ok: false };
-    const gkDir = r.weighted([0, 1, 2], d => d === 1 ? 1 : 2);
-    const sk = A(a, 'pen') * .7 + A(a, 'cmp') * .3 + mod(S, a, 'penalty') + (a.ref.pressure - 50) / 10;
-    let pGoal = clamp(sigmoid((sk - gkSkill(S, g) * 0.8) / 12 + 1.1), 0.4, 0.95);
-    if (gkDir === dir) pGoal *= dir === 1 ? 0.35 : 0.55; else pGoal = Math.min(0.97, pGoal + 0.1);
+    const sk = A(a, 'pen') * .7 + A(a, 'cmp') * .3 + mod(S, a, 'penalty') + ((a.ref.pressure || 50) - 50) / 10;
+    let gkDir, pGoal;
+    if (g) { const pk = NX.Keeper.penalty(S, a, g, dir, sk); gkDir = pk.gkDir; pGoal = pk.p; } else { gkDir = 1; pGoal = 0.97; }
     const miss = r.chance(dir === 1 ? 0.01 : 0.06);
     T.stats.shots++; a.st.shots++;
     S.setPiece = null; T.ap = 0;
@@ -1989,10 +2959,9 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const k = kickers[so.order[t] % kickers.length]; so.order[t]++;
     const g = gkOf(S, opp(t));
     if (dir == null) dir = S.rng.weighted([0, 1, 2], d => d === 1 ? 0.6 : 1);
-    const gkDir = S.rng.weighted([0, 1, 2], d => d === 1 ? 1 : 2);
     const sk = A(k, 'pen') * .7 + A(k, 'cmp') * .3 + mod(S, k, 'penalty') + ((k.ref.pressure || 50) - 50) / 8;
-    let p = clamp(sigmoid((sk - gkSkill(S, g) * 0.8) / 12 + 1.1), 0.4, 0.95);
-    if (gkDir === dir) p *= dir === 1 ? 0.35 : 0.55; else p = Math.min(0.97, p + 0.1);
+    let gkDir = 1, p = 0.97;
+    if (g) { const pk = NX.Keeper.penalty(S, k, g, dir, sk); gkDir = pk.gkDir; p = pk.p; }
     const scored = S.rng.chance(p);
     so.kicks[t].push(scored); if (scored) T.pens++;
     log(S, 'pens', `点球大战：${k.ref.short} ${scored ? '罚进 ✓' : '罚失 ✗'}　(${S.teams[0].pens}-${S.teams[1].pens})`, { team: t });
@@ -2023,10 +2992,10 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   function defAct(S, a) {
     if (a.type === 'dend') { S.teams[opp(S.poss)].dp = 0; return { ok: true }; }
     const pv = defPreview(S, a); if (!pv.ok) return { ok: false, why: pv.warn.join('；') };
-    const m = S.P[a.id], D = S.teams[m.team]; S.anim.length = 0;
+    const m = S.P[a.id], D = S.teams[m.team]; S.anim.length = 0; S.aclock = 0; S._touched = new Set([m.id]);
     D.dp -= pv.ap;
-    if (a.type === 'dmove') { setPos(S, m, a.x, a.y); m.moved = true; drain(S, m, 1.5); }
-    if (a.type === 'mark') { m.mark = a.target; const t = S.P[a.target]; setPos(S, m, t.x + (m.team === 0 ? -1.6 : 1.6), t.y); m.moved = true; log(S, 'mark', `${m.ref.short} 贴身盯防 ${t.ref.short}`, { team: m.team, minor: true }); }
+    if (a.type === 'dmove') { setPos(S, m, a.x, a.y); m.moved = true; cmdPlan(S, m, m.x, m.y, 6); drain(S, m, 1.5); }
+    if (a.type === 'mark') { m.mark = a.target; m.markOn = a.target; const t = S.P[a.target]; const rr = moveRange(S, m) + 4; const tx = t.x + (m.team === 0 ? -1.6 : 1.6), ty0 = t.y; const dd = Math.hypot(tx - m.x, ty0 - m.y), k = dd > rr ? rr / dd : 1; setPos(S, m, m.x + (tx - m.x) * k, m.y + (ty0 - m.y) * k); m.moved = true; cmdPlan(S, m, m.x, m.y, 20, { mark: t.id }); log(S, 'mark', `${m.ref.short} 贴身盯防 ${t.ref.short}`, { team: m.team, minor: true }); }
     if (a.type === 'dskill') { D.dp += pv.ap; const d = Sk.use(S, m, a.skill); D.dp -= 0; anim(S, { t: 'skill', id: m.id, name: d.name }); log(S, 'skill', `★ ${m.ref.short} 发动「${d.name}」`, { team: m.team }); }
     if (a.type === 'press') {
       const c = carrier(S); drain(S, m, 3);
@@ -2037,6 +3006,8 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
         if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; }
       } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(0.12)) { const r = foul(S, m, c); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
     }
+    if (a.type !== 'dskill' && !S.setPiece) { S.tickAt = 0; NX.Brain.tick(S, 1.2, S._touched); }
+    S._touched = null;
     return { ok: true };
   }
 
@@ -2049,6 +3020,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     i.slot = o.slot; i.x = o.x; i.y = o.y;
     T.on[T.on.indexOf(outId)] = inId; T.bench.splice(T.bench.indexOf(inId), 1);
     o.off = true; o.subbedOff = true; T.subsLeft--; T._aura = null;
+    if (NX.Brain && S.clock != null) NX.Brain.setup(S, i);
     if (S.ball.owner === outId) giveBall(S, i);
     if (T.captain === outId) T.captain = bestBy(S, T.on.filter(id => !S.P[id].off), m => m.ref.leadership || 50);
     S.add[S.half] += 0.3;
@@ -2113,7 +3085,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
 
   // 所有对外接口在调用时绑定当前比赛（引擎是单线程同步执行）
   const bind = f => function (S, ...a) { const prev = CUR; CUR = S; try { return f(S, ...a); } finally { CUR = prev; } };
-  const B = { act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape };
+  const B = { act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});
@@ -2124,6 +3096,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   'use strict';
   const { clamp, sigmoid, dist } = NX.U;
   const MG = NX.MG, Sk = NX.Skills;
+  const W = 68;
   const NOISE = { casual: 0.12, normal: 0.055, hard: 0.028, expert: 0.012, legend: 0.004 };
   const LOOK = { casual: 0, normal: 0, hard: 1, expert: 1, legend: 1 };
 
@@ -2148,67 +3121,114 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     return c;
   }
   // 一步前瞻：若到达该位置后仍有射门行动点，则以真实射门成功率估值
-  function shotPot(S, m, x, y) {
+  function shotPot(S, m, x, y, header) {
     if (MG.goalDist(m.team, x, y) > 30) return 0;
     const ox = m.x, oy = m.y; m.x = x; m.y = y;
-    const sc = NX.Match.calcShot(S, m, false, null);
+    const sc = NX.Match.calcShot(S, m, !!header, null);
+    if (header) { m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW * 0.45 + 0.03 * sc.pOT) * NX.TUNE.lookK; } // 传中后的争顶：需要先赢得落点
     m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW + 0.05 * sc.pOT * sc.keep) * NX.TUNE.lookK;
   }
   function nearestTo(S, team, x, y, excl) { let b = null, bd = 1e9; for (const o of MG.onPitch(S, 1 - team)) { if (o.ref.pos === 'GK' || o === excl) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return bd < 12 ? b : null; }
+  const LEVEL = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 };
+  // 两步前瞻：接球后下一步最佳传球/射门的价值（高难度使用，不改变任何属性）
+  function nextBest(S, rec, x, y, team) {
+    const ox = rec.x, oy = rec.y; rec.x = x; rec.y = y;
+    let best = 0;
+    try {
+      best = shotPot(S, rec, x, y);
+      const mates = MG.onPitch(S, team).filter(m => m !== rec && m.ref.pos !== 'GK' && MG.prog(team, m.x) > MG.prog(team, x) - 5).map(m => ({ m, v: posValue(S, team, m.x, m.y) })).sort((p, q) => q.v - p.v).slice(0, 3);
+      // 下一步的期望值必须扣除下一脚传球失败的代价，否则“取最大值”会系统性高估冒险传球
+      for (const { m, v } of mates) { const k = NX.Match.passKind(S, rec, m.x, m.y); const pc = NX.Match.calcPass(S, rec, m.x, m.y, k, m, null); if (!pc.offside) best = Math.max(best, pc.p * Math.max(v, shotPot(S, m, m.x, m.y) * 0.9) - (1 - pc.p) * lossCost(S, team, (x + m.x) / 2, (y + m.y) / 2, 0)); }
+    } finally { rec.x = ox; rec.y = oy; }
+    return best;
+  }
+  // 传球效用 = 成功率 × (当前价值 + 推进/机会收益 × 个人与战术权重) − 失败率 × 丢球代价 × 安全权重 + 战术契合
   function chooseAttack(S, team) {
     const T = S.teams[team], D = S.teams[1 - team];
     const c = NX.Match.carrier(S);
     if (!c || c.team !== team) return { type: 'end' };
-    const diff = S.difficulty || 'normal';
-    const noise = NOISE[diff] != null ? NOISE[diff] : 0.05;
+    if (c.ref.pos === 'GK' && NX.Keeper && !S.setPiece) { const d = NX.Keeper.distribute(S, c); if (d.type === 'pass') { record(S, c, d.opts.slice(0, 6).map(o => ({ label: d.label === o.label ? d.label : o.label, to: o.m.ref.short, p: +o.p.toFixed(2), u: +o.v.toFixed(3) })), d.label); return { type: 'pass', from: c.id, to: d.to }; } }
+    const diff = T.difficulty || S.difficulty || 'normal'; // 难度可按球队设置（AI 一方），仅影响决策质量
+    const level = LEVEL[diff] != null ? LEVEL[diff] : 1;
+    const pr = c.prof || NX.Profiles.make(c);
+    const st = T.strat || { risk: .5, direct: .5, mode: 'balanced' };
+    const noise = (NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
     const r = S.rng;
     const opts = [];
     const reactF = D.react > 0 ? 0.9 : 1;
-    const cur = posValue(S, team, c.x, c.y, c);
+    const cur = posValue(S, team, c.x, c.y, c) + (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(NX.Space.build(S, team), c.x, c.y).control - 0.5);
     const loss = lossCost(S, team, c.x, c.y, cur);
-    const disc = (cost, x) => (T.ap - cost >= 3 || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
+    const disc = (cost, x) => (T.ap - cost >= NX.Match.AP.shot || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
     const late = S.minute >= 80 && T.score < D.score;
+    const safeMul = 0.75 + 0.25 * pr.safety * (1.5 - st.risk);
+    const wMul = w => 0.75 + 0.25 * w;
+    const SPM = NX.Space.build(S, team);
+    const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
+    const look = (rec, x, y, cost, aerial) => {
+      let v = posValue(S, team, x, y, rec) + ctl(x, y);
+      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial) * 0.95);
+      if (level >= 3 && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+      return v;
+    };
+    // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
+    const ps = T.pstate || 'stable';
+    const urg = ps === 'fast' || ps === 'regained' ? 1.7 : st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'allOut' ? 1.25 : 1;
+    const util = (p, v, w, lossAt, cost, x, fit) => p * disc(cost, x) * (cur + (v - cur) * wMul(w) * (v > cur ? urg : 1)) - (1 - p) * lossAt * safeMul + (fit || 0);
     // 射门
-    if (T.ap >= 3 || (c.fromCross && T.ap >= 2)) {
+    if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
       const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
       const s = NX.Match.calcShot(S, c, header, null);
-      let ev = s.d > 35 ? -1 : s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01;
+      let ev = s.d > 35 ? -1 : (s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
       if (late) ev *= 1.4;
-      if (T.ap <= (header ? 2 : 3)) ev *= 1.15;
-      opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot' });
+      if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
+      opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
     }
-    // 传球
+    const cp = MG.prog(team, c.x);
+    // 传球（脚下 / 提前量 / 回做 / 转移 / 传中）
     for (const id of T.on) {
       const m = S.P[id]; if (m === c || m.off) continue;
-      const kind = NX.Match.passKind(S, c, m.x, m.y);
+      const lp = NX.Match.leadPoint(S, c, m);
+      const kind = NX.Match.passKind(S, c, lp.x, lp.y);
       const cost = kind === 'pass' ? 1 : 2; if (cost > T.ap) continue;
-      let pc = NX.Match.calcPass(S, c, m.x, m.y, kind, m, null);
+      let pc = NX.Match.calcPass(S, c, lp.x, lp.y, kind, m, null);
       if (pc.offside) continue;
-      if (D.react > 0) { if (S.fast) pc = Object.assign({}, pc, { p: pc.p * 0.9 }); else { const rd = nearestTo(S, team, (c.x + m.x) / 2, (c.y + m.y) / 2); if (rd) { const pr = NX.Match.calcPass(S, c, m.x, m.y, kind, m, rd.id); pc = Object.assign({}, pc, { p: (pc.p + pr.p * 2) / 3 }); } } }
-      let v = posValue(S, team, m.x, m.y, m);
-      if (T.ap - cost >= 3 && (!S.fast || MG.goalDist(team, m.x, m.y) < 24)) v = Math.max(v, shotPot(S, m, m.x, m.y) * 0.95);
-      const p = pc.p;
-      let ev = p * disc(cost, m.x) * v - (1 - p) * lossCost(S, team, (c.x + m.x) / 2, (c.y + m.y) / 2, cur);
-      if (T.tactics.passing === 'short' && kind === 'pass') ev += 0.004;
-      if (T.tactics.passing === 'long' && kind !== 'pass') ev += 0.004;
-      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev, kind: kind === 'pass' ? 'pass' : 'longPass' });
+      if (D.react > 0) { if (S.fast) pc = Object.assign({}, pc, { p: pc.p * 0.9 }); else { const rd = nearestTo(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2); if (rd) { const prr = NX.Match.calcPass(S, c, lp.x, lp.y, kind, m, rd.id); pc = Object.assign({}, pc, { p: (pc.p + prr.p * 2) / 3 }); } } }
+      let v = look(m, lp.x, lp.y, cost, kind === 'cross');
+      const mp = MG.prog(team, lp.x), dy = Math.abs(lp.y - c.y);
+      // 空间控制项已包含在 look() 中：接球点越处于本方控制区域（对手难以先到），价值越高（传球、带球、直塞统一使用）
+      let label = kind === 'cross' ? '传中' : kind === 'long' ? '长传' : '短传', w = v > cur ? pr.progress : 1, fit = 0;
+      if (kind === 'cross') { w = pr.cross; if (st.mode === 'wingPlay') fit += 0.006; }
+      else if (dy > 28 && kind === 'long') { label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004; }
+      else if (cp > 88 && mp < cp - 2 && (MG.inBox(team, lp.x, lp.y) || MG.goalDist(team, lp.x, lp.y) < 22) && (c.y < 20 || c.y > W - 20)) { label = '倒三角回传'; w = pr.chance * 1.1; fit += 0.008; v *= 1.2; /* 回做球：防守者面向本方球门、门将需重新站位 → 射门质量更高 */ }
+      else if (lp.lead > 2) { label = '提前量传球'; fit += 0.002; }
+      else if (mp < cp - 6) { label = '回传'; w = pr.safety; }
+      if (st.mode === 'possession' && kind === 'pass') fit += 0.004;
+      if ((st.mode === 'longBall' || st.mode === 'counter') && kind !== 'pass' && mp > cp) fit += 0.005;
+      if (T.tactics.passing === 'short' && kind === 'pass') fit += 0.004;
+      if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
+      if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
+      const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
+      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
       if ((c.bondMates || []).includes(m.id) && T.ap >= 2 && dist(c, m) < 22) {
         const gx = MG.goalX(team), dir = Math.sign(gx - c.x);
         const tx = clamp(c.x + dir * 11, 1, 104), ty = clamp(c.y + (34 - c.y) * 0.2, 2, 66);
         const pv = NX.Match.preview(S, { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty });
-        if (pv.ok) opts.push({ a: { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty }, ev: pv.p * disc(2, tx) * posValue(S, team, tx, ty) - (1 - pv.p) * loss, kind: 'pass' });
+        if (pv.ok) opts.push({ a: { type: 'onetwo', from: c.id, to: m.id, x: tx, y: ty }, ev: pv.p * disc(2, tx) * posValue(S, team, tx, ty) - (1 - pv.p) * loss, kind: 'pass', label: '撞墙配合', p: pv.p });
       }
-      // 直塞
-      if (T.ap >= 2 && MG.prog(team, m.x) > MG.prog(team, c.x) - 4 && NX.M.FAMILY[m.ref.pos] !== 'D') {
+      // 直塞：优先传向正在前插球员的跑动路线（身后空间）
+      if (T.ap >= 2 && MG.prog(team, m.x) > cp - 4 && NX.M.FAMILY[m.ref.pos] !== 'D' || (T.ap >= 2 && m.plan && m.plan.beh === 'overlap')) {
         const gx = MG.goalX(team), dir = Math.sign(gx - m.x);
-        for (const k of (S.fast ? [9] : [6, 11])) {
-          const tx = clamp(m.x + dir * k, 1, 104), ty = clamp(m.y + (34 - m.y) * 0.25, 2, 66);
-          const tc = NX.Match.calcThrough(S, c, m, tx, ty, null);
+        const pts = [];
+        if (m.plan && m.plan.beh === 'runInBehind' && m.plan.target && m.plan.target.behind) pts.push(m.plan.target.behind);
+        else if (m.plan && ['runInBehind', 'overlap', 'giveAndGo'].includes(m.plan.beh) && m.plan.target) { const tg = m.plan.target; pts.push({ x: clamp(tg.x + dir * 6, 1, 104), y: tg.y }); }
+        for (const k of (S.fast ? [9] : [6, 11])) pts.push({ x: clamp(m.x + dir * k, 1, 104), y: clamp(m.y + (34 - m.y) * 0.25, 2, 66) });
+        for (const pt of pts.slice(0, S.fast ? 2 : 3)) {
+          const tc = NX.Match.calcThrough(S, c, m, pt.x, pt.y, null);
           if (tc.p <= 0) continue;
-          let v = posValue(S, team, tx, ty);
-          if (T.ap - 2 >= 3) v = Math.max(v, shotPot(S, m, tx, ty) * 0.95);
-          opts.push({ a: { type: 'through', from: c.id, to: m.id, x: tx, y: ty }, ev: tc.p * reactF * disc(2, tx) * v - (1 - tc.p) * lossCost(S, team, (c.x + tx) / 2, (c.y + ty) / 2, cur), kind: 'through' });
+          const v2 = look(m, pt.x, pt.y, 2);
+          const fit = (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'centralPenetration' ? 0.005 : 0) + (m.plan && m.plan.beh === 'runInBehind' ? 0.003 : 0);
+          opts.push({ a: { type: 'through', from: c.id, to: m.id, x: pt.x, y: pt.y }, ev: util(tc.p * reactF, v2, pr.through, lossCost(S, team, (c.x + pt.x) / 2, (c.y + pt.y) / 2, cur), 2, pt.x, fit), kind: 'through', label: '直塞身后', p: tc.p, to: m });
         }
       }
     }
@@ -2218,59 +3238,52 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     for (const angDeg of (S.fast ? [0, 35, -35] : [0, 35, -35, 70, -70])) {
       const ang = angDeg * Math.PI / 180;
       const tx = clamp(c.x + Math.cos(ang) * dir * range, 1, 104), ty = clamp(c.y + Math.sin(ang) * range, 1.5, 66.5);
-      let v = posValue(S, team, tx, ty);
       let cc = NX.Match.calcCarry(S, c, tx, ty, null);
-      if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const pr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + pr.p * 2) / 3 }; } } }
-      if (T.ap - 1 - Math.min(2, c.carries || 0) >= 3) v = Math.max(v, shotPot(S, c, tx, ty));
+      if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const prr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + prr.p * 2) / 3 }; } } }
       const cCost = 1 + Math.min(2, c.carries || 0); if (cCost > T.ap) continue;
-      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: cc.p * disc(cCost, tx) * v - (cCost - 1) * 0.01 - (1 - cc.p) * lossCost(S, team, tx, ty, cur), kind: 'carry' });
+      let v = posValue(S, team, tx, ty) + ctl(tx, ty);
+      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty));
+      const inward = (c.y < W / 2) === (ty > c.y) && Math.abs(angDeg) >= 35;
+      const w = inward ? pr.cutInside * 0.6 + pr.progress * 0.4 : pr.progress;
+      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
       if (T.ap >= 2 + Math.min(2, c.carries || 0) && angDeg !== 70 && angDeg !== -70) {
         const r2 = range + 3; const dx = clamp(c.x + Math.cos(ang) * dir * r2, 1, 104), dy = clamp(c.y + Math.sin(ang) * r2, 1.5, 66.5);
         let dc = NX.Match.calcDribble(S, c, dx, dy, null);
-        if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const pr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + pr.p * 2) / 3 }); } }
-        let dv = posValue(S, team, dx, dy); if (T.ap - 2 - Math.min(2, c.carries || 0) >= 3) dv = Math.max(dv, shotPot(S, c, dx, dy));
-        if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: dc.p * disc(2, dx) * dv - (1 - dc.p) * loss * 1.1, kind: 'dribble' });
+        if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const prr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + prr.p * 2) / 3 }); } }
+        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy));
+        if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: util(dc.p, dv, pr.dribble, loss * 1.1, 2, dx, 0), kind: 'dribble', label: `突破 ${dc.def.ref.short}`, p: dc.p });
       }
     }
-    // 保持（结束回合）
-    opts.push({ a: { type: 'end' }, ev: cur * (S.stallCount[team] >= 2 ? 0.5 : 0.65) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0), kind: 'end' });
+    // 保持球权（结束回合，让队友完成跑位）
+    const holdEv = cur * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
+    opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
     opts.sort((a, b) => b.ev - a.ev);
     let best = opts[0];
     if (diff === 'casual' && r.chance(0.15)) best = opts[Math.min(opts.length - 1, r.int(0, 3))];
-    // 技能：若最佳行动与技能加成相关且行动点允许，则先释放技能
+    // 技能
     for (const sid of c.skills) {
       const d = Sk.get(sid); if (!d || !d.active) continue;
       if (!Sk.canUse(S, c, sid).ok) continue;
       const relevant = (best.kind === 'shot' && (d.eff.shot || d.eff.longShot)) || (best.kind === 'dribble' && (d.eff.dribble || d.eff.evade)) || (best.kind === 'carry' && d.eff.carry) || (best.kind === 'through' && d.eff.through) || ((best.kind === 'pass' || best.kind === 'longPass') && (d.eff.pass || d.eff.oppIntercept || d.eff.longPass));
       const apSkill = d.eff.apTeam && T.ap >= 3;
       const costOK = T.ap - d.ap >= (best.a.type === 'end' ? 1 : NX.Match.preview(S, best.a).ap);
-      if ((relevant || apSkill) && costOK && (d.ult ? best.kind === 'shot' || S.minute > 60 : true)) return { type: 'skill', from: c.id, skill: sid };
+      if ((relevant || apSkill) && costOK && (d.ult ? best.kind === 'shot' || S.minute > 60 : true)) { record(S, c, opts, '发动技能 ' + d.name); return { type: 'skill', from: c.id, skill: sid }; }
     }
-    // 无球跑位支援
-    if (best.a.type === 'end' && T.ap >= 1) {
-      if ((T._runTurn || 0) !== S.turnIdx) { T._runTurn = S.turnIdx; T._runs = 0; }
-      if (T._runs < 2) {
-        let bm = null, gain = 0.01;
-        for (const id of T.on) {
-          const m = S.P[id]; if (m === c || m.off || m.moved || m.ref.pos === 'GK' || NX.M.FAMILY[m.ref.pos] === 'D') continue;
-          const v0 = posValue(S, team, m.x, m.y);
-          const rr = NX.Match.moveRange(S, m);
-          const tx = clamp(m.x + dir * rr * 0.8, 1, 104);
-          const fake = { team, x: tx, y: m.y };
-          if (NX.Match.isOffside(S, fake)) continue;
-          const g = posValue(S, team, tx, m.y) - v0;
-          if (g > gain) { gain = g; bm = m; }
-        }
-        if (bm) { T._runs++; return { type: 'run', from: bm.id }; }
-      }
-    }
-    // 高难度：一步前瞻，若传给更好位置的队友后可直接射门则加权
-    if (LOOK[diff] && best.kind !== 'shot') {
+    if (level >= 2 && best.kind !== 'shot') {
       const shotOpt = opts.find(o => o.kind === 'shot');
-      if (shotOpt && shotOpt.ev > best.ev * 0.92 && T.ap <= 3) best = shotOpt;
+      if (shotOpt && shotOpt.ev > best.ev * 0.92 && T.ap <= NX.Match.AP.shot + 1) best = shotOpt;
     }
+    // 传切：短传向前后，传球人按个人倾向前插要回球（多步进攻套路）
+    if (best.kind === 'pass' && best.to && MG.prog(team, best.to.x) > cp - 3 && c.ref.pos !== 'GK' && NX.M.FAMILY[c.ref.pos] !== 'D' && r.chance(clamp(0.25 * pr.runInBehind + 0.15 * pr.findSpace, 0, 0.6))) {
+      S._giveGo = { id: c.id, at: S.clock };
+    }
+    record(S, c, opts, best.label);
     return best.a;
+  }
+  function record(S, c, opts, chosen) {
+    if (!S.decisions) return;
+    S.decisions[c.id] = { t: +(S.clock || 0).toFixed(1), min: Math.floor(S.minute), name: c.ref.short, chosen, opts: opts.slice(0, 7).map(o => ({ label: o.label + (o.to ? ' → ' + (o.to.ref ? o.to.ref.short : o.to) : ''), p: o.p != null ? +(+o.p).toFixed(2) : null, u: o.ev != null ? +o.ev.toFixed(3) : o.u, cmp: o.cmp || null })) };
   }
 
   function chooseDefense(S, team) {
@@ -2295,7 +3308,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     const threats = MG.onPitch(S, c.team).filter(m => m !== c && m.ref.pos !== 'GK').map(m => ({ m, v: posValue(S, c.team, m.x, m.y) })).sort((a, b) => b.v - a.v);
     for (const th of threats.slice(0, 3)) {
       if (th.v < 0.035) break;
-      const marked = MG.onPitch(S, team).some(d => d.mark === th.m.id);
+      const marked = MG.onPitch(S, team).some(d => d.mark === th.m.id || d.markOn === th.m.id);
       if (marked) continue;
       const cand = mine.filter(d => dist(d, th.m) < NX.Match.moveRange(S, d) + 2).sort((a, b) => dist(a, th.m) - dist(b, th.m))[0];
       if (cand) { D._used[cand.id] = 1; return { type: 'mark', id: cand.id, target: th.m.id }; }
@@ -2310,7 +3323,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     return { type: 'dend' };
   }
   function penDir(S) { return S.rng.weighted([0, 1, 2], d => d === 1 ? 0.5 : 1); }
-  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ };
+  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/news.js ==== */
@@ -4008,6 +5021,235 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   NX.Save = Save;
 })(globalThis.NX = globalThis.NX || {});
 
+/* ==== src/engine/scenarios.js ==== */
+// 场景实验室：16 个战术场景 + 20 个门将场景（Node 测试与游戏内“比赛实验室”共用同一份定义）
+// 每个场景：搭建球员站位 → 由 AI 按正常引擎规则执行若干行动 → 统计指标并给出判定
+(function (NX) {
+  'use strict';
+  const L = 105, W = 68, MG = NX.MG;
+  const BASE = { ST: [0, 7, -8, 0, -32, 2], CF: [-2, 4, 2, 4, -30, -4], CB: [-6, -28, -10, -16, 7, 6], CM: [-4, -4, 5, 2, -4, -2], CAM: [-2, 0, 6, 6, -26, -8], LW: [6, -2, -3, 6, -34, -8], RW: [6, -2, -3, 6, -34, -8], LM: [4, -6, 2, 3, -16, -4], RM: [4, -6, 2, 3, -16, -4], LB: [4, -22, -4, -4, 2, -2], RB: [4, -22, -4, -4, 2, -2], CDM: [-6, -14, 0, -6, 6, 4] };
+  let seq = 1;
+  function gen(rng, pos, ovr, tag) {
+    const p = { id: 'lab' + (seq++), name: (tag || 'L') + seq, short: (tag || 'L') + seq, pos, alt: null, sub: {}, skills: [], cap: 99, leadership: 50, pressure: 50, injuryProne: 30, fitness: 100, age: 26 };
+    const base = pos === 'GK' ? [ovr, ovr, ovr, ovr, ovr, ovr] : BASE[pos].map(o => ovr + o);
+    NX.M.setMains(p, base, rng); p.skills = []; return p;
+  }
+  function team(rng, lvl, formation, opts) {
+    const f = NX.FORMATIONS[formation || '4-3-3'];
+    return Object.assign({ name: 'LAB' + lvl, short: 'L' + lvl, players: f.map(s => gen(rng, s[0], lvl)), bench: [], formation: formation || '4-3-3' }, opts || {});
+  }
+  // 真实门将（年代版本 + 独家技能），用于门将对比
+  function realGK(key) {
+    const e = NX.REAL.players.find(p => p.key === key); if (!e) return null;
+    const w = { year: 2026, nextId: 1, players: {} };
+    const p = NX.World.makeReal(w, new NX.RNG('lab'), e); p.fitness = 100; return p;
+  }
+  // 创建比赛并把所有球员放到指定位置（坐标以“进攻方向朝右”的主队视角给出）
+  function make(seed, o) {
+    const rng = new NX.RNG('labteam:' + (o.teamSeed || 'x'));
+    const H = team(rng, o.hl || 75, o.hf || '4-3-3', { tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, o.ht || {}) });
+    const A = team(rng, o.al || 75, o.af || '4-4-2', { tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, o.at || {}) });
+    if (o.gk) { const g = typeof o.gk === 'string' ? realGK(o.gk) : gen(rng, 'GK', o.gk, 'GK'); if (g) A.players[0] = g; }
+    if (o.hskills) H.players.forEach((p, i) => { if (o.hskills[i]) p.skills = o.hskills[i]; });
+    const S = NX.Match.create({ seed, home: H, away: A, neutral: true, noLevelNorm: true, formSd: 0, weather: o.weather || { id: 'clear', cn: '晴朗' }, difficulty: o.diff || 'normal' });
+    S.teams.forEach(T => { T.ctrl = 'ai'; T.dayForm = 0; });
+    S.events.length = 0; S.anim.length = 0;
+    return S;
+  }
+  // 放置：pos = { home: [[x,y]...11], away: [[x,y]...11] }，carrier = 主队第几号持球
+  function place(S, pos, carrier, team) {
+    for (const t of [0, 1]) { const arr = pos[t ? 'away' : 'home']; if (!arr) continue; S.teams[t].on.forEach((id, i) => { const m = S.P[id]; if (arr[i]) { m.x = arr[i][0]; m.y = arr[i][1]; } m.plan = null; m.moved = false; }); }
+    const tt = team || 0; S.poss = tt; S.lastPoss = tt; S.possSince = S.clock - 20; S.setPiece = null;
+    const c = S.P[S.teams[tt].on[carrier]];
+    S.ball.owner = c.id; S.ball.x = c.x; S.ball.y = c.y; S.ball.flight = null;
+    S.phase = 'attack'; S.teams[tt].ap = S.teams[tt].apMax = 6; S.teams[1 - tt].react = 1; S.turnover = false;
+    S.teams.forEach((T, i) => { T.strat = NX.Brain.strategy(S, i); T._stratAt = S.clock; T._lh = null; T.pstate = NX.Brain.possState(S, i); });
+    NX.Space.invalidate(S);
+    for (const m of Object.values(S.P)) if (m.kst) m.kst.log.length = 0;
+    return c;
+  }
+  // 由 AI 执行至多 n 个行动（同一引擎、同一规则），返回过程记录
+  function runAI(S, n, opts) {
+    const rec = { acts: [], lostAt: -1, shots: 0, goals: 0, startPoss: S.poss };
+    for (let i = 0; i < n && !S.ended; i++) {
+      if (S.phase !== 'attack') break;
+      if (S.poss !== rec.startPoss && !(opts && opts.continueAfterLoss)) { rec.lostAt = i; break; }
+      if (NX.Match.needsAdvance(S)) {
+        if (S.turnover || !(opts && opts.cont)) break;
+        // 真实流程：行动点用完 → 对方防守阶段（AI 防守行动）→ 本方新回合继续进攻
+        NX.Match.endAttack(S);
+        let g = 0; while (S.phase === 'defense' && g++ < 8) { const D = S.teams[1 - S.poss]; if (D.dp <= 0) { NX.Match.endDefense(S); break; } const da = NX.AI.chooseDefense(S, D.idx); if (!da || da.type === 'dend') D.dp = 0; else if (!NX.Match.defAct(S, da).ok) D.dp = 0; }
+        S.anim.length = 0;
+        if (S.phase !== 'attack' || S.poss !== rec.startPoss) { rec.lostAt = i; break; }
+        rec.turns = (rec.turns || 0) + 1;
+      }
+      const a = NX.AI.chooseAttack(S, S.poss);
+      if (!a || a.type === 'end') { rec.acts.push({ type: 'end' }); if (opts && opts.refill) { S.teams[S.poss].ap = 6; NX.Brain.tick(S, 2, null); continue; } break; }
+      const g0 = S.teams[0].score + S.teams[1].score;
+      const dec = S.decisions[a.from] ? S.decisions[a.from].chosen : a.type;
+      const r = NX.Match.act(S, a);
+      rec.acts.push({ type: a.type, label: dec, ok: r.ok, success: r.success, lost: r.lost, goal: r.goal });
+      if (a.type === 'shot' || a.type === 'header') rec.shots++;
+      if (S.teams[0].score + S.teams[1].score > g0) rec.goals++;
+      S.anim.length = 0;
+      if (!r.ok) break;
+    }
+    if (rec.lostAt < 0 && S.poss !== rec.startPoss) rec.lostAt = rec.acts.length;
+    return rec;
+  }
+  const P = (S, t, i) => S.P[S.teams[t].on[i]];
+  // 4-3-3 主队默认站位（向右进攻）与 4-4-2 客队站位
+  const H433 = (dx = 0) => [[5, 34], [30 + dx, 8], [26 + dx, 26], [26 + dx, 42], [30 + dx, 60], [42 + dx, 22], [38 + dx, 34], [42 + dx, 46], [58 + dx, 10], [62 + dx, 34], [58 + dx, 58]];
+  const A442 = (dx = 0) => [[100, 34], [78 + dx, 12], [80 + dx, 28], [80 + dx, 40], [78 + dx, 56], [64 + dx, 12], [66 + dx, 28], [66 + dx, 40], [64 + dx, 56], [52 + dx, 28], [52 + dx, 40]];
+
+  // ======================= 16 个战术场景 =======================
+  const TACTIC = [
+    { id: 'T01', name: '后场出球 vs 高位逼抢', desc: '中卫持球，对手 4 人高位压迫；检验是否通过短传/后腰回撤安全出球，而不是盲目长传。',
+      setup: S => place(S, { home: [[4, 34], [12, 6], [8, 26], [8, 42], [12, 62], [20, 22], [18, 34], [22, 46], [40, 10], [44, 34], [40, 58]], away: [[100, 34], [60, 12], [58, 28], [58, 40], [60, 56], [34, 16], [30, 30], [28, 42], [32, 54], [14, 24], [14, 44]] }, 2),
+      n: 4, check: (S, r) => ({ pass: r.lostAt < 0 || r.lostAt >= 3, value: r.lostAt < 0 ? '保持球权' : `第 ${r.lostAt} 次行动丢球`, metric: r.lostAt < 0 ? 1 : 0 }) },
+    { id: 'T02', name: '一侧拥堵时的转移', desc: '持球人在左路被 4 人包围，右路边锋大片空当；检验是否转移到弱侧。',
+      setup: S => place(S, { home: [[5, 34], [40, 6], [30, 26], [30, 42], [40, 62], [46, 14], [38, 34], [50, 46], [60, 8], [64, 30], [62, 62]], away: [[100, 34], [72, 10], [76, 22], [78, 38], [80, 54], [50, 6], [54, 18], [60, 30], [70, 46], [48, 22], [58, 38]] }, 5),
+      n: 2, check: (S, r) => { const sw = r.acts.some(a => /转移|长传/.test(a.label || '')) || MG.prog(0, S.ball.x) > 0 && S.ball.y > 40; return { pass: sw, value: r.acts.map(a => a.label).join(' → '), metric: sw ? 1 : 0 }; } },
+    { id: 'T03', name: '边后卫套边', desc: '边锋在右路持球，右后卫具备套边倾向；检验右后卫是否自动套上、后腰是否补位。',
+      setup: S => place(S, { home: H433(18).map((p, i) => i === 10 ? [78, 60] : p), away: A442(6) }, 10),
+      n: 0, check: S => { NX.Brain.tick(S, 1.5, null); const rb = P(S, 0, 4), cov = NX.Match.onPitch(S, 0).some(m => m.plan && m.plan.beh === 'coverFB'); const ok = rb.plan && ['overlap', 'width', 'support'].includes(rb.plan.beh) && MG.prog(0, rb.x) > 50; return { pass: ok, value: `右后卫：${rb.plan ? rb.plan.cn : '—'}（x=${rb.x.toFixed(0)}）补位：${cov ? '有' : '无'}`, metric: ok ? 1 : 0 }; } },
+    { id: 'T04', name: '3 打 2 快速反击', desc: '断球后 3 名进攻球员面对 2 名后卫；检验能否在少量行动内形成射门。',
+      setup: S => place(S, { home: [[5, 34], [20, 8], [18, 28], [18, 40], [20, 60], [30, 22], [32, 34], [30, 46], [56, 14], [58, 34], [56, 54]], away: [[100, 34], [82, 26], [84, 42], [44, 12], [46, 56], [40, 20], [36, 30], [38, 40], [40, 50], [30, 26], [30, 44]] }, 9) && (S.possSince = S.clock - 1, S.teams[0].pstate = NX.Brain.possState(S, 0), NX.Match.carrier(S)),
+      n: 8, runOpts: { cont: true }, check: (S, r) => ({ pass: r.shots > 0 || r.goals > 0, value: `射门 ${r.shots}，进球 ${r.goals}，行动：${r.acts.map(a => a.label).join(' → ')}`, metric: r.shots > 0 ? 1 : 0 }) },
+    { id: 'T05', name: '打高位防线身后', desc: '对手防线压到中线附近；检验前锋是否沿越位线前插、是否出现直塞。',
+      setup: S => place(S, { home: H433(0).map((p, i) => i >= 8 ? [52, p[1]] : p), away: [[86, 34], [56, 12], [55, 28], [55, 40], [56, 56], [44, 12], [42, 28], [42, 40], [44, 56], [34, 28], [34, 40]] }, 6, 0),
+      opts: { ap: 6 }, n: 4, check: (S, r) => { const thr = r.acts.some(a => a.type === 'through' || /直塞|提前量/.test(a.label || '')); const runs = NX.Match.onPitch(S, 0).filter(m => m.plan && m.plan.beh === 'runInBehind').length; return { pass: thr || runs >= 1, value: `直塞/提前量：${thr ? '有' : '无'}，前插人数 ${runs}`, metric: thr ? 1 : 0 }; } },
+    { id: 'T06', name: '面对低位密集防守', desc: '对手 10 人退守禁区前；检验是否耐心倒脚、避免远射乱射。',
+      setup: S => place(S, { home: H433(22), away: [[103, 34], [92, 14], [94, 28], [94, 40], [92, 54], [84, 12], [86, 28], [86, 40], [84, 56], [76, 28], [76, 40]] }, 6),
+      n: 5, check: (S, r) => { const longShots = r.acts.filter(a => /远射/.test(a.label || '')).length; return { pass: longShots <= 1, value: `远射 ${longShots} 次，行动：${r.acts.map(a => a.label).join(' → ')}`, metric: longShots <= 1 ? 1 : 0 }; } },
+    { id: 'T07', name: '底线：传中/倒三角而非小角度强射', desc: '边锋突到底线，禁区内与弧顶都有队友；检验是否选择传中或倒三角回传，而不是在极小角度强行射门。',
+      setup: S => place(S, { home: [[5, 34], [40, 8], [36, 26], [36, 42], [40, 60], [60, 22], [56, 34], [86, 40], [100, 58], [96, 32], [70, 10]], away: [[103, 34], [98, 52], [99, 36], [98, 28], [94, 14], [88, 20], [90, 30], [80, 44], [82, 56], [70, 30], [66, 44]] }, 8),
+      n: 1, check: (S, r) => { const lab = (r.acts[0] || {}).label || ''; const ok = /倒三角|短传|提前量|传中/.test(lab) && !/射门/.test(lab); return { pass: ok, value: lab, metric: ok ? 1 : 0 }; } },
+    { id: 'T08', name: '边路传中与包抄', desc: '边路持球进入最后三分之一；检验禁区内是否有 2-3 名球员分别包抄近门柱/点球点/远门柱。',
+      setup: S => place(S, { home: H433(20).map((p, i) => i === 8 ? [84, 6] : p), away: A442(10) }, 8),
+      n: 0, check: S => { NX.Brain.tick(S, 1, null); const inBox = NX.Match.onPitch(S, 0).filter(m => m.plan && m.plan.beh === 'boxAttack').length; return { pass: inBox >= 2, value: `包抄人数 ${inBox}`, metric: inBox }; } },
+    { id: 'T09', name: '丢球后立即反抢', desc: '主队在前场丢球；检验 3 秒内是否有至少 2 名球员执行反抢。',
+      setup: S => { const c = place(S, { home: H433(26), away: A442(4) }, 3, 1); S.possSince = S.clock; S.lastPoss = 1; return c; },
+      n: 0, check: S => { NX.Brain.tick(S, 1.5, null); const cp = NX.Match.onPitch(S, 0).filter(m => m.plan && ['counterPress', 'press'].includes(m.plan.beh)).length; return { pass: cp >= 2, value: `反抢人数 ${cp}，球权状态 ${NX.Brain.STATE_CN[S.teams[0].pstate]}`, metric: cp }; } },
+    { id: 'T10', name: '第一/第二/第三防守人分工', desc: '对方中场持球；检验施压、协防、封堵线路三种职责分别由不同球员承担。',
+      setup: S => place(S, { home: H433(0), away: A442(0) }, 6, 1),
+      n: 0, check: S => { NX.Brain.tick(S, 1, null); const b = k => NX.Match.onPitch(S, 0).filter(m => m.plan && m.plan.beh === k).length; const ok = (b('press') + b('contain') + b('counterPress')) >= 1 && b('cover') + b('counterPress') >= 1 && b('blockLane') >= 1; return { pass: ok, value: `施压 ${b('press') + b('contain')} / 协防 ${b('cover')} / 封堵 ${b('blockLane')} / 盯人 ${b('mark')}`, metric: ok ? 1 : 0 }; } },
+    { id: 'T11', name: '后防线保持一条线', desc: '对方推进到中场；检验 4 名后卫纵向间距是否在 6 米以内。',
+      setup: S => place(S, { home: H433(-4), away: A442(-14) }, 9, 1),
+      n: 3, check: S => { const ln = [1, 2, 3, 4].map(i => P(S, 0, i)).filter(m => m.plan && ['holdLine', 'protectBox'].includes(m.plan.beh)); const xs = (ln.length >= 2 ? ln : [1, 2, 3, 4].map(i => P(S, 0, i))).map(m => m.x); const spread = Math.max(...xs) - Math.min(...xs); return { pass: spread <= 6, value: `后卫纵向间距 ${spread.toFixed(1)} 米`, metric: +spread.toFixed(1) }; } },
+    { id: 'T12', name: '越位纪律', desc: '前锋自动跑位时不应站在越位位置；统计传球瞬间越位的次数。',
+      setup: S => place(S, { home: H433(12), away: A442(0) }, 6),
+      n: 6, check: S => { const off = S.teams[0].stats.offsides; return { pass: off === 0, value: `越位 ${off} 次`, metric: off }; } },
+    { id: 'T13', name: '中卫带球推进 → 后腰补位', desc: '中卫带球前进到中场；检验后腰是否自动回撤补位。',
+      setup: S => place(S, { home: H433(0).map((p, i) => i === 2 ? [44, 30] : p), away: A442(-6) }, 2),
+      n: 0, check: S => { NX.Brain.assign(S); const cdm = P(S, 0, 6); const ok = cdm.plan && ['coverCB', 'restDef', 'hold'].includes(cdm.plan.beh); return { pass: ok, value: `后腰：${cdm.plan ? cdm.plan.cn : '—'}`, metric: ok ? 1 : 0 }; } },
+    { id: 'T14', name: '中锋回撤 → 边锋前插', desc: '中锋回撤接球；检验至少一名边锋同时向防线身后前插。',
+      setup: S => { const c = place(S, { home: H433(8), away: A442(0) }, 6); const st = P(S, 0, 9); NX.Brain.setPlan(S, st, 'dropDeep', NX.Brain.behTarget(S, st, 'dropDeep', c), 6, '测试'); return c; },
+      n: 0, check: S => { NX.Brain.assign(S); const w = [8, 10].map(i => P(S, 0, i)).filter(m => m.plan && m.plan.beh === 'runInBehind').length; return { pass: w >= 1, value: `前插边锋 ${w}`, metric: w }; } },
+    { id: 'T15', name: '领先时控制节奏', desc: '第 85 分钟领先 1 球；检验球队策略切换为拖慢节奏/稳固防守。',
+      setup: S => { S.minute = 85; S.teams[0].score = 1; const c = place(S, { home: H433(0), away: A442(0) }, 6); return c; },
+      n: 0, check: S => { const st = S.teams[0].strat; const ok = ['slowDown', 'solidDefense'].includes(st.mode); return { pass: ok, value: `策略：${st.cn} / ${st.inCn}`, metric: ok ? 1 : 0 }; } },
+    { id: 'T16', name: '落后时全力进攻', desc: '第 80 分钟落后 1 球；检验策略切换为紧急进攻、留守人数减少、高位逼抢。',
+      setup: S => { S.minute = 80; S.teams[1].score = 1; return place(S, { home: H433(10), away: A442(0) }, 6); },
+      n: 0, check: S => { const st = S.teams[0].strat; const ok = st.mode === 'allOut' && st.restDef <= 1 && st.inMode === 'highPress'; return { pass: ok, value: `策略：${st.cn} / ${st.inCn}，留守 ${st.restDef}`, metric: ok ? 1 : 0 }; } },
+  ];
+
+  // ======================= 20 个门将场景 =======================
+  // 门将为客队（防守右侧球门 x=105）。shot(S, shooterIdx, opts) 直接走引擎射门流程。
+  const FWD = (x, y) => H433(30).map((p, i) => i === 9 ? [x, y] : p);
+  const LOWD = (extra) => { const a = [[103.5, 34], [90, 14], [92, 28], [92, 40], [90, 54], [80, 16], [82, 30], [82, 40], [80, 52], [70, 28], [70, 40]]; return extra ? extra(a) : a; };
+  function shotStats(S, out) { return out; }
+  const GKS = [
+    { id: 'G01', name: '25 米正面远射', setup: S => place(S, { home: FWD(80, 34), away: LOWD(a => { a[2] = [94, 26]; a[3] = [94, 42]; a[6] = [70, 22]; a[7] = [70, 46]; return a; }) }, 9), action: 'shot' },
+    { id: 'G02', name: '20 米近角低射', setup: S => place(S, { home: FWD(86, 24), away: LOWD(a => { a[2] = [95, 30]; a[6] = [76, 18]; return a; }) }, 9), action: 'shot' },
+    { id: 'G03', name: '禁区内 9 米近射', setup: S => place(S, { home: FWD(96, 36), away: LOWD(a => { a[2] = [99, 26]; a[3] = [97, 44]; return a; }) }, 9), action: 'shot' },
+    { id: 'G04', name: '小角度射门', setup: S => place(S, { home: FWD(100, 22), away: LOWD(a => { a[1] = [96, 12]; a[2] = [99, 30]; return a; }) }, 9), action: 'shot' },
+    { id: 'G05', name: '单刀（门将前出封角）', setup: S => place(S, { home: FWD(90, 34), away: LOWD(a => { a[1] = [80, 14]; a[2] = [82, 26]; a[3] = [82, 42]; a[4] = [80, 54]; return a; }) }, 9), action: 'shot', prep: 2 },
+    { id: 'G06', name: '吊射（门将站位靠前）', setup: S => { const c = place(S, { home: FWD(78, 34), away: LOWD(a => { a[0] = [93, 34]; a[2] = [86, 26]; a[3] = [86, 42]; return a; }) }, 9); return c; }, action: 'chip' },
+    { id: 'G07', name: '低平球射门', setup: S => place(S, { home: FWD(88, 30), away: LOWD() }, 9), action: 'shot', opts: { high: false } },
+    { id: 'G08', name: '大力高球射门', setup: S => place(S, { home: FWD(85, 38), away: LOWD() }, 9), action: 'shot', opts: { high: true } },
+    { id: 'G09', name: '人群遮挡视线的射门', setup: S => place(S, { home: FWD(82, 34).map((p, i) => i === 8 ? [94, 33] : i === 10 ? [92, 36] : p), away: LOWD(a => { a[2] = [93, 33]; a[3] = [91, 35]; a[6] = [88, 34]; return a; }) }, 9), action: 'shot' },
+    { id: 'G10', name: '禁区内身后直塞（出击）', setup: S => place(S, { home: H433(28).map((p, i) => i === 7 ? [70, 34] : i === 9 ? [85, 30] : p), away: LOWD(a => { a[2] = [86, 26]; a[3] = [84, 40]; a[1] = [82, 12]; a[4] = [82, 56]; return a; }) }, 7), action: 'through', thr: [9, 97, 32] },
+    { id: 'G11', name: '禁区外身后球（清道夫门将）', setup: S => place(S, { home: H433(10).map((p, i) => i === 7 ? [50, 34] : i === 9 ? [63, 30] : p), away: [[96, 34], [66, 12], [64, 26], [64, 40], [66, 56], [54, 16], [56, 30], [56, 40], [54, 52], [46, 28], [46, 40]] }, 7), action: 'through', thr: [9, 82, 32] },
+    { id: 'G12', name: '传中：近门柱落点（接球）', setup: S => place(S, { home: H433(26).map((p, i) => i === 8 ? [92, 6] : i === 9 ? [94, 34] : p), away: LOWD(a => { a[1] = [86, 22]; a[5] = [76, 24]; return a; }) }, 8), action: 'cross', to: 9, land: [99, 30] },
+    { id: 'G13', name: '传中：禁区人群密集（拳击）', setup: S => place(S, { home: H433(26).map((p, i) => i === 8 ? [92, 6] : i === 9 ? [97, 32] : i === 7 ? [96, 36] : i === 10 ? [98, 38] : p), away: LOWD(a => { a[1] = [86, 22]; a[5] = [76, 24]; a[2] = [97, 33]; a[3] = [97, 37]; a[6] = [96, 30]; return a; }) }, 8), action: 'cross', to: 9, land: [98, 34] },
+    { id: 'G14', name: '角球', setup: S => { const c = place(S, { home: H433(30), away: LOWD() }, 8); return c; }, action: 'corner' },
+    { id: 'G15', name: '点球', setup: S => place(S, { home: FWD(94, 34), away: LOWD() }, 9), action: 'penalty' },
+    { id: 'G16', name: '扑救后的补射（二次反应）', setup: S => place(S, { home: FWD(93, 30).map((p, i) => i === 10 ? [95, 38] : i === 8 ? [92, 26] : p), away: LOWD() }, 9), action: 'shot', follow: 3 },
+    { id: 'G17', name: '回传门将后遭逼抢', setup: S => { const c = place(S, { home: [[3, 34], [22, 10], [8, 24], [8, 44], [22, 58], [26, 22], [28, 34], [26, 46], [44, 12], [46, 34], [44, 56]], away: [[100, 34], [72, 10], [72, 26], [72, 42], [72, 58], [52, 20], [52, 34], [52, 48], [12, 22], [11, 44], [18, 34]] }, 0, 0); return c; }, action: 'dist', gkTeam: 0 },
+    { id: 'G18', name: '出球循环防护', setup: S => { const c = place(S, { home: [[3, 34], [18, 8], [9, 26], [9, 42], [18, 60], [24, 22], [26, 34], [24, 46], [44, 12], [46, 34], [44, 56]], away: [[100, 34], [72, 10], [72, 26], [72, 42], [72, 58], [56, 20], [56, 34], [56, 48], [30, 22], [30, 46], [34, 34]] }, 0, 0); S.gkLoop = 2; return c; }, action: 'dist', gkTeam: 0 },
+    { id: 'G19', name: '雨天射门（手控球与脱手）', setup: S => place(S, { home: FWD(86, 34), away: LOWD() }, 9), action: 'shot', weather: { id: 'rain', cn: '雨天' } },
+    { id: 'G20', name: '本方控球时的站位（前移接应）', setup: S => place(S, { home: H433(0), away: LOWD(a => a.map((p, i) => i === 0 ? p : [p[0] - 30, p[1]])) }, 6, 1), action: 'position' },
+  ];
+  // 执行一个门将场景，返回结构化结果（用于统计）
+  function runGK(sc, seed, gkSpec) {
+    const S = make(seed, { gk: gkSpec, weather: sc.weather });
+    if (sc.weather) S.weather = sc.weather;
+    const c = sc.setup(S);
+    const gk = NX.Match.gkOf(S, sc.gkTeam != null ? sc.gkTeam : 1);
+    for (let i = 0; i < (sc.prep || 1); i++) { S.tickAt = 0; NX.Keeper.position(S, gk, 0.8); }
+    const ideal = NX.Keeper.idealPosition(S, gk);
+    const res = { id: sc.id, posErr: Math.hypot(ideal.x - gk.x, ideal.y - gk.y), state: gk.kst ? gk.kst.state : null };
+    const g0 = S.teams[0].score;
+    if (sc.action === 'shot' || sc.action === 'chip') {
+      const sk = NX.Match.shotSkill(S, c, false);
+      const pOT = NX.Match.calcShot(S, c, false, null).pOT;
+      const out = NX.Keeper.resolveShot(S, c, gk, Object.assign({ sk, chip: sc.action === 'chip' }, sc.opts || {}), S.rng.chance(sc.action === 'chip' ? 0.75 : pOT));
+      Object.assign(res, { result: out.result, react: out.react, saveP: out.save ? out.save.p : null, onTarget: !['miss', 'post'].includes(out.result) });
+      if (sc.follow && ['parryDanger', 'fumble'].includes(out.result)) {
+        // 二次反应：球落在门前，补射方与门将争抢
+        const lx = 105 - S.rng.float(3, 7), ly = 34 + S.rng.float(-4, 4);
+        const near = NX.Match.onPitch(S, 0).concat([gk]).map(m => ({ m, t: NX.Space.tReach(m, lx, ly) + (m === gk ? 0.35 : 0) })).sort((a, b) => a.t - b.t)[0];
+        res.second = near.m === gk ? 'gk' : 'attacker';
+      }
+    } else if (sc.action === 'through') {
+      const [ri, tx, ty] = sc.thr; const rec = P(S, 0, ri);
+      const tc = NX.Match.calcThrough(S, c, rec, tx, ty, null);
+      const sd = NX.Keeper.sweepDecision(S, gk, { x: tx, y: ty }, Math.max(tc.recT, tc.tf));
+      const r = NX.Match.act(S, { type: 'through', from: c.id, to: rec.id, x: tx, y: ty });
+      Object.assign(res, { result: S.events.some(e => e.type === 'offside') ? 'offside' : S.poss === 1 ? (S.ball.owner === gk.id ? 'gkWon' : 'defWon') : 'attWon', sweepGo: sd.go, sweepMargin: sd.margin, ok: r.ok });
+    } else if (sc.action === 'cross') {
+      const rec = P(S, 0, sc.to); rec.x = Math.min(rec.x, NX.Space.offLineOf(S, 0) - 0.5); NX.Brain.setPlan(S, rec, 'receive', { x: sc.land[0], y: sc.land[1] }, 4, '跑向传中落点');
+      const near = (t, rr) => NX.Match.onPitch(S, t).filter(m => m !== gk && Math.hypot(m.x - sc.land[0], m.y - sc.land[1]) < rr).length;
+      const cd = NX.Keeper.crossDecision(S, gk, { x: sc.land[0], y: sc.land[1] }, near(0, 4), near(1, 4));
+      const r = NX.Match.act(S, { type: 'cross', from: c.id, to: rec.id });
+      const last = S.events.filter(e => e.type === 'save' || e.type === 'gkerr').pop();
+      Object.assign(res, { decision: cd.act, claimP: cd.p || 0, result: last ? (last.type === 'gkerr' ? 'gkError' : /击出/.test(last.text) ? 'punch' : 'claim') : (S.poss === 0 ? 'attWon' : 'defWon'), ok: r.ok });
+    } else if (sc.action === 'corner') {
+      const g = NX.Match.gkOf(S, 1);
+      const lx = 105 - S.rng.float(3, 10), ly = 34 + S.rng.float(-7, 7);
+      const near = (t, rr) => NX.Match.onPitch(S, t).filter(m => m !== g && Math.hypot(m.x - lx, m.y - ly) < rr).length;
+      const cd = NX.Keeper.crossDecision(S, g, { x: lx, y: ly }, 3, 3);
+      Object.assign(res, { decision: cd.act, claimP: cd.p || 0, result: cd.act === 'stay' ? 'stay' : S.rng.chance(cd.p) ? cd.act : 'gkError' });
+      void near;
+    } else if (sc.action === 'penalty') {
+      const dir = S.rng.weighted([0, 1, 2], d => d === 1 ? 0.5 : 1);
+      const sk = (c.ref.sub.pen || 60) * 0.7 + (c.ref.sub.cmp || 60) * 0.3;
+      const pk = NX.Keeper.penalty(S, c, gk, dir, sk);
+      Object.assign(res, { result: S.rng.chance(pk.p) ? 'goal' : 'saved', guessed: pk.gkDir === dir });
+    } else if (sc.action === 'dist') {
+      const d = NX.Keeper.distribute(S, gk);
+      const tgt = d.to ? S.P[d.to] : null;
+      Object.assign(res, { result: d.label || d.type, toGK: false, backToDef: tgt ? MG.prog(gk.team, tgt.x) < 30 : false, prog: tgt ? +MG.prog(gk.team, tgt.x).toFixed(0) : 0, pressedTarget: tgt ? MG.nearestOpp(S, tgt).d < 6 : false });
+      if (d.type === 'pass') { const r = NX.Match.act(S, { type: 'pass', from: gk.id, to: d.to }); res.kept = r.ok && S.poss === gk.team; }
+    } else if (sc.action === 'position') {
+      NX.Keeper.position(S, gk, 3);
+      res.depth = Math.abs(gk.x - (gk.team === 0 ? 0 : 105)); res.state = gk.kst.state; res.result = res.state;
+    }
+    res.goal = S.teams[0].score > g0 || res.result === 'goal';
+    res.states = gk.kst ? gk.kst.log.map(l => l.st) : [];
+    return res;
+  }
+  function runTactic(sc, seed) {
+    const S = make(seed, sc.make || {});
+    sc.setup(S);
+    const r = runAI(S, sc.n != null ? sc.n : 3, sc.runOpts);
+    const out = sc.check(S, r);
+    return Object.assign({ id: sc.id, name: sc.name }, out);
+  }
+  NX.Scenarios = { TACTIC, GKS, make, place, runAI, runGK, runTactic, team, realGK };
+})(globalThis.NX = globalThis.NX || {});
+
 /* ==== src/ui/core.js ==== */
 // UI 基础设施：DOM 工具、路由、提示、模态框、设置、背景粒子、音效、雷达图、球员卡、数据表
 (function (NX) {
@@ -4312,6 +5554,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       ['沙盒模式', '自定义资金、年龄、规则与难度', () => go('newworld', { mode: 'sandbox' })],
       ['足球百科', '真实球员库 · 技能机制 · 规则', () => go('encyclopedia')],
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
+      ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
     const ticker = h('div', { class: 'ticker' });
@@ -4519,6 +5762,32 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     if (App.w) box.appendChild(hallContent(App.w));
     else NX.Save.list().then(async l => { if (!l.length) return box.appendChild(h('div', { class: 'dim' }, '暂无存档')); try { const { w } = await NX.Save.load(l[0].id); box.appendChild(h('div', { class: 'hint', style: { marginBottom: '8px' } }, `显示最近存档：${l[0].name}`)); box.appendChild(hallContent(w)); } catch (e) { box.appendChild(h('div', { class: 'bad' }, e.message)); } });
     return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go(App.w ? 'career' : 'menu', { tab: 'home' }) }, '← 返回'), h('h2', null, '荣誉殿堂')), box);
+  };
+})(globalThis.NX = globalThis.NX || {});
+
+// 比赛实验室：选择场景 → 在真实比赛界面中由 AI 执行（自动打开 MATCH INSPECTOR），可暂停/单步/慢放/按种子重播
+(function (NX) {
+  'use strict';
+  const { h, Screens, go } = NX.UI;
+  const sel = (...opts) => (val, on) => h('select', { onchange: e => on(e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) ? true : null }, l)));
+  Screens.lab = (params) => {
+    params = params || {};
+    const SC = NX.Scenarios;
+    const st = { gk: params.gk || 75, seed: params.seed || 1 };
+    const gkOpts = [[60, '普通门将（60）'], [75, '标准门将（75）'], [88, '顶级门将（88）'], ['neuer13', '诺伊尔 2013'], ['buffon15', '布冯 2015'], ['casillas08', '卡西利亚斯 2008'], ['cech12', '切赫 2012'], ['vds', '范德萨 2008'], ['courtois22', '库尔图瓦 2022'], ['degea18', '德赫亚 2018'], ['oblak16', '奥布拉克 2016'], ['ederson19', '埃德森 2019'], ['emartinez22', '埃·马丁内斯 2022']];
+    const run = (sc, gkMode) => {
+      const seed = sc.id + ':' + st.seed;
+      // 先用场景函数搭建一个状态，再把同样的站位交给比赛界面（同一引擎、同一 AI）
+      go('match', { title: '比赛实验室 · ' + sc.name, lab: { sc, gkMode, gk: st.gk }, spec: { seed, labMake: { gk: gkMode ? st.gk : undefined, weather: sc.weather } }, back: () => go('lab', st) });
+    };
+    const row = (sc, gkMode) => h('tr', null, h('td', { class: 'mono cyan' }, sc.id), h('td', null, h('b', null, sc.name), sc.desc ? h('div', { class: 'hint' }, sc.desc) : null), h('td', null, h('button', { class: 'btn sm primary', onclick: () => run(sc, gkMode) }, '▶ 观察')));
+    return h('div', { class: 'screen scroll', style: { padding: '18px' } },
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', null, '比赛实验室（MATCH INSPECTOR / GK LAB）')),
+      h('div', { class: 'panel hint' }, '每个场景都在真实比赛引擎中运行：先按场景搭建站位，再由 AI 按正常规则行动。进入后会自动打开检查器，可冻结、单步、慢放、快放、按种子重播，并点击任意球员查看其行为计划与决策评分。门将技能与数值为游戏机制设计，不代表真实球员的官方能力评价。'),
+      h('div', { class: 'panel row wrap', style: { gap: '10px' } }, h('span', null, '门将'), sel(...gkOpts)(st.gk, v => { st.gk = isNaN(+v) ? v : +v; }), h('span', null, '种子'), h('input', { type: 'number', value: st.seed, style: { width: '70px' }, onchange: e => { st.seed = +e.target.value || 1; } })),
+      h('div', { class: 'row wrap', style: { gap: '16px', alignItems: 'flex-start' } },
+        h('div', { class: 'panel', style: { flex: '1 1 480px' } }, h('h3', null, '战术场景（16）'), h('table', { class: 't' }, h('tbody', null, SC.TACTIC.map(sc => row(sc, false))))),
+        h('div', { class: 'panel', style: { flex: '1 1 480px' } }, h('h3', null, '门将场景（20）'), h('table', { class: 't' }, h('tbody', null, SC.GKS.map(sc => row(sc, true)))))));
   };
 })(globalThis.NX = globalThis.NX || {});
 
@@ -4924,23 +6193,28 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     R.toPx = (x, y) => [ox + x * scale, oy + y * scale];
     R.toPitch = (cx, cy) => { const r = canvas.getBoundingClientRect(); const dpr = canvas.width / r.width; return [((cx - r.left) * dpr - ox) / scale, ((cy - r.top) * dpr - oy) / scale]; };
     R.layout = layout;
-    // 将逻辑层产生的动画事件转为时间线
+    // 将逻辑层产生的动画事件转为“片段时间线”：每个动画有 at/dur（比赛秒），球员移动与足球飞行并行播放
+    R.clips = []; R.clip = null; R.ballOwner = S.ball.owner;
     R.consume = (anims, instant) => {
-      const steps = [];
-      let moves = null;
-      for (const a of anims) {
-        if (a.t === 'move') { if (!moves) { moves = { kind: 'moves', list: [], fx: [] }; steps.push(moves); } moves.list.push(a); continue; }
-        moves = null;
-        if (a.t === 'ball') steps.push({ kind: 'ball', a, fx: [] });
-        else if (a.t === 'reset') steps.push({ kind: 'snap', fx: [] });
-        else { const last = steps[steps.length - 1] || (steps.push({ kind: 'wait', fx: [] }), steps[steps.length - 1]); last.fx.push(a); if (a.t === 'goal' || a.t === 'banner') steps.push({ kind: 'wait', dur: a.t === 'goal' ? 1300 : 700, fx: [] }); }
-      }
       if (R.recording) R.recording.push(...anims);
-      if (instant || !Settings.matchAnim) { for (const st of steps) for (const f of st.fx) startFx(f, true); R.sync(); return Promise.resolve(); }
-      R.steps.push(...steps); R.busy = true;
-      return new Promise(res => { R.onIdle = res; });
+      if (!anims.length) return Promise.resolve();
+      if (instant || !Settings.matchAnim) { for (const a of anims) if (!['move', 'ball', 'own', 'reset'].includes(a.t)) startFx(a, true); R.sync(); return Promise.resolve(); }
+      const clip = { tracks: {}, balls: [], owns: [], events: [], resets: [], len: 0, pause: 0 };
+      for (const a of anims) {
+        const at = a.at || 0, dur = a.dur || 0;
+        if (a.t === 'move') (clip.tracks[a.id] || (clip.tracks[a.id] = [])).push({ at, dur, fx: a.fx, fy: a.fy, x: a.x, y: a.y });
+        else if (a.t === 'ball') clip.balls.push({ at, dur, fx: a.fx, fy: a.fy, x: a.x, y: a.y, arc: a.arc, shot: a.shot });
+        else if (a.t === 'own') clip.owns.push({ at, id: a.id });
+        else if (a.t === 'reset') clip.resets.push({ at, pos: a.pos, ball: a.ball });
+        else { clip.events.push({ at, a }); if (a.t === 'goal') clip.pause += 1.3; if (a.t === 'banner') clip.pause += 0.6; }
+        clip.len = Math.max(clip.len, at + dur);
+      }
+      for (const id in clip.tracks) clip.tracks[id].sort((p, q) => p.at - q.at);
+      clip.owns.sort((p, q) => p.at - q.at);
+      R.clips.push(clip); R.busy = true;
+      return new Promise(res => { clip.done = res; });
     };
-    R.sync = () => { for (const id in S.P) { R.disp[id] = R.disp[id] || {}; R.disp[id].x = S.P[id].x; R.disp[id].y = S.P[id].y; } R.ball.x = S.ball.x; R.ball.y = S.ball.y; R.ball.z = 0; };
+    R.sync = () => { for (const id in S.P) { R.disp[id] = R.disp[id] || {}; R.disp[id].x = S.P[id].x; R.disp[id].y = S.P[id].y; } R.ball.x = S.ball.x; R.ball.y = S.ball.y; R.ball.z = 0; R.ballOwner = S.ball.owner; };
     function startFx(f, quiet) {
       const now = performance.now();
       if (f.t === 'goal') { R.flash = now; if (!quiet) sfx('goal'); R.fx.push({ t: 'burst', team: f.team, id: f.id, at: now, dur: 1600 }); R.banner(`GOAL!`, S.teams[f.team].colors[0]); }
@@ -4951,23 +6225,38 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       else if (f.t === 'save') R.fx.push({ t: 'save', id: f.id, x: f.x, y: f.y, at: now, dur: 700 });
     }
     R.banner = () => {};
+    R.paused = false; R.speedK = 1; R.gameT = 0;
+    const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    let lastNow = 0;
     function advance(now) {
-      const sp = Settings.animSpeed || 1;
-      if (!R.cur && R.steps.length) {
-        const st = R.steps.shift();
-        st.t0 = now;
-        if (st.kind === 'moves') { st.from = st.list.map(a => ({ id: a.id, x: R.disp[a.id] ? R.disp[a.id].x : a.fx, y: R.disp[a.id] ? R.disp[a.id].y : a.fy })); st.dur = 320 / sp; }
-        else if (st.kind === 'ball') { const d = Math.hypot(st.a.x - st.a.fx, st.a.y - st.a.fy); st.dur = Math.min(900, 160 + d * (st.a.shot ? 9 : 14)) / sp; }
-        else if (st.kind === 'snap') { R.sync(); st.dur = 10; }
-        else st.dur = (st.dur || 250) / sp;
-        for (const f of st.fx) startFx(f);
-        R.cur = st;
+      const dtMs = lastNow ? Math.min(100, now - lastNow) : 0; lastNow = now;
+      if (!R.clip && R.clips.length) {
+        const c = R.clip = R.clips.shift(); c.t = 0; c.ei = 0; c.ri = 0; c.oi = 0;
+        c.start = {}; for (const id in c.tracks) { const d = R.disp[id]; const f = c.tracks[id][0]; c.start[id] = d ? { x: d.x, y: d.y } : { x: f.fx, y: f.fy }; }
       }
-      const st = R.cur; if (!st) { if (R.busy) { R.busy = false; R.sync(); if (R.onIdle) { const f = R.onIdle; R.onIdle = null; f(); } } return; }
-      const k = Math.min(1, (now - st.t0) / st.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      if (st.kind === 'moves') st.list.forEach((a, i) => { const f = st.from[i]; R.disp[a.id] = { x: f.x + (a.x - f.x) * e, y: f.y + (a.y - f.y) * e }; });
-      if (st.kind === 'ball') { R.ball.x = st.a.fx + (st.a.x - st.a.fx) * e; R.ball.y = st.a.fy + (st.a.y - st.a.fy) * e; R.ball.z = st.a.arc || st.a.shot ? Math.sin(Math.PI * k) * (st.a.arc ? 6 : 1.5) : 0; }
-      if (k >= 1) R.cur = null;
+      const c = R.clip;
+      if (!c) { if (R.busy) { R.busy = false; R.sync(); } return; }
+      if (!R.paused || R.stepping) c.t += dtMs / 1000 / ((NX.TUNE.dispK || 0.45)) * (Settings.animSpeed || 1) * R.speedK;
+      const t = c.t;
+      while (c.ri < c.resets.length && c.resets[c.ri].at <= t) { const r = c.resets[c.ri++]; for (const id in r.pos) R.disp[id] = { x: r.pos[id][0], y: r.pos[id][1] }; R.ball.x = r.ball[0]; R.ball.y = r.ball[1]; for (const id in c.tracks) if (c.tracks[id][0].at >= r.at) c.start[id] = R.disp[id] ? { x: R.disp[id].x, y: R.disp[id].y } : c.start[id]; }
+      while (c.ei < c.events.length && c.events[c.ei].at <= t) startFx(c.events[c.ei++].a);
+      while (c.oi < c.owns.length && c.owns[c.oi].at <= t) R.ballOwner = c.owns[c.oi++].id;
+      for (const id in c.tracks) {
+        const segs = c.tracks[id]; let pos = null;
+        for (let i = segs.length - 1; i >= 0; i--) { const sg = segs[i]; if (sg.at <= t) { const k = sg.dur > 0 ? Math.min(1, (t - sg.at) / sg.dur) : 1; const f = i === 0 ? c.start[id] : { x: sg.fx, y: sg.fy }; const e = sg.dur > 1 ? k : ease(k); pos = { x: f.x + (sg.x - f.x) * e, y: f.y + (sg.y - f.y) * e }; break; } }
+        if (pos) R.disp[id] = pos;
+      }
+      // 足球：飞行中按轨迹移动；否则贴在当前持球人脚下
+      let flying = null; for (const b of c.balls) if (b.at <= t && t < b.at + b.dur) flying = b;
+      if (flying) { const k = (t - flying.at) / flying.dur; R.ball.x = flying.fx + (flying.x - flying.fx) * k; R.ball.y = flying.fy + (flying.y - flying.fy) * k; R.ball.z = flying.arc || flying.shot ? Math.sin(Math.PI * k) * (flying.arc ? 6 : 1.2) : 0; }
+      else {
+        const owner = R.ballOwner && R.disp[R.ballOwner];
+        const lastB = c.balls.filter(b => b.at + b.dur <= t).pop();
+        const ownAt = c.owns.filter(o => o.at <= t).pop();
+        if (owner && (!lastB || !ownAt || ownAt.at >= lastB.at + lastB.dur - 1e-6 || !c.balls.length)) { R.ball.x = owner.x + 0.6; R.ball.y = owner.y + 0.3; R.ball.z = 0; }
+        else if (lastB) { R.ball.x = lastB.x; R.ball.y = lastB.y; R.ball.z = 0; }
+      }
+      if (t >= c.len + c.pause) { R.clip = null; R.stepping = false; if (!R.clips.length) { R.busy = false; R.sync(); } if (c.done) c.done(); }
     }
     function draw(now) {
       const c = canvas.getContext('2d'); const cw = canvas.width, ch = canvas.height;
@@ -4999,6 +6288,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       if (R.marks) for (const m of Object.values(S.P)) { if (m.off || !m.mark || !S.P[m.mark]) continue; const a = R.disp[m.id], b = R.disp[m.mark]; if (!a || !b) continue; c.strokeStyle = 'rgba(255,200,69,.45)'; c.setLineDash([3, 4]); c.lineWidth = 1.2; const p1 = R.toPx(a.x, a.y), p2 = R.toPx(b.x, b.y); c.beginPath(); c.moveTo(...p1); c.lineTo(...p2); c.stroke(); c.setLineDash([]); }
       // 预览线
       if (R.preview && R.preview.line) { const pv = R.preview; const col = pv.p > .7 ? '#3ee08f' : pv.p > .4 ? '#ffc845' : '#ff4d5e'; c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash([8, 5]); c.lineDashOffset = -now / 30; const a = R.toPx(pv.line[0], pv.line[1]), b = R.toPx(pv.line[2], pv.line[3]); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); c.font = `bold ${Math.round(scale * 2.2)}px sans-serif`; c.fillStyle = col; c.fillText(Math.round(pv.p * 100) + '%', b[0] + 8, b[1] - 8); if (pv.line2) { const d2 = R.toPx(pv.line2[0], pv.line2[1]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.moveTo(...b); c.lineTo(...d2); c.stroke(); } }
+      if (R.insp && R.insp.on) drawInspector(c, now);
       // 球员
       const rad = Math.max(6, scale * 1.35);
       const ballOwner = S.ball.owner;
@@ -5036,6 +6326,51 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
         if (f.t === 'save') { const [x, y] = R.toPx(f.x, f.y); c.globalAlpha = 1 - k; c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 10 + k * 25, 0, 7); c.stroke(); c.globalAlpha = 1; }
       }
     }
+    // ---------------- MATCH INSPECTOR 调试图层 ----------------
+    R.insp = { on: false, layers: { heat: true, press: false, danger: false, plans: true, lanes: true, roles: true, gk: true } };
+    function drawInspector(c, now) {
+      const L2 = R.insp.layers, team = S.poss;
+      const col = S.teams[team].colors[0];
+      let sp = null; try { NX.Space.invalidate(S); sp = NX.Space.build(S, team); } catch (e) { sp = null; }
+      const CS = NX.Space.CS;
+      if (sp) for (const cell of sp.all()) {
+        const [x, y] = R.toPx(cell.x - CS / 2, cell.y - CS / 2);
+        if (L2.heat) { const k = cell.control; c.fillStyle = k > 0.5 ? hexA(col, (k - 0.5) * 0.55) : hexA(S.teams[1 - team].colors[0], (0.5 - k) * 0.55); c.fillRect(x, y, CS * scale, CS * scale); }
+        if (L2.press && cell.press > 0.2) { c.fillStyle = `rgba(255,60,80,${Math.min(0.5, cell.press * 0.18)})`; c.fillRect(x, y, CS * scale, CS * scale); }
+        if (L2.danger && cell.value * cell.control > 0.06) { c.fillStyle = `rgba(255,210,63,${Math.min(0.6, cell.value * cell.control * 1.6)})`; c.fillRect(x + 2, y + 2, CS * scale - 4, CS * scale - 4); }
+      }
+      if (sp) { const ox2 = team === 0 ? sp.offLine : L - sp.offLine; const a = R.toPx(ox2, 0), b = R.toPx(ox2, W); c.strokeStyle = 'rgba(255,120,40,.7)'; c.lineWidth = 1.5; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); }
+      const car = Mt.carrier(S);
+      if (L2.lanes && car && !S.ended) for (const m of MG.onPitch(S, car.team)) {
+        if (m === car) continue; let pc; try { const lp = Mt.leadPoint(S, car, m); pc = Mt.calcPass(S, car, lp.x, lp.y, Mt.passKind(S, car, lp.x, lp.y), m, null); pc.lp = lp; } catch (e) { continue; }
+        const d = R.disp[car.id] || car; const a = R.toPx(d.x, d.y), b = R.toPx(pc.lp.x, pc.lp.y);
+        c.strokeStyle = pc.offside ? 'rgba(255,200,69,.35)' : pc.p > .8 ? 'rgba(62,224,143,.55)' : pc.p > .55 ? 'rgba(255,200,69,.5)' : 'rgba(255,77,94,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
+        c.fillStyle = '#fff'; c.font = `${Math.round(scale * 1.4)}px monospace`; c.fillText(Math.round(pc.p * 100) + '', b[0] + 6, b[1] - 6);
+      }
+      if (L2.plans || L2.roles) for (const m of Object.values(S.P)) {
+        if (m.off || !S.teams[m.team].on.includes(m.id) || !m.plan || !m.plan.target) continue;
+        const d = R.disp[m.id] || m; const a = R.toPx(d.x, d.y), b = R.toPx(m.plan.target.x, m.plan.target.y);
+        const def = m.team !== S.poss;
+        const rc = { press: '#ff4d5e', counterPress: '#ff4d5e', cover: '#ff9f43', blockLane: '#ffc845', mark: '#c56cf0', contain: '#ff9f43', recover: '#ff7675' }[m.plan.beh];
+        if ((def && L2.roles) || (!def && L2.plans)) {
+          c.strokeStyle = rc || (def ? 'rgba(200,200,255,.35)' : 'rgba(120,230,255,.6)'); c.lineWidth = rc ? 2 : 1; c.setLineDash(def ? [3, 3] : []); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]);
+          c.beginPath(); c.arc(b[0], b[1], 2.5, 0, 7); c.fillStyle = rc || '#9ff'; c.fill();
+          if (R.insp.labels !== false) { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `${Math.round(scale * 1.25)}px sans-serif`; c.fillText((NX.Brain.BEH_CN[m.plan.beh] || m.plan.beh).slice(0, 6), a[0] + 8, a[1] - scale * 2.2); }
+        }
+      }
+      if (L2.gk) for (const t of [0, 1]) {
+        const g = Mt.gkOf(S, t); if (!g) continue; const own = t === 0 ? 0 : L; const d = R.disp[g.id] || g;
+        const bp = R.toPx(R.ball.x, R.ball.y);
+        c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; [W / 2 - 3.66, W / 2 + 3.66].forEach(py => { const q = R.toPx(own, py); c.beginPath(); c.moveTo(...bp); c.lineTo(...q); c.stroke(); });
+        const ip = NX.Keeper.idealPosition(S, g); const q = R.toPx(ip.x, ip.y); c.strokeStyle = '#ffd23f'; c.beginPath(); c.arc(q[0], q[1], 3, 0, 7); c.stroke();
+        const a = R.toPx(d.x, d.y); c.fillStyle = '#ffd23f'; c.font = `bold ${Math.round(scale * 1.3)}px sans-serif`; c.fillText(g.kst ? NX.Keeper.STATES[g.kst.state] || '' : '', a[0] - 20, a[1] + scale * 4.5);
+      }
+      c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(6, 6, 330, 40); c.fillStyle = '#9ff'; c.font = '12px monospace';
+      const st0 = S.teams[0].strat, st1 = S.teams[1].strat;
+      c.fillText(`${S.teams[0].short}: ${st0 ? st0.cn + '/' + st0.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[0].pstate] || ''}`, 12, 22);
+      c.fillText(`${S.teams[1].short}: ${st1 ? st1.cn + '/' + st1.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[1].pstate] || ''}`, 12, 38);
+    }
+    function hexA(hex, a) { const v = parseInt((hex || '#888888').slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`; }
     function luminance(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
     let raf;
     function loop(now) { if (!canvas.isConnected) return; raf = requestAnimationFrame(loop); advance(now); draw(now); }
@@ -5047,7 +6382,15 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
   function lum(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
   // ---------------- 比赛界面 ----------------
   Screens.match = (params) => {
-    const S = Mt.create(params.spec);
+    let S;
+    if (params.lab) {
+      // 实验室：用场景库搭建比赛与站位；双方由 AI 控制
+      S = NX.Scenarios.make(params.spec.seed, params.spec.labMake || {});
+      if (params.spec.labMake && params.spec.labMake.weather) S.weather = params.spec.labMake.weather;
+      params.lab.sc.setup(S);
+      S.teams.forEach(T => T.ctrl = 'ai');
+      S.lab = true;
+    } else S = Mt.create(params.spec);
     const w = params.world;
     const canvas = h('canvas', { id: 'pitch' });
     const R = Renderer(canvas, S);
@@ -5145,9 +6488,35 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
         st.replay ? h('button', { class: 'btn sm', onclick: playReplay }, '⟲ 进球回放') : null,
         h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: App.showMinor ? true : null, onchange: e => { App.showMinor = e.target.checked; renderLog(); } }), '详细日志'),
         h('button', { class: 'btn sm', onclick: async () => { if (!await confirm('立即模拟剩余比赛？（使用同一比赛引擎，AI 接管双方）', '快速完成')) return; st.speedSkip = true; S.teams.forEach(T => T.ctrl = 'ai'); Mt.simulate(S); S.anim.length = 0; R.sync(); finishUI(); } }, '⏩ 快速完成'),
+        h('button', { class: 'btn sm ' + (R.insp.on ? 'primary' : ''), id: 'insp-btn', onclick: () => { R.insp.on = !R.insp.on; updateAll(); } }, '🔍 检查器'),
         params.fixture ? null : h('button', { class: 'btn sm ghost', onclick: async () => { if (await confirm('放弃这场比赛并返回？')) { R.stop(); params.back ? params.back() : go('menu'); } } }, '退出'));
     }
-    function updateAll() { renderSB(); renderPhase(); renderSel(); renderActs(); renderLog(); renderTools(); }
+    // MATCH INSPECTOR 面板：图层开关 / 暂停-单步-慢放-快放 / 按种子重播 / 选中球员的决策解释
+    const inspBox = h('div', { class: 'insp', style: { padding: '6px 10px', borderTop: '1px solid var(--line)', fontSize: '12px', display: 'none' } });
+    function renderInsp() {
+      inspBox.style.display = R.insp.on ? '' : 'none'; if (!R.insp.on) return;
+      inspBox.innerHTML = '';
+      const LN = { heat: '空间控制', press: '压迫强度', danger: '危险区域', plans: '进攻跑位目标', lanes: '传球线路', roles: '防守职责', gk: '门将站位' };
+      inspBox.append(h('div', { class: 'row wrap', style: { gap: '4px' } }, Object.keys(LN).map(k => h('label', { class: 'row hint', style: { gap: '2px' } }, h('input', { type: 'checkbox', checked: R.insp.layers[k] ? true : null, onchange: e => { R.insp.layers[k] = e.target.checked; } }), LN[k]))));
+      inspBox.append(h('div', { class: 'row wrap', style: { gap: '4px', marginTop: '4px' } },
+        h('button', { class: 'btn sm', id: 'insp-pause', onclick: () => { R.paused = !R.paused; renderInsp(); } }, R.paused ? '▶ 播放' : '⏸ 冻结'),
+        h('button', { class: 'btn sm', id: 'insp-step', onclick: () => { if (!R.paused) R.paused = true; R.stepping = true; if (!R.clip && !R.clips.length && st.paused) { st.paused = false; step(); st.paused = true; } renderInsp(); } }, '⏭ 单步'),
+        [0.25, 0.5, 1, 3].map(k => h('button', { class: 'btn sm ' + (R.speedK === k ? 'primary' : ''), onclick: () => { R.speedK = k; renderInsp(); } }, k === 0.25 ? '慢放¼' : k === 3 ? '快放×3' : k + 'x')),
+        h('button', { class: 'btn sm ghost', onclick: () => { R.stop(); go('match', Object.assign({}, params)); } }, `⟲ 按种子重播 (${params.spec.seed || 'match'})`)));
+      const m = R.inspSel ? S.P[R.inspSel] : R.sel ? S.P[R.sel] : null;
+      if (m && m.plan !== undefined) {
+        const ex = NX.Brain.explain(S, m);
+        const rows = [['球员', `${ex.name}（${ex.role}）`], ['当前行为', ex.beh], ['原因', ex.reason], ['已持续 / 剩余', `${ex.held}s / ${ex.left}s`], ['目标点', ex.target ? `${ex.target.x}, ${ex.target.y}` : '—'], ['球队策略', ex.strat], ['球权状态', ex.state], ['体力 / 跑动', `${ex.stamina} / ${ex.run}m`]];
+        if (m.kst) rows.push(['门将状态', `${NX.Keeper.STATES[m.kst.state] || m.kst.state}：${m.kst.reason}`]);
+        inspBox.append(h('table', { class: 'mini', style: { width: '100%', marginTop: '6px' } }, rows.map(([k, v]) => h('tr', null, h('td', { class: 'dim', style: { whiteSpace: 'nowrap', paddingRight: '6px' } }, k), h('td', null, v)))));
+        if (ex.scores) inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '行为评分：' + Object.entries(ex.scores).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${NX.Brain.BEH_CN[k] || k} ${v}`).join(' · ')));
+        const d = S.decisions && S.decisions[m.id];
+        if (d) inspBox.append(h('div', { style: { marginTop: '4px' } }, h('b', null, `最近持球决策（${d.min}'）：${d.chosen}`), h('ol', { style: { margin: '2px 0 0 16px', padding: 0 } }, d.opts.map(o => h('li', null, `${o.label}　成功率 ${o.p != null ? Math.round(o.p * 100) + '%' : '—'}　效用 ${o.u}`)))));
+        if (m.kst && m.kst.log.length) inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '门将状态流：' + m.kst.log.slice(-6).map(l => `${l.t}s ${NX.Keeper.STATES[l.st] || l.st}`).join(' → ')));
+      } else inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '点击任意球员（含对方/门将）查看其行为计划、原因与决策评分。'));
+    }
+    if (!R._inspTimer) R._inspTimer = setInterval(() => { if (!canvas.isConnected) { clearInterval(R._inspTimer); return; } if (R.insp.on) renderInsp(); }, 700);
+    function updateAll() { renderSB(); renderPhase(); renderSel(); renderActs(); renderLog(); renderTools(); renderInsp(); }
     // ---- 执行与推进 ----
     function autoSelect() {
       if (!humanActs()) { R.sel = null; return; }
@@ -5261,13 +6630,14 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
       const hp = hitPlayer(x, y); R.hover = hp ? hp.id : null;
       if (!humanActs() || R.busy) return;
       const m = selPlayer(); if (!m) return;
-      if (st.mode === 'pass' && hp && hp.team === m.team && hp !== m) showPv({ type: 'pass', from: m.id, to: hp.id }, [m.x, m.y, hp.x, hp.y]);
+      if (st.mode === 'pass' && hp && hp.team === m.team && hp !== m) { const lp = Mt.leadPoint(S, m, hp); showPv({ type: 'pass', from: m.id, to: hp.id }, [m.x, m.y, lp.x, lp.y], lp.lead > 1 ? [hp.x, hp.y] : null); }
       else if (st.mode === 'through' && st.pending && st.pending.to) { const r = S.P[st.pending.to]; showPv({ type: 'through', from: m.id, to: r.id, x, y }, [m.x, m.y, x, y], [r.x, r.y]); }
       else if (st.mode === 'onetwo' && st.pending && st.pending.to) { const r = S.P[st.pending.to]; showPv({ type: 'onetwo', from: m.id, to: r.id, x, y }, [m.x, m.y, r.x, r.y], [x, y]); }
       else if (st.mode === 'carry' || st.mode === 'dribble') showPv({ type: st.mode, from: m.id, x, y }, [m.x, m.y, x, y]);
       else if (st.mode === 'move' || st.mode === 'dmove') { R.preview = { p: 1, line: [m.x, m.y, x, y] }; }
     });
     canvas.addEventListener('click', e => {
+      if (R.insp.on) { const [ix, iy] = R.toPitch(e.clientX, e.clientY); const ip = hitPlayer(ix, iy); if (ip) { R.inspSel = ip.id; renderInsp(); } }
       if (R.busy || S.ended || !humanActs()) return;
       const [x, y] = R.toPitch(e.clientX, e.clientY);
       const hp = hitPlayer(x, y);
@@ -5285,7 +6655,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
         if (st.mode === 'mark' && hp && hp.team !== m.team) return run(() => Mt.defAct(S, { type: 'mark', id: m.id, target: hp.id }));
       }
       if (hp && hp.team === t) { R.sel = hp.id; st.mode = null; R.range = null; R.preview = null; pvBox.textContent = '选择行动'; renderSel(); renderActs(); }
-      else if (hp) NX.UI.showPlayer(hp.ref, w && w.clubs ? w : null, { noActions: true });
+      else if (hp && !R.insp.on) NX.UI.showPlayer(hp.ref, w && w.clubs ? w : null, { noActions: true });
     });
     document.addEventListener('keydown', function onKey(e) {
       if (!canvas.isConnected) return document.removeEventListener('keydown', onKey);
@@ -5294,8 +6664,9 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     });
     addEventListener('resize', () => R.layout());
     stage.append(sb, canvas, h('div', { class: 'hint', style: { padding: '4px 2px' } }, '点击己方球员选择 · 选择行动后悬停目标查看成功率 · 空格=结束回合 · Esc=取消 · 黄色虚线=越位线'));
-    const view = h('div', { class: 'screen match' }, stage, h('div', { class: 'match-side' }, phaseBox, selBox, actBox, pvBox, h('div', { class: 'row between', style: { padding: '6px 12px 0' } }, h('b', null, '比赛事件'), h('span', { class: 'dim' }, params.title || '')), logBox, toolBox));
-    setTimeout(() => { R.start(); startRecording(); R.consume(S.anim.splice(0), true); step(); }, 30);
+    const view = h('div', { class: 'screen match' }, stage, h('div', { class: 'match-side' }, phaseBox, selBox, actBox, pvBox, h('div', { class: 'row between', style: { padding: '6px 12px 0' } }, h('b', null, '比赛事件'), h('span', { class: 'dim' }, params.title || '')), logBox, toolBox, inspBox));
+    if (params.lab) { R.insp.on = true; st.auto = true; }
+    setTimeout(() => { R.start(); startRecording(); R.consume(S.anim.splice(0), true); if (params.lab) { updateAll(); } step(); }, 30);
     return view;
   };
 })(globalThis.NX = globalThis.NX || {});

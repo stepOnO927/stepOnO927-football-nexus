@@ -66,6 +66,6 @@
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.1.0-genesis';
+  NX.VERSION = '0.2.0-engine-v2';
   NX.SAVE_VERSION = 1;
 })(globalThis.NX = globalThis.NX || {});

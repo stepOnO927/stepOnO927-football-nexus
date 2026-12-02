@@ -51,7 +51,7 @@ inzaghi07|因扎吉|Filippo Inzaghi|ITA|1973|2007|MIL|ST|-|74,87,62,72,26,62|
 gilardino|吉拉迪诺|Alberto Gilardino|ITA|1982|2007|MIL|ST|-|74,82,62,72,30,74|
 oddo|奥多|Massimo Oddo|ITA|1976|2007|MIL|RB|-|74,60,76,70,76,70|
 kaladze|卡拉泽|Kakha Kaladze|GEO|1978|2007|MIL|CB|LB|70,50,64,62,82,80|
-vds|范德萨|Edwin van der Sar|NED|1970|2008|MUN|GK|-|84,84,86,88,76,84|
+vds|范德萨|Edwin van der Sar|NED|1970|2008|MUN|GK|-|84,84,86,88,76,84|vds_cmd
 ferdinand|费迪南德|Rio Ferdinand|ENG|1978|2008|MUN|CB|-|78,48,72,70,89,82|
 vidic|维迪奇|Nemanja Vidić|SRB|1981|2008|MUN|CB|-|66,50,58,56,90,88|
 evra08|埃弗拉|Patrice Evra|FRA|1981|2008|MUN|LB|-|84,58,76,78,80,76|
@@ -136,7 +136,7 @@ kewell|科威尔|Harry Kewell|AUS|1978|2005|LIV|LM|-|80,74,76,80,36,62|
 baros|巴罗什|Milan Baroš|CZE|1981|2005|LIV|ST|-|82,78,62,78,30,72|
 cisse|西塞|Djibril Cissé|FRA|1981|2005|LIV|ST|-|90,78,60,74,30,76|
 smicer|斯米切尔|Vladimír Šmicer|CZE|1973|2005|LIV|CAM|RM|72,76,76,78,40,62|
-buffon15|布冯|Gianluigi Buffon|ITA|1978|2015|JUV|GK|-|84,86,82,88,76,72|
+buffon15|布冯|Gianluigi Buffon|ITA|1978|2015|JUV|GK|-|84,86,82,88,76,72|buffon_calm
 lichtsteiner|利希施泰纳|Stephan Lichtsteiner|SUI|1984|2015|JUV|RB|RM|82,60,74,72,78,78|
 bonucci|博努奇|Leonardo Bonucci|ITA|1987|2015|JUV|CB|-|60,56,80,64,85,78|
 chiellini|基耶利尼|Giorgio Chiellini|ITA|1984|2015|JUV|CB|LB|68,50,60,58,89,86|
@@ -184,8 +184,13 @@ benzema22|本泽马|Karim Benzema|FRA|1987|2022|RMA|ST|-|76,90,84,88,40,78|
 haaland23|哈兰德|Erling Haaland|NOR|2000|2023|MCI|ST|-|90,93,66,80,40,90|
 kane18|凯恩|Harry Kane|ENG|1993|2018|TOT|ST|-|70,92,82,80,44,82|
 ibra09|伊布拉希莫维奇|Zlatan Ibrahimović|SWE|1981|2009|INT|ST|-|74,88,80,86,34,88|
-casillas08|卡西利亚斯|Iker Casillas|ESP|1981|2008|RMA|GK|-|90,92,80,86,72,70|
+casillas08|卡西利亚斯|Iker Casillas|ESP|1981|2008|RMA|GK|-|90,92,80,86,72,70|casillas_reflex
 kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
+courtois22|库尔图瓦|Thibaut Courtois|BEL|1992|2022|RMA|GK|-|88,86,84,88,74,76|courtois_reach
+degea18|德赫亚|David de Gea|ESP|1990|2018|MUN|GK|-|88,92,80,84,74,72|degea_feet
+oblak16|奥布拉克|Jan Oblak|SVN|1993|2016|ATM|GK|-|88,88,86,90,72,70|oblak_pos
+ederson19|埃德森|Ederson|BRA|1993|2019|MCI|GK|-|82,84,80,84,84,92|ederson_kick
+emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|GK|-|84,84,80,84,78,76|emart_pen
 `;
   const NAT = {
     ESP: ['西班牙', '🇪🇸'], FRA: ['法国', '🇫🇷'], BRA: ['巴西', '🇧🇷'], MEX: ['墨西哥', '🇲🇽'], CIV: ['科特迪瓦', '🇨🇮'], MLI: ['马里', '🇲🇱'],
@@ -194,7 +199,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     ENG: ['英格兰', '🏴'], SRB: ['塞尔维亚', '🇷🇸'], KOR: ['韩国', '🇰🇷'], SWE: ['瑞典', '🇸🇪'], AUT: ['奥地利', '🇦🇹'], SUI: ['瑞士', '🇨🇭'],
     ROU: ['罗马尼亚', '🇷🇴'], MKD: ['北马其顿', '🇲🇰'], NGA: ['尼日利亚', '🇳🇬'], GHA: ['加纳', '🇬🇭'], POL: ['波兰', '🇵🇱'], IRL: ['爱尔兰', '🇮🇪'],
     FIN: ['芬兰', '🇫🇮'], NOR: ['挪威', '🇳🇴'], AUS: ['澳大利亚', '🇦🇺'], CHI: ['智利', '🇨🇱'], URU: ['乌拉圭', '🇺🇾'], BEL: ['比利时', '🇧🇪'],
-    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'],
+    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'], SVN: ['斯洛文尼亚', '🇸🇮'],
   };
   // 已与维基百科对应赛季页面的阵容名单逐一核对“该球员属于该赛季该俱乐部一线队”（2026-12 核对）。
   // 核对范围仅限身份/赛季/俱乐部归属；六维数值始终是游戏设计值。
@@ -229,7 +234,7 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     JUV: { name: '尤文图斯', latin: 'Juventus', era: 2015, country: 'ITA', city: 'Torino', stadium: 'Juventus Stadium', colors: ['#111111', '#ffffff'], coach: 'Massimiliano Allegri', coachCn: '阿莱格里', coachSkill: null, formation: '3-5-2', template: 'balanced' },
   };
   // 其它真实俱乐部名称（仅用于显示“该赛季所属俱乐部”）
-  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
+  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', ATM: '马德里竞技', AVL: '阿斯顿维拉', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
   // 历史羁绊（成员以“人物”计，任意年代版本同时在阵即可激活）
   const BONDS = [
     { id: 'msn', name: 'MSN', members: ['Lionel Messi', 'Luis Suárez', 'Neymar'], effect: 'combo_attack' },

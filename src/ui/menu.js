@@ -41,6 +41,7 @@
       ['沙盒模式', '自定义资金、年龄、规则与难度', () => go('newworld', { mode: 'sandbox' })],
       ['足球百科', '真实球员库 · 技能机制 · 规则', () => go('encyclopedia')],
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
+      ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
     const ticker = h('div', { class: 'ticker' });
@@ -248,5 +249,31 @@
     if (App.w) box.appendChild(hallContent(App.w));
     else NX.Save.list().then(async l => { if (!l.length) return box.appendChild(h('div', { class: 'dim' }, '暂无存档')); try { const { w } = await NX.Save.load(l[0].id); box.appendChild(h('div', { class: 'hint', style: { marginBottom: '8px' } }, `显示最近存档：${l[0].name}`)); box.appendChild(hallContent(w)); } catch (e) { box.appendChild(h('div', { class: 'bad' }, e.message)); } });
     return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go(App.w ? 'career' : 'menu', { tab: 'home' }) }, '← 返回'), h('h2', null, '荣誉殿堂')), box);
+  };
+})(globalThis.NX = globalThis.NX || {});
+
+// 比赛实验室：选择场景 → 在真实比赛界面中由 AI 执行（自动打开 MATCH INSPECTOR），可暂停/单步/慢放/按种子重播
+(function (NX) {
+  'use strict';
+  const { h, Screens, go } = NX.UI;
+  const sel = (...opts) => (val, on) => h('select', { onchange: e => on(e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) ? true : null }, l)));
+  Screens.lab = (params) => {
+    params = params || {};
+    const SC = NX.Scenarios;
+    const st = { gk: params.gk || 75, seed: params.seed || 1 };
+    const gkOpts = [[60, '普通门将（60）'], [75, '标准门将（75）'], [88, '顶级门将（88）'], ['neuer13', '诺伊尔 2013'], ['buffon15', '布冯 2015'], ['casillas08', '卡西利亚斯 2008'], ['cech12', '切赫 2012'], ['vds', '范德萨 2008'], ['courtois22', '库尔图瓦 2022'], ['degea18', '德赫亚 2018'], ['oblak16', '奥布拉克 2016'], ['ederson19', '埃德森 2019'], ['emartinez22', '埃·马丁内斯 2022']];
+    const run = (sc, gkMode) => {
+      const seed = sc.id + ':' + st.seed;
+      // 先用场景函数搭建一个状态，再把同样的站位交给比赛界面（同一引擎、同一 AI）
+      go('match', { title: '比赛实验室 · ' + sc.name, lab: { sc, gkMode, gk: st.gk }, spec: { seed, labMake: { gk: gkMode ? st.gk : undefined, weather: sc.weather } }, back: () => go('lab', st) });
+    };
+    const row = (sc, gkMode) => h('tr', null, h('td', { class: 'mono cyan' }, sc.id), h('td', null, h('b', null, sc.name), sc.desc ? h('div', { class: 'hint' }, sc.desc) : null), h('td', null, h('button', { class: 'btn sm primary', onclick: () => run(sc, gkMode) }, '▶ 观察')));
+    return h('div', { class: 'screen scroll', style: { padding: '18px' } },
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', null, '比赛实验室（MATCH INSPECTOR / GK LAB）')),
+      h('div', { class: 'panel hint' }, '每个场景都在真实比赛引擎中运行：先按场景搭建站位，再由 AI 按正常规则行动。进入后会自动打开检查器，可冻结、单步、慢放、快放、按种子重播，并点击任意球员查看其行为计划与决策评分。门将技能与数值为游戏机制设计，不代表真实球员的官方能力评价。'),
+      h('div', { class: 'panel row wrap', style: { gap: '10px' } }, h('span', null, '门将'), sel(...gkOpts)(st.gk, v => { st.gk = isNaN(+v) ? v : +v; }), h('span', null, '种子'), h('input', { type: 'number', value: st.seed, style: { width: '70px' }, onchange: e => { st.seed = +e.target.value || 1; } })),
+      h('div', { class: 'row wrap', style: { gap: '16px', alignItems: 'flex-start' } },
+        h('div', { class: 'panel', style: { flex: '1 1 480px' } }, h('h3', null, '战术场景（16）'), h('table', { class: 't' }, h('tbody', null, SC.TACTIC.map(sc => row(sc, false))))),
+        h('div', { class: 'panel', style: { flex: '1 1 480px' } }, h('h3', null, '门将场景（20）'), h('table', { class: 't' }, h('tbody', null, SC.GKS.map(sc => row(sc, true)))))));
   };
 })(globalThis.NX = globalThis.NX || {});

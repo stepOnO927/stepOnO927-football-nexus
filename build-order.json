@@ -7,6 +7,10 @@
   "src/core/skills.js",
   "src/core/avatar.js",
   "src/engine/formations.js",
+  "src/engine/space.js",
+  "src/engine/profiles.js",
+  "src/engine/brain.js",
+  "src/engine/keeper.js",
   "src/engine/match.js",
   "src/engine/ai.js",
   "src/sim/news.js",
@@ -16,7 +20,8 @@
   "src/sim/discipline.js",
   "src/sim/market.js",
   "src/sim/auction.js",
-  "src/sim/save.js"
+  "src/sim/save.js",
+  "src/engine/scenarios.js"
  ],
  "ui": [
   "src/ui/core.js",
