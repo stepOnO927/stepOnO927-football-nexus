@@ -207,6 +207,8 @@ kante16|坎特|N'Golo Kanté|FRA|1991|2016|LEI|CDM|CM|78,62,76,80,88,82|
     'FCB:2013': 'https://en.wikipedia.org/wiki/2012%E2%80%9313_FC_Bayern_Munich_season',
     'CHE:2012': 'https://en.wikipedia.org/wiki/2011%E2%80%9312_Chelsea_F.C._season',
     'JUV:2015': 'https://en.wikipedia.org/wiki/2014%E2%80%9315_Juventus_FC_season',
+    'INT:2010': 'https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season',
+    'LIV:2005': 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Liverpool_F.C._season',
   };
   const players = RAW.trim().split('\n').map(line => {
     const [key, cn, latin, nat, birth, year, club, pos, alt, attrs, skill] = line.split('|');
