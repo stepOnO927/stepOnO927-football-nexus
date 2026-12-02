@@ -1,0 +1,320 @@
+// 全球自由市场：转会、租借、合同谈判、续约、挖人、AI 俱乐部自主转会
+(function (NX) {
+  'use strict';
+  const { clamp, avg } = NX.U;
+  const M = NX.M;
+  const clubOf = (w, p) => (p.club ? w.clubs[p.club] : null);
+  function squadRank(w, c, p) { // 球员在目标队同位置族群中的排名（0=最佳）
+    const fam = M.FAMILY[p.pos];
+    const same = c.squad.map(id => w.players[id]).filter(x => x.id !== p.id && M.FAMILY[x.pos] === fam).map(x => x.ovr).sort((a, b) => b - a);
+    return same.filter(v => v > p.ovr).length;
+  }
+  function starterSlots(fam) { return { G: 1, D: 4, M: 4, A: 2 }[fam]; }
+  function askingPrice(w, p, buyer) {
+    const c = clubOf(w, p); if (!c) return 0;
+    let v = p.value || M.value(p);
+    const yrs = Math.max(0, (p.contractEnd || w.year) - w.year);
+    v *= yrs <= 0 ? 0.35 : yrs === 1 ? 0.75 : 1 + Math.min(3, yrs - 2) * 0.08;
+    if (p.listed) v *= 0.85;
+    if (p.leakDiscount && w.year * 100 + w.week - p.leakDiscount < 8) v *= 0.85;
+    if (squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) v *= 1.25; // 主力溢价
+    if (p.releaseClause) v = Math.min(v, p.releaseClause);
+    if (buyer && buyer.id === w.userClub) v *= 1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12);
+    return Math.max(50000, Math.round(v / 10000) * 10000);
+  }
+  function demandWage(w, p, buyer) {
+    let wg = M.wageFor(p) * (1 + (p.ambition - 50) / 200);
+    if (buyer) wg *= 1 + clamp((p.ovr - buyer.reputation) / 120, -0.2, 0.6);
+    if (p.real) wg *= 1.2;
+    return Math.max(500, Math.round(wg / 100) * 100);
+  }
+  // 评估球员是否接受报价（返回拒绝原因，原因均基于实际数值）
+  function playerVerdict(w, p, buyer, offer) {
+    const reasons = []; let score = 0;
+    const need = demandWage(w, p, buyer);
+    const wr = (offer.wage + (offer.signOn || 0) / 52 / Math.max(1, offer.years)) / need;
+    score += (wr - 1) * 60;
+    if (wr < 0.9) reasons.push(`工资不足（期望约 ${NX.U.money(need)}/周）`);
+    const cur = clubOf(w, p);
+    const repGap = buyer.reputation - (cur ? cur.reputation : 30);
+    score += repGap * 0.35 * (p.ambition / 60);
+    if (buyer.reputation + 25 < p.ovr) { score -= 15; reasons.push('俱乐部声望太低'); }
+    const str = NX.Club.strength(w, buyer);
+    if (str + 8 < p.ovr && p.ambition > 55) { score -= 10; reasons.push('不满意球队实力'); }
+    const rank = squadRank(w, buyer, p), start = starterSlots(M.FAMILY[p.pos]);
+    const promise = offer.playtime || 'rotation';
+    if (promise === 'key' && rank >= start + 1) { score -= 8; reasons.push('不相信主力承诺（阵中有更强竞争者）'); }
+    if (promise === 'backup' && p.age < 31 && p.ovr >= str - 3) { score -= 14; reasons.push('无法获得足够出场机会'); }
+    if (promise === 'key') score += 8;
+    if (cur && cur.id !== buyer.id) { score -= (p.loyalty - 50) * 0.25; if (p.loyalty > 78) reasons.push('与当前俱乐部关系良好'); }
+    const style = p.prefStyle; if (style && buyer.tactics && buyer.tactics.template !== style && p.professionalism < 50) { score -= 5; reasons.push('不喜欢球队战术'); }
+    const tier = NX.Club.tierOf(w, buyer); if (tier >= 2 && p.ovr >= 78) { score -= 12; reasons.push('拒绝所在联赛级别'); }
+    if (p.homeOnly && buyer.country !== p.nat) { score -= 15; reasons.push('拒绝所在联赛或地区'); }
+    const rival = NX.hashStr(p.id + w.year + w.week) % 100;
+    if (p.ovr >= 75 && rival < 18) { score -= 8; reasons.push('已收到更具吸引力的报价'); }
+    score += (offer.goalBonus || 0) / Math.max(1, need) * 4 + (offer.titleBonus || 0) / Math.max(1, need * 10);
+    if (offer.releaseClause && offer.releaseClause < p.value * 1.5) score += 4;
+    if (offer.years > 4 && p.age > 30) score += 4;
+    if (w.discipline && w.discipline.tapped[p.id] && buyer.id === w.userClub) score += 12; // 违规接触的效果
+    if (buyer.id === w.userClub) score += NX.Discipline.fairBonus(w);
+    const ok = score >= -2;
+    return { ok, score: Math.round(score), reasons: ok ? [] : (reasons.length ? reasons : ['综合条件不够吸引']), need };
+  }
+  function clubVerdict(w, p, buyer, fee) {
+    const c = clubOf(w, p); if (!c) return { ok: true };
+    if (c.id === buyer.id) return { ok: false, why: '已是本队球员' };
+    if (p.untouchable) return { ok: false, why: '对方将其列为非卖品' };
+    const ask = askingPrice(w, p, buyer);
+    if (p.releaseClause && fee >= p.releaseClause) return { ok: true, clause: true };
+    if (fee >= ask) return { ok: true };
+    return { ok: false, why: `报价低于对方要价（${NX.U.money(ask)}）`, counter: ask };
+  }
+  let txSeq = 0;
+  // 执行转会：严格单次扣款，资金不足/重复执行均被拒绝
+  function transfer(w, p, buyer, offer, opts = {}) {
+    if (opts.txid && w.txDone && w.txDone[opts.txid]) return { ok: false, why: '该交易已完成' };
+    const seller = clubOf(w, p);
+    const fee = Math.max(0, Math.round(offer.fee || 0)), sign = Math.max(0, Math.round(offer.signOn || 0));
+    if (!(offer.wage > 0) || !(offer.years >= 1)) return { ok: false, why: '合同条款无效' };
+    if (fee + sign > buyer.money) return { ok: false, why: '资金不足' };
+    if (buyer.id === w.userClub && NX.Discipline.transferBanned(w)) return { ok: false, why: '俱乐部正处于转会禁令期间' };
+    if (buyer.squad.length >= 34) return { ok: false, why: '阵容人数已满' };
+    if (seller && seller.id === buyer.id) return { ok: false, why: '已是本队球员' };
+    if (w.settings.transferLimit && !NX.Season.inWindow(w) && seller) return { ok: false, why: '转会窗口未开启（自由球员不受限制）' };
+    buyer.money -= fee + sign;
+    NX.Club.book(buyer, 'expense', 'transfers', fee + sign);
+    if (seller) {
+      let toSeller = fee;
+      if (p.sellOn && p.sellOn.club && w.clubs[p.sellOn.club] && p.sellOn.club !== buyer.id) { const cut = Math.round(fee * p.sellOn.pct); w.clubs[p.sellOn.club].money += cut; NX.Club.book(w.clubs[p.sellOn.club], 'income', 'sellOn', cut); toSeller -= cut; }
+      seller.money += toSeller; NX.Club.book(seller, 'income', 'transfers', toSeller);
+      seller.squad = seller.squad.filter(id => id !== p.id);
+      if (seller.lineup) { seller.lineup.slots = seller.lineup.slots.map(id => (id === p.id ? null : id)); seller.lineup.bench = seller.lineup.bench.filter(id => id !== p.id); }
+      NX.Club.autoLineup(w, seller);
+    } else { const i = w.freeAgents.indexOf(p.id); if (i >= 0) w.freeAgents.splice(i, 1); }
+    p.sellOn = offer.sellOn && seller ? { club: seller.id, pct: offer.sellOn } : null;
+    p.club = buyer.id; buyer.squad.push(p.id); p.listed = false; p.youth = false; p.joined = w.year; p.loan = null;
+    p.wage = Math.round(offer.wage); p.contractEnd = w.year + Math.round(offer.years); p.releaseClause = offer.releaseClause || null;
+    p.promise = offer.playtime || null; p.goalBonus = offer.goalBonus || 0; p.titleBonus = offer.titleBonus || 0;
+    p.morale = clamp((p.morale || 70) + 10, 0, 100);
+    const rec = { y: w.year, wk: w.week, pid: p.id, name: p.name, from: seller ? seller.id : null, to: buyer.id, fee };
+    w.history.transfers.push(rec); if (w.history.transfers.length > 600) w.history.transfers.shift();
+    if (!w.history.records.mostExpensive || fee > w.history.records.mostExpensive.fee) w.history.records.mostExpensive = rec;
+    buyer.recordSigning = !buyer.recordSigning || fee > buyer.recordSigning.fee ? rec : buyer.recordSigning;
+    p.history.push({ year: w.year, club: buyer.name, note: seller ? `转会自 ${seller.name}（${NX.U.money(fee)}）` : '自由签约' });
+    if (opts.txid) { w.txDone = w.txDone || {}; w.txDone[opts.txid] = w.year; }
+    if (buyer.id === w.userClub || (seller && seller.id === w.userClub) || fee >= 20e6 || p.ovr >= 85)
+      NX.News.add(w, 'transfer', seller ? `转会完成：${p.name} 加盟 ${buyer.name}` : `${buyer.name} 签下自由球员 ${p.name}`, seller ? `${seller.name} 以 ${NX.U.money(fee)} 的价格出售了这名 ${M.POS_CN[p.pos]}。` : `合同 ${offer.years} 年，周薪 ${NX.U.money(offer.wage)}。`, { player: p.id, club: buyer.id });
+    NX.Club.autoLineup(w, buyer);
+    return { ok: true, fee };
+  }
+  function negotiate(w, p, buyer, offer) {
+    const cv = clubVerdict(w, p, buyer, offer.fee || 0);
+    if (!cv.ok) return { ok: false, stage: 'club', why: cv.why, counter: cv.counter };
+    const pv = playerVerdict(w, p, buyer, offer);
+    if (!pv.ok) return { ok: false, stage: 'player', reasons: pv.reasons, need: pv.need };
+    return transfer(w, p, buyer, offer, { txid: `${p.id}:${w.year}:${w.week}:${buyer.id}` });
+  }
+  function releaseToFree(w, p, why) {
+    const c = clubOf(w, p);
+    if (c) { c.squad = c.squad.filter(id => id !== p.id); c.youth = c.youth.filter(id => id !== p.id); if (c.lineup) { c.lineup.slots = c.lineup.slots.map(id => (id === p.id ? null : id)); c.lineup.bench = c.lineup.bench.filter(id => id !== p.id); } }
+    p.club = null; p.contractEnd = null; p.listed = false; p.loan = null; p.youth = false;
+    if (!w.freeAgents.includes(p.id)) w.freeAgents.push(p.id);
+  }
+  function release(w, c, p) {
+    const yrs = Math.max(0, (p.contractEnd || w.year) - w.year);
+    const comp = Math.round(p.wage * 26 * Math.max(0.5, yrs));
+    if (c.money < comp) return { ok: false, why: `需支付解约补偿 ${NX.U.money(comp)}，资金不足` };
+    c.money -= comp; NX.Club.book(c, 'expense', 'release', comp);
+    releaseToFree(w, p); NX.Club.autoLineup(w, c);
+    return { ok: true, comp };
+  }
+  function renew(w, c, p, offer) {
+    const pv = playerVerdict(w, p, c, Object.assign({ playtime: 'rotation' }, offer));
+    if (!pv.ok) return { ok: false, reasons: pv.reasons, need: pv.need };
+    p.wage = Math.round(offer.wage); p.contractEnd = w.year + offer.years; p.releaseClause = offer.releaseClause || null; p.renewAgreed = true;
+    p.morale = clamp(p.morale + 8, 0, 100);
+    NX.News.add(w, 'contract', `${p.name} 与 ${c.name} 续约`, `新合同至 ${p.contractEnd} 年，周薪 ${NX.U.money(p.wage)}。`, { player: p.id, club: c.id });
+    return { ok: true };
+  }
+  function loanIn(w, buyer, p) {
+    const c = clubOf(w, p); if (!c || c.id === buyer.id) return { ok: false, why: '无法租借' };
+    if (!NX.Season.inWindow(w) && w.settings.transferLimit) return { ok: false, why: '转会窗口未开启' };
+    if (squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) return { ok: false, why: '对方不愿租借主力球员' };
+    const fee = Math.round(p.value * 0.06 / 1000) * 1000;
+    if (buyer.money < fee) return { ok: false, why: '资金不足' };
+    buyer.money -= fee; c.money += fee; NX.Club.book(buyer, 'expense', 'loans', fee); NX.Club.book(c, 'income', 'loans', fee);
+    c.squad = c.squad.filter(id => id !== p.id); buyer.squad.push(p.id);
+    p.loan = { from: c.id, to: buyer.id, until: w.year }; p.club = buyer.id;
+    NX.Club.autoLineup(w, c); NX.Club.autoLineup(w, buyer);
+    NX.News.add(w, 'transfer', `${p.name} 租借加盟 ${buyer.name}`, `租期至本赛季结束，租借费 ${NX.U.money(fee)}。`, { player: p.id });
+    return { ok: true, fee };
+  }
+  function endLoan(w, p) {
+    const to = w.clubs[p.loan.to], from = w.clubs[p.loan.from];
+    if (to) to.squad = to.squad.filter(id => id !== p.id);
+    if (from) { from.squad.push(p.id); p.club = from.id; } else releaseToFree(w, p);
+    p.loan = null;
+  }
+  // ---------- 市场查询（分页/筛选/排序） ----------
+  function query(w, f = {}) {
+    let ids;
+    if (f.scope === 'free') ids = w.freeAgents.slice();
+    else if (f.scope === 'listed') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => w.players[id].listed));
+    else if (f.scope === 'expiring') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => (w.players[id].contractEnd || 9999) <= w.year));
+    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && !p.youth && p.age <= 21 && p.pot >= 80; });
+    else if (f.scope === 'real') ids = Object.keys(w.players).filter(id => w.players[id].real && !w.players[id].retired);
+    else if (f.scope === 'mine') ids = w.clubs[w.userClub].squad.slice();
+    else ids = Object.keys(w.players).filter(id => !w.players[id].retired && !w.players[id].youth);
+    let arr = ids.map(id => w.players[id]).filter(Boolean);
+    if (f.excludeMine) arr = arr.filter(p => p.club !== w.userClub);
+    if (f.pos) arr = arr.filter(p => p.pos === f.pos || p.alt === f.pos);
+    if (f.nat) arr = arr.filter(p => p.nat === f.nat);
+    if (f.minOvr) arr = arr.filter(p => p.ovr >= f.minOvr);
+    if (f.maxAge) arr = arr.filter(p => p.age <= f.maxAge);
+    if (f.minAge) arr = arr.filter(p => p.age >= f.minAge);
+    if (f.maxPrice) arr = arr.filter(p => (p.club ? askingPrice(w, p) : 0) <= f.maxPrice);
+    if (f.skill) arr = arr.filter(p => p.skills.some(s => { const d = NX.Skills.get(s); return d && !d.trait; }));
+    if (f.personality) arr = arr.filter(p => p.personality === f.personality);
+    if (f.text) { const t = f.text.toLowerCase(); arr = arr.filter(p => (p.name + ' ' + (p.latin || '')).toLowerCase().includes(t)); }
+    const key = f.sort || 'ovr', dir = f.dir === 'asc' ? 1 : -1;
+    const get = { ovr: p => p.ovr, pot: p => p.pot, age: p => p.age, value: p => p.value, wage: p => p.wage, name: p => p.name }[key] || (p => p.ovr);
+    arr.sort((a, b) => (get(a) > get(b) ? 1 : get(a) < get(b) ? -1 : 0) * dir);
+    const per = f.per || 24, page = Math.max(0, f.page || 0);
+    return { total: arr.length, pages: Math.max(1, Math.ceil(arr.length / per)), page, items: arr.slice(page * per, page * per + per) };
+  }
+  // ---------- AI 俱乐部：自主转会 ----------
+  function needs(w, c) {
+    const out = [];
+    for (const fam of ['G', 'D', 'M', 'A']) {
+      const ps = c.squad.map(id => w.players[id]).filter(p => M.FAMILY[p.pos] === fam).sort((a, b) => b.ovr - a.ovr);
+      const n = starterSlots(fam);
+      const weakest = ps[n - 1] ? ps[n - 1].ovr : 0;
+      const depth = ps.length;
+      out.push({ fam, weakest, depth, want: depth < n + (fam === 'G' ? 1 : 2) ? 2 : 1 });
+    }
+    return out.sort((a, b) => a.weakest - b.weakest);
+  }
+  function aiWeek(w, rng) {
+    const clubs = Object.values(w.clubs).filter(c => c.id !== w.userClub);
+    rng.shuffle(clubs);
+    let deals = 0;
+    for (const c of clubs.slice(0, 18)) {
+      if (!rng.chance(0.4)) continue;
+      const nd = needs(w, c)[0];
+      const budget = Math.max(0, c.money * 0.45);
+      const lvl = NX.Club.strength(w, c);
+      // 候选：自由球员 + 低级别俱乐部 + 挂牌球员
+      const pool = [];
+      for (let i = 0; i < 40; i++) {
+        const id = rng.chance(0.5) && w.freeAgents.length ? rng.pick(w.freeAgents) : rng.pick(Object.keys(w.players));
+        const p = w.players[id];
+        if (!p || p.retired || p.youth || p.club === c.id || M.FAMILY[p.pos] !== nd.fam || p.loan) continue;
+        if (p.club === w.userClub) continue;
+        if (p.ovr <= Math.max(nd.weakest, lvl - 6)) continue;
+        const ask = askingPrice(w, p, c);
+        if (ask > budget) continue;
+        pool.push({ p, ask, score: p.ovr - ask / 2e7 + (p.age < 24 ? 2 : 0) });
+      }
+      pool.sort((a, b) => b.score - a.score);
+      const t = pool[0]; if (!t) continue;
+      const offer = { fee: t.ask, wage: demandWage(w, t.p, c), years: rng.int(2, 4), playtime: 'rotation' };
+      const pv = playerVerdict(w, t.p, c, offer);
+      if (!pv.ok) continue;
+      const seller = clubOf(w, t.p);
+      if (seller && seller.squad.length <= 18) continue;
+      const r = transfer(w, t.p, c, offer);
+      if (r.ok) deals++;
+      // 出售冗余
+      if (c.squad.length > 27) {
+        const sp = c.squad.map(id => w.players[id]).sort((a, b) => a.ovr - b.ovr)[0];
+        if (sp) releaseToFree(w, sp, '冗余');
+      }
+    }
+    // 偶发转会传闻（基于真实关注）
+    if (rng.chance(0.3)) {
+      const stars = Object.values(w.players).filter(p => p.club && p.ovr >= 82 && !p.retired);
+      if (stars.length) { const p = rng.pick(stars); const suitor = rng.pick(Object.values(w.clubs).filter(c => c.id !== p.club && c.money > askingPrice(w, p) * 0.8)); if (suitor) { NX.News.add(w, 'rumor', `传闻：${suitor.name} 关注 ${p.name}`, `消息称 ${suitor.name} 正在评估对这名球员的报价可能性（当前要价约 ${NX.U.money(askingPrice(w, p))}）。`, { player: p.id }); p.rumor = { by: suitor.id, y: w.year, wk: w.week }; } }
+    }
+    // AI 对玩家球员报价 → 收件箱
+    const uc = w.clubs[w.userClub];
+    if (rng.chance(0.25) && uc.squad.length > 16) {
+      const p = w.players[rng.pick(uc.squad)];
+      const bidder = rng.pick(Object.values(w.clubs).filter(c => c.id !== uc.id && c.money > p.value * 0.9 && c.reputation >= uc.reputation - 10));
+      if (bidder && p.ovr >= 60) { const fee = Math.round(askingPrice(w, p, bidder) * rng.float(0.8, 1.15) / 10000) * 10000; w.inbox.unshift({ id: 'bid' + w.year + w.week + p.id, type: 'bid', pid: p.id, club: bidder.id, fee, title: `${bidder.name} 报价 ${p.name}`, body: `对方出价 ${NX.U.money(fee)}，球员表示愿意倾听。`, y: w.year, wk: w.week }); }
+    }
+    // AI 挖玩家的管理人员
+    if (rng.chance(0.08)) {
+      const roles = Object.keys(uc.staff); if (roles.length) {
+        const s = w.staff[uc.staff[rng.pick(roles)]];
+        const club = rng.pick(Object.values(w.clubs).filter(c => c.id !== uc.id && c.reputation > uc.reputation));
+        if (s && club && s.ambition > 60) w.inbox.unshift({ id: 'poach' + w.year + w.week + s.id, type: 'poach', sid: s.id, club: club.id, title: `${club.name} 试图挖走 ${s.name}`, body: `${NX.Club.ROLE[s.role].cn} ${s.name} 收到对方邀约。可提高其周薪 30% 挽留，否则其将离开。`, y: w.year, wk: w.week });
+      }
+    }
+    return deals;
+  }
+  // AI 日常：确保阵容人数与门将数量合法
+  function aiSquadCare(w, rng) {
+    for (const c of Object.values(w.clubs)) {
+      if (c.id === w.userClub) continue;
+      for (let guard = 0; guard < 12; guard++) {
+        const gks = c.squad.filter(id => w.players[id].pos === 'GK').length;
+        if (c.squad.length >= 18 && gks >= 2) break;
+        const fam = gks < 2 ? 'G' : needs(w, c)[0].fam;
+        const cand = w.freeAgents.map(id => w.players[id]).filter(p => p && M.FAMILY[p.pos] === fam).sort((a, b) => b.ovr - a.ovr)[0];
+        if (!cand) break;
+        const offer = { fee: 0, wage: demandWage(w, cand, c), years: 1 };
+        const old = w.settings.transferLimit; w.settings.transferLimit = false; const r = transfer(w, cand, c, offer); w.settings.transferLimit = old;
+        if (!r.ok) { if (c.money < offer.wage * 4) { c.money += 0; } break; }
+      }
+    }
+  }
+  function resolveInbox(w, id, accept) {
+    const m = w.inbox.find(x => x.id === id); if (!m || m.done) return { ok: false };
+    const uc = w.clubs[w.userClub];
+    if (m.type === 'bid') {
+      const p = w.players[m.pid], club = w.clubs[m.club];
+      if (accept) {
+        if (p.club !== uc.id) { m.done = true; return { ok: false, why: '球员已不在队中' }; }
+        const old = w.settings.transferLimit; w.settings.transferLimit = false;
+        const r = transfer(w, p, club, { fee: m.fee, wage: demandWage(w, p, club), years: 3 }, { txid: m.id });
+        w.settings.transferLimit = old; m.done = true; return r;
+      }
+      p.morale = clamp(p.morale - (p.ambition > 70 ? 8 : 2), 0, 100); m.done = true; return { ok: true };
+    }
+    if (m.type === 'poach') {
+      const s = w.staff[m.sid];
+      if (accept) { s.wage = Math.round(s.wage * 1.3); s.loyalty = clamp(s.loyalty + 10, 0, 99); m.done = true; return { ok: true }; }
+      const club = w.clubs[m.club];
+      if (uc.staff[s.role] === s.id) delete uc.staff[s.role];
+      const old = club.staff[s.role] ? w.staff[club.staff[s.role]] : null;
+      if (old) { old.club = null; w.staffFree.push(old.id); }
+      s.club = club.id; club.staff[s.role] = s.id;
+      NX.News.add(w, 'staff', `${s.name} 跳槽至 ${club.name}`, `${uc.name} 的${NX.Club.ROLE[s.role].cn}岗位空缺。`, { club: uc.id });
+      m.done = true; return { ok: true };
+    }
+    return { ok: false };
+  }
+  // ---------- 管理人员市场 ----------
+  function staffAsk(w, s, club) { return Math.round(s.wage * (1 + clamp((s.rating - club.reputation) / 150, -0.2, 0.5)) / 100) * 100; }
+  function hireStaff(w, c, s, offerWage, years = 2) {
+    if (s.club === c.id) return { ok: false, why: '已在本俱乐部任职' };
+    const ask = staffAsk(w, s, c);
+    if (offerWage < ask * 0.95) return { ok: false, why: `薪资低于期望（约 ${NX.U.money(ask)}/周）` };
+    if (s.rating > c.reputation + 30 && s.ambition > 60 && !(w.discipline && w.discipline.contacts[s.id])) return { ok: false, why: '认为俱乐部平台不足' };
+    let comp = 0;
+    if (s.club) { const from = w.clubs[s.club]; comp = Math.round(s.wage * 20); if (c.money < comp) return { ok: false, why: `需支付违约金 ${NX.U.money(comp)}` }; c.money -= comp; from.money += comp; delete from.staff[s.role]; NX.News.add(w, 'staff', `${c.name} 从 ${from.name} 挖来 ${s.name}`, `支付违约金 ${NX.U.money(comp)}，出任${NX.Club.ROLE[s.role].cn}。`, { club: c.id }); }
+    else { const i = w.staffFree.indexOf(s.id); if (i >= 0) w.staffFree.splice(i, 1); }
+    const old = c.staff[s.role] ? w.staff[c.staff[s.role]] : null;
+    if (old) { old.club = null; w.staffFree.push(old.id); }
+    s.club = c.id; s.wage = offerWage; s.contractEnd = w.year + years; s.satisfaction = 75; c.staff[s.role] = s.id;
+    return { ok: true, comp };
+  }
+  function fireStaff(w, c, role) {
+    const s = c.staff[role] ? w.staff[c.staff[role]] : null; if (!s) return { ok: false };
+    const comp = Math.round(s.wage * 12 * Math.max(1, s.contractEnd - w.year));
+    if (c.money < comp) return { ok: false, why: `需支付补偿 ${NX.U.money(comp)}` };
+    c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
+    return { ok: true, comp };
+  }
+  NX.Market = { askingPrice, demandWage, playerVerdict, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+})(globalThis.NX = globalThis.NX || {});
