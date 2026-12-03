@@ -229,6 +229,7 @@
     let tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
     // 训练读取当前球鞋：舒适度高 +5%，舒适度很差 −5%
     if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
+    if (c && c.id === w.userClub && NX.Supply && w.supply) tk *= 1 + NX.Supply.effect(w, 'train') * 0.02 + NX.Supply.effect(w, 'office') * 0.005; if (c && c.id === w.userClub && c.estateBoost) tk *= 1 + c.estateBoost.train; // NEXUS SUPPLY 采购的训练器材（递减叠加，最多 +12%）
     const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
     for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));

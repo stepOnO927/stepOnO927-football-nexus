@@ -40,7 +40,7 @@
     let b = w.travel[f.key];
     const A = (w.collect && w.collect.assets) || {};
     if (!b && A.jet) { b = w.travel[f.key] = { t: 'charter', h: 'good', cost: 0, fit: 0, morale: 3, auto: true, asset: '专用飞机' }; } // 拍得的专用飞机：免费包机
-    else if (!b && A.bus && distance(w, f) < 2) { b = w.travel[f.key] = { t: 'bus', h: 'good', cost: 0, fit: -2, morale: 1, auto: true, asset: '豪华球队大巴' }; }
+    else if (!b && (A.bus || (NX.Supply && w.supply && NX.Supply.effect(w, 'transport') >= 1)) && distance(w, f) < 2) { b = w.travel[f.key] = { t: 'bus', h: 'good', cost: 0, fit: -2, morale: 1, auto: true, asset: '豪华球队大巴' }; }
     if (!b) { const r = book(w, f.key, distance(w, f) === 0 ? 'bus' : 'economy', 'basic'); b = r.ok ? w.travel[f.key] : null; if (b) b.auto = true; }
     if (!b || b.applied) return;
     b.applied = true;
