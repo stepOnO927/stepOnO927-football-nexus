@@ -130,6 +130,8 @@
     book(c, 'expense', 'youth', c.facilities.youth * 6000);
     book(c, 'expense', 'scouting', Math.round(4000 + sr(w, c, 'scout') * 60));
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
+    // 难度：只作用于玩家俱乐部的收入/成本（AI 俱乐部按标准经济运行，避免扭曲世界平衡）
+    if (NX.Diff && c.id === w.userClub) { const d = NX.Diff.get(w); for (const k in c.fin.cur.income) c.fin.cur.income[k] = Math.round(c.fin.cur.income[k] * d.income); for (const k in c.fin.cur.expense) if (k !== 'wages') c.fin.cur.expense[k] = Math.round(c.fin.cur.expense[k] * d.costs); if (d.infinite) c.money = Math.max(c.money, 9e11); }
     const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0);
     c.money += inc - exp;
     c.fin.week.push({ y: w.year, wk: w.week, inc, exp });
@@ -148,6 +150,7 @@
     const cap = Math.min(p.cap || 99, p.pot + 4);
     const coach = c ? sr(w, c, COACH_FOR(key)) : 50;
     amt *= 1 + (coach - 50) / 120;
+    if (NX.Diff && c && c.id === w.userClub && amt > 0) amt *= NX.Diff.get(w).growth;
     if (p.ovr >= p.pot && amt > 0) amt *= 0.25; // 达到潜力后几乎停滞
     p.xp[key] = (p.xp[key] || 0) + amt;
     let changed = 0;
@@ -199,8 +202,9 @@
     shoot: ['fin', 'lsh', 'pow'], passnet: ['spa', 'lpa', 'vis'], dribble: ['dri', 'agi', 'ctl'], sprint: ['acc', 'spd', 'sta'],
     defend: ['tkl', 'gpo', 'int', 'awr'], physical: ['str', 'bal', 'hea'], keeper: ['ref', 'div', 'han'], freekick: ['lsh', 'crs', 'cmp'], penalty: ['pen', 'cmp'], tactic: ['vis', 'awr', 'cmp'],
   };
-  const GRADE = [[0.95, 'S+', 1.6], [0.85, 'S', 1.35], [0.72, 'A', 1.1], [0.58, 'B', 0.85], [0.42, 'C', 0.6], [0, 'D', 0.3]];
-  function grade(score01) { for (const g of GRADE) if (score01 >= g[0]) return { g: g[1], mult: g[2] }; return { g: 'D', mult: 0.3 }; }
+  // FUN FIRST：普通成绩也能获得合理收益（S+150% S135% A120% B100% C85% D70%）
+  const GRADE = [[0.92, 'S+', 1.5], [0.8, 'S', 1.35], [0.65, 'A', 1.2], [0.5, 'B', 1.0], [0.32, 'C', 0.85], [0, 'D', 0.7]];
+  function grade(score01) { for (const g of GRADE) if (score01 >= g[0]) return { g: g[1], mult: g[2] }; return { g: 'D', mult: 0.7 }; }
   const DAILY_LIMIT = 3;
   function applyTraining(w, c, p, game, score01) {
     const key = w.year * 100 + w.week;
@@ -216,13 +220,17 @@
     const keys = TRAIN_MAP[game].filter(k => p.sub[k] != null);
     const gains = {};
     const before = p.ovr;
-    for (const k of keys) { const amt = 0.55 * g.mult * decay; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
+    const tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
+    for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));
     return { ok: true, grade: g.g, gains, fatigue, decay, left: DAILY_LIMIT - p.trainCount, ovrBefore: before, ovrAfter: p.ovr };
   }
-  function autoTrain(w, c, p) { // 自动训练：按平均水平 B 级结算
-    const fam = M.FAMILY[p.pos]; const game = fam === 'G' ? 'keeper' : fam === 'D' ? 'defend' : fam === 'M' ? 'passnet' : 'shoot';
-    return applyTraining(w, c, p, game, 0.6);
+  function autoTrain(w, c, p, gameId) { // 自动训练：按 B 级结算，再乘以教练系数（80%–110%）
+    const fam = M.FAMILY[p.pos]; const game = gameId || (fam === 'G' ? 'keeper' : fam === 'D' ? 'defend' : fam === 'M' ? 'passnet' : 'shoot');
+    // 自动训练：按教练能力获得约 80%–110% 的基础收益
+    const coach = sr(w, c, fam === 'G' ? 'gk' : fam === 'D' ? 'defense' : 'attack');
+    p._autoK = 0.8 + clamp((coach - 40) / 50, 0, 1) * 0.3;
+    try { return applyTraining(w, c, p, game, 0.5); } finally { p._autoK = 1; }
   }
 
   // ---------- 青训 ----------

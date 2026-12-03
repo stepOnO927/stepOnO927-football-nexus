@@ -288,6 +288,18 @@
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
     h('div', { class: 'panel col' }, h('div', { class: 'hint' }, `世界：${w.name} · 种子 ${w.seed} · 游戏版本 ${NX.VERSION} · 存档格式 v${NX.SAVE_VERSION}`), h('div', { class: 'hint' }, `数据规模：${Object.keys(w.players).length} 名球员（含退役档案）· ${Object.keys(w.clubs).length} 家俱乐部 · ${Object.keys(w.staff).length} 名管理人员 · ${Object.keys(w.referees).length} 名裁判`),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast('已另存', 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
-    h('div', { class: 'panel' }, h('h3', null, '难度'), sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(w.settings.difficulty, v => { w.settings.difficulty = v; toast('AI 难度已调整'); })));
+    diffPanel(w));
+  function diffPanel(w) {
+    const D = NX.Diff, d = D.get(w);
+    const box = h('div', { class: 'panel col' }, h('h3', null, '难度（随时可改，立即生效）'),
+      h('div', { class: 'row wrap', style: { gap: '4px' } }, Object.entries(D.PRESETS).map(([k, v]) => h('button', { class: 'btn sm' + (d.preset === k ? ' primary' : ''), onclick: () => { D.setPreset(w, k); toast('难度已切换：' + v.name); refresh(); } }, v.name))),
+      h('div', { class: 'hint' }, '比赛 AI 难度只改变 AI 的决策质量，不给 AI 加隐藏属性，也不让 AI 读取随机结果；其余倍率只作用于你的俱乐部。'));
+    const num = (k, min, max, step) => h('label', { class: 'row between' }, h('span', null, D.KEYS[k]), h('span', { class: 'row' }, h('input', { type: 'range', min, max, step, value: d[k], oninput: e => { D.setKey(w, k, +e.target.value); e.target.nextSibling.textContent = Math.round(e.target.value * 100) + '%'; } }), h('b', { style: { width: '48px', textAlign: 'right' } }, Math.round(d[k] * 100) + '%')));
+    box.append(h('label', { class: 'row between' }, h('span', null, D.KEYS.matchAI), sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(d.matchAI, v => { D.setKey(w, 'matchAI', v); toast('比赛 AI 难度已调整'); })));
+    for (const k of ['growth', 'train', 'income', 'costs', 'transfer', 'injury']) box.append(num(k, 0, 2, 0.05));
+    box.append(h('div', { class: 'hint' }, '尚未接入的项目（赞助任务、员工自主、邮件速度、人际关系、财政监管）属于“鲜活世界 / NEXUS 生活”后续阶段，届时读取同一套难度参数。'));
+    if (d.infinite) box.append(h('div', { class: 'warn' }, '无限资源沙盒：资金保持充足，不会破产。'));
+    return box;
+  }
   NX.UI.saveNow = saveNow;
 })(globalThis.NX = globalThis.NX || {});

@@ -16,6 +16,17 @@
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
 
+## 第五轮更新：TOTAL CONTROL + 裁判重做 + FUN FIRST 基础版（2026-12-02）
+
+完整报告：[`docs/TOTAL_CONTROL.md`](docs/TOTAL_CONTROL.md)
+
+* 裁判有用了：6 项属性，漏判/误判/有利原则/补牌/DOGSO/战术犯规/手球/边裁漏判越位，现代规则下 VAR 可以取消进球、改判点球；比赛内"🟨 裁判"面板逐条显示判罚原因。
+* 全面操控：花式动作（22 个，按星级）、14 种射门方式、3 种传球方式、加速/慢速带球、护球、无球跑位指令（可撤销）、主动技能目标选择、防守与犯规动作、门将站位/出击/指挥防线、对手射门前的"关键扑救"方向选择、开球全队跑位、17 个战术体系 + 14 项临时指令。AI 用同一套动作接口。
+* 新增 44 个现代真实球员（罗德里、亚马尔、佩德里、贝林厄姆、维尼修斯、萨卡、帕尔默……），均附来源。原创球员按新星/巅峰/老将分层，自由球员 420 → 520。
+* FUN FIRST：训练 S+150%…D70%，自动训练 80–110%；难度预设（休闲/标准/挑战/硬核/沙盒）可在生涯中随时切换或单项调整。
+* 未做：THE LIVING WORLD 与 NEXUS LIFE（手机系统、邮件谈判、酒店航班、赞助任务等）属于下一阶段。
+* 测试：专项 15/15，浏览器试玩 12/12（截图 `docs/shots/`），100 场指标正常。
+
 ## 第三轮更新：比赛智能 + 门将智能重构（2026-12-02，引擎 v2）
 
 完整报告：[`docs/MATCH_ENGINE_V2.md`](docs/MATCH_ENGINE_V2.md)（旧引擎问题分析：[`docs/MATCH_ENGINE_ANALYSIS.md`](docs/MATCH_ENGINE_ANALYSIS.md)，基线标签 `engine-v1-baseline`）。

@@ -108,6 +108,11 @@
     degea_feet: '脚扑本能|passive|always|reflex:10,save:3|self|0|0|none|G|近距离反应极快，常用脚完成扑救',
     oblak_pos: '完美站位|passive|always|gkPos:5,save:4|self|0|0|none|G|几乎没有站位误差，压缩射门角度',
     ederson_kick: '发动机长传|passive|always|kickDist:12,longPass:10|self|0|0|none|G|门将长传可直接发动进攻',
+    // 现役球员技能（游戏机制设计，不代表官方能力评价）
+    rodri_anchor: '中场锚点|passive|always|pass:6,intercept:8,tackle:4|self|0|0|none|M|节奏控制与中路拦截，持球极少丢失',
+    yamal_curl: '左脚内切弧线|conditional|wing|dribble:10,shot:8,cutInside:1|self|0|0|none|A|右路内切后的左脚弧线射门与突破',
+    bellingham_surge: '后插上终结|conditional|inBox|shot:12,header:8|self|0|0|none|M|从中场后插进入禁区完成终结',
+    vini_burst: '左路爆点|active|attacking|carry:12,dribble:10,evade:8|self|1|3|doubleTeam|A|左路持球加速一对一突破',
     emart_pen: '点球心理战|passive|always|penSave:10,oneOnOne:2|self|0|0|none|G|点球与单刀时更容易读懂射手意图',
     modric_metro: '中场节拍器|active|attacking|apTeam:1,pass:6|self|1|4|pressed|M|优化连续组织进攻效率',
     muller_space: '空间阅读者|passive|attacking|move:5,offsideSmart:1,shot:5|self|0|0|tightMark|AM|提高无球跑位质量',

@@ -10,7 +10,8 @@
     return same.filter(v => v > p.ovr).length;
   }
   function starterSlots(fam) { return { G: 1, D: 4, M: 4, A: 2 }[fam]; }
-  function askingPrice(w, p, buyer) {
+  function askingPrice(w, p, buyer) { const base = askingPrice0(w, p, buyer); return buyer && NX.Diff && buyer.id === w.userClub ? Math.round(base * NX.Diff.get(w).transfer / 10000) * 10000 : base; }
+  function askingPrice0(w, p, buyer) {
     const c = clubOf(w, p); if (!c) return 0;
     let v = p.value || M.value(p);
     const yrs = Math.max(0, (p.contractEnd || w.year) - w.year);
@@ -259,12 +260,20 @@
       for (let guard = 0; guard < 12; guard++) {
         const gks = c.squad.filter(id => w.players[id].pos === 'GK').length;
         if (c.squad.length >= 18 && gks >= 2) break;
-        const fam = gks < 2 ? 'G' : needs(w, c)[0].fam;
-        const cand = w.freeAgents.map(id => w.players[id]).filter(p => p && M.FAMILY[p.pos] === fam).sort((a, b) => b.ovr - a.ovr)[0];
-        if (!cand) break;
-        const offer = { fee: 0, wage: demandWage(w, cand, c), years: 1 };
-        const old = w.settings.transferLimit; w.settings.transferLimit = false; const r = transfer(w, cand, c, offer); w.settings.transferLimit = old;
-        if (!r.ok) { if (c.money < offer.wage * 4) { c.money += 0; } break; }
+        // 资金为负时无法签任何人：把赤字转为债务（与赛季末债务重组同一机制），保证能签下零转会费的自由球员
+        if (c.money < 0) { c.debt += -c.money; c.money = 0; }
+        const fam = gks < 2 ? 'G' : (needs(w, c)[0] || {}).fam;
+        // 先找本位置最强者；签不起就依次尝试更便宜的人选，最后放宽位置（避免阵容人数长期不足）
+        const pool = w.freeAgents.map(id => w.players[id]).filter(p => p && !p.retired);
+        const cands = pool.filter(p => !fam || M.FAMILY[p.pos] === fam).sort((a, b) => b.ovr - a.ovr).slice(0, 6).concat(gks < 2 ? [] : pool.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 4))
+          .concat(pool.filter(p => gks >= 2 || M.FAMILY[p.pos] === 'G').sort((a, b) => demandWage(w, a, c) - demandWage(w, b, c)).slice(0, 4)); // 资金紧张时：签最便宜的人选
+        let signed = false;
+        for (const cand of cands) {
+          const offer = { fee: 0, wage: demandWage(w, cand, c), years: 1 };
+          const old = w.settings.transferLimit; w.settings.transferLimit = false; const r = transfer(w, cand, c, offer); w.settings.transferLimit = old;
+          if (r.ok) { signed = true; break; }
+        }
+        if (!signed) break;
       }
     }
   }

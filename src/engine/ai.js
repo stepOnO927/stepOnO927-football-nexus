@@ -96,7 +96,8 @@
     if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
       const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
       const s = NX.Match.calcShot(S, c, header, null);
-      let ev = s.d > 35 ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
+      const noLong = (T.instr || {}).noLong && s.d > 20;
+      let ev = s.d > 35 || (noLong && s.p < 0.12) ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
       if (late) ev *= 1.4;
       if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
       opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
@@ -130,6 +131,9 @@
       if (T.tactics.passing === 'short' && kind === 'pass') fit += 0.004;
       if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
+      const ins = T.instr || {};
+      if ((ins.left || ins.right) && mp > cp) { const leftSide = team === 0 ? lp.y < W / 2 : lp.y > W / 2; if (ins.left === leftSide || ins.right === !leftSide) fit += 0.006; }
+      if (m.request && S.clock - m.request < 8) fit += 0.012; // 队友请求传球
       const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
       opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: S.fast ? null : { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
@@ -177,6 +181,23 @@
         if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: util(dc.p, dv, pr.dribble, loss * 1.1, 2, dx, 0), kind: 'dribble', label: `突破 ${dc.def.ref.short}`, p: dc.p });
       }
     }
+    // 花式动作 / 主动独家技能（与玩家相同的动作接口与判定）
+    if (NX.Control && !S.setPiece) {
+      for (const x of NX.Control.aiAttackExtras(S, c, level)) {
+        let ev;
+        if (x.kind === 'askillShot') { const sc = NX.Match.calcShot(S, c, false, null); ev = Math.min(0.97, x.p * 1.35) * NX.TUNE.shotW * 0.9; void sc; }
+        else {
+          const dir = Math.sign(MG.goalX(team) - c.x);
+          const dest = x.dest || (x.kind === 'turn' || x.kind === 'feint' || x.kind === 'shield' ? { x: c.x, y: c.y } : { x: c.x + dir * 4, y: c.y });
+          const soft = x.kind === 'turn' || x.kind === 'feint' || x.kind === 'shield';
+          if (soft && Math.hypot((NX.MG.nearestOpp(S, c).o || c).x - c.x, (NX.MG.nearestOpp(S, c).o || c).y - c.y) > 2.2) continue; // 只有贴身压迫时才做摆脱动作
+          let v = soft ? cur * 1.02 : posValue(S, team, dest.x, dest.y);
+          if (level >= 1 && T.ap - x.ap >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, dest.x, dest.y, false, LPm));
+          ev = x.p * disc(x.ap, dest.x) * (cur + (v - cur) * wMul(pr.dribble)) - (1 - x.p) * loss * safeMul * (x.kind === 'turn' || x.kind === 'shield' ? 0.3 : 0.7) - 0.008;
+        }
+        opts.push({ a: x.a, ev, kind: x.kind === 'askillShot' ? 'shot' : 'dribble', label: x.label, p: x.p });
+      }
+    }
     // 保持球权（结束回合，让队友完成跑位）
     const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
@@ -210,6 +231,7 @@
   }
 
   function chooseDefense(S, team) {
+    if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
     const D = S.teams[team], c = NX.Match.carrier(S);
     if (!c) return { type: 'dend' };
     if ((D._dTurn || 0) !== S.turnIdx) { D._dTurn = S.turnIdx; D._used = {}; }

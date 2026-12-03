@@ -273,6 +273,81 @@
       selBox.appendChild(h('div', { class: 'row', style: { gap: '8px' } }, face(m.ref, 40, null), h('div', { class: 'grow' }, h('b', null, `${m.slot + 1}. ${m.ref.name}`), h('div', { class: 'hint' }, `${m.ref.pos} · 评分 ${m.ref.ovr} · 体力 ${Math.round(m.stamina)}${m.injured ? ' · 受伤' : ''}${m.yellow ? ' · 黄牌' : ''}`)), h('div', { class: 'row wrap', style: { gap: '3px', maxWidth: '120px' } }, m.skills.map(NX.UI.skillChip))));
     }
     function setMode(mode) { st.mode = mode; st.pending = null; R.preview = null; const m = selPlayer(); R.range = null; if (m && (mode === 'carry' || mode === 'dribble')) R.range = { x: m.x, y: m.y, r: Mt.carryRange(S, m) + (mode === 'dribble' ? 4 : 0) }; if (m && (mode === 'move' || mode === 'dmove')) R.range = { x: m.x, y: m.y, r: Mt.moveRange(S, m) }; renderActs(); }
+    // ---- 关键扑救：玩家在射门前选择门将的扑救方向（看不到结果；与门将属性共同决定） ----
+    function gkPrompt(pen, shooter) {
+      return new Promise(res => {
+        const secs = Settings.saveWindow || 3; let done = false, iv = null;
+        const pick = v => { if (done) return; done = true; clearInterval(iv); close(); res(v); };
+        const btn = (l, v) => h('button', { class: 'btn', onclick: () => pick(v) }, l);
+        const timer = h('div', { class: 'hint' }, `${secs} 秒内选择，超时由门将自动判断`);
+        const body = pen ? h('div', { class: 'col' }, h('div', null, '点球！选择门将扑救方向'), h('div', { class: 'row' }, btn('↑ 屏幕上侧', { dir: 0 }), btn('站中', { dir: 1 }), btn('↓ 屏幕下侧', { dir: 2 })), timer)
+          : h('div', { class: 'col' }, h('div', null, `${shooter ? shooter.ref.short : '对手'} 准备射门！选择门将的扑救方向（按屏幕方向）`), h('div', { class: 'row' }, btn('⤒ 屏幕上侧·高球', { side: 'L', h: 'H' }), btn('⤓ 屏幕下侧·高球', { side: 'R', h: 'H' })), h('div', { class: 'row' }, btn('↑ 屏幕上侧·低球', { side: 'L', h: 'L' }), btn('中路', { side: 'C' }), btn('↓ 屏幕下侧·低球', { side: 'R', h: 'L' })), h('div', { class: 'row' }, btn('交给门将自动判断', null)), timer);
+        const close = modal(body, { title: '🧤 关键扑救', onClose: () => { if (!done) { done = true; clearInterval(iv); res(null); } } });
+        let left = secs; iv = setInterval(() => { left--; timer.textContent = `${left} 秒内选择，超时由门将自动判断`; if (left <= 0) { clearInterval(iv); pick(null); } }, 1000);
+      });
+    }
+    function refereeModal() {
+      const R0 = S.ref || {};
+      const A = NX.Referee ? NX.Referee.ATTR : {};
+      modal(h('div', { class: 'col', style: { width: '460px', maxHeight: '70vh', overflow: 'auto' } },
+        h('div', null, h('b', null, `${R0.flag || ''} ${R0.name || '主裁判'}`), h('span', { class: 'dim' }, `　${R0.persona || ''} · ${S.rules === 'modern' ? '现代规则（VAR）' : '历史规则（无 VAR）'}`)),
+        h('div', { class: 'row wrap', style: { gap: '6px' } }, Object.keys(A).map(k => h('span', { class: 'tag' }, `${A[k]} ${R0[k] ?? '—'}`))),
+        S.refStats ? h('div', { class: 'hint' }, `本场：判罚犯规 ${S.refStats.fouls} · 漏判 ${S.refStats.missed} · 误判 ${S.refStats.wrong} · 有利原则 ${S.refStats.advantage} · 出牌 ${S.refStats.cards} · VAR 复核 ${S.refStats.var}（改判 ${S.refStats.varOverturn}）`) : null,
+        h('h4', null, '判罚记录（含原因）'),
+        (S.refLog || []).slice().reverse().map(e => h('div', { class: 'hint' }, `${e.min}' ${e.call === 'var' ? '📺 ' : e.truth ? '⚠ ' : ''}${e.reason}${e.card ? `（${e.card === 'red' ? '红牌' : '黄牌'}）` : ''}`))), { title: '裁判与 VAR' });
+    }
+    function skillCard(m, inf, onUse) {
+      return h('div', { class: 'panel', style: { padding: '6px', margin: '4px 0', border: '1px solid ' + (inf.ok ? 'var(--cyan)' : 'var(--line)') } },
+        h('div', { class: 'row between' }, h('b', null, `✦ ${inf.name}`), h('span', { class: 'tag' }, `${inf.type} · Lv${inf.lv}`)),
+        h('div', { class: 'hint' }, inf.desc),
+        h('div', { class: 'hint' }, `消耗 ${inf.ap} AP · 体力 ${inf.sta} · 冷却 ${inf.cd} 回合 · 范围 ${inf.range} 米 · 目标：${{ point: '选择地点', defender: '选择对方球员', corner: '选择射门方向', mate: '选择队友', mates: '依次选择 2–3 名队友', none: '无需目标' }[inf.needs]}`),
+        h('div', { class: 'hint' }, `被动效果：${inf.passive}`),
+        inf.ok ? h('button', { class: 'btn sm primary', onclick: onUse }, '释放') : h('div', { class: 'warn' }, '无法释放：' + inf.why));
+    }
+    function pvRender(pv, title) {
+      pvBox.innerHTML = '';
+      pvBox.append(h('div', null, h('div', null, h('b', null, title || ''), pv.ok ? h('span', null, `　成功率 ${pv.p != null ? Math.round(pv.p * 100) + '%' : '—'} · ${pv.ap} AP${pv.sta ? ' · 体力 -' + pv.sta : ''}`) : h('span', { class: 'bad' }, '　' + pv.warn.join('；'))), (pv.risk || []).map(r => h('div', { class: 'hint' }, '• ' + r)), pv.ok ? (pv.warn || []).map(w => h('div', { class: 'warn' }, w)) : null));
+    }
+    function ctlBtn(label, action, defense, ap) {
+      const pv = defense ? Mt.defPreview(S, action) : Mt.preview(S, action);
+      return h('button', { class: 'btn sm' + (pv.ok ? '' : ' dis'), title: pv.ok ? '' : pv.warn.join('；'), onmouseenter: () => pvRender(pv, label), onclick: () => { if (!pv.ok) { toast(pv.warn.join('；') || '无法执行', 'bad'); return; } run(() => defense ? Mt.defAct(S, action) : Mt.act(S, action)); } }, label, h('small', null, ` ${pv.ap ?? ap ?? ''}${defense ? 'DP' : 'AP'}`));
+    }
+    function renderControl(m, T) {
+      const box = h('div', { class: 'ctl', style: { marginTop: '6px' } });
+      const sec = (t, ...c) => h('div', { style: { marginTop: '6px' } }, h('div', { class: 'dim', style: { fontSize: '11px' } }, t), h('div', { class: 'row wrap', style: { gap: '4px' } }, ...c));
+      const C = NX.Control; if (!C) return box;
+      if (S.phase === 'attack' && S.ball.owner === m.id) {
+        box.append(sec('射门方式', ...Object.entries(C.SHOTS).filter(([k]) => k !== 'normal').map(([k, v]) => ctlBtn(v.name, { type: 'shot2', from: m.id, style: k }))));
+        box.append(sec('传球方式（之后点击接球人）', ...Object.entries(C.PASS_STYLE).map(([k, v]) => h('button', { class: 'btn sm' + (st.passStyle === k ? ' sel' : ''), onclick: () => { st.passStyle = k; setMode('pass2'); } }, v.name))));
+        box.append(sec('带球方式（之后点击目标点）', h('button', { class: 'btn sm' + (st.mode === 'sprint' ? ' sel' : ''), onclick: () => setMode('sprint') }, '加速带球'), h('button', { class: 'btn sm' + (st.mode === 'slow' ? ' sel' : ''), onclick: () => setMode('slow') }, '慢速控球'), ctlBtn('护球', { type: 'shield', from: m.id })));
+        const stars = C.smStars(m.ref);
+        box.append(sec(`花式动作 SKILL MOVES（${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}，每回合最多 2 次；悬停查看成功率，点击后可再点选防守者）`, ...Object.entries(C.MOVES).map(([k, v]) => { const pv = Mt.preview(S, { type: 'trick', from: m.id, move: k }); return h('button', { class: 'btn sm' + (pv.ok ? '' : ' dis') + (st.mode === 'trick' && st.move === k ? ' sel' : ''), title: (v.stars > stars ? `需要 ${v.stars} 星` : '') + (pv.ok ? '' : ' ' + pv.warn.join('；')), onmouseenter: () => pvRender(pv, v.name), onclick: () => { if (v.stars > stars) { toast(`需要 ${v.stars} 星花式熟练度`, 'bad'); return; } if (!pv.ok) { toast(pv.warn.join('；'), 'bad'); return; } run(() => Mt.act(S, { type: 'trick', from: m.id, move: k, target: st.trickTarget || undefined })); } }, `${v.name}${'★'.repeat(v.stars)}`); })));
+      }
+      if (S.phase === 'attack' && S.ball.owner !== m.id) {
+        box.append(sec('无球指令（1 AP，立即生效，在之后的行动时间里执行；可撤销）', ...['runInBehind', 'dropDeep', 'overlap', 'cutInside', 'width', 'boxAttack', 'edgeBox', 'decoy', 'aerial'].map(b => ctlBtn(C.ORDER_CN[b], { type: 'order', from: m.id, beh: b })), ctlBtn('请求传球', { type: 'order', from: m.id, beh: 'request' }), h('button', { class: 'btn sm' + (st.mode === 'ordergoto' ? ' sel' : ''), onclick: () => setMode('ordergoto') }, '指定跑位点'), h('button', { class: 'btn sm' + (st.mode === 'orderswap' ? ' sel' : ''), onclick: () => setMode('orderswap') }, '交叉换位'), ctlBtn('↶ 撤销上一条指令', { type: 'unorder', from: m.id })));
+      }
+      if (S.phase === 'defense' && m.team !== S.poss) {
+        if (m.ref.pos === 'GK') box.append(sec('门将指令', h('button', { class: 'btn sm' + (st.mode === 'gkpos' ? ' sel' : ''), onclick: () => setMode('gkpos') }, '调整站位'), ctlBtn('封堵近角', { type: 'gknear', id: m.id }, true), h('button', { class: 'btn sm' + (st.mode === 'gkrush' ? ' sel' : ''), onclick: () => setMode('gkrush') }, '主动出击'), ctlBtn('回撤球门', { type: 'gkline', id: m.id }, true), ctlBtn('指挥防线前压', { type: 'gkcmd', id: m.id, dir: 1 }, true), ctlBtn('指挥防线后撤', { type: 'gkcmd', id: m.id, dir: -1 }, true)));
+        else {
+          box.append(sec('抢断与对抗', ctlBtn('高强度逼抢', { type: 'hpress', id: m.id }, true), ctlBtn('双人夹击', { type: 'double', id: m.id }, true), ctlBtn('滑铲', { type: 'slide', id: m.id }, true), ctlBtn('身体对抗', { type: 'shove', id: m.id }, true)));
+          box.append(sec('站位与协防', h('button', { class: 'btn sm' + (st.mode === 'blockLane' ? ' sel' : ''), onclick: () => setMode('blockLane') }, '封堵传球（点对方接球人）'), ctlBtn('封堵射门', { type: 'blockShot', id: m.id }, true), ctlBtn('回追', { type: 'recover', id: m.id }, true), ctlBtn('补位', { type: 'cover', id: m.id }, true)));
+          box.append(sec('犯规（承担判罚风险）', ctlBtn('战术犯规', { type: 'tfoul', id: m.id }, true), ctlBtn('拉拽球衣', { type: 'pull', id: m.id }, true)));
+        }
+      }
+      // 主动独家技能（纯被动技能不提供释放按钮）
+      const act = m.skills.filter(id => C.ASKILL[id]);
+      for (const id of act) {
+        const inf = C.askillInfo(S, m, id); if (!inf) continue;
+        box.append(skillCard(m, inf, () => {
+          if (inf.needs === 'none') return run(() => S.phase === 'defense' ? Mt.defAct(S, { type: 'askill', id: m.id, skill: id }) : Mt.act(S, { type: 'askill', from: m.id, skill: id }));
+          if (inf.needs === 'corner') { const ch = (side, high) => h('button', { class: 'btn', onclick: () => { close(); run(() => Mt.act(S, { type: 'askill', from: m.id, skill: id, side, high })); } }, `${side < 0 ? '左' : '右'}${high ? '上' : '下'}角`); const close = modal(h('div', { class: 'col' }, h('div', null, '选择射门方向（门将视角相反）'), h('div', { class: 'row' }, ch(-1, true), ch(1, true)), h('div', { class: 'row' }, ch(-1, false), ch(1, false))), { title: inf.name }); return; }
+          st.askill = { id, needs: inf.needs, chain: [] }; setMode('askill'); toast(inf.needs === 'mates' ? '依次点击 2–3 名接球队友，再点“确认连续传递”' : inf.needs === 'point' ? '点击球场选择地点' : inf.needs === 'defender' ? '点击要突破的防守球员' : '点击接球队友');
+        }));
+      }
+      if (st.mode === 'askill' && st.askill && st.askill.needs === 'mates') box.append(h('div', { class: 'row' }, h('span', { class: 'hint' }, `已选择 ${st.askill.chain.length} 人`), h('button', { class: 'btn sm primary', onclick: () => run(() => Mt.act(S, { type: 'askill', from: m.id, skill: st.askill.id, chain: st.askill.chain })) }, '确认连续传递'), h('button', { class: 'btn sm ghost', onclick: () => { st.askill = null; setMode(null); } }, '取消')));
+      if (st.mode) box.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm ghost', onclick: () => { st.askill = null; st.trickTarget = null; setMode(null); } }, '✕ 取消当前操作')));
+      return box;
+    }
     function renderActs() {
       actBox.innerHTML = '';
       if (S.ended) return;
@@ -287,9 +362,10 @@
         else if (S.ball.owner === m.id) {
           const btn = (k, label, ap, extra) => h('button', { class: 'btn' + (st.mode === k ? ' sel' : ''), disabled: T.ap < ap || (extra && extra.disabled), onclick: () => { if (k === 'shot' || k === 'header') { run(() => Mt.act(S, { type: k, from: m.id })); } else setMode(k); }, onmouseenter: () => { if (k === 'shot' || k === 'header') showPv({ type: k, from: m.id }, [m.x, m.y, MG.goalX(m.team), W / 2]); } }, label, h('small', null, ap + ' AP'));
           const carryCost = 1 + Math.min(2, m.carries || 0);
-          actBox.appendChild(h('div', { class: 'actgrid' }, btn('pass', '传球', 1), btn('through', '直塞', 2), btn('carry', '带球', carryCost), btn('dribble', '盘带突破', 2 + Math.min(2, m.carries || 0)), btn('shot', '射门', 3), m.fromCross ? btn('header', '头球攻门', 2) : btn('onetwo', '撞墙配合', 2, { disabled: !(m.bondMates || []).length })));
+          actBox.appendChild(h('div', { class: 'actgrid' }, btn('pass', '传球', 1), btn('through', '直塞', 2), btn('carry', '带球', carryCost), btn('dribble', '盘带突破', 2 + Math.min(2, m.carries || 0)), btn('shot', '射门', Mt.AP.shot), m.fromCross ? btn('header', '头球攻门', 2) : btn('onetwo', '撞墙配合', 2, { disabled: !(m.bondMates || []).length })));
         } else actBox.appendChild(h('div', { class: 'actgrid' }, h('button', { class: 'btn' + (st.mode === 'move' ? ' sel' : ''), disabled: T.ap < 1 || m.moved, onclick: () => setMode('move') }, '移动', h('small', null, '1 AP')), h('button', { class: 'btn', disabled: T.ap < 1 || m.moved, onclick: () => run(() => Mt.act(S, { type: 'run', from: m.id })) }, '无球跑位', h('small', null, '1 AP · 自动'))));
         if (m && m.team === S.poss) { const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger !== 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px', gap: '4px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.act(S, { type: 'skill', from: m.id, skill: d.id })) }, `⚡${d.name} ${d.ap}AP`); }))); }
+        if (m && m.team === S.poss) actBox.appendChild(renderControl(m, T));
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.act(S, { type: 'end' })) }, `结束回合（剩余 ${T.ap} AP）`)));
       } else if (S.phase === 'defense') {
         if (!m || m.team === S.poss) actBox.appendChild(h('div', { class: 'hint' }, '点击己方防守球员以选择'));
@@ -299,6 +375,7 @@
             h('button', { class: 'btn', disabled: !pv.ok, title: pv.ok ? '' : pv.warn.join('；'), onclick: () => run(() => Mt.defAct(S, { type: 'press', id: m.id })), onmouseenter: () => { pvBox.innerHTML = ''; pvBox.append(pv.ok ? h('div', null, `逼抢成功率 `, h('b', null, Math.round(pv.p * 100) + '%'), h('div', { class: 'hint' }, '失败后该球员本回合被突破；有一定犯规风险')) : h('div', { class: 'bad' }, pv.warn.join('；'))); } }, '逼抢', h('small', null, pv.ok ? Math.round(pv.p * 100) + '% · 2 DP' : '距离过远'))));
           const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger === 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.defAct(S, { type: 'dskill', id: m.id, skill: d.id })) }, `⚡${d.name}`); })));
         }
+        if (m && m.team !== S.poss) actBox.appendChild(renderControl(m, T));
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.defAct(S, { type: 'dend' })) }, `结束防守阶段（剩余 ${T.dp} DP）`)));
       }
     }
@@ -318,6 +395,8 @@
         st.replay ? h('button', { class: 'btn sm', onclick: playReplay }, '⟲ 进球回放') : null,
         h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: App.showMinor ? true : null, onchange: e => { App.showMinor = e.target.checked; renderLog(); } }), '详细日志'),
         h('button', { class: 'btn sm', onclick: async () => { if (!await confirm('立即模拟剩余比赛？（使用同一比赛引擎，AI 接管双方）', '快速完成')) return; st.speedSkip = true; S.teams.forEach(T => T.ctrl = 'ai'); Mt.simulate(S); S.anim.length = 0; R.sync(); finishUI(); } }, '⏩ 快速完成'),
+        h('button', { class: 'btn sm', id: 'ref-btn', onclick: refereeModal }, '🟨 裁判'),
+        myTeams.length ? h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: Settings.manualSave !== false ? true : null, onchange: e => { Settings.manualSave = e.target.checked; NX.UI.saveSettings(); } }), '手动扑救') : null,
         h('button', { class: 'btn sm ' + (R.insp.on ? 'primary' : ''), id: 'insp-btn', onclick: () => { R.insp.on = !R.insp.on; updateAll(); } }, '🔍 检查器'),
         params.fixture ? null : h('button', { class: 'btn sm ghost', onclick: async () => { if (await confirm('放弃这场比赛并返回？')) { R.stop(); params.back ? params.back() : go('menu'); } } }, '退出'));
     }
@@ -402,8 +481,11 @@
         const t = actingTeam();
         if (S.phase === 'shootout') { doShootout(null); return; }
         if (S.phase === 'attack') {
-          if (S.setPiece && S.setPiece.type === 'penalty') return run(() => Mt.penaltyKick(S, NX.AI.penDir(S)));
+          const defT = 1 - t, humanGK = humanCtrl(defT) && !st.auto && Settings.manualSave !== false;
+          if (S.setPiece && S.setPiece.type === 'penalty') { if (humanGK) return gkPrompt(true).then(g => { if (g) S.gkGuess = { team: defT, dir: g.dir }; run(() => Mt.penaltyKick(S, NX.AI.penDir(S))); }); return run(() => Mt.penaltyKick(S, NX.AI.penDir(S))); }
           const a = NX.AI.chooseAttack(S, t);
+          const isShot = a && (a.type === 'shot' || a.type === 'header' || a.type === 'shot2' || (a.type === 'askill' && a.skill === 'cr_box'));
+          if (isShot && humanGK) { const c = Mt.carrier(S); const xg = c ? (Mt.calcShot || Mt._i.calcShot)(S, c, a.type === 'header', null).xg : 0; if (xg > 0.12 || Settings.manualSave === 'all') return gkPrompt(false, c).then(g => { if (g) S.gkGuess = { team: defT, side: g.side, h: g.h }; run(() => { const r = Mt.act(S, a); if (!r.ok) S.teams[t].ap = 0; return { ok: true }; }); }); }
           return run(() => { const r = Mt.act(S, a); if (!r.ok) S.teams[t].ap = 0; return { ok: true }; });
         }
         if (S.phase === 'defense') { const a = NX.AI.chooseDefense(S, t); return run(() => { const r = Mt.defAct(S, a); if (!r.ok) S.teams[t].dp = 0; return { ok: true }; }); }
@@ -445,7 +527,11 @@
       const T = S.teams[t];
       modal(h('div', { class: 'col', style: { width: '380px' } }, ['line', 'width', 'defWidth', 'press', 'tempo'].map(k => h('label', { class: 'col' }, h('span', { class: 'dim' }, NX.Tactics.LABELS[k] + '：' + T.tactics[k]), h('input', { type: 'range', min: 1, max: 5, value: T.tactics[k], oninput: e => { T.tactics[k] = +e.target.value; e.target.previousSibling.textContent = NX.Tactics.LABELS[k] + '：' + T.tactics[k]; } }))),
         h('label', { class: 'col' }, h('span', { class: 'dim' }, '防守反应策略'), sel(['balanced', '均衡'], ['aggressive', '积极'], ['conservative', '保守'])(T.reactPolicy, v => T.reactPolicy = v)),
-        h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: T.tactics.counter ? true : null, onchange: e => T.tactics.counter = e.target.checked }), '反击策略')), { title: '临场战术' });
+        h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: T.tactics.counter ? true : null, onchange: e => T.tactics.counter = e.target.checked }), '反击策略'),
+        h('label', { class: 'col' }, h('span', { class: 'dim' }, '战术体系（改变站位、行为权重与体力消耗）'), sel(...Object.entries(NX.Tactics.TEMPLATES).map(([k, v]) => [k, v.name]))(T.tactics.template || 'balanced', v => { const keep = { kickoff: T.tactics.kickoff }; T.tactics = Object.assign(NX.Tactics.fromTemplate(v), keep); T._stratAt = -99; T._lh = null; toast('战术体系已切换：' + NX.Tactics.TEMPLATES[v].name); })),
+        h('label', { class: 'col' }, h('span', { class: 'dim' }, '开球战术'), sel(...Object.entries(NX.Control.KO_CN))(T.tactics.kickoff || 'short', v => T.tactics.kickoff = v)),
+        h('div', { class: 'dim' }, '临时指令（立即影响球员行为，可多选）'),
+        h('div', { class: 'row wrap', style: { gap: '4px' } }, Object.entries(NX.Tactics.INSTR).map(([k, l]) => h('label', { class: 'tag' }, h('input', { type: 'checkbox', checked: (T.instr || {})[k] ? true : null, onchange: e => { T.instr = Object.assign({}, T.instr, { [k]: e.target.checked }); T._stratAt = -99; T._lh = null; } }), l)))), { title: '临场战术与指令' });
     }
     // ---- 鼠标交互 ----
     function hitPlayer(px, py) { let best = null, bd = 2.6; for (const m of Object.values(S.P)) { if (m.off || !S.teams[m.team].on.includes(m.id)) continue; const d = Math.hypot(m.x - px, m.y - py); if (d < bd) { bd = d; best = m; } } return best; }
@@ -484,6 +570,10 @@
       else if (st.mode === 'onetwo' && st.pending && st.pending.to) { const r = S.P[st.pending.to]; showPv({ type: 'onetwo', from: m.id, to: r.id, x, y }, [m.x, m.y, r.x, r.y], [x, y]); }
       else if (st.mode === 'carry' || st.mode === 'dribble') showPv({ type: st.mode, from: m.id, x, y }, [m.x, m.y, x, y]);
       else if (st.mode === 'move' || st.mode === 'dmove') { R.preview = { p: 1, line: [m.x, m.y, x, y] }; }
+      else if (st.mode === 'pass2' && hp && hp.team === m.team && hp !== m) showPv({ type: 'pass2', from: m.id, to: hp.id, style: st.passStyle || 'ground' }, [m.x, m.y, hp.x, hp.y]);
+      else if (st.mode === 'sprint' || st.mode === 'slow') showPv({ type: 'carry2', from: m.id, x, y, style: st.mode }, [m.x, m.y, x, y]);
+      else if (st.mode === 'askill' && st.askill) { const A = { type: 'askill', from: m.id, skill: st.askill.id }; if (st.askill.needs === 'point') showPv(Object.assign(A, { x, y }), [m.x, m.y, x, y]); else if (st.askill.needs === 'defender' && hp && hp.team !== m.team) showPv(Object.assign(A, { target: hp.id }), [m.x, m.y, hp.x, hp.y]); else if (st.askill.needs === 'mate' && hp && hp.team === m.team && hp !== m) showPv(Object.assign(A, { to: hp.id }), [m.x, m.y, hp.x, hp.y]); }
+      else if ((st.mode === 'gkpos' || st.mode === 'gkrush') && S.phase === 'defense') { const pv = Mt.defPreview(S, { type: st.mode, id: m.id, x, y }); pvRender(pv, st.mode === 'gkpos' ? '调整站位' : '主动出击'); R.preview = { p: pv.p != null ? pv.p : 1, line: [m.x, m.y, x, y] }; }
     });
     canvas.addEventListener('click', e => {
       if (R.insp.on) { const [ix, iy] = R.toPitch(e.clientX, e.clientY); const ip = hitPlayer(ix, iy); if (ip) { R.inspSel = ip.id; renderInsp(); } }
@@ -498,10 +588,24 @@
         else if (st.mode === 'onetwo') { if (!st.pending && hp && (m.bondMates || []).includes(hp.id)) { st.pending = { to: hp.id }; pvBox.textContent = `搭档：${hp.ref.short}，再点击前插位置`; return; } if (!st.pending) return toast('请选择羁绊搭档：' + (m.bondMates || []).map(id => S.P[id].ref.short).join('、'), 'bad'); return run(() => Mt.act(S, { type: 'onetwo', from: m.id, to: st.pending.to, x, y })); }
         else if (st.mode === 'carry' || st.mode === 'dribble') return run(() => Mt.act(S, { type: st.mode, from: m.id, x, y }));
         else if (st.mode === 'move') return run(() => Mt.act(S, { type: 'move', from: m.id, x, y }));
+        else if (st.mode === 'pass2') { if (hp && hp.team === m.team && hp !== m) return run(() => Mt.act(S, { type: 'pass2', from: m.id, to: hp.id, style: st.passStyle || 'ground' })); }
+        else if (st.mode === 'sprint' || st.mode === 'slow') return run(() => Mt.act(S, { type: 'carry2', from: m.id, x, y, style: st.mode }));
+        else if (st.mode === 'ordergoto') return run(() => Mt.act(S, { type: 'order', from: m.id, beh: 'goto', x, y }));
+        else if (st.mode === 'orderswap') { if (hp && hp.team === m.team && hp !== m && hp.id !== S.ball.owner) return run(() => Mt.act(S, { type: 'order', from: m.id, beh: 'swap', with: hp.id })); return toast('请点击要交换位置的无球队友', 'bad'); }
+        else if (st.mode === 'askill' && st.askill) {
+          const A = { type: 'askill', from: m.id, skill: st.askill.id };
+          if (st.askill.needs === 'point') return run(() => Mt.act(S, Object.assign(A, { x, y })));
+          if (st.askill.needs === 'defender') { if (hp && hp.team !== m.team) return run(() => Mt.act(S, Object.assign(A, { target: hp.id }))); return toast('请点击对方球员', 'bad'); }
+          if (st.askill.needs === 'mate') { if (hp && hp.team === m.team && hp !== m) return run(() => Mt.act(S, Object.assign(A, { to: hp.id }))); return toast('请点击队友', 'bad'); }
+          if (st.askill.needs === 'mates') { if (hp && hp.team === m.team && hp !== m && !st.askill.chain.includes(hp.id) && st.askill.chain.length < 3) { st.askill.chain.push(hp.id); renderActs(); return; } return; }
+        }
       }
       if (S.phase === 'defense' && m) {
         if (st.mode === 'dmove') return run(() => Mt.defAct(S, { type: 'dmove', id: m.id, x, y }));
         if (st.mode === 'mark' && hp && hp.team !== m.team) return run(() => Mt.defAct(S, { type: 'mark', id: m.id, target: hp.id }));
+        if (st.mode === 'gkpos' || st.mode === 'gkrush') return run(() => Mt.defAct(S, { type: st.mode, id: m.id, x, y }));
+        if (st.mode === 'blockLane') { if (hp && hp.team !== m.team) return run(() => Mt.defAct(S, { type: 'blockLane', id: m.id, target: hp.id })); return toast('请点击对方的潜在接球人', 'bad'); }
+        if (st.mode === 'askill' && st.askill && st.askill.needs === 'point') return run(() => Mt.defAct(S, { type: 'askill', id: m.id, skill: st.askill.id, x, y }));
       }
       if (hp && hp.team === t) { R.sel = hp.id; st.mode = null; R.range = null; R.preview = null; pvBox.textContent = '选择行动'; renderSel(); renderActs(); }
       else if (hp && !R.insp.on) NX.UI.showPlayer(hp.ref, w && w.clubs ? w : null, { noActions: true });

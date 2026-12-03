@@ -279,7 +279,7 @@
       const fits = k => NX.Club.TRAIN_MAP[k].some(x => sel.sub[x] != null);
       right.appendChild(h('div', { class: 'grid g3' }, Object.entries(GAMES).map(([k, g]) => h('div', { class: 'facility', style: { opacity: fits(k) ? 1 : .45 } }, h('b', null, g.name + (fits(k) ? '' : '（不适用于该位置）')), h('div', { class: 'hint' }, g.desc), h('div', { class: 'tag' }, '提升：' + g.attrs), h('div', { class: 'hint' }, `最高纪录：${rec[k] ? rec[k].g + '（' + rec[k].s + '）' : '—'}`),
         h('div', { class: 'row' }, ['easy', 'normal', 'hard'].map(d => h('button', { class: 'btn sm ' + (d === 'normal' ? 'primary' : ''), disabled: used >= NX.Club.DAILY_LIMIT || !fits(k), onclick: () => play(k, d) }, { easy: '简单', normal: '普通', hard: '困难' }[d]))),
-        h('button', { class: 'btn sm ghost', disabled: used >= NX.Club.DAILY_LIMIT || !fits(k), onclick: () => { const r = NX.Club.applyTraining(w, c, sel, k, 0.6); showResult(r, null); } }, '自动训练（按 B 级结算）')))));
+        h('button', { class: 'btn sm ghost', disabled: used >= NX.Club.DAILY_LIMIT || !fits(k), onclick: () => { const r = NX.Club.autoTrain(w, c, sel, k); showResult(r, null); } }, '自动训练（B 级 × 教练 80–110%）')))));
       right.appendChild(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { let n = 0; for (const p of c.squad.map(id => w.players[id])) { const r = NX.Club.autoTrain(w, c, p); if (r.ok) n++; } toast(`一线队 ${n} 名球员完成自动训练`); refresh(); } }, '一线队全员自动训练一次')));
     }
     function play(k, diff) {
