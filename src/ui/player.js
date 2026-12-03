@@ -6,7 +6,13 @@
   function radarEl(p, overlay, size = 240) {
     const keys = M.mains(p), cn = M.isGK(p) ? M.GK_CN : M.MAIN_CN;
     const box = h('div', { class: 'col', style: { alignItems: 'center' } });
-    const svgWrap = h('div', { html: radar(keys.map(k => p.main[k]), keys.map(k => cn[k]), { size, overlay: overlay ? M.mains(overlay).map(k => overlay.main[k]) : null }) });
+    // 装备层：绿色 = 穿上当前球鞋后的属性；蓝色 = 基础属性（基础属性不会被装备永久改变）
+    const W0 = NX.UI.App.w; let gearNote = null, gearVals = null;
+    if (!overlay && NX.Gear && W0 && W0.gear && p.club && !M.isGK(p)) {
+      const b = NX.Gear.bonus(W0, p, { surface: 'FG' });
+      if (b.name) { gearVals = keys.map((k, i) => Math.min(99, p.main[k] + (b.stats[i] || 0))); gearNote = h('div', { class: 'hint', style: { textAlign: 'center' } }, h('span', { style: { color: '#b6ff00' } }, '■ 装备后'), ' ', h('span', { class: 'cyan' }, '■ 基础'), `　球鞋：${b.name}　` + NX.Gear.MAINS.map((k, i) => b.stats[i] ? `${NX.Gear.MAIN_CN[k]}${b.stats[i] > 0 ? '+' : ''}${b.stats[i]}` : '').filter(Boolean).join(' ') + (b.notes.length ? '（' + b.notes.join('；') + '）' : '')); }
+    }
+    const svgWrap = h('div', { html: radar(keys.map(k => p.main[k]), keys.map(k => cn[k]), { size, overlay: overlay ? M.mains(overlay).map(k => overlay.main[k]) : gearVals, color2: gearVals ? '#b6ff00' : undefined }) });
     const detail = h('div', { class: 'hint', style: { minHeight: '40px', textAlign: 'center' } }, '点击雷达图上的属性名展开子属性');
     svgWrap.addEventListener('click', e => {
       const t = e.target.closest('text'); if (!t) return;
@@ -14,7 +20,7 @@
       detail.innerHTML = '';
       detail.appendChild(h('div', { class: 'row wrap', style: { justifyContent: 'center', gap: '6px' } }, M.SUB[k].map(([s, n]) => h('span', { class: 'tag' }, `${n} ${p.sub[s]}`))));
     });
-    box.appendChild(svgWrap); box.appendChild(detail);
+    box.appendChild(svgWrap); if (gearNote) box.appendChild(gearNote); box.appendChild(detail);
     return box;
   }
   function info(label, v) { return h('div', { class: 'row between', style: { padding: '3px 0', borderBottom: '1px solid rgba(51,209,255,.07)' } }, h('span', { class: 'dim' }, label), h('span', null, v == null ? '—' : v)); }
@@ -25,7 +31,7 @@
     const pers = NX.PERSONALITIES.find(x => x.id === p.personality);
     const pot = p.youth && p.potScout ? `${p.potScout[0]}-${p.potScout[1]}（球探评估）` : p.real || p.age >= 24 ? p.pot : `约 ${Math.max(p.ovr, p.pot - 3)}-${Math.min(99, p.pot + 3)}`;
     const left = h('div', { class: 'col' }, playerCard(p, w), opts.noActions ? null : actions(p, w));
-    const mid = h('div', { class: 'col', style: { minWidth: '280px' } }, h('div', { class: 'panel' }, h('h3', null, '六边形属性'), radarEl(p)),
+    const mid = h('div', { class: 'col', style: { minWidth: '280px' } }, h('div', { class: 'panel' }, h('h3', null, '六边形属性'), radarEl(p), NX.Universe && w ? NX.Universe.evoPanel(w, p) : null),
       h('div', { class: 'panel' }, h('h3', null, '技能（全部接入比赛引擎）'), p.skills.length ? h('div', { class: 'col' }, p.skills.map(id => { const d = NX.Skills.get(id); return h('div', { class: 'hint', style: { whiteSpace: 'pre-line', borderLeft: '2px solid var(--purple)', paddingLeft: '8px' } }, NX.UI.skillTip(d)); })) : h('div', { class: 'dim' }, '暂无技能'), p.hiddenSkill && !p.hiddenAwake ? h('div', { class: 'tag warn', style: { marginTop: '8px' } }, '❓ 疑似拥有隐藏天赋（评分达到72时觉醒）') : null));
     const right = h('div', { class: 'col', style: { minWidth: '260px' } },
       h('div', { class: 'panel' }, h('h3', null, '档案'),

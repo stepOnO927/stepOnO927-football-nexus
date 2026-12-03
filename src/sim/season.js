@@ -47,12 +47,26 @@
     return out;
   }
   function userFixtures(w) { return weekFixtures(w).filter(f => (f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]); }
+  // 人物关系 → 比赛默契：本队关系值 ≥60 的好友/师徒同时在场时获得“默契搭档”加成（最多 6 对）
+  function relBonds(w, f) {
+    const out = Object.assign({}, w.bonds || {});
+    if (!w.rel || !(f.home === w.userClub || f.away === w.userClub)) return out;
+    const c = w.clubs[w.userClub]; const on = new Set(c && c.lineup ? c.lineup.slots : []);
+    const pairs = Object.entries(w.rel.e).filter(([k, e]) => (e.type === 'friend' || e.type === 'mentor') && e.v >= 60 && k.split('|').every(id => on.has(id))).sort((a, b) => b[1].v - a[1].v).slice(0, 6); // 首发中关系最好的 6 对
+    for (const [k, e] of pairs) out[k] = { active: true, name: e.type === 'friend' ? '好友默契' : '师徒默契' };
+    return out;
+  }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
     if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
+    // 天气由比赛决定（确定性），场地类型由主队球场决定；两者共同影响球鞋效果
+    const WX = [['clear', '晴朗', 55], ['rain', '雨天', 18], ['wind', '大风', 12], ['snow', '雪天', 5], ['night', '夜场灯光', 10]];
+    let hv = NX.hashStr(f.key + ':' + w.year) % 100, wx = WX[0]; for (const x of WX) { if (hv < x[2]) { wx = x; break; } hv -= x[2]; }
+    const weather = { id: wx[0], cn: wx[1] };
+    const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, home: NX.Club.teamSpec(w, hc, ctrlHome), away: NX.Club.teamSpec(w, ac, ctrlAway), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5, dynBonds: w.bonds };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -80,6 +94,9 @@
       w.season.cup.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : f.away });
     }
     [hc, ac].forEach((c, i) => { const won = S.result.winner === i, lost = S.result.winner === 1 - i; c.formIdx = clamp((c.formIdx || 0) * 0.7 + (won ? 1 : lost ? -1 : 0) * 0.3, -1, 1); });
+    if (NX.World2) NX.World2.afterMatchXP(w, S); // 独家技能经验
+    // 年度颁奖素材：本场最佳进球（距离最远）与最佳扑救（被扑出射门的 xG 最高）
+    if (S.hl) { const H = w.season.hl || (w.season.hl = { goal: null, save: null }); for (const g of S.hl.goals) if (!H.goal || g.dist > H.goal.dist) H.goal = Object.assign({ week: w.week, fx: f.key }, g); for (const s of S.hl.saves) if (!H.save || s.xg > H.save.xg) H.save = Object.assign({ week: w.week, fx: f.key }, s); }
     // 球员统计
     for (const ps of NX.Match.playerStats(S)) {
       const p = w.players[ps.pid]; if (!p) continue;
@@ -92,6 +109,8 @@
         p.morale = clamp((p.morale || 70) + (ps.st.rating - 6.5) * 3, 10, 100);
       }
       p.fitness = clamp(Math.round(ps.stamina), 20, 100);
+      if (NX.Gear && ps.st.mins > 0 && p.club === w.userClub) NX.Gear.wear(w, p.id, 3 * ps.st.mins / 90); // 比赛磨损
+      if (ps.injured && !(p.injury > 0)) p.stats.injN = (p.stats.injN || 0) + 1;
       if (ps.injured && !(p.injury > 0)) {
         const med = club.facilities.medical * 0.1 + (NX.Club.sr(w, club, 'physio') - 50) / 200;
         p.injury = Math.max(1, Math.round(rng.int(1, 7) * (1 - clamp(med, 0, 0.6)) * (0.7 + p.injuryProne / 100)));
@@ -177,6 +196,10 @@
       if (c.id !== w.userClub) NX.Club.autoLineup(w, c);
     }
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
+    if (NX.Empire) NX.Empire.weekly(w, rng); // 个人薪水、集团分红、企业投资
+    if (NX.World2) NX.World2.weekly(w, rng); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
+    if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
+    if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
     NX.Market.aiSquadCare(w, rng);
@@ -212,6 +235,8 @@
   const PRIZE = [[30e6, 0.92], [6e6, 0.9], [2e6, 0.9], [6e5, 0.9]];
   function endSeason(w, rng) {
     const year = w.year;
+    if (NX.World2) { try { NX.World2.holdCeremony(w); } catch (e) { /* 颁奖失败不影响赛季结算 */ } }
+    if (NX.Empire) NX.Empire.seasonProfile(w, rng);
     const summary = { year, champions: {}, cup: w.season.cup.winner, awards: {}, promoted: [], relegated: [], tables: {} };
     // 冠军与奖金
     for (const L of w.leagues) {
@@ -280,7 +305,7 @@
       for (const r of NX.Club.STAFF_ROLES) if (!c.staff[r.id] && c.id !== w.userClub) { const cand = w.staffFree.map(id => w.staff[id]).filter(s => s.role === r.id)[0]; if (cand) { cand.club = c.id; c.staff[r.id] = cand.id; w.staffFree.splice(w.staffFree.indexOf(cand.id), 1); } }
     }
     // 自由市场容量控制：过多时最弱者离开职业足坛
-    if (w.freeAgents.length > 650) { const extra = w.freeAgents.map(id => w.players[id]).sort((a, b) => a.ovr - b.ovr).slice(0, w.freeAgents.length - 650); extra.forEach(p => retire(w, p, rng)); }
+    if (w.freeAgents.length > 650) { const extra = w.freeAgents.map(id => w.players[id]).filter(p => p.origin !== 'national').sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(0, w.freeAgents.length - 650)); extra.forEach(p => retire(w, p, rng)); }
     // 补充新原创自由球员，保证世界持续拥有新人
     const target = 400;
     let made = 0;
@@ -299,6 +324,7 @@
     }
     const uc = w.clubs[w.userClub]; if (uc.sponsor && uc.sponsor.until <= w.year) NX.Club.assignSponsor(w, uc, rng);
     NX.Market.aiSquadCare(w, rng); // 债务重组后再补一次阵容（之前资金为负时签不了人）
+    if (NX.Gear && w.gear) { const ups = NX.Gear.brandGrowth(w, rng); for (const id of ups) { const B = NX.BootData.BRANDS.find(x => x.id === id); NX.News.add(w, 'finance', `${B.name} 升级为 Lv${w.gear.brands[id].lv} 品牌`, '推出了全新的鞋款系列，可在 FOOTLOOP 品牌专区查看。', {}); } }
     cleanup(w);
     w.year++;
     init(w);

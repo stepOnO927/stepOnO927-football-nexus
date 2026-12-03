@@ -17,7 +17,8 @@ for (const f of FIX) {
     const dataBefore = rec.data;
     const { w, log } = NX.Save.restore(rec);
     assert(rec.data === dataBefore, '迁移修改了原始存档记录');
-    assert(log.length >= 1 && log.join(',').includes('v1→v2'), '没有执行 v1→v2 迁移：' + log.join(','));
+    const from = rec.saveVersion || 0;
+    assert(log.length === NX.SAVE_VERSION - from && log[log.length - 1] === `v${NX.SAVE_VERSION - 1}→v${NX.SAVE_VERSION}`, '迁移链不完整：' + log.join(','));
     assert(w.saveVersion === NX.SAVE_VERSION, '迁移后存档版本错误');
     const ru = raw.clubs[raw.userClub], uc = w.clubs[w.userClub];
     assert(uc.money === ru.money && uc.debt === ru.debt, `资金被改变 ${ru.money} → ${uc.money}`);
@@ -31,11 +32,14 @@ for (const f of FIX) {
     const persons = Object.values(w.players).filter(p => p.real && !p.retired).map(p => p.person);
     assert(new Set(persons).size === persons.length, '同一真实人物出现了两次');
     const newIds = Object.keys(w.players).filter(id => !raw.players[id]);
-    assert(newIds.length > 50, '没有补充新人才');
+    if (from < 2) assert(newIds.length > 50, '没有补充新人才');
+    // v3：每名本队球员都有一双球鞋，且装备不改变基础属性
+    for (const id of ru.squad) { const p = w.players[id]; assert(p.boot && w.gear.inv[p.boot], '迁移后球员没有球鞋：' + id); assert(JSON.stringify(p.sub) === JSON.stringify(raw.players[id].sub), '迁移改变了球员基础属性'); }
+    assert(w.profile && w.group && w.collect, '缺少个人档案/集团/收藏数据');
     for (const id of Object.keys(w.signatures || {})) assert(NX.Skills.get(id), '专属技能未注册：' + id);
     const d = NX.Talent.distribution(w);
     loaded[f] = w;
-    return `${rec.club}：迁移 ${log.join(',')}；新增球员 ${newIds.length}（真实 ${w.market.migratedV2.realAdded}）；人才池 90+ ${d.bands['98-99'] + d.bands['95-97'] + d.bands['90-94']} 人、80–89 ${d.bands['80-89']} 人`;
+    return `${rec.club}（${rec.version}）：迁移 ${log.join(',')}；新增球员 ${newIds.length}${w.market.migratedV2 ? `（真实 ${w.market.migratedV2.realAdded}）` : ''}；球鞋 ${Object.keys(w.gear.inv).length} 双；人才池 90+ ${d.bands['98-99'] + d.bands['95-97'] + d.bands['90-94']} 人、80–89 ${d.bands['80-89']} 人`;
   });
 }
 
@@ -45,16 +49,16 @@ test('S-迁移幂等：同一存档迁移两次结果一致，且新版本存档
   const rec2 = NX.Save.makeRecord(a, 'x', 'x');
   const b = NX.Save.restore(rec2);
   assert(b.log.length === 0, '新版本存档被重复迁移');
-  const again = NX.Save.MIGRATIONS[1](JSON.parse(rec2.data)); // 再执行一次 v1→v2 也不能破坏数据
+  const again = NX.Save.MIGRATIONS[2](NX.Save.MIGRATIONS[1](JSON.parse(rec2.data))); // 再执行一次迁移也不能破坏数据
   assert(again.clubs[again.userClub].money === a.clubs[a.userClub].money, '重复迁移改变了资金');
   return `新存档 ${(rec2.size / 1e6).toFixed(2)}MB，读写一致`;
 });
 
 test('S-迁移失败时保留原始存档（不覆盖、不删除），并给出错误', () => {
   const rec = readRec(FIX[1]); const before = rec.data;
-  const orig = NX.Save.MIGRATIONS[1];
-  NX.Save.MIGRATIONS[1] = w => { const c = w.clubs[w.userClub]; c.money = 0; w.saveVersion = 2; return w; }; // 模拟一个有缺陷的迁移：清空资金
-  let err = null; try { NX.Save.restore(rec); } catch (e) { err = e; } finally { NX.Save.MIGRATIONS[1] = orig; }
+  const orig = NX.Save.MIGRATIONS[2];
+  NX.Save.MIGRATIONS[2] = w => { const c = w.clubs[w.userClub]; c.money = 0; w.saveVersion = 3; return w; }; // 模拟一个有缺陷的迁移：清空资金
+  let err = null; try { NX.Save.restore(rec); } catch (e) { err = e; } finally { NX.Save.MIGRATIONS[2] = orig; }
   assert(err && /迁移校验失败/.test(err.message), '有缺陷的迁移没有被拦截');
   assert(rec.data === before, '原始存档被修改');
   const ok = NX.Save.restore(rec); assert(ok.w.saveVersion === NX.SAVE_VERSION, '修复后仍无法读取');

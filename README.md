@@ -18,6 +18,15 @@
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
 
+## 0.4.0 UPDATE V：THE FOOTBALL UNIVERSE（2026-12-03）
+
+报告与已知问题：[`docs/UPDATE_V.md`](docs/UPDATE_V.md)
+
+* **FOOTLOOP** 球鞋购物 App（16 页）：真实品牌真实型号 + 12 个原创品牌 + 奇葩商品；下单扣款→配送→入库→穿戴；装备加成只在比赛中临时生效、脱下即恢复，鞋底/场地/天气/耐久/特殊效果进入比赛引擎；不能叠加。商品图为标注过的示意图，不使用未经核实的真实照片。
+* **NATIONAL LEGACY** 国家队生涯（独立存档）：61 个国家/地区、按资格征召、青年国家队、双重国籍、世界杯/洲际杯/欧国联等国际赛事（架空简化赛制）、14 项发展建设、支持机构任务与国家事件。
+* 个人生涯与足球集团（个人财富与俱乐部资金分开）、特殊拍卖、人物关系网络、年度颁奖典礼、技能进化、11 个虚拟网站、12 款小游戏。
+* 存档格式 v3（自动备份 + 迁移，只添加不修改）。
+
 ## 0.3.0 HOTFIX：转会市场革命 + 存档版本系统（2026-12-03）
 
 报告：[`docs/MARKET_HOTFIX.md`](docs/MARKET_HOTFIX.md)　存档兼容规范（强制）：[`docs/SAVE_COMPAT.md`](docs/SAVE_COMPAT.md)

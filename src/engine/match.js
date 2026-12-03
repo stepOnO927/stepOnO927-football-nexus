@@ -87,8 +87,9 @@
   let CUR = null;
   function A(m, k) { const S = CUR; return ((m.ref.sub[k] || 30) + (S ? S.lvlAdj + S.teams[m.team].dayForm : 0)) * fat(m); }
   function mod(S, m, stat) { return Sk.mod(S, m, stat); }
-  function weatherMod(S, kind) {
+  function weatherMod(S, kind, m) {
     const w = S.weather.id;
+    if (m && m.ref.gear && m.ref.gear.special === 'rainGrip' && (w === 'rain' || w === 'snow')) return Math.round(weatherMod(S, kind) * 0.2 * 10) / 10; // 雨战防滑鞋
     if (w === 'rain') return { pass: -3, dribble: -3, save: -2, long: -1 }[kind] || 0;
     if (w === 'wind') return { long: -4, longShot: -4, cross: -3 }[kind] || 0;
     if (w === 'snow') return { pass: -2, dribble: -4, carry: -1.5 }[kind] || 0;
@@ -126,7 +127,7 @@
   }
   function giveBall(S, m) { S.ball.owner = m.id; S.ball.x = m.x; S.ball.y = m.y; S.ball.flight = null; anim(S, { t: 'own', id: m.id }); }
   function moveRange(S, m) { return 5 + A(m, 'spd') * 0.05 + mod(S, m, 'move'); }
-  function carryRange(S, m) { return 3 + A(m, 'acc') * 0.03 + A(m, 'spd') * 0.02 + mod(S, m, 'carry') + weatherMod(S, 'carry'); }
+  function carryRange(S, m) { return 3 + A(m, 'acc') * 0.03 + A(m, 'spd') * 0.02 + mod(S, m, 'carry') + weatherMod(S, 'carry', m); }
   function drain(S, m, v) { const save = clamp(mod(S, m, 'staminaSave'), 0, 70); m.stamina = clamp(m.stamina - v * (1 - save / 100) * (1.15 - A(m, 'sta') / 300), 0, 100); }
   function secondLastDefProg(S, att) {
     const d = onPitch(S, opp(att)).map(o => MG.prog(att, o.x)).sort((a, b) => b - a);
@@ -318,10 +319,10 @@
   }
   function passSkill(S, a, kind) {
     let s;
-    if (kind === 'pass') s = A(a, 'spa') * .6 + A(a, 'vis') * .2 + A(a, 'cmp') * .2 + mod(S, a, 'pass') + weatherMod(S, 'pass');
-    else if (kind === 'long') s = A(a, 'lpa') * .6 + A(a, 'vis') * .3 + A(a, 'cmp') * .1 + mod(S, a, 'longPass') + weatherMod(S, 'long');
+    if (kind === 'pass') s = A(a, 'spa') * .6 + A(a, 'vis') * .2 + A(a, 'cmp') * .2 + mod(S, a, 'pass') + weatherMod(S, 'pass', a);
+    else if (kind === 'long') s = A(a, 'lpa') * .6 + A(a, 'vis') * .3 + A(a, 'cmp') * .1 + mod(S, a, 'longPass') + weatherMod(S, 'long', a);
     else if (kind === 'through') s = A(a, 'vis') * .5 + A(a, 'lpa') * .3 + A(a, 'spa') * .2 + mod(S, a, 'through');
-    else s = A(a, 'crs') * .7 + A(a, 'lpa') * .3 + mod(S, a, 'cross') + weatherMod(S, 'cross');
+    else s = A(a, 'crs') * .7 + A(a, 'lpa') * .3 + mod(S, a, 'cross') + weatherMod(S, 'cross', a);
     if (a.ref.pos === 'GK') s = Math.max(s, (a.ref.sub.kic || 50) * fat(a) + mod(S, a, 'longPass'));
     const tac = S.teams[a.team].tactics;
     if (tac.passing === 'short' && kind === 'pass') s += 2; if (tac.passing === 'long' && kind !== 'pass') s += 2;
@@ -403,7 +404,7 @@
     const p = offside || !reachOK ? 0 : base.p * race;
     return Object.assign(base, { p, race, raceBy, offside, reachOK, kind: 'through', recT });
   }
-  function dribbleSkill(S, a) { return A(a, 'dri') * .4 + A(a, 'agi') * .25 + A(a, 'ctl') * .2 + A(a, 'acc') * .15 + mod(S, a, 'dribble') + weatherMod(S, 'dribble') + home(S, a) - pressurePen(S, a) * 0.5; }
+  function dribbleSkill(S, a) { return A(a, 'dri') * .4 + A(a, 'agi') * .25 + A(a, 'ctl') * .2 + A(a, 'acc') * .15 + mod(S, a, 'dribble') + weatherMod(S, 'dribble', a) + home(S, a) - pressurePen(S, a) * 0.5; }
   function tackleSkill(S, o) {
     if (o.ref.pos === 'GK') return A(o, 'out') * .7 + A(o, 'ref') * .3 + mod(S, o, 'sweep');
     return A(o, 'tkl') * .55 + A(o, 'str') * .2 + A(o, 'awr') * .25 + mod(S, o, 'tackle') + blockBonus(S, o) * 0.6;
@@ -954,7 +955,7 @@
     D.stats.saves++;
     const gp = out.gkTo || { x: gx - dir, y: ty };
     anim(S, { t: 'ball', fx: a.x, fy: a.y, x: gp.x, y: gp.y, shot: true, dur: out.T });
-    if (g) { g.st.saves++; g.st.rating += 0.3; anim(S, { t: 'save', id: g.id, x: gp.x, y: gp.y }); }
+    if (g) { g.st.saves++; g.st.rating += 0.3; anim(S, { t: 'save', id: g.id, x: gp.x, y: gp.y }); (S.hl || (S.hl = { goals: [], saves: [] })).saves.push({ pid: g.ref.id, xg: c.xg, vs: a.ref.id, min: Math.round(S.minute) }); } // 年度最佳扑救候选
     const kcn = { catch: '没收', parryWide: '扑出底线', parrySide: '扑向边路', parryDanger: '扑出（落点危险）', fumble: '扑救脱手', tipOver: '托出横梁' }[out.result] || '扑出';
     log(S, 'save', `${g ? g.ref.short : '门将'} ${out.dive && out.dive !== 'set' ? '飞身' : ''}扑救！${kcn}了 ${a.ref.short} 的${header ? '头球' : '射门'}`, { team: D.idx, gkResult: out.result });
     a.st.rating += 0.05;
@@ -972,6 +973,7 @@
     const T = S.teams[a.team], gx = MG.goalX(a.team);
     if (NX.Referee) { const v = NX.Referee.varGoal(S, a.team); if (!v.stand) { log(S, 'var', `VAR：${a.ref.short} 的进球因${v.reason}被取消！`, { team: a.team }); anim(S, { t: 'banner', text: 'VAR：进球无效' }); const D = S.teams[opp(a.team)]; setPiece(S, D.idx, 'freekick', gx === L ? L - 20 : 20, W / 2, nearestOf(S, D.idx, gx === L ? L - 20 : 20, W / 2, true)); return { ok: true, disallowed: true }; } }
     T.score++; a.st.goals++; a.st.rating += 1.0;
+    (S.hl || (S.hl = { goals: [], saves: [] })).goals.push({ pid: a.ref.id, dist: Math.round(Math.hypot(a.x - gx, a.y - W / 2)), header: !!header, min: Math.round(S.minute) }); // 年度最佳进球候选
     let assistTxt = '';
     if (S.assistCand && S.assistCand !== a.id && S.P[S.assistCand].team === a.team) { const as = S.P[S.assistCand]; as.st.assists++; as.st.rating += 0.6; assistTxt = `（助攻：${as.ref.short}）`; }
     const g = gkOf(S, opp(a.team)); if (g) g.st.rating -= 0.3;

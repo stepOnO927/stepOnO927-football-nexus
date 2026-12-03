@@ -105,6 +105,7 @@
     if (kind === 'castoff' || kind === 'loan') c = rng.pick(clubs.filter(x => x.reputation >= 70)) || rng.pick(clubs);
     else if (kind === 'distress') c = rng.pick(clubs.filter(x => x.money < 20e6)) || rng.pick(clubs);
     else c = rng.pick(clubs);
+    if (!c) { p.club = null; p.contractEnd = null; if (!w.freeAgents.includes(p.id)) w.freeAgents.push(p.id); p.mkt = { kind: 'free', since: wk(w), until }; return; }
     p.club = c.id; c.squad.push(p.id); p.joined = w.year - rng.int(1, 3); p.contractEnd = w.year + rng.int(1, 3);
     p.history.push({ year: p.joined, club: c.name, note: '加盟' });
     p.listed = kind !== 'loan';
@@ -151,7 +152,7 @@
       }
     }
     // 自由市场里低水平老球员过剩时，最弱者退出职业足坛（与赛季末容量控制同一机制）
-    const lowFree = w.freeAgents.map(id => w.players[id]).filter(p => p && p.ovr < 65 && (p.age >= 24 || p.pot < 72) && !p.history.some(h => h.club === (w.clubs[w.userClub] || {}).name)).sort((a, b) => a.pot - b.pot || a.ovr - b.ovr);
+    const lowFree = w.freeAgents.map(id => w.players[id]).filter(p => p && p.ovr < 65 && p.origin !== 'national' && (p.age >= 24 || p.pot < 72) && !p.history.some(h => h.club === (w.clubs[w.userClub] || {}).name)).sort((a, b) => a.pot - b.pot || a.ovr - b.ovr);
     const lowTarget = Math.round(POOL_TARGET * 0.2);
     const lowNow = arr.filter(p => p.ovr < 65).length;
     let cut = Math.max(0, lowNow - lowTarget);

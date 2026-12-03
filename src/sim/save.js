@@ -23,6 +23,15 @@
       w.market.migratedV2 = { realAdded, made: res.made, at: w.year * 100 + w.week };
       save(); w.saveVersion = 2; return w;
     },
+    // v2 → v3（0.4.0 足球宇宙）：FOOTLOOP 装备库（每名本队球员免费一双学院级球鞋）、个人档案、足球集团、收藏市场、人物关系、颁奖记录
+    2: w => {
+      w.mode = w.mode || 'club';
+      if (NX.Gear) { NX.Gear.init(w); NX.Gear.seedStarter(w); }
+      if (NX.Empire) { NX.Empire.initProfile(w); NX.Empire.initGroup(w); }
+      if (NX.World2) { NX.World2.initCollect(w); if (w.mode !== 'national') NX.World2.initRel(w); }
+      w.awards = w.awards || {};
+      w.saveVersion = 3; return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {
@@ -41,13 +50,14 @@
       if (broken.length) throw new Error('迁移校验失败（玩家数据被改变：' + broken.join('、') + '），已保留原始存档');
     }
     if (NX.Talent) NX.Talent.rehydrate(w);
+    if (NX.World2) NX.World2.rehydrateEvo(w);
     w.version = NX.VERSION;
     return { w, log };
   }
   function makeRecord(w, id, name, kind) {
     const s = serialize(w);
     const uc = w.clubs[w.userClub];
-    return { id, name: name || w.name, kind: kind || 'manual', worldId: w.seed, version: NX.VERSION, saveVersion: NX.SAVE_VERSION, updated: Date.now(), club: uc ? uc.name : '-', year: w.year, week: w.week, checksum: s.checksum, size: s.size, data: s.data };
+    return { id, name: name || w.name, kind: kind || 'manual', worldId: w.seed, version: NX.VERSION, saveVersion: NX.SAVE_VERSION, updated: Date.now(), club: w.mode === 'national' && w.nation && NX.Nation ? `${NX.Nation.BY[w.nation.code].flag} ${NX.Nation.BY[w.nation.code].name} 国家队` : uc ? uc.name : '-', mode: w.mode || 'club', year: w.year, week: w.week, checksum: s.checksum, size: s.size, data: s.data };
   }
   function restore(rec) {
     if (!rec || typeof rec.data !== 'string') throw new Error('存档结构无效');

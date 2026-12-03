@@ -30,7 +30,7 @@ async def main():
             mig = await pg.locator('.modal:has-text("存档已从旧版本迁移")').count()
             await pg.screenshot(path='docs/shots/11_migration_notice.png')
             st = await pg.evaluate("(()=>{const w=NX.UI.App.w;const c=w.clubs[w.userClub];return {money:c.money,squad:c.squad.slice().sort(),sv:w.saveVersion,year:w.year,week:w.week}})()")
-            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == 2 and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
+            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == 3 and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
             await pg.click('.modal button:has-text("✕ 关闭")')
             # 2) 转会市场
             await pg.click('.navi:has-text("球员市场")'); await pg.wait_for_timeout(800)
@@ -66,7 +66,7 @@ async def main():
                 await btn.click(); await pg.wait_for_timeout(300)
                 booked = await pg.evaluate("Object.values(NX.UI.App.w.travel||{}).length")
             await pg.screenshot(path='docs/shots/16_phone_travel.png')
-            ok('俱乐部手机 8 个 App，可预订客场出行（写入世界状态并扣费）', apps == 8 and booked, f'App {apps} 个，预订 {booked}')
+            ok('俱乐部手机 App（0.4.0 起 15 个），可预订客场出行（写入世界状态并扣费）', apps >= 15 and booked, f'App {apps} 个，预订 {booked}')
             await pg.click('.modal button:has-text("✕ 关闭")')
             for _ in range(4):
                 await pg.click('button:has-text("推进一周")'); await pg.wait_for_timeout(300)

@@ -1,0 +1,189 @@
+// FOOTLOOP 商品库：真实品牌的真实系列与型号（名称、年代为公开资料整理），以及大量原创品牌与奇葩商品。
+// 重要：所有价格、装备评分、属性加成、用户评价都是虚构的游戏数据，不代表真实商品的实际效果或官方评价。
+// 商品图片：真实品牌商品目前没有可合法使用且已核实型号对应关系的照片，统一使用程序化渲染的“示意图”（不含任何品牌标志），
+// 并在界面上明确标注；图片来源清单见 NX.BootImages（新增授权图片时登记来源、许可与核实状态）。
+(function (NX) {
+  'use strict';
+  // 六维：速度 射门 传球 盘带 防守 身体（以 Elite 级别为基准，允许负数）
+  const ARCH = {
+    speed: { n: '速度型', s: [5, 2, 1, 4, 0, 1], comfort: 70, weight: 175, grip: 78, dur: 62 },
+    speedLight: { n: '极致轻量', s: [6, 2, 0, 3, -1, -1], comfort: 64, weight: 155, grip: 74, dur: 52 },
+    striker: { n: '射手型', s: [1, 5, 3, 2, 1, 1], comfort: 76, weight: 215, grip: 80, dur: 74 },
+    touch: { n: '皮质触感型', s: [-1, 2, 4, 3, 2, 0], comfort: 90, weight: 230, grip: 72, dur: 70 },
+    control: { n: '控制型', s: [1, 4, 3, 3, 0, 1], comfort: 78, weight: 205, grip: 80, dur: 70 },
+    creator: { n: '创造型', s: [2, 2, 3, 5, 0, 0], comfort: 82, weight: 195, grip: 76, dur: 66 },
+    agile: { n: '敏捷型', s: [3, 2, 2, 4, 0, 1], comfort: 80, weight: 185, grip: 77, dur: 64 },
+    defender: { n: '防守型', s: [0, 1, 2, 1, 4, 3], comfort: 80, weight: 240, grip: 84, dur: 82 },
+    classic: { n: '经典复古', s: [0, 2, 3, 2, 1, 1], comfort: 86, weight: 260, grip: 70, dur: 80 },
+    allround: { n: '全能型', s: [2, 2, 2, 2, 2, 2], comfort: 78, weight: 210, grip: 78, dur: 72 },
+  };
+  // 真实型号：品牌|系列|型号|年份|定位|代表鞋底（多个用/）
+  const REAL = `
+Nike|Mercurial Superfly|Mercurial Superfly 11 Elite|2025|speed|FG/AG/SG
+Nike|Mercurial Superfly|Mercurial Superfly 10 Elite|2024|speed|FG/AG/SG
+Nike|Mercurial Superfly|Mercurial Superfly 9 Elite|2022|speed|FG/AG/SG
+Nike|Mercurial Superfly|Mercurial Superfly (初代)|2009|speedLight|FG/SG
+Nike|Mercurial Vapor|Mercurial Vapor 17 Elite|2025|speedLight|FG/AG
+Nike|Mercurial Vapor|Mercurial Vapor 16 Elite|2024|speedLight|FG/AG/SG
+Nike|Mercurial Vapor|Mercurial Vapor 15 Elite|2022|speedLight|FG/AG
+Nike|Mercurial Vapor|Mercurial Vapor (初代)|2002|speedLight|FG
+Nike|Mercurial|Air Mercurial (R9)|1998|speed|FG
+Nike|Phantom|Phantom GX 2 Elite|2024|control|FG/AG/SG
+Nike|Phantom|Phantom GX Elite|2023|control|FG/AG
+Nike|Phantom|Phantom GT Elite|2020|control|FG/AG
+Nike|Phantom|Phantom Luna Elite|2023|creator|FG/AG
+Nike|Tiempo|Tiempo Legend 10 Elite|2023|touch|FG/AG/SG
+Nike|Tiempo|Tiempo Legend 9 Elite|2022|touch|FG/AG
+Nike|Tiempo|Tiempo Legend 8 Elite|2020|touch|FG/AG
+Nike|Total 90|Total 90 Laser|2004|striker|FG
+Adidas|Predator|Predator Elite Fold-Over Tongue|2025|striker|FG/AG/SG
+Adidas|Predator|Predator 24 Elite|2024|striker|FG/AG/SG
+Adidas|Predator|Predator Accuracy+|2023|striker|FG/AG
+Adidas|Predator|Predator 20 Mutator|2020|striker|FG/AG
+Adidas|Predator|Predator 18+|2018|striker|FG
+Adidas|Predator|Predator X|2010|striker|FG/SG
+Adidas|Predator|Predator Absolute|2006|striker|FG/SG
+Adidas|Predator|Predator Mania|2002|striker|FG/SG
+Adidas|Predator|Predator Accelerator|1998|striker|FG/SG
+Adidas|F50|F50 Elite|2024|speed|FG/AG/SG
+Adidas|F50|F50 adiZero|2010|speedLight|FG/SG
+Adidas|F50|F50 TUNiT|2006|speed|FG/SG
+Adidas|Copa|Copa Pure 2 Elite|2024|touch|FG/AG
+Adidas|Copa|Copa Mundial|1979|classic|FG/SG
+Adidas|X|X Crazyfast Elite|2023|speedLight|FG/AG
+Adidas|X|X Speedportal+|2022|speed|FG/AG
+Adidas|X|X 15.1|2015|agile|FG
+PUMA|Future|Future 8 Ultimate|2025|creator|FG/AG/MG
+PUMA|Future|Future 7 Ultimate|2024|creator|FG/AG
+PUMA|Future|Future Z 1.1|2020|creator|FG/AG
+PUMA|Ultra|Ultra 5 Ultimate|2024|speedLight|FG/AG/MG
+PUMA|Ultra|Ultra 5 Carbon|2025|speedLight|FG
+PUMA|Ultra|Ultra 1.1|2020|speedLight|FG/AG
+PUMA|King|King Ultimate|2025|touch|FG/AG/MG
+PUMA|King|King Top|1968|classic|FG
+PUMA|evoSPEED|evoSPEED SL|2015|speedLight|FG
+Mizuno|Morelia|Morelia Neo IV Beta Made in Japan|2023|touch|FG/AG/SG
+Mizuno|Morelia|Morelia II|2015|classic|FG
+Mizuno|Morelia|Morelia (初代)|1985|classic|FG
+Mizuno|Alpha|Alpha III|2026|speed|FG/AG
+Mizuno|Alpha|Alpha II|2025|speed|FG/AG
+Mizuno|Alpha|Alpha Made in Japan|2022|speed|FG
+New Balance|Furon|Furon v8 Elite|2025|speed|FG/SG
+New Balance|Furon|Furon v7+ Pro|2024|speed|FG/SG
+New Balance|Furon|Furon v1|2015|speed|FG
+New Balance|Tekela|Tekela v5|2026|agile|FG/SG
+New Balance|Tekela|Tekela v4+|2024|agile|FG/SG
+New Balance|442|442 v2 Pro|2023|touch|FG/AG
+Umbro|Speciali|Speciali Pro|2020|classic|FG/SG
+Umbro|Velocita|Velocita Elixir Pro|2023|speed|FG/AG
+ASICS|DS Light|DS Light X-Fly 5|2022|touch|FG/AG
+Diadora|Brasil|Brasil Elite Tech|2021|classic|FG/SG
+Lotto|Stadio|Stadio 100|2008|classic|FG/SG
+Under Armour|Magnetico|Magnetico Elite 3|2022|agile|FG/AG
+Kipsta|Viralto|Viralto IV|2023|allround|FG/AG/MG/TF
+Joma|Aguila|Aguila Gol|2021|defender|FG/AG/TF
+`.trim().split('\n').map(l => { const [brand, series, model, year, arch, soles] = l.split('|'); return { brand, series, model, year: +year, arch, soles: soles.split('/') }; });
+  // 原创品牌（可随世界时间成长：lv 1 便利店 → lv 5 全球集团）
+  const BRANDS = [
+    { id: 'bro', name: '兄弟便利店', lv: 1, style: '本店老板亲自参与设计', colors: ['#ffcc00', '#222'] },
+    { id: 'jack', name: '老杰克', lv: 2, style: '家族手工作坊', colors: ['#6b3e1d', '#e8d8b0'] },
+    { id: 'nexus', name: 'NEXUS', lv: 5, style: '未来科技', colors: ['#00e5ff', '#0b0f1a'] },
+    { id: 'aurora', name: 'AURORA 极光', lv: 3, style: '北欧轻量设计', colors: ['#7cf8c4', '#1d2b53'] },
+    { id: 'anvil', name: 'ANVIL 铁砧', lv: 3, style: '耐用至上', colors: ['#888', '#c62828'] },
+    { id: 'swift', name: 'SWIFT 雨燕', lv: 2, style: '雨战专家', colors: ['#2979ff', '#e3f2fd'] },
+    { id: 'panda', name: '熊猫足球', lv: 2, style: '性价比之王', colors: ['#111', '#fafafa'] },
+    { id: 'volc', name: 'VOLCANO 火山', lv: 3, style: '爆发力', colors: ['#ff5722', '#212121'] },
+    { id: 'sakura', name: 'SAKURA KICK', lv: 3, style: '日式匠心', colors: ['#f8bbd0', '#ad1457'] },
+    { id: 'dune', name: 'DUNE 沙丘', lv: 1, style: '沙地与硬地', colors: ['#d7b77a', '#5d4037'] },
+    { id: 'qlab', name: 'Q-LAB 量子实验室', lv: 4, style: '实验性科技', colors: ['#b388ff', '#1a0033'] },
+    { id: 'goldenboot', name: '金靴工坊', lv: 4, style: '射手定制', colors: ['#ffd700', '#3e2723'] },
+  ];
+  // 原创商品：品牌|名称|定位|评分（显式）|价格|六维(可空=按定位)|特殊效果|简介
+  const ORIG = `
+bro|超级钉鞋|odd|12|4.99|-2,-1,-2,-3,1,-2||本店老板亲自参与设计，采用不知名材料制作。
+bro|雨战之王|odd|35|12|-1,0,0,1,0,0|rainGrip|雨天防滑性能优秀。其他天气……也能穿。
+bro|拖鞋改装版|odd|8|2.5|-4,-2,-1,-2,-1,-3||夏天限定。鞋钉是用胶水粘的。
+bro|左右不同码特惠装|odd|15|6|-1,0,1,0,0,-1||左脚 42 码，右脚 44 码。店主说“踢球不用太对称”。
+jack|老杰克祖传战靴|odd|38|19.95|-2,2,1,0,2,3|heavyDuty|重量较大，舒适度较低，耐久度意外不错。
+jack|杰克手缝皮靴|touch|66|149|||手工缝制的袋鼠皮，越穿越合脚。
+nexus|NEXUS X-99 量子战靴|nexus|99|12999|4,3,3,6,1,2|trickSave|有限降低部分盘带技能的体力消耗。
+nexus|NEXUS Pulse 7|speed|88|420|||脉冲缓震中底，适合反复冲刺。
+nexus|NEXUS Phantom Grid|control|86|390|||网格触球区，提升射门旋转。
+aurora|Aurora Glide|speedLight|80|210|||仅重 150 克。
+aurora|Aurora Fjord SG|speed|76|190||rainGrip|为湿滑草地设计的可换钉。
+anvil|Anvil Bastion|defender|78|170||heavyDuty|“铁砧穿不坏”——官方口号。
+anvil|Anvil Wall|defender|70|99|||中后卫的老朋友。
+swift|Swift Monsoon|agile|74|140||rainGrip|雨燕在暴雨里飞得最快。
+panda|熊猫 Bamboo 1|allround|62|39|||39 欧元的全能鞋，学生党最爱。
+panda|熊猫 Bamboo Pro|allround|70|69|||把省下的钱拿去买冰淇淋。
+volc|Volcano Eruption|striker|82|260||longShot|远射时鞋面“像岩浆一样炽热”。
+volc|Volcano Magma Speed|speed|79|230|||
+sakura|Sakura Hanami|touch|81|280|||春季限定配色，触球如花瓣。
+sakura|Sakura Ronin|creator|83|300|||
+dune|Dune Strider TF|allround|48|29|1,0,1,1,0,0||碎钉，适合训练场和沙地。
+dune|Dune Indoor Ace IC|agile|50|35|||室内五人制专用。
+qlab|Q-Lab Prototype 0|speedLight|84|560||sprintSave|实验品，偶尔会发出奇怪的声音。
+qlab|Q-Lab Mirror|creator|85|610|||镜面鞋面，据说能让防守球员看到自己。
+goldenboot|金靴工坊 Striker One|striker|87|480||longShot|为门前终结者定制。
+goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：出击时更稳。
+`.trim().split('\n').map(l => { const [brand, name, arch, rating, price, stats, special, desc] = l.split('|'); return { brand, name, arch, rating: +rating, price: +price, stats: stats ? stats.split(',').map(Number) : null, special: special || null, desc: desc || '' }; });
+  const SPECIAL = {
+    rainGrip: { n: '雨战防滑', d: '雨雪天气下几乎不受湿滑影响（传球/盘带/带球的天气惩罚减少 80%）' },
+    heavyDuty: { n: '超耐磨', d: '耐久度消耗减半' },
+    trickSave: { n: '量子缓震', d: '花式动作与盘带类主动技能的体力消耗降低 30%' },
+    longShot: { n: '炽热鞋面', d: '远射 +3（与射门加成叠加）' },
+    sprintSave: { n: '节能冲刺', d: '加速带球的体力消耗降低 30%' },
+  };
+  const SOLES = { FG: '天然硬草场', AG: '人工草场', SG: '湿软天然草场', TF: '碎钉训练场', IC: '室内平底', MG: '多场地' };
+  // 鞋底与场地匹配系数（场地 FG/AG/SG(雨天天然草)/TF/IC）
+  const SOLE_FIT = { FG: { FG: 1, AG: 0.8, SG: 0.85 }, AG: { FG: 0.9, AG: 1, SG: 0.7 }, SG: { FG: 0.8, AG: 0.6, SG: 1 }, MG: { FG: 0.92, AG: 0.95, SG: 0.8 }, TF: { FG: 0.5, AG: 0.75, SG: 0.35 }, IC: { FG: 0.3, AG: 0.4, SG: 0.2 } };
+  const TIERS = [['Elite', 1, 1], ['Pro', 0.7, 0.55], ['Academy', 0.45, 0.28], ['Club', 0.25, 0.17]];
+  const COLORS = [['黑/荧光绿', '#111', '#b6ff00'], ['白/金', '#f5f5f5', '#d4af37'], ['红/黑', '#d50000', '#111'], ['蓝/白', '#1565c0', '#fff'], ['粉/紫', '#ff4fa3', '#6a1b9a'], ['橙/黑', '#ff6d00', '#111'], ['银/青', '#c0c7d0', '#00bcd4'], ['全黑', '#0d0d0d', '#333'], ['全白', '#fafafa', '#ddd'], ['青柠/蓝', '#c6ff00', '#2962ff'], ['金/黑', '#c9a227', '#111'], ['冰蓝/白', '#a8e6ff', '#fff']];
+  const hs = s => NX.hashStr(s);
+  function rating(stats, tier) { const pos = stats.reduce((a, b) => a + Math.max(0, b), 0), neg = stats.reduce((a, b) => a + Math.min(0, b), 0); return Math.max(5, Math.min(97, Math.round(40 + pos * 2.8 + neg * 2 + (tier === 'Elite' ? 6 : 0)))); }
+  function build() {
+    const out = {};
+    for (const r of REAL) {
+      const A = ARCH[r.arch]; const retro = r.year < 2016;
+      const tiers = retro ? [['复刻版', 0.85, 0.75]] : TIERS;
+      for (const [tier, k, pk] of tiers) {
+        const id = 'r_' + (r.model + '_' + tier).toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const jitter = (hs(id) % 3) - 1;
+        const s = A.s.map((v, i) => Math.round(v * k + (i === (hs(id) % 6) && tier === 'Elite' ? jitter : 0)));
+        const elitePrice = 230 + (hs(r.model) % 7) * 10 + Math.max(0, r.year - 2020) * 6;
+        const name = tier === '复刻版' ? `${r.model} 复刻版` : (r.model.includes('Elite') || r.model.includes('Ultimate') || r.model.includes('+') || r.model.includes('Made in Japan') ? (tier === 'Elite' ? r.model : r.model.replace(/ Elite| Ultimate|\+| Made in Japan| Pro$/, '') + ' ' + tier) : `${r.model} ${tier}`);
+        out[id] = { id, real: true, brand: r.brand, series: r.series, model: name, year: tier === '复刻版' ? r.year : r.year, released: r.year, retro, arch: r.arch, tier, stats: s, rating: rating(s, tier), price: Math.round(elitePrice * pk), comfort: Math.round(A.comfort * (0.85 + 0.15 * k)), weight: Math.round(A.weight * (1.12 - 0.12 * k)), grip: Math.round(A.grip * (0.9 + 0.1 * k)), dur: Math.round(A.dur * (0.9 + 0.2 * (1 - k)) + 10), soles: tier === 'Club' ? Array.from(new Set(r.soles.concat(['MG', 'TF']))) : r.soles, colors: [0, 1, 2].map(i => COLORS[(hs(id) + i * 5) % COLORS.length]), rarity: retro ? 'retro' : tier === 'Elite' ? 'epic' : tier === 'Pro' ? 'rare' : 'common', special: null, desc: `${r.brand} ${r.series} 系列（${r.year}）${A.n}。` };
+      }
+    }
+    for (const o of ORIG) {
+      const A = ARCH[o.arch] || ARCH.allround; const id = 'o_' + o.brand + '_' + hs(o.name).toString(36);
+      const s = o.stats || A.s.map(v => Math.round(v * (o.rating / 90)));
+      const odd = o.arch === 'odd';
+      out[id] = { id, real: false, brand: o.brand, series: BRANDS.find(b => b.id === o.brand).name, model: o.name, year: 2026, arch: odd ? 'allround' : o.arch, tier: odd ? '奇葩' : o.rating >= 85 ? 'Elite' : 'Pro', stats: s, rating: o.rating, price: o.price, comfort: odd ? 25 + hs(id) % 30 : A.comfort, weight: odd ? 260 + hs(id) % 120 : A.weight, grip: o.special === 'rainGrip' ? 95 : odd ? 40 : A.grip, dur: o.special === 'heavyDuty' ? 98 : odd ? 30 + hs(id) % 30 : A.dur, soles: o.name.includes('TF') ? ['TF', 'MG'] : o.name.includes('IC') ? ['IC'] : o.name.includes('SG') ? ['SG', 'FG'] : ['FG', 'AG', 'MG'].slice(0, odd ? 1 : 3), colors: [[BRANDS.find(b => b.id === o.brand).name + '经典', ...BRANDS.find(b => b.id === o.brand).colors], COLORS[hs(id) % COLORS.length]], rarity: o.brand === 'nexus' && o.rating >= 99 ? 'legend' : odd ? 'odd' : o.rating >= 85 ? 'epic' : 'common', special: o.special, desc: o.desc, odd };
+    }
+    return out;
+  }
+  // 固定评论（规格示例）+ 模板评论
+  const FIXED_REVIEWS = {
+    '超级钉鞋': [['LeoMessy', 1, '踢了半场，鞋底已经先下班了。'], ['Mrobama', 2, '穿它跑步的时候，足球比我先到终点。']],
+    '老杰克祖传战靴': [['Grandpa_Jack', 5, '我爷爷穿它赢过三次镇冠军。'], ['奔跑的土豆', 3, '很重，但下雨天踢烂了对手的球门柱，鞋还好好的。']],
+    '雨战之王': [['雨夜后卫', 5, '暴雨里只有我站得住。'], ['晴天娃娃', 2, '晴天穿……就是普通的 12 欧元鞋。']],
+    'NEXUS X-99 量子战靴': [['未来十号', 5, '连续踩单车三次都不喘。'], ['钱包很痛', 4, '好是真好，就是要卖一个肾。']],
+  };
+  const NICKS = ['左脚魔术师', 'Bench_Warmer_99', '周日联赛之王', 'TikiTaka妈妈', '门将老王', '射门全靠运气', 'Ultra_Fan', '中场清道夫', '小区C罗', 'FootLoop官方客服', '绿茵铁粉', '边路快马', '穿错鞋的人', '球鞋收藏家', 'SundayLeague', 'Keeper_Kim', '雨天必上', '学生党'];
+  const T_POS = ['上脚很舒服，第一场就进了两个球。', '轻得像没穿，冲刺很爽。', '触球细腻，传球手感好。', '性价比很高，推荐！', '包裹性一流。', '配色在球场上特别显眼。'];
+  const T_MID = ['需要磨合几场。', '鞋码偏大半码。', '还行，没有宣传的那么神。', '在人工草上一般般。'];
+  const T_NEG = ['穿了三周鞋面开胶。', '太硬了，脚后跟磨破。', '下雨天打滑。'];
+  function reviewsOf(p, n = 5) {
+    const fixed = FIXED_REVIEWS[p.model] || [];
+    const out = fixed.map(([u, s, t]) => ({ user: u, stars: s, text: t }));
+    let h = hs(p.id);
+    const base = p.odd ? 2 : Math.min(5, 3 + (p.rating - 60) / 20);
+    while (out.length < n) { h = (h * 1103515245 + 12345) >>> 0; const st = Math.max(1, Math.min(5, Math.round(base + ((h % 100) / 100 - 0.4) * 2))); const pool = st >= 4 ? T_POS : st === 3 ? T_MID : T_NEG; out.push({ user: NICKS[h % NICKS.length], stars: st, text: pool[(h >> 8) % pool.length] }); }
+    return out;
+  }
+  function userScore(p) { const r = reviewsOf(p, 8); return Math.round(r.reduce((a, x) => a + x.stars, 0) / r.length * 10) / 10; }
+  // 图片来源清单：仅登记“允许使用 + 已核实型号对应”的真实商品照片。目前为空（无法在开发环境核实授权与型号），全部使用示意图。
+  NX.BootImages = { sources: [], note: '真实品牌商品暂无已核实授权的照片，统一使用程序化示意图（不含品牌标志）。新增照片需登记：url、作者、许可证、来源页、核实的型号与年份、verified:true。' };
+  NX.BootData = { ARCH, REAL, BRANDS, ORIG, SPECIAL, SOLES, SOLE_FIT, COLORS, build, reviewsOf, userScore };
+})(globalThis.NX = globalThis.NX || {});

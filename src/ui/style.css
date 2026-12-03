@@ -146,3 +146,60 @@ body.lowfx *{animation:none!important;transition:none!important}
 .phone .app i{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;background:linear-gradient(135deg,#1b2a44,#0d1524);position:relative}
 .phone .app i b{position:absolute;top:-4px;right:-4px;background:#ff4d5e;color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
 .phone .screen-in{flex:1;overflow:auto;font-size:12px}
+
+/* ---------- FOOTLOOP ---------- */
+.modal-wide{max-height:94vh;overflow:auto}
+.fl-app{background:#0a0a0a;color:#f2f2f2;border-radius:12px;padding:12px;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;min-height:70vh}
+.fl-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fl-logo{font-size:28px;font-weight:900;letter-spacing:-1px;cursor:pointer;color:#fff}
+.fl-filter input,.fl-filter select{background:#161616;color:#eee;border:1px solid #2a2a2a;border-radius:18px;padding:6px 12px}
+.fl-cart{background:#b6ff00;color:#000;border:0;border-radius:18px;padding:6px 14px;font-weight:800;cursor:pointer;margin-left:auto}
+.fl-nav{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;border-bottom:1px solid #222;padding-bottom:8px;font-size:13px}
+.fl-nav span{cursor:pointer;color:#aaa}.fl-nav span.on{color:#fff;border-bottom:2px solid #b6ff00}
+.fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.fl-row{display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:14px;overflow-x:auto;padding-bottom:6px}
+.fl-card{background:#141414;border:1px solid #222;border-radius:14px;padding:10px;cursor:pointer;transition:transform .15s}
+.fl-card:hover{transform:translateY(-3px);border-color:#b6ff00}
+.fl-img{border-radius:10px;overflow:hidden;background:#f4f4f2;display:flex;justify-content:center}
+.fl-brand{font-size:11px;color:#9a9a9a;text-transform:uppercase;letter-spacing:1px;margin-top:6px;display:flex;justify-content:space-between}
+.fl-name{font-weight:700;margin:2px 0 4px;min-height:34px;font-size:14px}
+.fl-rar{font-size:11px;font-weight:700}
+.fl-score{font-size:11px;color:#b6ff00}
+.fl-bars{display:flex;gap:3px;align-items:flex-end;height:28px;margin-top:4px}.fl-bars i{flex:1;border-radius:2px}
+.fl-btn{background:#b6ff00;color:#000;border:0;border-radius:20px;padding:8px 16px;font-weight:800;cursor:pointer}
+.fl-btn.ghost{background:transparent;color:#eee;border:1px solid #444}.fl-btn.sm{padding:4px 10px;font-size:12px}
+.fl-btn:disabled{opacity:.4}
+.fl-chip{border:1px solid #333;border-radius:14px;padding:3px 10px;background:#141414;color:#ddd;font-size:12px;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.fl-chip.on{border-color:#b6ff00;color:#b6ff00}
+.fl-swatch{width:26px;height:26px;border-radius:50%;border:2px solid #333;cursor:pointer}
+.fl-hero{border-radius:16px;overflow:hidden;background:#f4f4f2}
+.fl-price{font-size:24px;font-weight:900;color:#b6ff00}
+.fl-special{background:#10220a;border:1px solid #3d6b00;color:#cfff70;border-radius:10px;padding:6px 10px;font-size:13px}
+.fl-spec{font-size:12px;border-bottom:1px solid #1e1e1e;padding:3px 0}
+.fl-review{background:#141414;border-radius:10px;padding:8px 10px;font-size:13px}
+.fl-banner{display:flex;gap:16px;align-items:center;background:linear-gradient(90deg,#111,#1d2a00);border-radius:16px;padding:12px;cursor:pointer}
+.fl-tag{display:inline-block;background:#b6ff00;color:#000;font-weight:900;padding:2px 8px;border-radius:4px;font-size:11px}
+.fl-line{display:flex;gap:12px;align-items:center;background:#141414;border-radius:12px;padding:8px}
+.fl-total{background:#141414;border-radius:12px;padding:10px;text-align:right}
+.fl-order{background:#141414;border-radius:12px;padding:10px}
+.fl-status{font-size:12px;padding:2px 8px;border-radius:10px;background:#333}.fl-status.delivered{background:#2e7d32}.fl-status.out{background:#f57c00}.fl-status.shipping{background:#1565c0}
+.fl-track{border-left:2px solid #333;margin:6px 0 0 6px;padding-left:10px;font-size:12px;color:#bbb}.fl-track div{position:relative;margin:4px 0}.fl-track i{position:absolute;left:-15px;top:4px;width:8px;height:8px;border-radius:50%;background:#b6ff00}
+.phone .app i.fl-icon{background:#000;color:#fff;font-weight:900;font-size:20px;border:1px solid #333}
+
+/* ---------- 足球宇宙 ---------- */
+.award-reveal{margin-top:14px;padding:16px;border-radius:12px;background:#0d1626;text-align:center;opacity:.6;transition:all .6s}
+.award-reveal.on{opacity:1;background:linear-gradient(90deg,#2a1d00,#0d1626);box-shadow:0 0 30px rgba(255,213,79,.25)}
+.web{background:#f5f6f8;color:#1b1f24;border-radius:10px;min-height:60vh}
+.web .panel{background:#fff;color:#1b1f24;border:1px solid #e3e6ea}.web .hint{color:#5b6672}.web table.t td{color:#1b1f24}
+.web-bar{display:flex;gap:8px;align-items:center;padding:8px;background:#e8eaee;border-radius:10px 10px 0 0}
+.web-url{flex:1;background:#fff;border-radius:16px;padding:4px 12px;font-size:12px;color:#444}
+.web-body{padding:12px}
+.tut{background:#0d1626;border-radius:10px;padding:8px 12px;margin:6px 0}
+.tut-step{color:#8aa0b8;font-size:13px;transition:all .3s}.tut-step.on{color:#33d1ff;transform:translateX(6px);font-weight:700}
+.game-fb{min-height:24px;font-weight:700;margin-top:6px}
+.g2048{display:grid;grid-template-columns:repeat(4,72px);gap:6px;margin:8px 0}
+.g2048 .cell{height:72px;border-radius:8px;background:#1b2636;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.g2048 .l1{background:#5d4037}.g2048 .l2{background:#78909c}.g2048 .l3{background:#2e7d32}.g2048 .l4{background:#1565c0}.g2048 .l5{background:#6a1b9a}.g2048 .l6{background:#c62828}.g2048 .l7{background:#ffb300;color:#000}.g2048 .l8,.g2048 .l9,.g2048 .l10{background:#00e5ff;color:#000}
+.scratch{width:140px;height:90px;border-radius:10px;background:repeating-linear-gradient(45deg,#90a4ae,#90a4ae 8px,#b0bec5 8px,#b0bec5 16px);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;color:#111;text-align:center;padding:6px}
+.fk-goal{position:relative;width:420px;height:140px;border:6px solid #eee;border-bottom:0;background:repeating-linear-gradient(90deg,#1b5e20,#1b5e20 20px,#2e7d32 20px,#2e7d32 40px);cursor:crosshair}
+.fk-mark{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);left:-20px}
