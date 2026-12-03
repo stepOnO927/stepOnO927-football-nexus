@@ -250,6 +250,6 @@
   //  · 静态“射门前瞻”假设防守者不动，会高估机会 → 普通及以上关闭
   //  · 完全确定性的选择容易陷入重复套路被连续防守化解；适度的选择多样性（noise≈0.045）明显更强
   //  · 两步前瞻（取下一脚最佳）在连续防守下过于乐观 → 关闭
-  const LP = { normal: { lookK: 0.0001 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
+  const LP = { normal: { lookK: 0.0001, safeK: 1.1 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
   NX.AI = { LP, chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});

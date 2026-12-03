@@ -1574,7 +1574,7 @@
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": 60,
    "n": 30,
    "goal": 0,
@@ -1587,17 +1587,17 @@
    "post": 0,
    "react": null,
    "posErr": 0,
-   "other": "gkError/stay/punch",
+   "other": "stay/punch/gkError",
    "claim": 0,
-   "punch": 4,
-   "gkError": 5,
+   "punch": 3,
+   "gkError": 2,
    "attWon": 0,
    "defWon": 0,
-   "stay": 21
+   "stay": 25
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": 88,
    "n": 30,
    "goal": 0,
@@ -1612,15 +1612,15 @@
    "posErr": 0,
    "other": "gkError/stay/punch",
    "claim": 0,
-   "punch": 12,
-   "gkError": 7,
+   "punch": 8,
+   "gkError": 3,
    "attWon": 0,
    "defWon": 0,
-   "stay": 11
+   "stay": 19
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": "neuer13",
    "n": 30,
    "goal": 0,
@@ -1635,15 +1635,15 @@
    "posErr": 0,
    "other": "gkError/stay/punch",
    "claim": 0,
-   "punch": 12,
-   "gkError": 8,
+   "punch": 8,
+   "gkError": 4,
    "attWon": 0,
    "defWon": 0,
-   "stay": 10
+   "stay": 18
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": "casillas08",
    "n": 30,
    "goal": 0,
@@ -1656,17 +1656,17 @@
    "post": 0,
    "react": null,
    "posErr": 0,
-   "other": "gkError/stay/punch",
+   "other": "stay/punch/gkError",
    "claim": 0,
-   "punch": 7,
-   "gkError": 3,
+   "punch": 3,
+   "gkError": 2,
    "attWon": 0,
    "defWon": 0,
-   "stay": 20
+   "stay": 25
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": "courtois22",
    "n": 30,
    "goal": 0,
@@ -1681,15 +1681,15 @@
    "posErr": 0,
    "other": "gkError/stay/punch",
    "claim": 0,
-   "punch": 13,
-   "gkError": 8,
+   "punch": 10,
+   "gkError": 5,
    "attWon": 0,
    "defWon": 0,
-   "stay": 9
+   "stay": 15
   },
   {
    "id": "G14",
-   "name": "角球",
+   "name": "角球（定位球战术站位）",
    "gk": "ederson19",
    "n": 30,
    "goal": 0,
@@ -1704,11 +1704,11 @@
    "posErr": 0,
    "other": "gkError/stay/punch",
    "claim": 0,
-   "punch": 10,
-   "gkError": 6,
+   "punch": 5,
+   "gkError": 4,
    "attWon": 0,
    "defWon": 0,
-   "stay": 14
+   "stay": 21
   },
   {
    "id": "G15",
@@ -2383,5 +2383,5 @@
    "depth": 13.8
   }
  ],
- "ms": 3915
+ "ms": 5312
 }

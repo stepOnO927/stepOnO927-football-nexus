@@ -1611,7 +1611,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       const m = d.m;
       if (d.cur === d.best && planValid(S, m)) {
         // 空间搜索代价较高：同一计划的目标点每 2 秒（或持球人移动较远时）才重新计算
-        const cm = m.plan._cpos; if (S.clock - (m.plan._tAt || 0) < 2 && cm && Math.abs(cm[0] - c.x) + Math.abs(cm[1] - c.y) < 6) continue;
+        const cm = m.plan._cpos; if (S.clock - (m.plan._tAt || 0) < 1 && cm && Math.abs(cm[0] - c.x) + Math.abs(cm[1] - c.y) < 4) continue;
         m.plan._tAt = S.clock; m.plan._cpos = [c.x, c.y];
         const nt = behTarget(S, m, d.best, c), ot = m.plan.target;
         if (ot && ['support', 'findSpace', 'dropDeep', 'edgeBox', 'coverFB', 'coverCB'].includes(d.best)) { const k = Math.hypot(nt.x - ot.x, nt.y - ot.y) < 5 ? 0.25 : 0.5; m.plan.target = Object.assign({}, nt, { x: ot.x + (nt.x - ot.x) * k, y: ot.y + (nt.y - ot.y) * k }); }
@@ -3437,7 +3437,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
   //  · 静态“射门前瞻”假设防守者不动，会高估机会 → 普通及以上关闭
   //  · 完全确定性的选择容易陷入重复套路被连续防守化解；适度的选择多样性（noise≈0.045）明显更强
   //  · 两步前瞻（取下一脚最佳）在连续防守下过于乐观 → 关闭
-  const LP = { normal: { lookK: 0.0001 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
+  const LP = { normal: { lookK: 0.0001, safeK: 1.1 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
   NX.AI = { LP, chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});
 
