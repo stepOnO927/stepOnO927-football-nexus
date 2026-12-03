@@ -9,6 +9,7 @@
   "src/data/nations.js",
   "src/data/history_meta.js",
   "src/data/history_db.js",
+  "src/data/history_bonds.js",
   "src/core/model.js",
   "src/core/skills.js",
   "src/core/avatar.js",
