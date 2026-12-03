@@ -28,12 +28,21 @@
     return c;
   }
   // 一步前瞻：若到达该位置后仍有射门行动点，则以真实射门成功率估值
-  function shotPot(S, m, x, y, header) {
-    if (MG.goalDist(m.team, x, y) > 30) return 0;
+  function shotPot(S, m, x, y, header, lp) {
+    lp = lp || NX.TUNE;
+    if (lp.lookK < 0.001 || MG.goalDist(m.team, x, y) > 30) return 0; // 关闭前瞻时不做计算
     const ox = m.x, oy = m.y; m.x = x; m.y = y;
+    // 预判防守回追：到达该位置需要时间，最近的防守者会在这段时间内逼近（防守方同样会移动，不能假设对手静止）
+    const moved = [];
+    if (lp.anticipate) {
+      const tArr = Math.hypot(x - ox, y - oy) / 7 + 0.8;
+      for (const o of MG.onPitch(S, 1 - m.team)) { if (o.ref.pos === 'GK') continue; const d = Math.hypot(o.x - x, o.y - y); if (d < 16 && d > 1.5) { const k = Math.min(d - 1.5, NX.Space.speed(o) * tArr * 0.55) / d; moved.push([o, o.x, o.y]); o.x += (x - o.x) * k; o.y += (y - o.y) * k; } }
+    }
     const sc = NX.Match.calcShot(S, m, !!header, null);
-    if (header) { m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW * 0.45 + 0.03 * sc.pOT) * NX.TUNE.lookK; } // 传中后的争顶：需要先赢得落点
-    m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW + 0.05 * sc.pOT * sc.keep) * NX.TUNE.lookK;
+    for (const [o, px, py] of moved) { o.x = px; o.y = py; }
+    m.x = ox; m.y = oy;
+    if (header) return (sc.p * lp.shotW * 0.45 + 0.03 * sc.pOT) * lp.lookK; // 传中后的争顶：需要先赢得落点
+    return (sc.p * lp.shotW + 0.05 * sc.pOT * sc.keep) * lp.lookK;
   }
   function nearestTo(S, team, x, y, excl) { let b = null, bd = 1e9; for (const o of MG.onPitch(S, 1 - team)) { if (o.ref.pos === 'GK' || o === excl) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return bd < 12 ? b : null; }
   const LEVEL = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 };
@@ -58,8 +67,10 @@
     const diff = T.difficulty || S.difficulty || 'normal'; // 难度可按球队设置（AI 一方），仅影响决策质量
     const level = LEVEL[diff] != null ? LEVEL[diff] : 1;
     const pr = c.prof || NX.Profiles.make(c);
+    // 难度参数：不同难度使用不同的决策模型参数（经模拟对抗校准），不修改任何球员属性
+    const LPm = Object.assign({ shotW: NX.TUNE.shotW, lookK: NX.TUNE.lookK, safeK: 1, holdK: 1 }, (NX.AI.LP || {})[diff] || {});
     const st = T.strat || { risk: .5, direct: .5, mode: 'balanced' };
-    const noise = (NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
+    const noise = (LPm.noise != null ? LPm.noise : NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
     const r = S.rng;
     const opts = [];
     const reactF = D.react > 0 ? 0.9 : 1;
@@ -67,14 +78,14 @@
     const loss = lossCost(S, team, c.x, c.y, cur);
     const disc = (cost, x) => (T.ap - cost >= NX.Match.AP.shot || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
     const late = S.minute >= 80 && T.score < D.score;
-    const safeMul = 0.75 + 0.25 * pr.safety * (1.5 - st.risk);
+    const safeMul = (0.75 + 0.25 * pr.safety * (1.5 - st.risk)) * LPm.safeK;
     const wMul = w => 0.75 + 0.25 * w;
     const SPM = NX.Space.build(S, team);
     const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
     const look = (rec, x, y, cost, aerial) => {
       let v = posValue(S, team, x, y, rec) + ctl(x, y);
-      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial) * 0.95);
-      if (level >= 3 && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial, LPm) * 0.95);
+      if (level >= 3 && !LPm.noNext && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
       return v;
     };
     // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
@@ -85,7 +96,7 @@
     if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
       const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
       const s = NX.Match.calcShot(S, c, header, null);
-      let ev = s.d > 35 ? -1 : (s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
+      let ev = s.d > 35 ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
       if (late) ev *= 1.4;
       if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
       opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
@@ -105,7 +116,12 @@
       // 空间控制项已包含在 look() 中：接球点越处于本方控制区域（对手难以先到），价值越高（传球、带球、直塞统一使用）
       let label = kind === 'cross' ? '传中' : kind === 'long' ? '长传' : '短传', w = v > cur ? pr.progress : 1, fit = 0;
       if (kind === 'cross') { w = pr.cross; if (st.mode === 'wingPlay') fit += 0.006; }
-      else if (dy > 28 && kind === 'long') { label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004; }
+      else if (dy > 28 && kind === 'long') {
+        label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004;
+        // 弱侧：持球一侧越拥挤、接球一侧越空旷，转移越有价值（对手需要整体横移，防线会被拉开）
+        const opps = MG.opps(S, c), crowdC = opps.filter(o => Math.hypot(o.x - c.x, o.y - c.y) < 15).length, crowdR = opps.filter(o => Math.hypot(o.x - lp.x, o.y - lp.y) < 12).length;
+        fit += 0.008 * Math.max(0, crowdC - crowdR - 1) * pr.switchPlay;
+      }
       else if (cp > 88 && mp < cp - 2 && (MG.inBox(team, lp.x, lp.y) || MG.goalDist(team, lp.x, lp.y) < 22) && (c.y < 20 || c.y > W - 20)) { label = '倒三角回传'; w = pr.chance * 1.1; fit += 0.008; v *= 1.2; /* 回做球：防守者面向本方球门、门将需重新站位 → 射门质量更高 */ }
       else if (lp.lead > 2) { label = '提前量传球'; fit += 0.002; }
       else if (mp < cp - 6) { label = '回传'; w = pr.safety; }
@@ -115,7 +131,7 @@
       if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
       const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
-      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
+      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: S.fast ? null : { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
       if ((c.bondMates || []).includes(m.id) && T.ap >= 2 && dist(c, m) < 22) {
         const gx = MG.goalX(team), dir = Math.sign(gx - c.x);
@@ -149,7 +165,7 @@
       if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const prr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + prr.p * 2) / 3 }; } } }
       const cCost = 1 + Math.min(2, c.carries || 0); if (cCost > T.ap) continue;
       let v = posValue(S, team, tx, ty) + ctl(tx, ty);
-      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty));
+      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty, false, LPm));
       const inward = (c.y < W / 2) === (ty > c.y) && Math.abs(angDeg) >= 35;
       const w = inward ? pr.cutInside * 0.6 + pr.progress * 0.4 : pr.progress;
       opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
@@ -157,12 +173,12 @@
         const r2 = range + 3; const dx = clamp(c.x + Math.cos(ang) * dir * r2, 1, 104), dy = clamp(c.y + Math.sin(ang) * r2, 1.5, 66.5);
         let dc = NX.Match.calcDribble(S, c, dx, dy, null);
         if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const prr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + prr.p * 2) / 3 }); } }
-        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy));
+        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy, false, LPm));
         if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: util(dc.p, dv, pr.dribble, loss * 1.1, 2, dx, 0), kind: 'dribble', label: `突破 ${dc.def.ref.short}`, p: dc.p });
       }
     }
     // 保持球权（结束回合，让队友完成跑位）
-    const holdEv = cur * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
+    const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
     opts.sort((a, b) => b.ev - a.ev);
@@ -189,7 +205,7 @@
     return best.a;
   }
   function record(S, c, opts, chosen) {
-    if (!S.decisions) return;
+    if (!S.decisions || S.fast) return; // 后台快速模拟不记录决策明细
     S.decisions[c.id] = { t: +(S.clock || 0).toFixed(1), min: Math.floor(S.minute), name: c.ref.short, chosen, opts: opts.slice(0, 7).map(o => ({ label: o.label + (o.to ? ' → ' + (o.to.ref ? o.to.ref.short : o.to) : ''), p: o.p != null ? +(+o.p).toFixed(2) : null, u: o.ev != null ? +o.ev.toFixed(3) : o.u, cmp: o.cmp || null })) };
   }
 
@@ -230,5 +246,10 @@
     return { type: 'dend' };
   }
   function penDir(S) { return S.rng.weighted([0, 1, 2], d => d === 1 ? 0.5 : 1); }
-  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
+  // 难度参数（经同属性 200 场对抗模拟校准，见 docs/difficulty_duels.json）：
+  //  · 静态“射门前瞻”假设防守者不动，会高估机会 → 普通及以上关闭
+  //  · 完全确定性的选择容易陷入重复套路被连续防守化解；适度的选择多样性（noise≈0.045）明显更强
+  //  · 两步前瞻（取下一脚最佳）在连续防守下过于乐观 → 关闭
+  const LP = { normal: { lookK: 0.0001, safeK: 1.1 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
+  NX.AI = { LP, chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});

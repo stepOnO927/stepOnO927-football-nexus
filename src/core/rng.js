@@ -58,7 +58,7 @@
     // 点到线段距离（传球路线判定）
     segDist(p, a, b) {
       const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
-      if (!l2) return { d: Math.hypot(p.x - a.x, p.y - a.y), t: 0 };
+      if (!l2) return { d: Math.sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y)), t: 0 };
       let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2; t = Math.max(0, Math.min(1, t));
       return { d: Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)), t };
     },

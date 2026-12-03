@@ -51,6 +51,19 @@ async def main():
             for i in range(10):
                 await pg.wait_for_timeout(260)
                 await pg.screenshot(path=f'{OUT}/{name}_{i:02d}.png', clip={'x': 0, 'y': 40, 'width': 1060, 'height': 760}); shots += 1
+        # 4) 实验室拖拽编辑站位
+        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.click('.menu-item:has-text("比赛实验室")'); await pg.wait_for_timeout(400)
+        await pg.locator('tr:has-text("T10") button').first.click(); await pg.wait_for_timeout(600)
+        await pg.click('#insp-edit'); await pg.wait_for_timeout(900)
+        info = await pg.evaluate("""() => { const S = NX.UI.App.matchS, R = NX.UI.App.matchR; const id = S.teams[0].on[9]; const m = S.P[id]; return { id, x: m.x, y: m.y }; }""")
+        p0 = await pg.evaluate("(a) => NX.UI.App.matchR.toScreen ? NX.UI.App.matchR.toScreen(a[0], a[1]) : null", [info['x'], info['y']])
+        if p0:
+            await pg.mouse.move(p0[0], p0[1]); await pg.mouse.down(); await pg.mouse.move(p0[0] + 60, p0[1] + 40, steps=6); await pg.mouse.up()
+            after = await pg.evaluate("(id) => { const m = NX.UI.App.matchS.P[id]; return [m.x, m.y]; }", info['id'])
+            res['dragMoved'] = round(math.hypot(after[0] - info['x'], after[1] - info['y']), 1)
+        await pg.screenshot(path=f'{OUT}/lab_edit.png', clip={'x': 0, 'y': 40, 'width': 1060, 'height': 760})
+        await pg.click('#insp-edit'); await pg.wait_for_timeout(1500)
         res['errors'] = errs[:5]
         await b.close()
     print(json.dumps(res, ensure_ascii=False))

@@ -209,7 +209,7 @@ body.lowfx *{animation:none!important;transition:none!important}
     // 点到线段距离（传球路线判定）
     segDist(p, a, b) {
       const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
-      if (!l2) return { d: Math.hypot(p.x - a.x, p.y - a.y), t: 0 };
+      if (!l2) return { d: Math.sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y)), t: 0 };
       let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2; t = Math.max(0, Math.min(1, t));
       return { d: Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)), t };
     },
@@ -555,10 +555,54 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     'INT:2010': 'https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season',
     'LIV:2005': 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Liverpool_F.C._season',
   };
+  // 逐个核对（2026-12-02）：确认该球员在该赛季属于该俱乐部一线队名单；六项数值仍为游戏设计值
+  const VERIFIED_P = {
+    messi12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
+    iniesta12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
+    messi22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Paris_Saint-Germain_FC_season',
+    r9_97: 'https://en.wikipedia.org/wiki/1996%E2%80%9397_FC_Barcelona_season',
+    dinho05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_FC_Barcelona_season',
+    zidane02: 'https://en.wikipedia.org/wiki/2001%E2%80%9302_Real_Madrid_CF_season',
+    rcarlos02: 'https://en.wikipedia.org/wiki/2001%E2%80%9302_Real_Madrid_CF_season',
+    maldini03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_AC_Milan_season',
+    xavi11: 'https://en.wikipedia.org/wiki/2010%E2%80%9311_FC_Barcelona_season',
+    busquets15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    neymar15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    suarez15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    beckham99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    cannavaro06: 'https://en.wikipedia.org/wiki/2005%E2%80%9306_Juventus_FC_season',
+    debruyne20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Manchester_City_F.C._season',
+    modric18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Real_Madrid_CF_season',
+    modric22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    benzema22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    courtois22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    cech05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    terry05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    lampard05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    figo00: 'https://en.wikipedia.org/wiki/1999%E2%80%932000_FC_Barcelona_season',
+    rivaldo99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_FC_Barcelona_season',
+    shevchenko04: 'https://en.wikipedia.org/wiki/2003%E2%80%9304_AC_Milan_season',
+    nedved03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_Juventus_FC_season',
+    totti01: 'https://en.wikipedia.org/wiki/2000%E2%80%9301_AS_Roma_season',
+    vanni03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_Manchester_United_F.C._season',
+    lewa20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_FC_Bayern_Munich_season',
+    mbappe18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Paris_Saint-Germain_FC_season',
+    salah18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Liverpool_F.C._season',
+    vvd19: 'https://en.wikipedia.org/wiki/2018%E2%80%9319_Liverpool_F.C._season',
+    haaland23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    kane18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Tottenham_Hotspur_F.C._season',
+    ibra09: 'https://en.wikipedia.org/wiki/2008%E2%80%9309_Inter_Milan_season',
+    casillas08: 'https://en.wikipedia.org/wiki/2007%E2%80%9308_Real_Madrid_CF_season',
+    kante16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    degea18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Manchester_United_F.C._season',
+    oblak16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Atl%C3%A9tico_Madrid_season',
+    ederson19: 'https://en.wikipedia.org/wiki/2018%E2%80%9319_Manchester_City_F.C._season',
+    emartinez22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Aston_Villa_F.C._season',
+  };
   const players = RAW.trim().split('\n').map(line => {
     const [key, cn, latin, nat, birth, year, club, pos, alt, attrs, skill] = line.split('|');
     return { key, person: latin, cn, latin, nat, birth: +birth, year: +year, club, pos, alt: alt === '-' ? null : alt,
-      attrs: attrs.split(',').map(Number), skill: skill || null, verified: !!VERIFIED[club + ':' + year], source: VERIFIED[club + ':' + year] || null };
+      attrs: attrs.split(',').map(Number), skill: skill || null, verified: !!(VERIFIED[club + ':' + year] || VERIFIED_P[key]), source: VERIFIED[club + ':' + year] || VERIFIED_P[key] || null };
   });
   // 真实俱乐部（第一阶段每家提供一个可接管年代版本）
   const CLUBS = {
@@ -1165,9 +1209,9 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     const calc = c => {
       const s0 = st[c], x = s0.x, y = s0.y;
       let ta = 99, td = 99, press = 0;
-      for (let k = 0; k < na; k++) { const t = REACT + Math.hypot(x - ax[k], y - ay[k]) * av[k]; if (t < ta) ta = t; }
+      for (let k = 0; k < na; k++) { const ex = x - ax[k], ey = y - ay[k]; const t = REACT + Math.sqrt(ex * ex + ey * ey) * av[k]; if (t < ta) ta = t; }
       const pdef = L - s0.pr;
-      for (let k = 0; k < nd; k++) { const d = Math.hypot(x - dx[k], y - dy[k]); let t = REACT + d * dv[k]; if (pdef < dp[k] - 3) t += 0.25; if (t < td) td = t; if (d < 8) press += (8 - d) / 8; }
+      for (let k = 0; k < nd; k++) { const ex = x - dx[k], ey = y - dy[k]; const d = Math.sqrt(ex * ex + ey * ey); let t = REACT + d * dv[k]; if (pdef < dp[k] - 3) t += 0.25; if (t < td) td = t; if (d < 8) press += (8 - d) / 8; }
       const control = 1 / (1 + Math.exp(-(td - ta) * 2.2));
       return (cells[c] = { x, y, ta, td, control, press, value: s0.value, offside: s0.pr > offLine + 0.5, angle: s0.angle, risk: 1 - control });
     };
@@ -1348,7 +1392,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     else if (tac.tempo >= 4) mode = 'fastAttack';
     if (aware) {
       // 针对对手：对手防守窄 → 边路；对手高防线 → 打身后/长传；对手低位 → 中路渗透+外围倒脚
-      if (level >= 3) { if (O.tactics.defWidth <= 2) mode = 'wingPlay'; else if (O.tactics.line >= 4) mode = 'longBall'; else if (O.tactics.line <= 2 && mode !== 'counter') mode = 'centralPenetration'; }
+      if (level >= 3 && !((NX.AI.LP[T.difficulty || S.difficulty] || {}).noAdapt)) { if (O.tactics.defWidth <= 2) mode = 'wingPlay'; else if (O.tactics.line >= 4) mode = 'longBall'; else if (O.tactics.line <= 2 && mode !== 'counter') mode = 'centralPenetration'; }
       if (gap < -5 && level >= 2 && mode !== 'possession') mode = 'counter';
       if (min >= 75 && diff < 0) mode = 'allOut';
       else if (min >= 78 && diff > 0) mode = sta < 55 ? 'slowDown' : 'solidDefense';
@@ -1566,6 +1610,9 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     for (const d of decided) {
       const m = d.m;
       if (d.cur === d.best && planValid(S, m)) {
+        // 空间搜索代价较高：同一计划的目标点每 2 秒（或持球人移动较远时）才重新计算
+        const cm = m.plan._cpos; if (S.clock - (m.plan._tAt || 0) < 1 && cm && Math.abs(cm[0] - c.x) + Math.abs(cm[1] - c.y) < 4) continue;
+        m.plan._tAt = S.clock; m.plan._cpos = [c.x, c.y];
         const nt = behTarget(S, m, d.best, c), ot = m.plan.target;
         if (ot && ['support', 'findSpace', 'dropDeep', 'edgeBox', 'coverFB', 'coverCB'].includes(d.best)) { const k = Math.hypot(nt.x - ot.x, nt.y - ot.y) < 5 ? 0.25 : 0.5; m.plan.target = Object.assign({}, nt, { x: ot.x + (nt.x - ot.x) * k, y: ot.y + (nt.y - ot.y) * k }); }
         else m.plan.target = nt;
@@ -1621,6 +1668,9 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       if (v < (man ? 0.03 : 0.05) * (prev ? 0.55 : 1)) continue; // 已经在盯的人降低阈值（盯人惯性）
       const cand = prev || defs.filter(m => !used.has(m.id) && (fam(m) !== 'D' || MG.inBox(c.team, o.x, o.y) || man)).sort((a, b) => dist(a, o) - dist(b, o))[0];
       if (!cand || dist(cand, o) > (prev ? 28 : 22)) continue;
+      // 防止抱团：持球人 10 米内已有 4 名防守者时，不再让第 5 人去盯球附近的接应者（禁区内除外）
+      const nearBall = defs.filter(m => used.has(m.id) && Math.hypot(m.plan && m.plan.target ? m.plan.target.x - c.x : 99, m.plan && m.plan.target ? m.plan.target.y - c.y : 99) < 10).length;
+      if (nearBall >= 4 && Math.hypot(o.x - c.x, o.y - c.y) < 12 && !MG.inBox(c.team, o.x, o.y)) continue;
       cand.markOn = o.id;
       const k = 1.4 + (1.4 - cand.prof.markTight) * 1.5;
       const dx = ownGoalX - o.x, dy = W / 2 - o.y, d = Math.hypot(dx, dy) || 1;
@@ -1648,6 +1698,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     SP.invalidate(S);
     assign(S);
     const off = { 0: SP.offLineOf(S, 0), 1: SP.offLineOf(S, 1) };
+    S._sepList = MG.onPitch(S, 0).concat(MG.onPitch(S, 1));
     for (const t of [0, 1]) for (const m of MG.onPitch(S, t)) {
       if (exclude && exclude.has(m.id)) continue;
       if (S.ball.owner === m.id) continue;
@@ -1675,6 +1726,8 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
         const disc = NX.Skills.mod(S, m, 'offsideSmart') > 0 ? 0.1 : 0.3 + (1 - m.prof.iq) * 0.6; // 反越位技能：贴线更紧
         if (pr > lim - disc && pr > bp && pr > L / 2) { const cap = Math.max(bp, lim - disc); nx = t === 0 ? cap : L - cap; }
       }
+      // 分离：不与其他球员重叠（保持约 1.3 米身体间距）
+      for (const o of S._sepList || []) { if (o === m) continue; const sx = nx - o.x, sy = ny - o.y, sd = Math.hypot(sx, sy); if (sd < 1.3) { const k = (1.3 - sd) / (sd || 1); nx += (sd ? sx : 0.7) * k * 0.6; ny += (sd ? sy : 0.7) * k * 0.6; } }
       nx = clamp(nx, 0.5, L - 0.5); ny = clamp(ny, 0.5, W - 0.5);
       const moved = Math.hypot(nx - m.x, ny - m.y);
       if (moved < 0.05) continue;
@@ -1691,7 +1744,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
   function reshape(S, secs) { tick(S, secs, null); }
   function explain(S, m) {
     const p = m.plan, T = S.teams[m.team];
-    return { name: m.ref.name, role: m.slotRole, beh: p ? p.cn : '—', reason: p ? p.reason : '', target: p && p.target ? { x: +p.target.x.toFixed(1), y: +p.target.y.toFixed(1) } : null, held: p ? +(S.clock - p.since).toFixed(1) : 0, left: p ? +Math.max(0, p.until - S.clock).toFixed(1) : 0, scores: p ? p.scores : null, stamina: Math.round(m.stamina), state: STATE_CN[T.pstate] || '', strat: T.strat ? `${T.strat.cn} / ${T.strat.inCn}` : '', run: Math.round(m.distRun) };
+    return { name: m.ref.name, role: m.slotRole, beh: p ? p.cn : '—', reason: p ? p.reason : '', target: p && p.target ? { x: +p.target.x.toFixed(1), y: +p.target.y.toFixed(1) } : null, held: p ? +(S.clock - p.since).toFixed(1) : 0, left: p ? +Math.max(0, p.until - S.clock).toFixed(1) : 0, scores: p ? p.scores : null, stamina: Math.round(m.stamina), state: STATE_CN[T.pstate] || '', strat: T.strat ? `${T.strat.cn} / ${T.strat.inCn}` : '', run: Math.round(m.distRun), km: S.clock > 0 ? +(m.distRun * S.minute * 60 / S.clock / 1000).toFixed(1) : 0 };
   }
   NX.ENGINE = 'v2';
   NX.Brain = { init, setup, strategy, possState, onPossession, anchor, assign, tick, reshape, setPlan, planValid, lineHeight, explain, BEH_CN, STATE_CN, behTarget };
@@ -1785,7 +1838,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     return { gx, d, aimY, aimZ, sigma, sigmaZ, v, side };
   }
   function reactionTime(S, gk, sh, extra) {
-    let r = 0.2 + (100 - g(gk, 'ref')) * 0.0042 - mod(S, gk, 'reflex') * 0.01;
+    let r = 0.21 + (100 - g(gk, 'ref')) * 0.0032 - mod(S, gk, 'reflex') * 0.01;
     // 视野遮挡：射门线路上门将前方的球员
     const own = MG.goalX(sh.team);
     for (const o of NX.Match.onPitch(S, 0).concat(NX.Match.onPitch(S, 1))) { if (o === gk || o === sh) continue; const s = NX.U.segDist(o, sh, { x: own, y: gk.y }); if (s.d < 1.1 && s.t > 0.15 && s.t < 0.9) r += 0.06; }
@@ -1809,8 +1862,8 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     let margin;
     if (need <= 0) margin = avail + 0.3;
     else margin = avail - need / vd - (need > R1 ? (need - R1) / 2.2 : 0);
-    const close = setup.d < 7 ? (g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 60) / 60 : 0;
-    const p = clamp(sigmoid(margin * 6.5 + (skill - 70) / 18 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
+    const close = setup.d < 7 ? clamp((g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 70) / 90, -0.3, 0.3) : 0; // 近距离：出击/单刀能力只做温和修正
+    const p = clamp(sigmoid(margin * 6.5 + (skill - 72) / 26 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
     return { p, margin, lateral, yi, zi, tPlane, need };
   }
   // 射门结果（onTarget 由射手精度决定；门将只对实际轨迹做出反应）
@@ -2076,6 +2129,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     const fx = m.x, fy = m.y; m.x = clamp(x, 0.5, L - 0.5); m.y = clamp(y, 0.5, W - 0.5);
     const d = Math.hypot(m.x - fx, m.y - fy);
     if (S._touched) S._touched.add(m.id);
+    if (m.distRun != null && d < 40) m.distRun += d;
     anim(S, { t: 'move', id: m.id, fx, fy, x: m.x, y: m.y, at: at != null ? at : (S.aclock || 0), dur: dur != null ? dur : Math.max(0.3, d / (NX.Space ? NX.Space.speed(m) * 0.9 : 7)) });
   }
   function giveBall(S, m) { S.ball.owner = m.id; S.ball.x = m.x; S.ball.y = m.y; S.ball.flight = null; anim(S, { t: 'own', id: m.id }); }
@@ -2163,6 +2217,9 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     let txt = `全场结束 ${a.name} ${a.score}-${b.score} ${b.name}`;
     if (S.shootout) txt += `（点球 ${a.pens}-${b.pens}）`;
     log(S, 'whistle', txt); anim(S, { t: 'banner', text: '全场结束' });
+    // 跑动距离：引擎行动时间轴上的移动距离按“比赛真实时长 / 行动时间轴”换算为全场公里数（估算）
+    const kScale = S.clock > 0 ? S.minute * 60 / S.clock : 0;
+    for (const m of Object.values(S.P)) if (m.distRun) m.st.km = +(m.distRun * kScale / 1000).toFixed(1);
     for (const m of Object.values(S.P)) {
       if (m.st.mins === 0 && !S.teams[m.team].on.includes(m.id)) continue;
       const T = S.teams[m.team], O = S.teams[opp(m.team)];
@@ -2910,20 +2967,56 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
   }
 
   // ---------- 定位球 ----------
+  // 定位球战术站位：进攻方分配近门柱/远门柱/点球点/小禁区中路/弧顶补射/留守；防守方区域 + 人盯人混合、人墙、留一人反击
+  function arrangeSetPiece(S, team, type, x, y, taker) {
+    const goalX = MG.goalX(team), dir = goalX === L ? 1 : -1, near = y < W / 2 ? -1 : 1;
+    const gx = d => goalX - dir * d;
+    const atkAll = onPitch(S, team).filter(m => m !== taker && m.ref.pos !== 'GK');
+    const byHead = atkAll.slice().sort((a, b) => (b.ref.sub.hea || 0) + (b.ref.sub.str || 0) * 0.5 - (a.ref.sub.hea || 0) - (a.ref.sub.str || 0) * 0.5);
+    const isFK = type === 'freekick';
+    const spots = [
+      { k: '近门柱', s: { x: gx(10), y: W / 2 + near * 2 }, r: { x: gx(5), y: W / 2 + near * 3.2 } },
+      { k: '点球点', s: { x: gx(14), y: W / 2 }, r: { x: gx(10.5), y: W / 2 - near * 0.5 } },
+      { k: '远门柱', s: { x: gx(12), y: W / 2 - near * 5 }, r: { x: gx(5.5), y: W / 2 - near * 4 } },
+      { k: '小禁区中路', s: { x: gx(8), y: W / 2 - near * 1 }, r: { x: gx(4.5), y: W / 2 } },
+      { k: '弧顶补射', s: { x: gx(20), y: W / 2 + near * 3 }, r: { x: gx(17), y: W / 2 + near * 2 } },
+    ];
+    const n = isFK ? 4 : 5;
+    const runners = byHead.slice(0, n);
+    // 留守：至少 2 名后卫在中圈附近防反击
+    const rest = atkAll.filter(m => !runners.includes(m)).sort((a, b) => MG.prog(team, a.x) - MG.prog(team, b.x)).slice(0, 2);
+    rest.forEach((m, i) => { setPos(S, m, L / 2 - dir * (6 + i * 4), W / 2 + (i ? 10 : -10), 0, 1.2); NX.Brain.setPlan(S, m, 'restDef', { x: m.x, y: m.y }, 12, '定位球留守，防止反击'); });
+    runners.forEach((m, i) => {
+      const sp = spots[i]; setPos(S, m, sp.s.x, sp.s.y, 0, 1.2);
+      // 发球时的冲刺跑位：从站位点冲向攻击点（提前量传球会传向攻击点）
+      NX.Brain.setPlan(S, m, 'receive', sp.r, 6, `定位球跑位：${sp.k}`);
+    });
+    // 防守：区域（近门柱、小禁区中路、远门柱）+ 盯防最强的争顶者 + 一人在弧顶 + 一名前锋留在前场
+    const D = opp(team), def = onPitch(S, D).filter(m => m.ref.pos !== 'GK');
+    const used = new Set();
+    const pick = (cond, sortKey) => { const c = def.filter(m => !used.has(m.id) && cond(m)).sort(sortKey)[0]; if (c) used.add(c.id); return c; };
+    const fwd = pick(m => NX.M.FAMILY[m.ref.pos] === 'A', (a, b) => (b.ref.sub.spd || 0) - (a.ref.sub.spd || 0));
+    if (fwd) { setPos(S, fwd, L / 2 + dir * 2, W / 2, 0, 1.2); NX.Brain.setPlan(S, fwd, 'cmd', { x: fwd.x, y: fwd.y }, 12, '留在前场准备反击'); }
+    if (isFK && MG.goalDist(team, x, y) < 30) {
+      // 人墙：距离越近、角度越正，人数越多
+      const ang = MG.goalAngle(team, x, y); const wn = Math.max(2, Math.min(5, Math.round(ang * 9)));
+      const dx = goalX - x, dy = W / 2 + near * 1.2 - y, dd = Math.hypot(dx, dy);
+      for (let i = 0; i < wn; i++) { const m = pick(() => true, (a, b) => (b.ref.sub.str || 0) - (a.ref.sub.str || 0)); if (!m) break; setPos(S, m, x + dx / dd * 9.15 - dy / dd * (i - (wn - 1) / 2) * 0.75, y + dy / dd * 9.15 + dx / dd * (i - (wn - 1) / 2) * 0.75, 0, 1.2); NX.Brain.setPlan(S, m, 'cmd', { x: m.x, y: m.y }, 12, '组成人墙'); }
+    } else {
+      const zones = [{ x: gx(5.5), y: W / 2 + near * 3 }, { x: gx(5.5), y: W / 2 }, { x: gx(5.5), y: W / 2 - near * 3 }];
+      for (const z of zones) { const m = pick(m => NX.M.FAMILY[m.ref.pos] !== 'A', (a, b) => (b.ref.sub.hea || 0) - (a.ref.sub.hea || 0)); if (m) { setPos(S, m, z.x, z.y, 0, 1.2); NX.Brain.setPlan(S, m, 'cmd', { x: z.x, y: z.y }, 12, '区域防守：守住小禁区落点'); } }
+    }
+    for (const r of runners) { const m = pick(() => true, (a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y)); if (!m) break; setPos(S, m, r.x + dir * 1.0, r.y + 0.6, 0, 1.2); m.markOn = r.id; NX.Brain.setPlan(S, m, 'cmd', { x: m.x, y: m.y }, 12, `定位球人盯人：${r.ref.short}`, { mark: r.id }); }
+    const edge = pick(() => true, (a, b) => Math.hypot(a.x - gx(19), a.y - W / 2) - Math.hypot(b.x - gx(19), b.y - W / 2)); if (edge) { setPos(S, edge, gx(19), W / 2 + near * 2, 0, 1.2); NX.Brain.setPlan(S, edge, 'cmd', { x: edge.x, y: edge.y }, 12, '弧顶：封堵二点球'); }
+    const g = gkOf(S, D); if (g) { setPos(S, g, goalX - dir * (isFK ? 1.5 : 0.8), W / 2 + (isFK ? -near * 1.2 : near * 0.8), 0, 1.2); NX.Keeper.setState(S, g, 'set', 2, isFK ? '指挥人墙，站在人墙另一侧' : '角球：站在门线偏近门柱一侧，准备出击'); }
+  }
   function setPiece(S, team, type, x, y, taker) {
     S.poss = team; S.passChain = 0; S.assistCand = null; S.turnover = true;
     if (!taker || taker.off) taker = nearestOf(S, team, x, y, type !== 'goalkick');
     setPos(S, taker, x, y); giveBall(S, taker);
     S.setPiece = { type, team, taker: taker.id };
     const goalX = MG.goalX(team);
-    if (type === 'corner' || (type === 'freekick' && MG.goalDist(team, x, y) < 32)) {
-      // 布置禁区站位
-      const att = onPitch(S, team).filter(m => m !== taker && m.ref.pos !== 'GK').sort((a, b) => (b.ref.sub.hea || 0) - (a.ref.sub.hea || 0)).slice(0, 5);
-      att.forEach((m, i) => setPos(S, m, goalX === L ? L - 6 - (i % 3) * 4 : 6 + (i % 3) * 4, W / 2 - 8 + i * 4));
-      const def = onPitch(S, opp(team)).filter(m => m.ref.pos !== 'GK');
-      att.forEach((m, i) => { if (def[i]) setPos(S, def[i], m.x + (goalX === L ? 1.2 : -1.2), m.y + 0.6); });
-      if (type === 'freekick') { const wall = def.slice(5, 8); const gy = W / 2, dx = goalX - x, dy = gy - y, dd = Math.hypot(dx, dy); wall.forEach((m, i) => setPos(S, m, x + dx / dd * 9.15, y + dy / dd * 9.15 + (i - 1) * 0.9)); }
-    }
+    if (type === 'corner' || (type === 'freekick' && MG.goalDist(team, x, y) < 32)) arrangeSetPiece(S, team, type, x, y, taker);
     if (type === 'penalty') {
       onPitch(S, 0).concat(onPitch(S, 1)).forEach(m => { if (m !== taker && m.ref.pos !== 'GK') setPos(S, m, goalX === L ? L - 22 - S.rng.float(0, 8) : 22 + S.rng.float(0, 8), S.rng.float(14, 54)); });
       const g = gkOf(S, opp(team)); if (g) setPos(S, g, goalX === L ? L - 0.5 : 0.5, W / 2);
@@ -3085,7 +3178,8 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
 
   // 所有对外接口在调用时绑定当前比赛（引擎是单线程同步执行）
   const bind = f => function (S, ...a) { const prev = CUR; CUR = S; try { return f(S, ...a); } finally { CUR = prev; } };
-  const B = { act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
+  const startSetPiece = (S, team, type, x, y) => { setPiece(S, team, type, x, y, null); S.phase = 'attack'; S.teams[team].ap = S.teams[team].apMax || NX.TUNE.ap; S.turnover = false; return carrier(S); };
+  const B = { startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});
@@ -3121,12 +3215,21 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     return c;
   }
   // 一步前瞻：若到达该位置后仍有射门行动点，则以真实射门成功率估值
-  function shotPot(S, m, x, y, header) {
-    if (MG.goalDist(m.team, x, y) > 30) return 0;
+  function shotPot(S, m, x, y, header, lp) {
+    lp = lp || NX.TUNE;
+    if (lp.lookK < 0.001 || MG.goalDist(m.team, x, y) > 30) return 0; // 关闭前瞻时不做计算
     const ox = m.x, oy = m.y; m.x = x; m.y = y;
+    // 预判防守回追：到达该位置需要时间，最近的防守者会在这段时间内逼近（防守方同样会移动，不能假设对手静止）
+    const moved = [];
+    if (lp.anticipate) {
+      const tArr = Math.hypot(x - ox, y - oy) / 7 + 0.8;
+      for (const o of MG.onPitch(S, 1 - m.team)) { if (o.ref.pos === 'GK') continue; const d = Math.hypot(o.x - x, o.y - y); if (d < 16 && d > 1.5) { const k = Math.min(d - 1.5, NX.Space.speed(o) * tArr * 0.55) / d; moved.push([o, o.x, o.y]); o.x += (x - o.x) * k; o.y += (y - o.y) * k; } }
+    }
     const sc = NX.Match.calcShot(S, m, !!header, null);
-    if (header) { m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW * 0.45 + 0.03 * sc.pOT) * NX.TUNE.lookK; } // 传中后的争顶：需要先赢得落点
-    m.x = ox; m.y = oy; return (sc.p * NX.TUNE.shotW + 0.05 * sc.pOT * sc.keep) * NX.TUNE.lookK;
+    for (const [o, px, py] of moved) { o.x = px; o.y = py; }
+    m.x = ox; m.y = oy;
+    if (header) return (sc.p * lp.shotW * 0.45 + 0.03 * sc.pOT) * lp.lookK; // 传中后的争顶：需要先赢得落点
+    return (sc.p * lp.shotW + 0.05 * sc.pOT * sc.keep) * lp.lookK;
   }
   function nearestTo(S, team, x, y, excl) { let b = null, bd = 1e9; for (const o of MG.onPitch(S, 1 - team)) { if (o.ref.pos === 'GK' || o === excl) continue; const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return bd < 12 ? b : null; }
   const LEVEL = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 };
@@ -3151,8 +3254,10 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     const diff = T.difficulty || S.difficulty || 'normal'; // 难度可按球队设置（AI 一方），仅影响决策质量
     const level = LEVEL[diff] != null ? LEVEL[diff] : 1;
     const pr = c.prof || NX.Profiles.make(c);
+    // 难度参数：不同难度使用不同的决策模型参数（经模拟对抗校准），不修改任何球员属性
+    const LPm = Object.assign({ shotW: NX.TUNE.shotW, lookK: NX.TUNE.lookK, safeK: 1, holdK: 1 }, (NX.AI.LP || {})[diff] || {});
     const st = T.strat || { risk: .5, direct: .5, mode: 'balanced' };
-    const noise = (NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
+    const noise = (LPm.noise != null ? LPm.noise : NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
     const r = S.rng;
     const opts = [];
     const reactF = D.react > 0 ? 0.9 : 1;
@@ -3160,14 +3265,14 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     const loss = lossCost(S, team, c.x, c.y, cur);
     const disc = (cost, x) => (T.ap - cost >= NX.Match.AP.shot || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
     const late = S.minute >= 80 && T.score < D.score;
-    const safeMul = 0.75 + 0.25 * pr.safety * (1.5 - st.risk);
+    const safeMul = (0.75 + 0.25 * pr.safety * (1.5 - st.risk)) * LPm.safeK;
     const wMul = w => 0.75 + 0.25 * w;
     const SPM = NX.Space.build(S, team);
     const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
     const look = (rec, x, y, cost, aerial) => {
       let v = posValue(S, team, x, y, rec) + ctl(x, y);
-      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial) * 0.95);
-      if (level >= 3 && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+      if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial, LPm) * 0.95);
+      if (level >= 3 && !LPm.noNext && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
       return v;
     };
     // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
@@ -3178,7 +3283,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
       const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
       const s = NX.Match.calcShot(S, c, header, null);
-      let ev = s.d > 35 ? -1 : (s.p * reactF * NX.TUNE.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
+      let ev = s.d > 35 ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
       if (late) ev *= 1.4;
       if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
       opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
@@ -3198,7 +3303,12 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       // 空间控制项已包含在 look() 中：接球点越处于本方控制区域（对手难以先到），价值越高（传球、带球、直塞统一使用）
       let label = kind === 'cross' ? '传中' : kind === 'long' ? '长传' : '短传', w = v > cur ? pr.progress : 1, fit = 0;
       if (kind === 'cross') { w = pr.cross; if (st.mode === 'wingPlay') fit += 0.006; }
-      else if (dy > 28 && kind === 'long') { label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004; }
+      else if (dy > 28 && kind === 'long') {
+        label = '转移'; w = pr.switchPlay; if (st.mode === 'wingPlay' || st.mode === 'possession') fit += 0.004;
+        // 弱侧：持球一侧越拥挤、接球一侧越空旷，转移越有价值（对手需要整体横移，防线会被拉开）
+        const opps = MG.opps(S, c), crowdC = opps.filter(o => Math.hypot(o.x - c.x, o.y - c.y) < 15).length, crowdR = opps.filter(o => Math.hypot(o.x - lp.x, o.y - lp.y) < 12).length;
+        fit += 0.008 * Math.max(0, crowdC - crowdR - 1) * pr.switchPlay;
+      }
       else if (cp > 88 && mp < cp - 2 && (MG.inBox(team, lp.x, lp.y) || MG.goalDist(team, lp.x, lp.y) < 22) && (c.y < 20 || c.y > W - 20)) { label = '倒三角回传'; w = pr.chance * 1.1; fit += 0.008; v *= 1.2; /* 回做球：防守者面向本方球门、门将需重新站位 → 射门质量更高 */ }
       else if (lp.lead > 2) { label = '提前量传球'; fit += 0.002; }
       else if (mp < cp - 6) { label = '回传'; w = pr.safety; }
@@ -3208,7 +3318,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
       const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
-      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
+      opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: S.fast ? null : { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
       if ((c.bondMates || []).includes(m.id) && T.ap >= 2 && dist(c, m) < 22) {
         const gx = MG.goalX(team), dir = Math.sign(gx - c.x);
@@ -3242,7 +3352,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       if (D.react > 0) { if (S.fast) cc = { p: cc.p * 0.92 }; else { const rd = nearestTo(S, team, (c.x + tx) / 2, (c.y + ty) / 2); if (rd) { const prr = NX.Match.calcCarry(S, c, tx, ty, rd.id); cc = { p: (cc.p + prr.p * 2) / 3 }; } } }
       const cCost = 1 + Math.min(2, c.carries || 0); if (cCost > T.ap) continue;
       let v = posValue(S, team, tx, ty) + ctl(tx, ty);
-      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty));
+      if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty, false, LPm));
       const inward = (c.y < W / 2) === (ty > c.y) && Math.abs(angDeg) >= 35;
       const w = inward ? pr.cutInside * 0.6 + pr.progress * 0.4 : pr.progress;
       opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
@@ -3250,12 +3360,12 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
         const r2 = range + 3; const dx = clamp(c.x + Math.cos(ang) * dir * r2, 1, 104), dy = clamp(c.y + Math.sin(ang) * r2, 1.5, 66.5);
         let dc = NX.Match.calcDribble(S, c, dx, dy, null);
         if (D.react > 0 && dc.def && !S.fast) { const rd = nearestTo(S, team, c.x, c.y, dc.def); if (rd) { const prr = NX.Match.calcDribble(S, c, dx, dy, rd.id); dc = Object.assign({}, dc, { p: (dc.p + prr.p * 2) / 3 }); } }
-        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy));
+        let dv = posValue(S, team, dx, dy) + ctl(dx, dy); if (level >= 1 && T.ap - 2 - Math.min(2, c.carries || 0) >= NX.Match.AP.shot) dv = Math.max(dv, shotPot(S, c, dx, dy, false, LPm));
         if (dc.def) opts.push({ a: { type: 'dribble', from: c.id, x: dx, y: dy }, ev: util(dc.p, dv, pr.dribble, loss * 1.1, 2, dx, 0), kind: 'dribble', label: `突破 ${dc.def.ref.short}`, p: dc.p });
       }
     }
     // 保持球权（结束回合，让队友完成跑位）
-    const holdEv = cur * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
+    const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
     opts.sort((a, b) => b.ev - a.ev);
@@ -3282,7 +3392,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     return best.a;
   }
   function record(S, c, opts, chosen) {
-    if (!S.decisions) return;
+    if (!S.decisions || S.fast) return; // 后台快速模拟不记录决策明细
     S.decisions[c.id] = { t: +(S.clock || 0).toFixed(1), min: Math.floor(S.minute), name: c.ref.short, chosen, opts: opts.slice(0, 7).map(o => ({ label: o.label + (o.to ? ' → ' + (o.to.ref ? o.to.ref.short : o.to) : ''), p: o.p != null ? +(+o.p).toFixed(2) : null, u: o.ev != null ? +o.ev.toFixed(3) : o.u, cmp: o.cmp || null })) };
   }
 
@@ -3323,7 +3433,12 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     return { type: 'dend' };
   }
   function penDir(S) { return S.rng.weighted([0, 1, 2], d => d === 1 ? 0.5 : 1); }
-  NX.AI = { chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
+  // 难度参数（经同属性 200 场对抗模拟校准，见 docs/difficulty_duels.json）：
+  //  · 静态“射门前瞻”假设防守者不动，会高估机会 → 普通及以上关闭
+  //  · 完全确定性的选择容易陷入重复套路被连续防守化解；适度的选择多样性（noise≈0.045）明显更强
+  //  · 两步前瞻（取下一脚最佳）在连续防守下过于乐观 → 关闭
+  const LP = { normal: { lookK: 0.0001, safeK: 1.1 }, hard: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, expert: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true }, legend: { lookK: 0.0001, safeK: 1.1, noise: 0.045, noNext: true } };
+  NX.AI = { LP, chooseAttack, chooseDefense, posValue, penDir, shotQ, lossCost, nextBest };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/news.js ==== */
@@ -5173,7 +5288,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     { id: 'G11', name: '禁区外身后球（清道夫门将）', setup: S => place(S, { home: H433(10).map((p, i) => i === 7 ? [50, 34] : i === 9 ? [63, 30] : p), away: [[96, 34], [66, 12], [64, 26], [64, 40], [66, 56], [54, 16], [56, 30], [56, 40], [54, 52], [46, 28], [46, 40]] }, 7), action: 'through', thr: [9, 82, 32] },
     { id: 'G12', name: '传中：近门柱落点（接球）', setup: S => place(S, { home: H433(26).map((p, i) => i === 8 ? [92, 6] : i === 9 ? [94, 34] : p), away: LOWD(a => { a[1] = [86, 22]; a[5] = [76, 24]; return a; }) }, 8), action: 'cross', to: 9, land: [99, 30] },
     { id: 'G13', name: '传中：禁区人群密集（拳击）', setup: S => place(S, { home: H433(26).map((p, i) => i === 8 ? [92, 6] : i === 9 ? [97, 32] : i === 7 ? [96, 36] : i === 10 ? [98, 38] : p), away: LOWD(a => { a[1] = [86, 22]; a[5] = [76, 24]; a[2] = [97, 33]; a[3] = [97, 37]; a[6] = [96, 30]; return a; }) }, 8), action: 'cross', to: 9, land: [98, 34] },
-    { id: 'G14', name: '角球', setup: S => { const c = place(S, { home: H433(30), away: LOWD() }, 8); return c; }, action: 'corner' },
+    { id: 'G14', name: '角球（定位球战术站位）', setup: S => { place(S, { home: H433(30), away: LOWD() }, 8); return NX.Match.startSetPiece(S, 0, 'corner', 104.5, 0.5); }, action: 'corner' },
     { id: 'G15', name: '点球', setup: S => place(S, { home: FWD(94, 34), away: LOWD() }, 9), action: 'penalty' },
     { id: 'G16', name: '扑救后的补射（二次反应）', setup: S => place(S, { home: FWD(93, 30).map((p, i) => i === 10 ? [95, 38] : i === 8 ? [92, 26] : p), away: LOWD() }, 9), action: 'shot', follow: 3 },
     { id: 'G17', name: '回传门将后遭逼抢', setup: S => { const c = place(S, { home: [[3, 34], [22, 10], [8, 24], [8, 44], [22, 58], [26, 22], [28, 34], [26, 46], [44, 12], [46, 34], [44, 56]], away: [[100, 34], [72, 10], [72, 26], [72, 42], [72, 58], [52, 20], [52, 34], [52, 48], [12, 22], [11, 44], [18, 34]] }, 0, 0); return c; }, action: 'dist', gkTeam: 0 },
@@ -6191,6 +6306,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       scale = Math.min(canvas.width / (L + 10), canvas.height / (W + 10)); ox = (canvas.width - L * scale) / 2; oy = (canvas.height - W * scale) / 2;
     }
     R.toPx = (x, y) => [ox + x * scale, oy + y * scale];
+    R.toScreen = (x, y) => { const r = canvas.getBoundingClientRect(); const dpr = canvas.width / r.width; return [r.left + (ox + x * scale) / dpr, r.top + (oy + y * scale) / dpr]; };
     R.toPitch = (cx, cy) => { const r = canvas.getBoundingClientRect(); const dpr = canvas.width / r.width; return [((cx - r.left) * dpr - ox) / scale, ((cy - r.top) * dpr - oy) / scale]; };
     R.layout = layout;
     // 将逻辑层产生的动画事件转为“片段时间线”：每个动画有 at/dur（比赛秒），球员移动与足球飞行并行播放
@@ -6365,10 +6481,12 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
         const ip = NX.Keeper.idealPosition(S, g); const q = R.toPx(ip.x, ip.y); c.strokeStyle = '#ffd23f'; c.beginPath(); c.arc(q[0], q[1], 3, 0, 7); c.stroke();
         const a = R.toPx(d.x, d.y); c.fillStyle = '#ffd23f'; c.font = `bold ${Math.round(scale * 1.3)}px sans-serif`; c.fillText(g.kst ? NX.Keeper.STATES[g.kst.state] || '' : '', a[0] - 20, a[1] + scale * 4.5);
       }
-      c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(6, 6, 330, 40); c.fillStyle = '#9ff'; c.font = '12px monospace';
+      // 策略说明框放在球场左下角（避免被顶部比分栏遮挡）
+      const fs = Math.max(12, Math.round(scale * 1.6)), bx = R.toPx(1, W - 1)[0], by = R.toPx(1, W - 1)[1] - fs * 2.6;
+      c.textAlign = 'left'; c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(bx, by, fs * 24, fs * 2.5); c.fillStyle = '#9ff'; c.font = `${fs}px sans-serif`;
       const st0 = S.teams[0].strat, st1 = S.teams[1].strat;
-      c.fillText(`${S.teams[0].short}: ${st0 ? st0.cn + '/' + st0.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[0].pstate] || ''}`, 12, 22);
-      c.fillText(`${S.teams[1].short}: ${st1 ? st1.cn + '/' + st1.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[1].pstate] || ''}`, 12, 38);
+      c.fillText(`${S.teams[0].short}：${st0 ? st0.cn + ' / ' + st0.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[0].pstate] || ''}`, bx + 6, by + fs * 1.05);
+      c.fillText(`${S.teams[1].short}：${st1 ? st1.cn + ' / ' + st1.inCn : ''} · ${NX.Brain.STATE_CN[S.teams[1].pstate] || ''}`, bx + 6, by + fs * 2.2);
     }
     function hexA(hex, a) { const v = parseInt((hex || '#888888').slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`; }
     function luminance(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
@@ -6502,11 +6620,13 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
         h('button', { class: 'btn sm', id: 'insp-pause', onclick: () => { R.paused = !R.paused; renderInsp(); } }, R.paused ? '▶ 播放' : '⏸ 冻结'),
         h('button', { class: 'btn sm', id: 'insp-step', onclick: () => { if (!R.paused) R.paused = true; R.stepping = true; if (!R.clip && !R.clips.length && st.paused) { st.paused = false; step(); st.paused = true; } renderInsp(); } }, '⏭ 单步'),
         [0.25, 0.5, 1, 3].map(k => h('button', { class: 'btn sm ' + (R.speedK === k ? 'primary' : ''), onclick: () => { R.speedK = k; renderInsp(); } }, k === 0.25 ? '慢放¼' : k === 3 ? '快放×3' : k + 'x')),
-        h('button', { class: 'btn sm ghost', onclick: () => { R.stop(); go('match', Object.assign({}, params)); } }, `⟲ 按种子重播 (${params.spec.seed || 'match'})`)));
+        h('button', { class: 'btn sm ghost', onclick: () => { R.stop(); go('match', Object.assign({}, params)); } }, `⟲ 按种子重播 (${params.spec.seed || 'match'})`),
+        params.lab ? h('button', { class: 'btn sm ' + (st.edit ? 'primary' : ''), id: 'insp-edit', onclick: () => { st.edit = !st.edit; if (st.edit) { st.paused = true; R.paused = false; } else { NX.Space.invalidate(S); S.teams.forEach((T, i) => { T.strat = NX.Brain.strategy(S, i); T.pstate = NX.Brain.possState(S, i); T._lh = null; }); for (const m of Object.values(S.P)) { m.plan = null; } NX.Brain.assign(S); st.paused = false; step(); } renderInsp(); } }, st.edit ? '▶ 从当前站位运行' : '✋ 拖拽编辑站位') : null));
+      if (st.edit) inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '拖动任意球员（含门将）或足球到新位置；持球人与足球一起移动。完成后点击“从当前站位运行”，AI 会从这个局面按正常规则继续。'));
       const m = R.inspSel ? S.P[R.inspSel] : R.sel ? S.P[R.sel] : null;
       if (m && m.plan !== undefined) {
         const ex = NX.Brain.explain(S, m);
-        const rows = [['球员', `${ex.name}（${ex.role}）`], ['当前行为', ex.beh], ['原因', ex.reason], ['已持续 / 剩余', `${ex.held}s / ${ex.left}s`], ['目标点', ex.target ? `${ex.target.x}, ${ex.target.y}` : '—'], ['球队策略', ex.strat], ['球权状态', ex.state], ['体力 / 跑动', `${ex.stamina} / ${ex.run}m`]];
+        const rows = [['球员', `${ex.name}（${ex.role}）`], ['当前行为', ex.beh], ['原因', ex.reason], ['已持续 / 剩余', `${ex.held}s / ${ex.left}s`], ['目标点', ex.target ? `${ex.target.x}, ${ex.target.y}` : '—'], ['球队策略', ex.strat], ['球权状态', ex.state], ['体力 / 跑动', `${ex.stamina} / 约 ${ex.km} km（按比赛时间换算）`]];
         if (m.kst) rows.push(['门将状态', `${NX.Keeper.STATES[m.kst.state] || m.kst.state}：${m.kst.reason}`]);
         inspBox.append(h('table', { class: 'mini', style: { width: '100%', marginTop: '6px' } }, rows.map(([k, v]) => h('tr', null, h('td', { class: 'dim', style: { whiteSpace: 'nowrap', paddingRight: '6px' } }, k), h('td', null, v)))));
         if (ex.scores) inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '行为评分：' + Object.entries(ex.scores).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${NX.Brain.BEH_CN[k] || k} ${v}`).join(' · ')));
@@ -6588,7 +6708,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
       const [a, b] = S.teams;
       const row = (l, x, y) => h('tr', null, h('td', null, x), h('td', { style: { textAlign: 'center' }, class: 'dim' }, l), h('td', { style: { textAlign: 'right' } }, y));
       const ps = Mt.playerStats(S);
-      const rt = t => ps.filter(p => p.team === t && p.st.mins > 0).sort((x, y) => y.st.rating - x.st.rating).map(p => { const pl = S.P['m' + t + '_' + p.pid].ref; return h('div', { class: 'row between hint' }, h('span', null, pl.short, p.st.goals ? ' ⚽'.repeat(p.st.goals) : '', p.st.assists ? ' 🅰'.repeat(p.st.assists) : '', p.red ? ' 🟥' : p.yellow ? ' 🟨' : ''), h('b', { class: p.st.rating >= 7.5 ? 'good' : p.st.rating < 6 ? 'bad' : '' }, p.st.rating.toFixed(1))); });
+      const rt = t => ps.filter(p => p.team === t && p.st.mins > 0).sort((x, y) => y.st.rating - x.st.rating).map(p => { const pl = S.P['m' + t + '_' + p.pid].ref; return h('div', { class: 'row between hint' }, h('span', null, pl.short, p.st.goals ? ' ⚽'.repeat(p.st.goals) : '', p.st.assists ? ' 🅰'.repeat(p.st.assists) : '', p.red ? ' 🟥' : p.yellow ? ' 🟨' : '', p.st.km ? h('span', { class: 'dim' }, ` ${p.st.km}km`) : null), h('b', { class: p.st.rating >= 7.5 ? 'good' : p.st.rating < 6 ? 'bad' : '' }, p.st.rating.toFixed(1))); });
       modal(h('div', { class: 'col', style: { width: '720px' } }, h('div', { class: 'row', style: { justifyContent: 'center', gap: '20px', fontSize: '22px', fontWeight: 900 } }, a.name, h('span', { class: 'mono' }, `${a.score} - ${b.score}`), b.name), S.result.pens ? h('div', { class: 'hint', style: { textAlign: 'center' } }, `点球大战 ${S.result.pens[0]}-${S.result.pens[1]}`) : null,
         h('div', { class: 'grid', style: { gridTemplateColumns: '1fr 1.3fr 1fr' } }, h('div', { class: 'panel' }, h('h3', null, a.short + ' 评分'), rt(0)),
           h('table', { class: 't' }, h('tbody', null, row('控球回合', a.stats.possTurns, b.stats.possTurns), row('射门', a.stats.shots, b.stats.shots), row('射正', a.stats.onTarget, b.stats.onTarget), row('xG(预期进球)', a.stats.xg.toFixed(2), b.stats.xg.toFixed(2)), row('传球成功', `${a.stats.passOk}/${a.stats.passes}`, `${b.stats.passOk}/${b.stats.passes}`), row('抢断', a.stats.tackles, b.stats.tackles), row('扑救', a.stats.saves, b.stats.saves), row('角球', a.stats.corners, b.stats.corners), row('越位', a.stats.offsides, b.stats.offsides), row('犯规', a.stats.fouls, b.stats.fouls), row('黄/红牌', `${a.stats.yellows}/${a.stats.reds}`, `${b.stats.yellows}/${b.stats.reds}`), row('技能释放', a.stats.skills, b.stats.skills))),
@@ -6625,7 +6745,24 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
         pv.warn.length ? h('div', { class: 'bad' }, pv.warn.join('；')) : null, pv.risk.length ? h('div', { class: 'hint' }, '防守干扰：' + pv.risk.join('，')) : null);
       return pv;
     }
+    // 实验室：拖拽编辑站位
+    let drag = null;
+    canvas.addEventListener('mousedown', e => {
+      if (!st.edit) return;
+      const [x, y] = R.toPitch(e.clientX, e.clientY);
+      const hp = hitPlayer(x, y);
+      if (hp) drag = hp; else if (Math.hypot(S.ball.x - x, S.ball.y - y) < 2.5) drag = 'ball';
+      e.preventDefault();
+    });
+    window.addEventListener('mouseup', () => { if (drag) { drag = null; renderInsp(); } });
     canvas.addEventListener('mousemove', e => {
+      if (st.edit && drag) {
+        const [x, y] = R.toPitch(e.clientX, e.clientY); const cx = Math.max(0.5, Math.min(L - 0.5, x)), cy = Math.max(0.5, Math.min(W - 0.5, y));
+        if (drag === 'ball') { const n = MG.onPitch(S, 0).concat(MG.onPitch(S, 1)).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0]; if (n) { S.ball.owner = n.id; S.poss = n.team; S.phase = 'attack'; S.teams[n.team].ap = S.teams[n.team].apMax; } }
+        else { drag.x = cx; drag.y = cy; if (S.ball.owner === drag.id) { S.ball.x = cx; S.ball.y = cy; } }
+        const c = Mt.carrier(S); if (c) { S.ball.x = c.x; S.ball.y = c.y; }
+        R.sync(); return;
+      }
       const [x, y] = R.toPitch(e.clientX, e.clientY);
       const hp = hitPlayer(x, y); R.hover = hp ? hp.id : null;
       if (!humanActs() || R.busy) return;

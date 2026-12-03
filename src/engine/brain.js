@@ -46,7 +46,7 @@
     else if (tac.tempo >= 4) mode = 'fastAttack';
     if (aware) {
       // 针对对手：对手防守窄 → 边路；对手高防线 → 打身后/长传；对手低位 → 中路渗透+外围倒脚
-      if (level >= 3) { if (O.tactics.defWidth <= 2) mode = 'wingPlay'; else if (O.tactics.line >= 4) mode = 'longBall'; else if (O.tactics.line <= 2 && mode !== 'counter') mode = 'centralPenetration'; }
+      if (level >= 3 && !((NX.AI.LP[T.difficulty || S.difficulty] || {}).noAdapt)) { if (O.tactics.defWidth <= 2) mode = 'wingPlay'; else if (O.tactics.line >= 4) mode = 'longBall'; else if (O.tactics.line <= 2 && mode !== 'counter') mode = 'centralPenetration'; }
       if (gap < -5 && level >= 2 && mode !== 'possession') mode = 'counter';
       if (min >= 75 && diff < 0) mode = 'allOut';
       else if (min >= 78 && diff > 0) mode = sta < 55 ? 'slowDown' : 'solidDefense';
@@ -264,6 +264,9 @@
     for (const d of decided) {
       const m = d.m;
       if (d.cur === d.best && planValid(S, m)) {
+        // 空间搜索代价较高：同一计划的目标点每 2 秒（或持球人移动较远时）才重新计算
+        const cm = m.plan._cpos; if (S.clock - (m.plan._tAt || 0) < 1 && cm && Math.abs(cm[0] - c.x) + Math.abs(cm[1] - c.y) < 4) continue;
+        m.plan._tAt = S.clock; m.plan._cpos = [c.x, c.y];
         const nt = behTarget(S, m, d.best, c), ot = m.plan.target;
         if (ot && ['support', 'findSpace', 'dropDeep', 'edgeBox', 'coverFB', 'coverCB'].includes(d.best)) { const k = Math.hypot(nt.x - ot.x, nt.y - ot.y) < 5 ? 0.25 : 0.5; m.plan.target = Object.assign({}, nt, { x: ot.x + (nt.x - ot.x) * k, y: ot.y + (nt.y - ot.y) * k }); }
         else m.plan.target = nt;
@@ -319,6 +322,9 @@
       if (v < (man ? 0.03 : 0.05) * (prev ? 0.55 : 1)) continue; // 已经在盯的人降低阈值（盯人惯性）
       const cand = prev || defs.filter(m => !used.has(m.id) && (fam(m) !== 'D' || MG.inBox(c.team, o.x, o.y) || man)).sort((a, b) => dist(a, o) - dist(b, o))[0];
       if (!cand || dist(cand, o) > (prev ? 28 : 22)) continue;
+      // 防止抱团：持球人 10 米内已有 4 名防守者时，不再让第 5 人去盯球附近的接应者（禁区内除外）
+      const nearBall = defs.filter(m => used.has(m.id) && Math.hypot(m.plan && m.plan.target ? m.plan.target.x - c.x : 99, m.plan && m.plan.target ? m.plan.target.y - c.y : 99) < 10).length;
+      if (nearBall >= 4 && Math.hypot(o.x - c.x, o.y - c.y) < 12 && !MG.inBox(c.team, o.x, o.y)) continue;
       cand.markOn = o.id;
       const k = 1.4 + (1.4 - cand.prof.markTight) * 1.5;
       const dx = ownGoalX - o.x, dy = W / 2 - o.y, d = Math.hypot(dx, dy) || 1;
@@ -346,6 +352,7 @@
     SP.invalidate(S);
     assign(S);
     const off = { 0: SP.offLineOf(S, 0), 1: SP.offLineOf(S, 1) };
+    S._sepList = MG.onPitch(S, 0).concat(MG.onPitch(S, 1));
     for (const t of [0, 1]) for (const m of MG.onPitch(S, t)) {
       if (exclude && exclude.has(m.id)) continue;
       if (S.ball.owner === m.id) continue;
@@ -373,6 +380,8 @@
         const disc = NX.Skills.mod(S, m, 'offsideSmart') > 0 ? 0.1 : 0.3 + (1 - m.prof.iq) * 0.6; // 反越位技能：贴线更紧
         if (pr > lim - disc && pr > bp && pr > L / 2) { const cap = Math.max(bp, lim - disc); nx = t === 0 ? cap : L - cap; }
       }
+      // 分离：不与其他球员重叠（保持约 1.3 米身体间距）
+      for (const o of S._sepList || []) { if (o === m) continue; const sx = nx - o.x, sy = ny - o.y, sd = Math.hypot(sx, sy); if (sd < 1.3) { const k = (1.3 - sd) / (sd || 1); nx += (sd ? sx : 0.7) * k * 0.6; ny += (sd ? sy : 0.7) * k * 0.6; } }
       nx = clamp(nx, 0.5, L - 0.5); ny = clamp(ny, 0.5, W - 0.5);
       const moved = Math.hypot(nx - m.x, ny - m.y);
       if (moved < 0.05) continue;
@@ -389,7 +398,7 @@
   function reshape(S, secs) { tick(S, secs, null); }
   function explain(S, m) {
     const p = m.plan, T = S.teams[m.team];
-    return { name: m.ref.name, role: m.slotRole, beh: p ? p.cn : '—', reason: p ? p.reason : '', target: p && p.target ? { x: +p.target.x.toFixed(1), y: +p.target.y.toFixed(1) } : null, held: p ? +(S.clock - p.since).toFixed(1) : 0, left: p ? +Math.max(0, p.until - S.clock).toFixed(1) : 0, scores: p ? p.scores : null, stamina: Math.round(m.stamina), state: STATE_CN[T.pstate] || '', strat: T.strat ? `${T.strat.cn} / ${T.strat.inCn}` : '', run: Math.round(m.distRun) };
+    return { name: m.ref.name, role: m.slotRole, beh: p ? p.cn : '—', reason: p ? p.reason : '', target: p && p.target ? { x: +p.target.x.toFixed(1), y: +p.target.y.toFixed(1) } : null, held: p ? +(S.clock - p.since).toFixed(1) : 0, left: p ? +Math.max(0, p.until - S.clock).toFixed(1) : 0, scores: p ? p.scores : null, stamina: Math.round(m.stamina), state: STATE_CN[T.pstate] || '', strat: T.strat ? `${T.strat.cn} / ${T.strat.inCn}` : '', run: Math.round(m.distRun), km: S.clock > 0 ? +(m.distRun * S.minute * 60 / S.clock / 1000).toFixed(1) : 0 };
   }
   NX.ENGINE = 'v2';
   NX.Brain = { init, setup, strategy, possState, onPossession, anchor, assign, tick, reshape, setPlan, planValid, lineHeight, explain, BEH_CN, STATE_CN, behTarget };
