@@ -35,6 +35,7 @@
   // 比赛开始前调用（Season.matchSpec）：应用出行影响（只对玩家的客场比赛，且只应用一次）
   function apply(w, f) {
     if (f.away !== w.userClub || w.season.played[f.key]) return;
+    if (NX.Travel) NX.Travel.preMatch(w, f); // NEXUS AIR / STAY 的预订（含航班延误结算）
     w.travel = w.travel || {};
     let b = w.travel[f.key];
     const A = (w.collect && w.collect.assets) || {};

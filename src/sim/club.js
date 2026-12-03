@@ -101,10 +101,12 @@
   function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
 
   // ---------- 财政 ----------
-  function book(c, kind, key, amt) {
+  function book(c, kind, key, amt, memo) {
     const S = c.fin.season[kind]; S[key] = (S[key] || 0) + amt;
     const wk = c.fin.cur || (c.fin.cur = { income: {}, expense: {} });
     wk[kind][key] = (wk[kind][key] || 0) + amt;
+    // NEXUS BANK 流水：只为玩家俱乐部记录每一笔（来源、用途、时间、金额、备注）
+    const w = (NX.UI && NX.UI.App && NX.UI.App.w) || NX.Club._w; if (w && w.userClub === c.id && amt) { const L = w.ledger || (w.ledger = []); L.unshift({ id: 'tx' + (w.txSeq = (w.txSeq || 0) + 1), y: w.year, wk: w.week, kind, cat: key, amt: kind === 'income' ? amt : -amt, memo: memo || null, bal: c.money }); if (L.length > 1500) L.length = 1500; }
   }
   function assignSponsor(w, c, rng) {
     const names = ['Helix Dynamics', 'NovaTel', 'Quantum Air', 'Aegis Bank', 'Orbit Motors', 'Cyan Energy', 'Vector Labs', 'Zenith Mobile', 'Polaris Foods', 'Ion Sportswear'];

@@ -163,6 +163,7 @@
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
   function advanceWeek(w, userMatches = {}) {
+    NX.Club._w = w; // 让 Club.book 能为玩家俱乐部写银行流水
     if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);

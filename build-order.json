@@ -5,6 +5,7 @@
   "src/data/names.js",
   "src/data/realdb.js",
   "src/data/boots.js",
+  "src/data/pics.js",
   "src/core/model.js",
   "src/core/skills.js",
   "src/core/avatar.js",
@@ -26,6 +27,7 @@
   "src/sim/market.js",
   "src/sim/talent.js",
   "src/sim/life.js",
+  "src/sim/travel.js",
   "src/sim/gear.js",
   "src/sim/national.js",
   "src/sim/empire.js",
@@ -47,8 +49,18 @@
   "src/ui/national.js",
   "src/ui/universe.js",
   "src/ui/games.js",
+  "src/ui/os/kit.js",
+  "src/ui/os/icons.js",
+  "src/ui/os/os.js",
+  "src/ui/apps/air.js",
+  "src/ui/apps/stay.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/main.js"
+ ],
+ "css": [
+  "src/ui/os/os.css",
+  "src/ui/apps/air.css",
+  "src/ui/apps/stay.css"
  ]
 }
