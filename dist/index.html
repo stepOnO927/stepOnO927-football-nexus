@@ -221,7 +221,7 @@ body.lowfx *{animation:none!important;transition:none!important}
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '3f39a2fab3';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '432835f65b';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -7227,11 +7227,11 @@ panda|熊猫 Keeper Sprint|allround|66|64|4,0,2,0,0,0||低价门将出击款。
   function distance(w, f) { const a = w.clubs[f.home], b = w.clubs[f.away]; if (!a || !b) return 1; if (a.city && a.city === b.city) return 0; return NX.hashStr([a.id, b.id].sort().join('|')) % 3; }
   function quote(w, f, t, hId) { const d = distance(w, f), T = TRANSPORT[t], H = HOTEL[hId]; if (!T || !H || T.cost[d] == null) return null; return { d, dist: DIST[d], cost: T.cost[d] + H.cost, fit: T.fit[d] + H.fit, morale: T.morale + H.morale, t: T.name, h: H.name }; }
   function upcoming(w, weeks = 8) { const out = []; for (let k = Math.max(1, w.week); k <= w.week + weeks; k++) for (const f of NX.Season.weekFixtures(w, k)) if ((f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]) out.push(Object.assign({ week: k }, f)); return out; }
-  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub); }
+  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub && !w.travel?.[f.key]?.applied); }
   function book(w, key, t, hId) {
-    const f = upcoming(w, 12).find(x => x.key === key);
+    const f = upcoming(w, 12).find(x => x.key === key && x.away === w.userClub);
     if (!f) return { ok: false, why: '找不到这场客场比赛' };
-    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '该距离无法乘坐大巴' };
+    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '这个交通选项不适合该行程' };
     w.travel = w.travel || {};
     const old = w.travel[key]; const c = w.clubs[w.userClub];
     if (old && old.applied) return { ok: false, why: '球队已经出发' };
@@ -9691,7 +9691,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   TABS_IMPL.market = (w, c, params) => {
     const T = NX.Talent;
     const gaps0 = T.gaps(w, c).filter(g => g.urgent);
-    const f = Object.assign({ scope: gaps0.length ? 'emergency' : 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
+    const f = Object.assign({ scope: 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
     const out = h('div', { class: 'col' });
     const scopes = [['picks', '补强首发'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
     const statusTag = p => { if (p.untouchable) return h('span', { class: 'tag bad' }, '非卖品'); if (!p.club) return h('span', { class: 'tag good' }, p.mkt && p.mkt.kind === 'legend' ? '传奇谢幕·自由身' : '自由身'); const k = p.mkt && T.active(w, p) ? T.KIND[p.mkt.kind] : p.listed ? '挂牌' : null; return k ? h('span', { class: 'tag warn' }, k) : null; };
@@ -9700,6 +9700,27 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const row = p => { const v = T.viable(w, p, c); return h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, face(p, 28, w)), h('td', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, ' ', statusTag(p)), h('td', null, p.pos), h('td', null, ovrBadge(p.ovr)),
       h('td', null, p.age >= 24 || p.real ? p.pot : `${Math.max(p.ovr, p.pot - 4)}-${Math.min(99, p.pot + 4)}`), h('td', null, p.age), h('td', null, p.club ? w.clubs[p.club].name : '—'), h('td', null, priceCell(p)), h('td', null, U.money(NX.Market.demandWage(w, p, c))), h('td', null, p.contractEnd || '—'), h('td', null, willCell(v)), h('td', null, (x => h('span', { class: x > 0 ? 'good' : 'dim' }, (x > 0 ? '+' : '') + x))(T.squadFit(w, c, p))), h('td', null, p.skills.slice(0, 1).map(skillChip))); };
     const table = items => h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球员', '位置', '评分', '潜力', '年龄', '俱乐部', '要价 / 签约奖金', '期望周薪', '合同', '加盟意愿', '阵容适配', '技能'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, items.map(row)));
+    const recommendationCards = () => {
+      const families = [['G', '门将'], ['D', '后卫'], ['M', '中场'], ['A', '前锋']];
+      const pool = T.pool(w).filter(p => !p.retired && p.club !== c.id && (!p.youth || p.youthForSale));
+      return h('div', { class: 'grid g2' }, families.map(([family, label]) => {
+        const list = pool.filter(p => M.FAMILY[p.pos] === family).map(p => ({ p, v: T.viable(w, p, c), fit: T.squadFit(w, c, p) })).filter(x => x.v.ok);
+        const upfront = x => x.v.fee + x.v.wage * 20;
+        const starters = list.filter(x => x.fit > 0);
+        const best = starters.slice().sort((x, y) => y.fit - x.fit || upfront(x) - upfront(y))[0];
+        const loan = list.filter(x => x.v.loan).sort((x, y) => upfront(x) - upfront(y) || y.fit - x.fit)[0];
+        const youth = list.filter(x => x.p.age <= 22 && x.p.pot >= x.p.ovr + 7).sort((x, y) => y.p.pot - x.p.pot || upfront(x) - upfront(y))[0];
+        const categories = [['即战力', best], ['低成本租借', loan], ['高潜替补', youth]];
+        return h('div', { class: 'panel col' }, h('h3', null, label), categories.map(([tag, item]) => {
+          if (!item) return h('div', { class: 'hint' }, tag + ' · 当前没有符合预算和意愿的球员');
+          const { p, v, fit } = item;
+          const wage = v.loan ? Math.round(v.wage * (1 - (p.mkt?.share || 0))) : v.wage;
+          return h('div', { class: 'row wrap' }, h('span', { class: 'tag' }, tag),
+            h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(p, w) }, p.name),
+            h('span', { class: 'hint' }, `首付约 ${U.money(v.fee)} · ${U.money(wage)}/周 · 同组首发评分差 ${fit > 0 ? '+' : ''}${fit} · 愿意谈判`));
+        }));
+      }));
+    };
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
@@ -9714,6 +9735,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (f.scope === 'picks') {
         out.appendChild(h('div', { class: 'hint' }, `球探与体育总监根据阵容缺口、预算与球员意愿推荐（每周更新）。${gaps0.length ? '你的阵容有紧急缺口，见“紧急引援”。' : ''}`));
       }
+      if (f.scope === 'picks' && !f.pos && !f.text && !f.minOvr && !f.minPot && !f.maxAge && !f.nat && !f.skill) out.append(recommendationCards());
       const r = NX.Market.query(w, f);
       const posSel = sel(['', '全部位置'], ...M.POS.map(p => [p, M.POS_CN[p]]))(f.pos || '', v => { f.pos = v || null; f.page = 0; render(); });
       const natSel = sel(['', '全部国籍'], ...Object.entries(NX.REGIONS).map(([k, x]) => [k, x.flag + x.name]))(f.nat || '', v => { f.nat = v || null; f.page = 0; render(); });

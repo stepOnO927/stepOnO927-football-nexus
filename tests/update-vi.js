@@ -55,6 +55,13 @@ const best = [gk, cb, winger].map(p => NX.Gear.recommend(world, p, { surface: 'F
 assert.equal(new Set(best).size, best.length);
 assert.ok(NX.BootData.ORIG.some(p => p.name === 'Aurora Sweeper'));
 
+const away = NX.Life.upcomingAway(world)[0];
+assert.ok(away);
+NX.Life.book(world, away.key, 'economy', 'basic');
+NX.Life.apply(world, away);
+assert.ok(!NX.Life.upcomingAway(world).some(f => f.key === away.key));
+assert.equal(NX.Life.book(world, away.key, 'economy', 'basic').ok, false);
+
 const cup = world.season.continental;
 assert.equal(cup.groups.flat().length, 8);
 const scheduled = round => NX.Season.weekFixtures(world, NX.Season.CONTINENTAL_WEEKS[round]).filter(f => f.comp === 'continental');
