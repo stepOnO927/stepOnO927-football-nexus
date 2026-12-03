@@ -54,6 +54,7 @@
     await autosave();
     go('career', { tab: App.params.tab || 'home' });
     if (NX.Phone) NX.Phone.afterWeek(w, inbox0);
+    if (w.awards && w.awards[w.year - 1] && !w.awards[w.year - 1]._shown && w.week <= 1 && NX.Universe) { w.awards[w.year - 1]._shown = true; NX.Universe.ceremony(w, w.year - 1); } // 赛季颁奖典礼（可跳过）
   }
   function seasonSummary(s) {
     if (!s) return;

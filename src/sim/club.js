@@ -94,7 +94,8 @@
     validateLineup(w, c);
     const L = c.lineup;
     const slots = formationSlots(c);
-    return { id: c.id, name: c.name, short: c.short, colors: c.colors, players: L.slots.map(id => w.players[id]), bench: L.bench.slice(0, 9).map(id => w.players[id]),
+    const gp = id => (NX.Gear && opts.gearCtx ? NX.Gear.geared(w, w.players[id], opts.gearCtx) : w.players[id]); // 装备加成只在比赛中临时叠加
+    return { id: c.id, name: c.name, short: c.short, colors: c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
       formation: c.formation, slots, tactics: c.tactics, captain: L.captain, pk: L.pk, fk: L.fk, ck: L.ck, mgr: mgrMods(w, c), ctrl: ctrl || 'ai', reactPolicy: c.reactPolicy || 'balanced' };
   }
   function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
@@ -223,7 +224,10 @@
     const keys = TRAIN_MAP[game].filter(k => p.sub[k] != null);
     const gains = {};
     const before = p.ovr;
-    const tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
+    let tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
+    // 训练读取当前球鞋：舒适度高 +5%，舒适度很差 −5%
+    if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
+    const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
     for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));
     return { ok: true, grade: g.g, gains, fatigue, decay, left: DAILY_LIMIT - p.trainCount, ovrBefore: before, ovrAfter: p.ovr };

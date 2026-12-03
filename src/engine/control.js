@@ -113,7 +113,7 @@
     else if (X.cond) why = X.cond(S, m);
     return { id, name: d.name, desc: X.desc, type: X.type, lv, ap: X.ap, cd: X.cd, cdLeft, sta: X.sta, range: X.range, needs: X.needs, ok: !why, why, passive: d.desc };
   }
-  function useAskill(S, m, id) { const X = ASKILL[id]; m.cd[id] = S.turnIdx + X.cd; I().drain(S, m, X.sta); S.teams[m.team].stats.skills++; I().anim(S, { t: 'skill', id: m.id, name: NX.Skills.get(id).name }); }
+  function useAskill(S, m, id) { const X = ASKILL[id]; m.cd[id] = S.turnIdx + X.cd; I().drain(S, m, X.sta * (m.ref.gear && m.ref.gear.special === 'trickSave' && ['messi_god', 'dinho_samba'].includes(id) ? 0.7 : 1)); S.teams[m.team].stats.skills++; I().anim(S, { t: 'skill', id: m.id, name: NX.Skills.get(id).name }); }
 
   // ======================= 进攻动作 =======================
   const ATTACK = {};
@@ -139,7 +139,7 @@
     run(S, act, a, pv) {
       const mv = MOVES[act.move], d = pv.target ? S.P[pv.target] : null, r = S.rng, i = I();
       a.tricks = a.trickTurn === turnTag(S) ? (a.tricks || 0) + 1 : 1; a.trickTurn = turnTag(S); a.lastTrick = act.move;
-      i.drain(S, a, mv.ap * 2);
+      i.drain(S, a, mv.ap * 2 * (a.ref.gear && a.ref.gear.special === 'trickSave' ? 0.7 : 1)); // 量子缓震鞋
       const dir = dirOf(a.team);
       const p = pv.p;
       i.anim(S, { t: 'text', text: mv.name, x: a.x, y: a.y - 3, color: '#c56cf0' });
@@ -268,7 +268,7 @@
     run(S, act, a) {
       const sprint = act.style === 'sprint', i = I();
       const b = { stat: 'carry', value: sprint ? -6 : 8, until: S.turnIdx }; a.buffs.push(b);
-      i.drain(S, a, sprint ? 5 : 0.5);
+      i.drain(S, a, (sprint ? 5 : 0.5) * (a.ref.gear && a.ref.gear.special === 'sprintSave' ? 0.7 : 1));
       try { return i.doCarry(S, a, act.x, act.y); } finally { const k = a.buffs.indexOf(b); if (k >= 0) a.buffs.splice(k, 1); }
     },
     time: (S, act) => (act.style === 'sprint' ? 2.2 : 2.8),

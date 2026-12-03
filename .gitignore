@@ -2,3 +2,4 @@ node_modules/
 tests/results.json
 *.log
 .DS_Store
+tests/shots_v/

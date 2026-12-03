@@ -83,6 +83,7 @@
     if (motives.includes('challenge') || p.personality === 'ambitious' && h('ch') < 30) pull('追求新的职业挑战', 6);
     if (p.prefersSmall && tier >= 1) pull('想在低级别球队谢幕', 12);
     if (p.mkt && p.mkt.wantsUser && buyer.id === w.userClub) pull('主动希望加盟', 15);
+    if (NX.World2 && w.rel && NX.World2.friendsAt(w, p, buyer.id).length) pull('好友在这支球队', 7); // 人物关系影响转会
     if (p.mkt && ['request', 'castoff'].includes(p.mkt.kind)) pull('急于离开当前球队', 6);
     // 阻力：声望/实力差距（有上限，并被吸引因素抵消；约三分之一球员对小球会更开放）
     const open = h('small') < 35 ? 0.4 : 1;
@@ -124,6 +125,8 @@
   function transfer(w, p, buyer, offer, opts = {}) {
     if (opts.txid && w.txDone && w.txDone[opts.txid]) return { ok: false, why: '该交易已完成' };
     const seller = clubOf(w, p);
+    if (seller && seller.id === w.userClub && NX.World2) NX.World2.onPlayerLeft(w, p.id); // 只影响他的好友
+    if (seller && seller.id === w.userClub && p.boot && NX.Gear) NX.Gear.unequip(w, p.id); // 球鞋留在俱乐部仓库
     const fee = Math.max(0, Math.round(offer.fee || 0)), sign = Math.max(0, Math.round(offer.signOn || 0));
     if (!(offer.wage > 0) || !(offer.years >= 1)) return { ok: false, why: '合同条款无效' };
     if (fee + sign > buyer.money) return { ok: false, why: '资金不足' };

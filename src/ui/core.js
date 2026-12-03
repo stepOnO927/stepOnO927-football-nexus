@@ -30,7 +30,7 @@
   function modal(content, opts = {}) {
     const close = () => { bg.remove(); if (opts.onClose) opts.onClose(); };
     const bg = h('div', { class: 'modal-bg', onmousedown: e => { if (e.target === bg && !opts.locked) close(); } },
-      h('div', { class: 'modal', style: { width: opts.width || 'auto' } },
+      h('div', { class: 'modal' + (opts.wide ? ' modal-wide' : ''), style: { width: opts.width || (opts.wide ? 'min(1280px, 96vw)' : 'auto') } },
         h('div', { class: 'modal-h' }, h('h2', { style: { fontSize: '18px' } }, opts.title || ''), opts.locked ? null : h('button', { class: 'btn ghost sm', onclick: close }, '✕ 关闭')),
         content));
     document.body.appendChild(bg); return close;

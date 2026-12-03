@@ -32,7 +32,8 @@
   Screens.menu = () => {
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
-      ['新建足球世界', '选择开局方式，生成独立的足球宇宙', () => go('newworld')],
+      ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 导入导出 · 删除', () => go('saves')],
       ['传奇拍卖', '公开竞拍 / 密封报价 / 盲拍 · 本地多人', () => go('auctionSetup')],
@@ -71,7 +72,7 @@
     try {
       const { w, log, backupId } = await NX.Save.load(id);
       App.w = w; App.saveId = id.startsWith('auto_') ? null : id;
-      go('career', { tab: 'home' });
+      go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' });
       if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
     } catch (e) {
       busy(false);

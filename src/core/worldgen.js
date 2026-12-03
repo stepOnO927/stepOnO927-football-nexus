@@ -245,6 +245,7 @@
     w.userClub = user.id;
     // ---- 额外传奇年代版本：分配给顶级原创俱乐部或进入自由市场 ----
     const extras = NX.REAL.players.filter(e => !NX.REAL.CLUBS[e.club] || NX.REAL.CLUBS[e.club].era !== e.year);
+    if (S.era) extras.sort((a, b) => Math.abs(a.year - S.era) - Math.abs(b.year - S.era)); // 年代偏好：同一人物优先使用最接近该年代的版本
     const homes = leagueClubs[0].filter(c => !c.real).concat(leagueClubs[1].filter(c => !c.real).slice(0, 4));
     for (const e of extras) {
       if (!S.allowMultiEra && w.realUsed[e.person]) continue;
@@ -304,6 +305,7 @@
       }
     }
     if (NX.Talent) NX.Talent.seed(w, rng); // 全球人才市场初始供给
+    if (NX.Gear) { NX.Gear.init(w); NX.Gear.seedStarter(w); } // 开局装备：每名本队球员一双学院级球鞋
     for (const c of Object.values(w.clubs)) { NX.Club.autoLineup(w, c); NX.Club.assignSponsor(w, c, rng); }
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;

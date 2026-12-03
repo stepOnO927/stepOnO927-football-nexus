@@ -24,6 +24,8 @@ jobs:
         run: node tests/compat.js
       - name: Acceptance tests (logic layer)
         run: node tests/run.js
+      - name: UPDATE V 验收
+        run: node tests/universe.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
