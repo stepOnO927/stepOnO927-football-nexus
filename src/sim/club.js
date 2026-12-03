@@ -51,7 +51,9 @@
   function formationSlots(c, name) { return NX.FORMATIONS[name || c.formation] || (c.customFormations && c.customFormations[name || c.formation]) || NX.FORMATIONS['4-3-3']; }
   function autoLineup(w, c, keepFormation) {
     const slots = formationSlots(c);
-    const pool = c.squad.map(id => w.players[id]).filter(p => available(w, p));
+    let pool = c.squad.map(id => w.players[id]).filter(p => available(w, p));
+    // AI 俱乐部：已列入“弃将/可租借/窗口特价”的球员不在主教练计划内（人手不足时才会上场）
+    if (c.id !== w.userClub) { const inPlan = pool.filter(p => !(p.mkt && ['castoff', 'loan', 'window'].includes(p.mkt.kind))); if (inPlan.length >= slots.length + 3) pool = inPlan; }
     const used = new Set(); const pick = new Array(slots.length).fill(null);
     const order = slots.map((s, i) => i).sort((a, b) => (slots[a][0] === 'GK' ? -1 : 0) - (slots[b][0] === 'GK' ? -1 : 0));
     for (const i of order) {
@@ -121,7 +123,8 @@
     book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
     book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250)));
-    const wages = c.squad.reduce((a, id) => a + (w.players[id].wage || 0), 0) + c.youth.length * 300;
+    // 租借：借入方按比例支付工资，原俱乐部承担约定份额
+    const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);

@@ -282,7 +282,10 @@
         const timer = h('div', { class: 'hint' }, `${secs} 秒内选择，超时由门将自动判断`);
         const body = pen ? h('div', { class: 'col' }, h('div', null, '点球！选择门将扑救方向'), h('div', { class: 'row' }, btn('↑ 屏幕上侧', { dir: 0 }), btn('站中', { dir: 1 }), btn('↓ 屏幕下侧', { dir: 2 })), timer)
           : h('div', { class: 'col' }, h('div', null, `${shooter ? shooter.ref.short : '对手'} 准备射门！选择门将的扑救方向（按屏幕方向）`), h('div', { class: 'row' }, btn('⤒ 屏幕上侧·高球', { side: 'L', h: 'H' }), btn('⤓ 屏幕下侧·高球', { side: 'R', h: 'H' })), h('div', { class: 'row' }, btn('↑ 屏幕上侧·低球', { side: 'L', h: 'L' }), btn('中路', { side: 'C' }), btn('↓ 屏幕下侧·低球', { side: 'R', h: 'L' })), h('div', { class: 'row' }, btn('交给门将自动判断', null)), timer);
-        const close = modal(body, { title: '🧤 关键扑救', onClose: () => { if (!done) { done = true; clearInterval(iv); res(null); } } });
+        // 底部浮层，不遮挡球场：玩家可以看到射门者位置再做判断
+        const ov = h('div', { class: 'save-overlay' }, h('div', { class: 'row between' }, h('b', null, '🧤 关键扑救'), h('button', { class: 'btn ghost sm', onclick: () => pick(null) }, '✕')), body);
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
         let left = secs; iv = setInterval(() => { left--; timer.textContent = `${left} 秒内选择，超时由门将自动判断`; if (left <= 0) { clearInterval(iv); pick(null); } }, 1000);
       });
     }
@@ -298,7 +301,7 @@
     }
     function skillCard(m, inf, onUse) {
       return h('div', { class: 'panel', style: { padding: '6px', margin: '4px 0', border: '1px solid ' + (inf.ok ? 'var(--cyan)' : 'var(--line)') } },
-        h('div', { class: 'row between' }, h('b', null, `✦ ${inf.name}`), h('span', { class: 'tag' }, `${inf.type} · Lv${inf.lv}`)),
+        h('div', { class: 'row between' }, h('b', null, `✦ ${inf.name}`), h('span', { class: 'tag' }, `${NX.UI.skillKind ? NX.UI.skillKind(NX.Skills.get(inf.id)) : ''} · ${inf.type} · Lv${inf.lv}`)),
         h('div', { class: 'hint' }, inf.desc),
         h('div', { class: 'hint' }, `消耗 ${inf.ap} AP · 体力 ${inf.sta} · 冷却 ${inf.cd} 回合 · 范围 ${inf.range} 米 · 目标：${{ point: '选择地点', defender: '选择对方球员', corner: '选择射门方向', mate: '选择队友', mates: '依次选择 2–3 名队友', none: '无需目标' }[inf.needs]}`),
         h('div', { class: 'hint' }, `被动效果：${inf.passive}`),

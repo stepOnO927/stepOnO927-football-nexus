@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>FOOTBALL NEXUS — Genesis Update</title>
 <style>:root{--bg:#04070f;--bg2:#08101f;--panel:rgba(12,22,42,.82);--panel2:rgba(18,32,60,.9);--line:rgba(51,209,255,.18);--line2:rgba(51,209,255,.35);--cyan:#33d1ff;--cyan2:#7be6ff;--txt:#dce8f7;--dim:#8193ad;--mute:#5a6a84;--good:#3ee08f;--bad:#ff4d5e;--warn:#ffc845;--purple:#a66bff;--gold:#ffc845;--red:#ff4d5e;--r:10px;--font:"Inter","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--mono:"JetBrains Mono","SF Mono",Consolas,monospace}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:14px;overflow:hidden}
@@ -141,6 +144,17 @@ body.lowfx *{animation:none!important;transition:none!important}
 .tabs .tb{padding:8px 14px;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent}.tabs .tb.on{color:var(--cyan);border-color:var(--cyan)}
 .flagnm{white-space:nowrap}
 @media (max-width:900px){.menu{grid-template-columns:1fr}.menu-right{display:none}.career{grid-template-columns:1fr}.side{display:none}.match{grid-template-columns:1fr}.match-side{max-height:45vh}}
+
+.skillchip .skind{font-size:10px;padding:0 4px;margin-right:2px;border-radius:3px;background:rgba(51,209,255,.15);color:var(--cyan)}
+.save-overlay{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(8,14,26,.94);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.dyn-island{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;background:#000;color:#fff;border-radius:22px;padding:6px 16px;font-size:13px;display:flex;gap:8px;align-items:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.6);transition:all .3s;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dyn-island.hide{opacity:0;pointer-events:none;transform:translate(-50%,-30px)}
+.phone{width:340px;height:620px;border-radius:36px;background:#05080f;border:2px solid #223;padding:14px;display:flex;flex-direction:column;gap:8px}
+.phone .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 4px}
+.phone .app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;cursor:pointer}
+.phone .app i{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;background:linear-gradient(135deg,#1b2a44,#0d1524);position:relative}
+.phone .app i b{position:absolute;top:-4px;right:-4px;background:#ff4d5e;color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.phone .screen-in{flex:1;overflow:auto;font-size:12px}
 </style>
 </head>
 <body class="scan">
@@ -148,7 +162,8 @@ body.lowfx *{animation:none!important;transition:none!important}
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>/* ==== src/core/rng.js ==== */
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '91a3abffd9';
+/* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
   'use strict';
@@ -217,8 +232,34 @@ body.lowfx *{animation:none!important;transition:none!important}
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.2.0-engine-v2';
-  NX.SAVE_VERSION = 1;
+  NX.VERSION = '0.3.0';          // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.SAVE_VERSION = 2;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/data/changelog.js ==== */
+// 更新公告与版本历史（最新在前）。每次发布：NX.VERSION 与此处第一条一致。
+(function (NX) {
+  'use strict';
+  NX.CHANGELOG = [
+    { v: '0.3.0', date: '2026-12-03', title: '转会市场革命 · 存档版本系统 · TOTAL CONTROL', save: 2, items: [
+      '转会市场：可接触人才池按 98–99 / 95–97 / 90–94 / 80–89 / 65–79 / 40–64 = 1/3/8/28/40/20% 补足，每个位置都有足够的优秀球员',
+      '新增市场分类：今日推荐、紧急引援、全球球星、传奇殿堂、自由球员、豪门弃将、隐藏宝藏、青年天才、租借专区、低价清仓、退休边缘、技能专家',
+      '新增排序：性价比、加盟意愿、工资要求、合同、羁绊适配、阵容适配；可只显示“预算以内且有加盟意愿”的球员',
+      '加盟意愿改为可解释的吸引因素（首发、核心、生涯末期、发展计划、主教练、城市、升级、挑战）；小球会也能签到好球员',
+      '要价按年龄、合同、状态、市场状态、卖方财政、球员意愿逐项计算；免签球员需要签约奖金（老将很便宜）；可承受工资上限',
+      '动态市场：豪门弃将、财政清仓、主动求转会、经纪人推荐、青训天才、传奇谢幕、窗口特别市场、俱乐部租借方案（承担部分工资），通过收件箱与新闻推送',
+      '原创高级球员拥有真正生效的专属技能、动机与职业履历；新增 41 个已核对来源的真实年代版本（门将、中后卫、边后卫、后腰为主）',
+      '存档版本号 v2 与自动迁移：旧存档自动补充人才与真实球员，资金、阵容、合同、赛季进度、历史全部保留；迁移前自动备份，失败时原始存档不变并可从备份恢复',
+      '新版本检测：发现新版本时提示“保存并立即更新 / 稍后更新”；加载时绕过旧缓存',
+      '俱乐部手机 NEXUS OS（邮件、新闻、转会、日程、出行、财务、员工、赞助）与灵动岛通知；客场交通与酒店安排会真实影响体能、士气与支出（游戏内虚构服务）',
+      '技能类型标签（主动/被动/反应/辅助/终极/羁绊/队长/条件/无球/专属）；关键扑救改为不遮挡球场的底部浮层',
+      'TOTAL CONTROL：裁判 6 项属性与 VAR、花式动作、射门/传球/带球方式、无球指令、门将操作与关键扑救、战术体系与临时指令、FUN FIRST 难度',
+    ] },
+    { v: '0.2.0-engine-v2', date: '2026-12-02', title: '比赛智能与门将智能重构（引擎 v2）', save: 1, items: [
+      '四层 AI、空间控制图、提前量传球、独立门将系统、比赛检查器与比赛实验室',
+    ] },
+    { v: '0.1.0', date: '2026-12-01', title: 'Genesis Update 第一阶段', save: 1, items: ['经营、回合制比赛、传奇拍卖、训练小游戏、存档系统'] },
+  ];
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/data/names.js ==== */
@@ -570,6 +611,47 @@ son22|孙兴慜|Son Heung-min|KOR|1992|2022|TOT|LW|ST|88,88,80,86,42,70|
 griezmann18|格列兹曼|Antoine Griezmann|FRA|1991|2018|ATM|ST|CF|80,88,84,86,56,70|
 leao23|莱奥|Rafael Leão|POR|1999|2023|MIL|LW|-|93,80,76,88,30,76|
 theo22|特奥|Theo Hernández|FRA|1997|2022|MIL|LB|-|93,74,78,82,76,82|
+fabinho20|法比尼奥|Fabinho|BRA|1993|2020|LIV|CDM|CB|64,64,78,72,86,86|
+robertson20|罗伯逊|Andy Robertson|SCO|1994|2020|LIV|LB|-|84,58,82,80,80,80|
+henderson20|亨德森|Jordan Henderson|ENG|1990|2020|LIV|CM|CDM|66,70,82,76,78,80|
+firmino20|菲尔米诺|Roberto Firmino|BRA|1991|2020|LIV|CF|ST|78,82,82,88,60,78|
+mane20|马内|Sadio Mané|SEN|1992|2020|LIV|LW|ST|92,84,78,88,44,78|
+walker23|沃克|Kyle Walker|ENG|1990|2023|MCI|RB|CB|90,60,76,78,80,82|
+stones23|斯通斯|John Stones|ENG|1994|2023|MCI|CB|CDM|70,50,80,76,84,78|
+gundogan23|京多安|İlkay Gündoğan|GER|1990|2023|MCI|CM|CAM|66,82,86,84,70,70|
+grealish23|格拉利什|Jack Grealish|ENG|1995|2023|MCI|LW|CAM|78,74,84,88,44,72|
+mahrez23|马赫雷斯|Riyad Mahrez|ALG|1991|2023|MCI|RW|-|80,82,84,89,38,62|
+militao22|米利唐|Éder Militão|BRA|1998|2022|RMA|CB|-|82,48,64,70,86,84|
+mendy22|门迪|Ferland Mendy|FRA|1995|2022|RMA|LB|-|86,58,74,80,82,84|
+camavinga22|卡马文加|Eduardo Camavinga|FRA|2002|2022|RMA|CM|CDM|80,64,78,84,78,80|
+schmeichel16|卡斯帕·舒梅切尔|Kasper Schmeichel|DEN|1986|2016|LEI|GK|-|82,86,78,82,84,84|
+morgan16|摩根|Wes Morgan|JAM|1984|2016|LEI|CB|-|50,40,56,52,82,88|
+huth16|胡特|Robert Huth|GER|1984|2016|LEI|CB|-|46,48,52,48,84,90|
+fuchs16|富克斯|Christian Fuchs|AUT|1986|2016|LEI|LB|-|72,62,76,70,78,80|
+drinkwater16|德林克沃特|Danny Drinkwater|ENG|1990|2016|LEI|CM|CDM|68,66,82,74,76,76|
+vardy16|瓦尔迪|Jamie Vardy|ENG|1987|2016|LEI|ST|-|94,86,70,80,44,80|
+mahrez16|马赫雷斯|Riyad Mahrez|ALG|1991|2016|LEI|RW|-|84,82,82,90,38,60|
+godin14|戈丁|Diego Godín|URU|1986|2014|ATM|CB|-|62,52,62,60,90,86|
+juanfran14|胡安弗兰|Juanfran|ESP|1985|2014|ATM|RB|-|82,56,76,76,80,74|
+filipe14|菲利佩·路易斯|Filipe Luís|BRA|1985|2014|ATM|LB|-|78,58,80,80,82,76|
+gabi14|加比|Gabi|ESP|1983|2014|ATM|CDM|CM|62,68,80,72,80,80|
+koke14|科克|Koke|ESP|1992|2014|ATM|CM|LM|72,72,86,82,70,74|
+costa14|迭戈·科斯塔|Diego Costa|ESP|1988|2014|ATM|ST|-|80,86,64,80,46,90|
+xhaka24|扎卡|Granit Xhaka|SUI|1992|2024|LEV|CDM|CM|56,76,88,76,78,80|
+frimpong24|弗林蓬|Jeremie Frimpong|NED|2000|2024|LEV|RB|RM|94,72,76,86,66,64|
+grimaldo24|格里马尔多|Alejandro Grimaldo|ESP|1995|2024|LEV|LB|LM|80,80,86,84,70,64|
+tah24|塔|Jonathan Tah|GER|1996|2024|LEV|CB|-|72,40,64,62,86,86|
+hradecky24|赫拉德茨基|Lukáš Hrádecký|FIN|1989|2024|LEV|GK|-|80,82,80,82,76,82|
+makelele05|马克莱莱|Claude Makélélé|FRA|1973|2005|CHE|CDM|-|70,48,76,74,86,80|
+carvalho05|里卡多·卡瓦略|Ricardo Carvalho|POR|1978|2005|CHE|CB|-|72,42,66,66,88,80|
+stam99|斯塔姆|Jaap Stam|NED|1972|1999|MUN|CB|-|74,40,62,58,90,90|
+keane99|罗伊·基恩|Roy Keane|IRL|1971|1999|MUN|CM|CDM|72,70,80,74,84,86|
+gneville99|加里·内维尔|Gary Neville|ENG|1975|1999|MUN|RB|CB|72,46,74,66,82,78|
+cole99|安迪·科尔|Andy Cole|ENG|1971|1999|MUN|ST|-|86,86,66,82,36,74|
+lloris17|洛里斯|Hugo Lloris|FRA|1986|2017|TOT|GK|-|86,90,80,84,86,72|
+alderweireld17|阿尔德维雷尔德|Toby Alderweireld|BEL|1989|2017|TOT|CB|RB|66,56,78,66,88,80|
+vertonghen17|维尔通亨|Jan Vertonghen|BEL|1987|2017|TOT|CB|LB|66,56,74,70,88,80|
+alli17|阿里|Dele Alli|ENG|1996|2017|TOT|CAM|CM|76,82,80,84,58,78|
 maignan22|迈尼昂|Mike Maignan|FRA|1995|2022|MIL|GK|-|86,88,82,86,80,86|
 bernardo23|B·席尔瓦|Bernardo Silva|POR|1994|2023|MCI|RW|CM|76,76,86,90,64,64|
 terstegen23|特尔施特根|Marc-André ter Stegen|GER|1992|2023|BAR|GK|-|86,88,84,86,80,90|
@@ -584,6 +666,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     ROU: ['罗马尼亚', '🇷🇴'], MKD: ['北马其顿', '🇲🇰'], NGA: ['尼日利亚', '🇳🇬'], GHA: ['加纳', '🇬🇭'], POL: ['波兰', '🇵🇱'], IRL: ['爱尔兰', '🇮🇪'],
     FIN: ['芬兰', '🇫🇮'], NOR: ['挪威', '🇳🇴'], AUS: ['澳大利亚', '🇦🇺'], CHI: ['智利', '🇨🇱'], URU: ['乌拉圭', '🇺🇾'], BEL: ['比利时', '🇧🇪'],
     UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'], SVN: ['斯洛文尼亚', '🇸🇮'], MAR: ['摩洛哥', '🇲🇦'],
+    SCO: ['苏格兰', '🏴'], SEN: ['塞内加尔', '🇸🇳'], ALG: ['阿尔及利亚', '🇩🇿'], DEN: ['丹麦', '🇩🇰'], JAM: ['牙买加', '🇯🇲'],
   };
   // 已与维基百科对应赛季页面的阵容名单逐一核对“该球员属于该赛季该俱乐部一线队”（2026-12 核对）。
   // 核对范围仅限身份/赛季/俱乐部归属；六维数值始终是游戏设计值。
@@ -601,6 +684,47 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   };
   // 逐个核对（2026-12-02）：确认该球员在该赛季属于该俱乐部一线队名单；六项数值仍为游戏设计值
   const VERIFIED_P = {
+    fabinho20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    robertson20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    henderson20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    firmino20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    mane20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    walker23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    stones23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    gundogan23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    grealish23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    mahrez23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    militao22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    mendy22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    camavinga22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    schmeichel16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    morgan16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    huth16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    fuchs16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    drinkwater16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    vardy16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    mahrez16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    godin14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    juanfran14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    filipe14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    gabi14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    koke14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    costa14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    xhaka24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    frimpong24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    grimaldo24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    tah24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    hradecky24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    makelele05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    carvalho05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    stam99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    keane99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    gneville99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    cole99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    lloris17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    alderweireld17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    vertonghen17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    alli17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
     rodri24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Manchester_City_F.C._season',
     yamal25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
     pedri25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
@@ -1141,7 +1265,11 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     T.stats.skills++;
     return d;
   }
-  NX.Skills = { DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
+  // 原创球星专属技能：按角色从引擎已读取的效果键中组合，注册为独立定义（随存档保存规格，读档时重新注册）
+  const SIG_KEYS = (() => { const o = { G: new Set(), D: new Set(), M: new Set(), A: new Set() }; ORIG.forEach((l, i) => { const d = DEFS['o' + i]; for (const r of d.roles) if (o[r]) for (const k of Object.keys(d.eff)) if (!['reactTeam', 'apTeam'].includes(k)) o[r].add(k); }); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); })();
+  function regSig(id, spec) { // 总是按当前世界的规格注册（不同存档可能有同名 id）
+    const eff = Object.entries(spec.eff).map(([k, v]) => k + ':' + v).join(','); return reg(id, [spec.name, spec.cat || 'passive', spec.trigger || 'always', eff, 'self', 0, 0, spec.counter || 'none', spec.roles, spec.flavor || ''].join('|'), { original: false, signature: true, owner: spec.owner }); }
+  NX.Skills = { regSig, SIG_KEYS, DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/core/avatar.js ==== */
@@ -4505,7 +4633,9 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   function formationSlots(c, name) { return NX.FORMATIONS[name || c.formation] || (c.customFormations && c.customFormations[name || c.formation]) || NX.FORMATIONS['4-3-3']; }
   function autoLineup(w, c, keepFormation) {
     const slots = formationSlots(c);
-    const pool = c.squad.map(id => w.players[id]).filter(p => available(w, p));
+    let pool = c.squad.map(id => w.players[id]).filter(p => available(w, p));
+    // AI 俱乐部：已列入“弃将/可租借/窗口特价”的球员不在主教练计划内（人手不足时才会上场）
+    if (c.id !== w.userClub) { const inPlan = pool.filter(p => !(p.mkt && ['castoff', 'loan', 'window'].includes(p.mkt.kind))); if (inPlan.length >= slots.length + 3) pool = inPlan; }
     const used = new Set(); const pick = new Array(slots.length).fill(null);
     const order = slots.map((s, i) => i).sort((a, b) => (slots[a][0] === 'GK' ? -1 : 0) - (slots[b][0] === 'GK' ? -1 : 0));
     for (const i of order) {
@@ -4575,7 +4705,8 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
     book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250)));
-    const wages = c.squad.reduce((a, id) => a + (w.players[id].wage || 0), 0) + c.youth.length * 300;
+    // 租借：借入方按比例支付工资，原俱乐部承担约定份额
+    const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
@@ -5027,6 +5158,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
         if (!rv.rivals.includes(c.id)) rv.rivals.push(c.id);
       }
     }
+    if (NX.Talent) NX.Talent.seed(w, rng); // 全球人才市场初始供给
     for (const c of Object.values(w.clubs)) { NX.Club.autoLineup(w, c); NX.Club.assignSponsor(w, c, rng); }
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;
@@ -5089,6 +5221,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   }
   function userFixtures(w) { return weekFixtures(w).filter(f => (f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]); }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
+    if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
@@ -5217,6 +5350,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       if (c.id !== w.userClub) NX.Club.autoLineup(w, c);
     }
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
+    if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
     NX.Market.aiSquadCare(w, rng);
     if (w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
@@ -5576,46 +5710,94 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     return same.filter(v => v > p.ovr).length;
   }
   function starterSlots(fam) { return { G: 1, D: 4, M: 4, A: 2 }[fam]; }
-  function askingPrice(w, p, buyer) { const base = askingPrice0(w, p, buyer); return buyer && NX.Diff && buyer.id === w.userClub ? Math.round(base * NX.Diff.get(w).transfer / 10000) * 10000 : base; }
-  function askingPrice0(w, p, buyer) {
-    const c = clubOf(w, p); if (!c) return 0;
+  function askingPrice(w, p, buyer) { return priceInfo(w, p, buyer).fee; }
+  // 要价 = 身价 × 一组可解释的因素（年龄、合同、状态、市场状态、卖方财政、球员意愿、主力地位、体育总监、难度）
+  const MKT_PRICE = { castoff: [0.65, '豪门弃将'], distress: [0.6, '卖方财政困难'], request: [0.72, '球员主动求转会'], legend: [0.5, '传奇谢幕之旅'], agent: [0.9, '经纪人推荐'], window: [0.8, '窗口特价'], youth: [1, '青训天才'] };
+  function priceInfo(w, p, buyer) {
+    const c = clubOf(w, p); if (!c) return { fee: 0, factors: [['自由身', 0]] };
+    const F = []; const mul = (k, label) => { if (Math.abs(k - 1) > 0.005) F.push([label, k]); };
     let v = p.value || M.value(p);
     const yrs = Math.max(0, (p.contractEnd || w.year) - w.year);
-    v *= yrs <= 0 ? 0.35 : yrs === 1 ? 0.75 : 1 + Math.min(3, yrs - 2) * 0.08;
-    if (p.listed) v *= 0.85;
-    if (p.leakDiscount && w.year * 100 + w.week - p.leakDiscount < 8) v *= 0.85;
-    if (squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) v *= 1.25; // 主力溢价
-    if (p.releaseClause) v = Math.min(v, p.releaseClause);
-    if (buyer && buyer.id === w.userClub) v *= 1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12);
-    return Math.max(50000, Math.round(v / 10000) * 10000);
+    mul(yrs <= 0 ? 0.35 : yrs === 1 ? 0.75 : 1 + Math.min(3, yrs - 2) * 0.08, yrs <= 0 ? '合同本赛季到期' : yrs === 1 ? '合同仅剩 1 年' : `长合同（${yrs} 年）`);
+    if (p.age >= 33) mul(Math.max(0.45, 0.85 - (p.age - 33) * 0.1), `${p.age} 岁`);
+    const mk = p.mkt && (!p.mkt.until || p.mkt.until >= w.year * 100 + w.week) ? MKT_PRICE[p.mkt.kind] : null;
+    if (mk) mul(mk[0], mk[1]); else if (p.listed) mul(0.85, '已挂牌');
+    if (p.leakDiscount && w.year * 100 + w.week - p.leakDiscount < 8) mul(0.85, '内幕消息');
+    if (!mk && squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) mul(1.25, '对方主力');
+    if (c.money < 0 && !(mk && p.mkt.kind === 'distress')) mul(0.85, '卖方资金为负');
+    if (p.form != null) mul(p.form < 6 ? 0.9 : p.form > 7.6 ? 1.1 : 1, p.form < 6 ? '近期状态低迷' : '近期状态火热');
+    if (p.mkt && p.mkt.wantsUser && buyer && buyer.id === w.userClub) mul(0.85, '球员希望加盟你');
+    if (buyer && buyer.id === w.userClub) mul(1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12), '体育总监谈判');
+    if (buyer && NX.Diff && buyer.id === w.userClub) mul(NX.Diff.get(w).transfer, '难度：转会要价');
+    for (const [, k] of F) v *= k;
+    if (p.releaseClause && v > p.releaseClause) { v = p.releaseClause; F.push(['解约金封顶', 1]); }
+    return { fee: Math.max(50000, Math.round(v / 10000) * 10000), base: p.value || M.value(p), factors: F };
   }
+  function loanFee(w, p) { const share = p.mkt && p.mkt.kind === 'loan'; return Math.max(20000, Math.round(p.value * (share ? 0.03 : 0.06) / 1000) * 1000); }
   function demandWage(w, p, buyer) {
     let wg = M.wageFor(p) * (1 + (p.ambition - 50) / 200);
-    if (buyer) wg *= 1 + clamp((p.ovr - buyer.reputation) / 120, -0.2, 0.6);
+    if (buyer) wg *= 1 + clamp((p.ovr - buyer.reputation) / 160, -0.2, 0.25);
+    if (p.mkt && ['legend', 'request'].includes(p.mkt.kind)) wg *= 0.8; // 为出场机会/谢幕而来，愿意降薪
+    if (p.age >= 34) wg *= 0.85;
     if (p.real) wg *= 1.2;
     return Math.max(500, Math.round(wg / 100) * 100);
   }
+  // 可承受的周薪上限：现金储备 + 周收入（与玩家能否长期负担这份合同直接相关）
+  // = 周经营收入的 75% + 现金储备摊到两个赛季 − 现有工资；转会收入不计入经营收入
+  function wageRoom(w, c) {
+    const cur = c.fin && c.fin.cur ? c.fin.cur.income : {};
+    const inc = Object.entries(cur).filter(([k]) => !['transfers', 'sellOn', 'loans'].includes(k)).reduce((a, [, v]) => a + v, 0) / Math.max(1, Math.min(w.week, 26));
+    const est = Math.max(inc, c.reputation * c.reputation * 18);
+    const bill = c.squad.reduce((a, id) => a + ((w.players[id] || {}).wage || 0), 0);
+    return Math.max(2500, Math.round(est * 0.75 + Math.max(0, c.money) / 104 - bill * 0.6));
+  }
+  // 自由球员的签约奖金要求（年轻的顶级自由球员很贵，老将很便宜）
+  function signOnNeed(w, p) { if (p.club) return 0; const k = p.age >= 33 ? 0.03 : p.age >= 30 ? 0.08 : 0.15; return Math.round((p.value || M.value(p)) * k / 10000) * 10000; }
+  const _str = new Map();
+  function strengthOf(w, c) { const k = c.id + ':' + w.year + ':' + w.week + ':' + c.squad.length; const v = _str.get(k); if (v != null) return v; if (_str.size > 400) _str.clear(); const s = NX.Club.strength(w, c); _str.set(k, s); return s; }
   // 评估球员是否接受报价（返回拒绝原因，原因均基于实际数值）
   function playerVerdict(w, p, buyer, offer) {
     const reasons = []; let score = 0;
     const need = demandWage(w, p, buyer);
-    const wr = (offer.wage + (offer.signOn || 0) / 52 / Math.max(1, offer.years)) / need;
+    const son = signOnNeed(w, p);
+    const wr = (offer.wage + Math.max(0, (offer.signOn || 0) - son) / 52 / Math.max(1, offer.years)) / need;
+    if (son > 0 && (offer.signOn || 0) < son * 0.8) { score -= 20; reasons.push(`签约奖金不足（期望约 ${NX.U.money(son)}）`); }
     score += (wr - 1) * 60;
     if (wr < 0.9) reasons.push(`工资不足（期望约 ${NX.U.money(need)}/周）`);
     const cur = clubOf(w, p);
-    const repGap = buyer.reputation - (cur ? cur.reputation : 30);
-    score += repGap * 0.35 * (p.ambition / 60);
-    if (buyer.reputation + 25 < p.ovr) { score -= 15; reasons.push('俱乐部声望太低'); }
-    const str = NX.Club.strength(w, buyer);
-    if (str + 8 < p.ovr && p.ambition > 55) { score -= 10; reasons.push('不满意球队实力'); }
+    const pulls = []; const pull = (k, v) => { score += v; pulls.push(k); };
+    // 吸引因素：首发、核心、发展计划、生涯末期、主教练、城市、升级、挑战（逐项可解释）
     const rank = squadRank(w, buyer, p), start = starterSlots(M.FAMILY[p.pos]);
+    const motives = p.motives || [];
+    const h = k => NX.hashStr(p.id + k) % 100;
+    const str = strengthOf(w, buyer);
+    const tier = NX.Club.tierOf(w, buyer);
+    if (rank < start) pull('希望获得稳定首发', motives.includes('minutes') ? 12 : 6);
+    if (rank === 0 && p.ovr >= str + 4) pull('希望成为球队核心', motives.includes('core') ? 12 : 6);
+    if (p.age >= 32) pull('接近职业生涯末期', Math.min(16, (p.age - 31) * 3) + (motives.includes('endCareer') ? 4 : 0));
+    const fac = buyer.facilities ? (buyer.facilities.training + buyer.facilities.youth + buyer.facilities.stadium) / 3 : 2;
+    if (motives.includes('project') && (fac >= 3 || buyer.money > 30e6)) pull('喜欢俱乐部发展计划', 8);
+    const head = buyer.staff && buyer.staff.head; if (head && NX.hashStr(p.id + head) % 100 < (motives.includes('coach') ? 45 : 12)) pull('与主教练关系良好', 8);
+    if (h(buyer.city || buyer.id) < (motives.includes('city') ? 50 : 15)) pull('喜欢所在城市', 5);
+    if (tier >= 1 && motives.includes('promotion')) pull('希望帮助球队升级', 9);
+    if (motives.includes('challenge') || p.personality === 'ambitious' && h('ch') < 30) pull('追求新的职业挑战', 6);
+    if (p.prefersSmall && tier >= 1) pull('想在低级别球队谢幕', 12);
+    if (p.mkt && p.mkt.wantsUser && buyer.id === w.userClub) pull('主动希望加盟', 15);
+    if (p.mkt && ['request', 'castoff'].includes(p.mkt.kind)) pull('急于离开当前球队', 6);
+    // 阻力：声望/实力差距（有上限，并被吸引因素抵消；约三分之一球员对小球会更开放）
+    const open = h('small') < 35 ? 0.4 : 1;
+    const repGap = buyer.reputation - (cur ? cur.reputation : 30);
+    score += clamp(repGap * 0.25 * (p.ambition / 60), -14, 10);
+    const gap = p.ovr - buyer.reputation - 15;
+    if (gap > 0) { const pen = Math.min(18, gap * 0.5) * open * (p.ambition / 60); score -= pen; if (pen > 6) reasons.push('俱乐部声望太低'); }
+    if (str + 10 < p.ovr && p.ambition > 60) { const pen = Math.min(10, (p.ovr - str - 10) * 0.6) * open; score -= pen; if (pen > 4) reasons.push('不满意球队实力'); }
     const promise = offer.playtime || 'rotation';
     if (promise === 'key' && rank >= start + 1) { score -= 8; reasons.push('不相信主力承诺（阵中有更强竞争者）'); }
     if (promise === 'backup' && p.age < 31 && p.ovr >= str - 3) { score -= 14; reasons.push('无法获得足够出场机会'); }
     if (promise === 'key') score += 8;
     if (cur && cur.id !== buyer.id) { score -= (p.loyalty - 50) * 0.25; if (p.loyalty > 78) reasons.push('与当前俱乐部关系良好'); }
     const style = p.prefStyle; if (style && buyer.tactics && buyer.tactics.template !== style && p.professionalism < 50) { score -= 5; reasons.push('不喜欢球队战术'); }
-    const tier = NX.Club.tierOf(w, buyer); if (tier >= 2 && p.ovr >= 78) { score -= 12; reasons.push('拒绝所在联赛级别'); }
+    if (tier >= 2 && p.ovr >= 80 && p.age < 31) { const pen = 8 * open; score -= pen; if (pen > 4) reasons.push('不愿去低级别联赛'); }
     if (p.homeOnly && buyer.country !== p.nat) { score -= 15; reasons.push('拒绝所在联赛或地区'); }
     const rival = NX.hashStr(p.id + w.year + w.week) % 100;
     if (p.ovr >= 75 && rival < 18) { score -= 8; reasons.push('已收到更具吸引力的报价'); }
@@ -5624,8 +5806,9 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     if (offer.years > 4 && p.age > 30) score += 4;
     if (w.discipline && w.discipline.tapped[p.id] && buyer.id === w.userClub) score += 12; // 违规接触的效果
     if (buyer.id === w.userClub) score += NX.Discipline.fairBonus(w);
+    if (buyer.id === w.userClub && NX.Diff) score += (1 - NX.Diff.get(w).transfer) * 20; // FUN FIRST：休闲/标准更容易
     const ok = score >= -2;
-    return { ok, score: Math.round(score), reasons: ok ? [] : (reasons.length ? reasons : ['综合条件不够吸引']), need };
+    return { ok, score: Math.round(score), reasons: ok ? [] : (reasons.length ? reasons : ['综合条件不够吸引']), need, pulls };
   }
   function clubVerdict(w, p, buyer, fee) {
     const c = clubOf(w, p); if (!c) return { ok: true };
@@ -5703,29 +5886,50 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     NX.News.add(w, 'contract', `${p.name} 与 ${c.name} 续约`, `新合同至 ${p.contractEnd} 年，周薪 ${NX.U.money(p.wage)}。`, { player: p.id, club: c.id });
     return { ok: true };
   }
-  function loanIn(w, buyer, p) {
+  function loanIn(w, buyer, p, opts = {}) {
     const c = clubOf(w, p); if (!c || c.id === buyer.id) return { ok: false, why: '无法租借' };
+    if (p.loan) return { ok: false, why: '该球员已处于租借中' };
     if (!NX.Season.inWindow(w) && w.settings.transferLimit) return { ok: false, why: '转会窗口未开启' };
-    if (squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) return { ok: false, why: '对方不愿租借主力球员' };
-    const fee = Math.round(p.value * 0.06 / 1000) * 1000;
+    const listed = p.mkt && p.mkt.kind === 'loan';
+    if (!listed && squadRank(w, c, p) < starterSlots(M.FAMILY[p.pos])) return { ok: false, why: '对方不愿租借主力球员' };
+    if (buyer.squad.length >= 34) return { ok: false, why: '阵容人数已满' };
+    // 球员本人也要愿意（出场时间、球队情况）
+    const pv = playerVerdict(w, p, buyer, { wage: p.wage, years: 1, playtime: 'key' });
+    if (!pv.ok && !listed) return { ok: false, why: '球员不愿租借加盟：' + pv.reasons[0] };
+    const fee = loanFee(w, p);
     if (buyer.money < fee) return { ok: false, why: '资金不足' };
+    const share = clamp(opts.share != null ? opts.share : listed ? (p.mkt.share || 0) : 0, 0, 0.8);
     buyer.money -= fee; c.money += fee; NX.Club.book(buyer, 'expense', 'loans', fee); NX.Club.book(c, 'income', 'loans', fee);
     c.squad = c.squad.filter(id => id !== p.id); buyer.squad.push(p.id);
-    p.loan = { from: c.id, to: buyer.id, until: w.year }; p.club = buyer.id;
+    if (c.lineup) { c.lineup.slots = c.lineup.slots.map(id => (id === p.id ? null : id)); c.lineup.bench = c.lineup.bench.filter(id => id !== p.id); }
+    p.loan = { from: c.id, to: buyer.id, until: w.year, share }; p.club = buyer.id; p.mkt = null; p.listed = false;
+    c.loanOut = (c.loanOut || []).concat(p.id);
     NX.Club.autoLineup(w, c); NX.Club.autoLineup(w, buyer);
-    NX.News.add(w, 'transfer', `${p.name} 租借加盟 ${buyer.name}`, `租期至本赛季结束，租借费 ${NX.U.money(fee)}。`, { player: p.id });
-    return { ok: true, fee };
+    NX.News.add(w, 'transfer', `${p.name} 租借加盟 ${buyer.name}`, `租期至本赛季结束，租借费 ${NX.U.money(fee)}${share ? `，原俱乐部承担 ${Math.round(share * 100)}% 工资` : ''}。`, { player: p.id });
+    return { ok: true, fee, share };
   }
   function endLoan(w, p) {
     const to = w.clubs[p.loan.to], from = w.clubs[p.loan.from];
     if (to) to.squad = to.squad.filter(id => id !== p.id);
-    if (from) { from.squad.push(p.id); p.club = from.id; } else releaseToFree(w, p);
+    if (from) { from.loanOut = (from.loanOut || []).filter(id => id !== p.id); from.squad.push(p.id); p.club = from.id; } else releaseToFree(w, p);
     p.loan = null;
   }
   // ---------- 市场查询（分页/筛选/排序） ----------
+  const SCOPES = {
+    stars: p => p.ovr >= 88, legends: p => p.real, castoff: p => isMkt(w0, p, ['castoff', 'window']), gems: p => p.ovr < 86 && (p.pot - p.ovr >= 12 && p.age <= 23 || Math.max(...Object.values(p.sub)) >= 92 || p.skills.some(s => String(s).startsWith('sig_'))),
+    loan: p => isMkt(w0, p, ['loan']), bargain: p => isMkt(w0, p, ['distress', 'window', 'request', 'legend']) || (p.listed && p.ovr >= 70), veteran: p => p.age >= 33 && p.ovr >= 78,
+    skills: p => p.skills.some(s => { const d = NX.Skills.get(s); return d && !d.trait && !d.bond; }) && p.ovr < 90,
+  };
+  let w0 = null;
+  function isMkt(w, p, kinds) { return p.mkt && kinds.includes(p.mkt.kind) && (!p.mkt.until || p.mkt.until >= w.year * 100 + w.week); }
   function query(w, f = {}) {
-    let ids;
-    if (f.scope === 'free') ids = w.freeAgents.slice();
+    let ids; w0 = w;
+    const uc = w.clubs[w.userClub];
+    if (f.scope === 'picks') { const recs = NX.Talent.recommend(w, uc, 24); return pageOf(recs.map(r => r.p), f); }
+    if (f.scope === 'emergency') { const em = NX.Talent.emergency(w, uc); return pageOf(em.flatMap(g => g.options.map(o => o.p)), f); }
+    if (SCOPES[f.scope]) ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return p && !p.retired && (!p.youth || p.youthForSale) && SCOPES[f.scope](p) && (f.scope === 'legends' || f.scope === 'stars' || f.scope === 'skills' || f.scope === 'veteran' || NX.Talent.inPool(w, p) || f.scope === 'gems'); });
+    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && (!p.youth || p.youthForSale) && p.age <= 21 && p.pot >= 85; });
+    else if (f.scope === 'free') ids = w.freeAgents.slice();
     else if (f.scope === 'listed') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => w.players[id].listed));
     else if (f.scope === 'expiring') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => (w.players[id].contractEnd || 9999) <= w.year));
     else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && !p.youth && p.age <= 21 && p.pot >= 80; });
@@ -5743,9 +5947,22 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     if (f.skill) arr = arr.filter(p => p.skills.some(s => { const d = NX.Skills.get(s); return d && !d.trait; }));
     if (f.personality) arr = arr.filter(p => p.personality === f.personality);
     if (f.text) { const t = f.text.toLowerCase(); arr = arr.filter(p => (p.name + ' ' + (p.latin || '')).toLowerCase().includes(t)); }
+    return pageOf(arr, f);
+  }
+  // 排序（含性价比、加盟意愿、阵容/羁绊适配）+“只显示预算内且愿意加盟”
+  function pageOf(arr, f) {
+    const w = w0, uc = w.clubs[w.userClub];
+    const V = new Map(); const via = p => { if (!V.has(p.id)) V.set(p.id, NX.Talent.viable(w, p, uc)); return V.get(p.id); };
+    if (f.viable) arr = arr.filter(p => p.club !== uc.id && via(p).ok);
+    const price = p => (p.club ? (p.mkt && p.mkt.kind === 'loan' ? loanFee(w, p) : askingPrice(w, p, uc)) : 0);
     const key = f.sort || 'ovr', dir = f.dir === 'asc' ? 1 : -1;
-    const get = { ovr: p => p.ovr, pot: p => p.pot, age: p => p.age, value: p => p.value, wage: p => p.wage, name: p => p.name }[key] || (p => p.ovr);
-    arr.sort((a, b) => (get(a) > get(b) ? 1 : get(a) < get(b) ? -1 : 0) * dir);
+    const get = {
+      ovr: p => p.ovr, pot: p => p.pot, age: p => p.age, value: p => p.value, price, wage: p => demandWage(w, p, uc), name: p => p.name,
+      ratio: p => (p.ovr - 45) * (p.ovr - 45) / Math.log10(price(p) + 1e5), pos: p => M.POS.indexOf(p.pos), skills: p => p.skills.filter(s => { const d = NX.Skills.get(s); return d && !d.trait; }).length,
+      willing: p => via(p).score != null ? via(p).score : -99, contract: p => p.contractEnd || 0, squadFit: p => NX.Talent.squadFit(w, uc, p), bondFit: p => NX.Talent.bondFit(w, uc, p),
+    }[key] || (p => p.ovr);
+    const cache = new Map(); const g = p => { if (!cache.has(p.id)) cache.set(p.id, get(p)); return cache.get(p.id); };
+    arr = arr.slice().sort((a, b) => (g(a) > g(b) ? 1 : g(a) < g(b) ? -1 : 0) * dir);
     const per = f.per || 24, page = Math.max(0, f.page || 0);
     return { total: arr.length, pages: Math.max(1, Math.ceil(arr.length / per)), page, items: arr.slice(page * per, page * per + per) };
   }
@@ -5777,14 +5994,16 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
         const p = w.players[id];
         if (!p || p.retired || p.youth || p.club === c.id || M.FAMILY[p.pos] !== nd.fam || p.loan) continue;
         if (p.club === w.userClub) continue;
-        if (p.ovr <= Math.max(nd.weakest, lvl - 6)) continue;
-        const ask = askingPrice(w, p, c);
+        if (p.ovr <= Math.max(nd.weakest, lvl - 6) || p.untouchable) continue;
+        if (p.ovr > lvl + 3) continue; // AI 俱乐部按自身水平引援（不会把市场上的顶级球星全部吸走）
+        const ask = p.club ? askingPrice(w, p, c) : signOnNeed(w, p);
         if (ask > budget) continue;
+        if (demandWage(w, p, c) > wageRoom(w, c)) continue; // 工资负担得起才签
         pool.push({ p, ask, score: p.ovr - ask / 2e7 + (p.age < 24 ? 2 : 0) });
       }
       pool.sort((a, b) => b.score - a.score);
       const t = pool[0]; if (!t) continue;
-      const offer = { fee: t.ask, wage: demandWage(w, t.p, c), years: rng.int(2, 4), playtime: 'rotation' };
+      const offer = { fee: t.p.club ? t.ask : 0, signOn: t.p.club ? 0 : t.ask, wage: demandWage(w, t.p, c), years: rng.int(2, 4), playtime: 'rotation' };
       const pv = playerVerdict(w, t.p, c, offer);
       if (!pv.ok) continue;
       const seller = clubOf(w, t.p);
@@ -5831,7 +6050,9 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
         const fam = gks < 2 ? 'G' : (needs(w, c)[0] || {}).fam;
         // 先找本位置最强者；签不起就依次尝试更便宜的人选，最后放宽位置（避免阵容人数长期不足）
         const pool = w.freeAgents.map(id => w.players[id]).filter(p => p && !p.retired);
-        const cands = pool.filter(p => !fam || M.FAMILY[p.pos] === fam).sort((a, b) => b.ovr - a.ovr).slice(0, 6).concat(gks < 2 ? [] : pool.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 4))
+        const tops = c.squad.map(id => w.players[id]).filter(Boolean).map(p => p.ovr).sort((a, b) => b - a).slice(0, 11);
+        const lvl = tops.length ? tops.reduce((a, b) => a + b, 0) / tops.length : 60; // 阵容可能刚经历退役，不依赖首发名单
+        const cands = pool.filter(p => (!fam || M.FAMILY[p.pos] === fam) && p.ovr <= lvl + 4).sort((a, b) => b.ovr - a.ovr).slice(0, 6).concat(gks < 2 ? [] : pool.filter(p => p.ovr <= lvl + 4).sort((a, b) => b.ovr - a.ovr).slice(0, 4))
           .concat(pool.filter(p => gks >= 2 || M.FAMILY[p.pos] === 'G').sort((a, b) => demandWage(w, a, c) - demandWage(w, b, c)).slice(0, 4)); // 资金紧张时：签最便宜的人选
         let signed = false;
         for (const cand of cands) {
@@ -5856,6 +6077,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       }
       p.morale = clamp(p.morale - (p.ambition > 70 ? 8 : 2), 0, 100); m.done = true; return { ok: true };
     }
+    if (m.type === 'offer') return NX.Talent.resolveOffer(w, m, accept);
     if (m.type === 'poach') {
       const s = w.staff[m.sid];
       if (accept) { s.wage = Math.round(s.wage * 1.3); s.loyalty = clamp(s.loyalty + 10, 0, 99); m.done = true; return { ok: true }; }
@@ -5891,7 +6113,475 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
     return { ok: true, comp };
   }
-  NX.Market = { askingPrice, demandWage, playerVerdict, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+  NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/sim/talent.js ==== */
+// 全球人才市场：可接触人才池的供给结构、原创球星（专属技能/履历/动机）、市场状态（弃将/清仓/求转会/租借/经纪人推荐/青训/传奇谢幕）、
+// 每周动态市场事件、球探推荐与紧急引援。所有市场变化都来自世界状态（球队阵容、财政、士气、合同、年龄），不重复生成已存在的真实球员。
+(function (NX) {
+  'use strict';
+  const { clamp } = NX.U;
+  const M = NX.M;
+  // 标准难度下“可接触人才池”的目标结构（%）
+  const BANDS = [
+    { id: '98-99', lo: 98, hi: 99, pct: 1 }, { id: '95-97', lo: 95, hi: 97, pct: 3 }, { id: '90-94', lo: 90, hi: 94, pct: 8 },
+    { id: '80-89', lo: 80, hi: 89, pct: 28 }, { id: '65-79', lo: 65, hi: 79, pct: 40 }, { id: '40-64', lo: 40, hi: 64, pct: 20 },
+  ];
+  const POOL_TARGET = 640;
+  const FAM_SHARE = { G: 0.11, D: 0.31, M: 0.32, A: 0.26 };
+  const FAM_POS = { G: ['GK'], D: ['CB', 'CB', 'LB', 'RB'], M: ['CDM', 'CM', 'CM', 'CAM', 'LM', 'RM'], A: ['ST', 'ST', 'CF', 'LW', 'RW'] };
+  const KIND = {
+    free: '自由球员', castoff: '豪门弃将', distress: '财政清仓', request: '主动求转会', loan: '可租借', agent: '经纪人推荐',
+    youth: '青训天才', legend: '传奇谢幕', listed: '挂牌出售', window: '窗口特价',
+  };
+  const MOTIVE = {
+    minutes: '希望获得稳定首发', core: '希望成为球队核心', project: '喜欢俱乐部发展计划', endCareer: '接近职业生涯末期',
+    coach: '与主教练关系良好', money: '看重薪水与奖金', city: '喜欢所在城市', promotion: '希望帮助球队升级', challenge: '追求新的职业挑战',
+  };
+  const wk = w => w.year * 100 + w.week;
+  const rpick = (rng, arr) => (arr.length ? arr[rng.int(0, arr.length - 1)] : null);
+  const bandOf = ovr => BANDS.find(b => ovr >= b.lo && ovr <= b.hi);
+  const starterSlots = fam => ({ G: 1, D: 4, M: 4, A: 2 })[fam];
+  function rankIn(w, c, p) { const fam = M.FAMILY[p.pos]; return c.squad.map(id => w.players[id]).filter(x => x && x.id !== p.id && M.FAMILY[x.pos] === fam && x.ovr > p.ovr).length; }
+  const tierOf = (w, c) => NX.Club.tierOf(w, c);
+
+  // ---------- 可接触人才池 ----------
+  function active(w, p) { return p.mkt && (!p.mkt.until || p.mkt.until >= wk(w)); }
+  function inPool(w, p) {
+    if (!p || p.retired || p.youth || p.club === w.userClub) return false;
+    if (!p.club) return true;
+    return !!(p.listed || active(w, p));
+  }
+  function pool(w) { return Object.values(w.players).filter(p => inPool(w, p)); }
+  function distribution(w, arr) {
+    arr = arr || pool(w);
+    const out = { total: arr.length, bands: {}, fam: {} };
+    for (const b of BANDS) out.bands[b.id] = 0;
+    for (const p of arr) { const b = bandOf(p.ovr); if (b) out.bands[b.id]++; if (p.ovr >= 80) { const f = M.FAMILY[p.pos]; out.fam[f] = (out.fam[f] || 0) + 1; } }
+    return out;
+  }
+
+  // ---------- 原创球星：专属技能、履历、动机 ----------
+  const SYL1 = ['星', '雷', '霜', '焰', '影', '极', '曜', '潮', '铁', '风', '虹', '晶', '岚', '刃', '光', '弧', '脉', '磁'];
+  const SYL2 = ['之刃', '回响', '领域', '轨迹', '律动', '壁垒', '引擎', '心核', '视界', '奔流', '穿刺', '统御', '共振', '漩涡', '审判', '号角'];
+  const TRIGS = { G: ['always', 'defending', 'late', 'tight'], D: ['defending', 'always', 'late', 'defThird'], M: ['attacking', 'passChain', 'always', 'pressed', 'counter'], A: ['inBox', 'oneOnOne', 'counter', 'wing', 'attacking', 'longRange'] };
+  function makeSignature(w, rng, p) {
+    if (!NX.Skills.regSig) return null;
+    const fam = M.FAMILY[p.pos];
+    const keys = (NX.Skills.SIG_KEYS[fam] || []).slice();
+    if (!keys.length) return null;
+    const n = p.ovr >= 93 ? 3 : 2;
+    const eff = {};
+    for (let i = 0; i < n && keys.length; i++) { const k = keys.splice(rng.int(0, keys.length - 1), 1)[0]; eff[k] = Math.round((i === 0 ? 10 : 6) + (p.ovr - 85) * 0.6 + rng.int(0, 3)); }
+    const spec = { name: rng.pick(SYL1) + rng.pick(SYL1) + rng.pick(SYL2), cat: rng.chance(0.3) ? 'conditional' : 'passive', trigger: rng.pick(TRIGS[fam]), eff, roles: fam, owner: p.id, flavor: `${p.name} 的专属技能` };
+    if (spec.trigger === 'always') spec.cat = 'passive';
+    const id = 'sig_' + p.id;
+    w.signatures = w.signatures || {}; w.signatures[id] = spec;
+    NX.Skills.regSig(id, spec);
+    p.skills = p.skills.filter(s => !(NX.Skills.get(s) || {}).trait);
+    if (!p.skills.includes(id)) p.skills.unshift(id);
+    return id;
+  }
+  function rehydrate(w) { for (const [id, spec] of Object.entries(w.signatures || {})) NX.Skills.regSig(id, spec); }
+  function fakeCareer(w, rng, p) {
+    const clubs = Object.values(w.clubs); const n = clamp(Math.floor((p.age - 17) / 3), 1, 5);
+    let y = w.year - (p.age - 18);
+    for (let i = 0; i < n; i++) { const c = rng.pick(clubs); const span = rng.int(1, 3); p.history.push({ year: y, club: c.name, note: i === 0 ? '职业生涯起点' : `转会加盟（${span} 个赛季）`, apps: rng.int(15, 40) * span, goals: M.FAMILY[p.pos] === 'A' ? rng.int(4, 18) * span : rng.int(0, 5) * span }); y += span; }
+    p.career = p.career || { apps: 0, goals: 0, assists: 0 };
+    p.career.apps += p.history.reduce((a, h) => a + (h.apps || 0), 0); p.career.goals += p.history.reduce((a, h) => a + (h.goals || 0), 0);
+  }
+  function pickMotives(rng, p) {
+    const m = [];
+    if (p.age >= 32) m.push('endCareer');
+    const pool = ['minutes', 'core', 'project', 'coach', 'money', 'city', 'promotion', 'challenge'];
+    while (m.length < 2) { const k = rng.pick(pool); if (!m.includes(k)) m.push(k); }
+    return m;
+  }
+  // 生成一名原创球员并放入市场
+  function spawn(w, rng, o) {
+    const p = NX.World.genPlayer(w, rng, { pos: o.pos, ovr: o.ovr, age: o.age, wonderChance: 0 });
+    if (o.pot) p.pot = Math.max(p.ovr, o.pot);
+    p.value = M.value(p); p.wage = M.wageFor(p);
+    p.motives = pickMotives(rng, p);
+    if (p.ovr >= 80 && !p.skills.some(s => { const d = NX.Skills.get(s); return d && !d.trait; })) NX.Skills.ensureSkills(p, rng);
+    if (p.ovr >= 85) makeSignature(w, rng, p);
+    fakeCareer(w, rng, p);
+    p.origin = 'market';
+    place(w, rng, p, o.kind);
+    return p;
+  }
+  function place(w, rng, p, kind) {
+    const until = wk(w) + 12;
+    if (kind === 'free' || kind === 'legend' || kind === 'agent') {
+      p.club = null; p.contractEnd = null; if (!w.freeAgents.includes(p.id)) w.freeAgents.push(p.id);
+      if (kind !== 'free') p.mkt = { kind, since: wk(w), until };
+      return;
+    }
+    // 放入一家 AI 俱乐部，以挂牌/租借形式出现
+    const clubs = Object.values(w.clubs).filter(c => c.id !== w.userClub && c.squad.length < 32);
+    let c;
+    if (kind === 'castoff' || kind === 'loan') c = rng.pick(clubs.filter(x => x.reputation >= 70)) || rng.pick(clubs);
+    else if (kind === 'distress') c = rng.pick(clubs.filter(x => x.money < 20e6)) || rng.pick(clubs);
+    else c = rng.pick(clubs);
+    p.club = c.id; c.squad.push(p.id); p.joined = w.year - rng.int(1, 3); p.contractEnd = w.year + rng.int(1, 3);
+    p.history.push({ year: p.joined, club: c.name, note: '加盟' });
+    p.listed = kind !== 'loan';
+    p.mkt = { kind, since: wk(w), until, share: kind === 'loan' ? rng.pick([0.3, 0.4, 0.5, 0.6]) : undefined };
+  }
+  function kindFor(rng, band, age) {
+    if (band.lo >= 95) return age >= 33 ? rng.pick(['legend', 'free', 'castoff']) : rng.weighted(['castoff', 'loan', 'agent', 'request', 'distress'], k => ({ castoff: 4, loan: 2, agent: 2, request: 2, distress: 1 })[k]);
+    if (band.lo >= 90) return age >= 33 ? rng.pick(['legend', 'free', 'distress']) : rng.weighted(['castoff', 'loan', 'distress', 'request', 'free', 'agent'], k => ({ castoff: 3, loan: 2, distress: 2, request: 2, free: 1, agent: 1 })[k]);
+    if (band.lo >= 80) return rng.weighted(['free', 'castoff', 'loan', 'distress', 'request', 'youth', 'agent'], k => ({ free: 3, castoff: 2, loan: 2, distress: 2, request: 1, youth: 1, agent: 1 })[k]);
+    return rng.weighted(['free', 'listed', 'loan'], k => ({ free: 5, listed: 3, loan: 1 })[k]);
+  }
+  function ageFor(rng, band, kind) {
+    if (kind === 'legend') return rng.int(33, 37);
+    if (kind === 'youth') return rng.int(17, 20);
+    const R = band.lo >= 95 ? [[21, 24, 2], [25, 31, 5], [32, 37, 3]] : band.lo >= 90 ? [[20, 24, 2], [25, 31, 5], [32, 36, 3]] : band.lo >= 80 ? [[18, 22, 3], [23, 30, 5], [31, 35, 2]] : [[18, 33, 1]];
+    const r = rng.weighted(R, x => x[2]); return rng.int(r[0], r[1]);
+  }
+  // 补足各评分段与各位置的供给（max：本次最多新增人数）
+  function ensureSupply(w, rng, opts = {}) {
+    const max = opts.max == null ? 999 : opts.max;
+    const arr = pool(w);
+    const have = {}; const haveFam = {};
+    for (const b of BANDS) { have[b.id] = 0; haveFam[b.id] = { G: 0, D: 0, M: 0, A: 0 }; }
+    for (const p of arr) { const b = bandOf(p.ovr); if (!b) continue; have[b.id]++; haveFam[b.id][M.FAMILY[p.pos]]++; }
+    const k = (NX.Diff ? clamp(1.25 - NX.Diff.get(w).transfer * 0.25, 0.9, 1.2) : 1); // 难度越低供给越充足
+    let made = 0; const log = [];
+    for (const b of BANDS) {
+      if (b.lo < 65) continue; // 40–64 分段的自由球员本来就过剩
+      const target = Math.round(POOL_TARGET * b.pct / 100 * k);
+      let need = target - have[b.id];
+      while (need > 0 && made < max) {
+        // 优先补最缺的位置族群
+        const fam = Object.keys(FAM_SHARE).sort((x, y) => haveFam[b.id][x] / (FAM_SHARE[x] * target + 0.01) - haveFam[b.id][y] / (FAM_SHARE[y] * target + 0.01))[0];
+        const pos = rng.pick(FAM_POS[fam]);
+        const kind0 = kindFor(rng, b, 28);
+        const age = ageFor(rng, b, kind0);
+        let kind = age >= 33 && b.lo >= 85 && kind0 !== 'legend' && rng.chance(0.5) ? 'legend' : (kind0 === 'youth' && age > 21 ? 'free' : kind0);
+        if (kind === 'free' && b.lo >= 90 && age < 30) kind = rng.pick(['castoff', 'loan', 'request']); // 年轻世界级球员不会长期无合同
+        const ovr = rng.int(b.lo, b.hi);
+        const pot = age <= 21 ? rng.int(Math.max(ovr, 92), 99) : undefined;
+        const p = spawn(w, rng, { pos, ovr, age, kind, pot });
+        haveFam[b.id][fam]++; have[b.id]++; need--; made++;
+        if (log.length < 30) log.push(p.id);
+      }
+    }
+    // 自由市场里低水平老球员过剩时，最弱者退出职业足坛（与赛季末容量控制同一机制）
+    const lowFree = w.freeAgents.map(id => w.players[id]).filter(p => p && p.ovr < 65 && (p.age >= 24 || p.pot < 72) && !p.history.some(h => h.club === (w.clubs[w.userClub] || {}).name)).sort((a, b) => a.pot - b.pot || a.ovr - b.ovr);
+    const lowTarget = Math.round(POOL_TARGET * 0.2);
+    const lowNow = arr.filter(p => p.ovr < 65).length;
+    let cut = Math.max(0, lowNow - lowTarget);
+    for (const p of lowFree) { if (cut-- <= 0) break; p.retired = true; p.retiredYear = w.year; const i = w.freeAgents.indexOf(p.id); if (i >= 0) w.freeAgents.splice(i, 1); }
+    return { made, ids: log };
+  }
+
+  // ---------- 从世界状态产生市场状态 ----------
+  function setStatus(w, p, kind, weeks, extra) { p.mkt = Object.assign({ kind, since: wk(w), until: wk(w) + (weeks || 10) }, extra || {}); if (kind !== 'loan' && p.club) p.listed = true; }
+  function statusRefresh(w, rng, opts = {}) {
+    const events = [];
+    const clubs = Object.values(w.clubs).filter(c => c.id !== w.userClub);
+    // 过期状态
+    for (const p of Object.values(w.players)) if (p.mkt && p.mkt.until && p.mkt.until < wk(w)) {
+      // 弃将/租借状态到期仍无人问津：继续挂牌，或与俱乐部解约成为自由球员（不会重新回到主力阵容）
+      if (p.club && p.club !== w.userClub && ['castoff', 'loan', 'window'].includes(p.mkt.kind)) { if (rng.chance(0.5)) { p.mkt.until = wk(w) + 10; continue; } NX.Market.releaseToFree(w, p, '解约'); p.mkt = null; continue; }
+      if (p.club && p.mkt.kind !== 'listed') p.listed = false; p.mkt = null;
+    }
+    for (const c of clubs) {
+      const squad = c.squad.map(id => w.players[id]).filter(Boolean);
+      // 豪门弃将：高评分替补
+      if (c.reputation >= 72) for (const p of squad) {
+        if (p.mkt || p.untouchable || p.ovr < 78) continue;
+        const r = rankIn(w, c, p);
+        if (r >= starterSlots(M.FAMILY[p.pos]) + (opts.initial ? 0 : 1) && rng.chance(opts.initial ? 0.35 : 0.06)) { setStatus(w, p, rng.chance(0.4) ? 'loan' : 'castoff', 12, { share: rng.pick([0.3, 0.5]) }); events.push({ t: 'castoff', p, c }); }
+      }
+      // 求转会：士气低、出场少、野心大
+      for (const p of squad) {
+        if (p.mkt || p.untouchable || p.ovr < 70) continue;
+        const benched = rankIn(w, c, p) >= starterSlots(M.FAMILY[p.pos]);
+        if ((p.morale < 45 || (benched && p.ambition > 72)) && rng.chance(opts.initial ? 0.25 : 0.05)) { setStatus(w, p, 'request', 10); events.push({ t: 'request', p, c }); }
+      }
+      // 青训天才进入市场
+      for (const id of c.youth) { const p = w.players[id]; if (p && !p.mkt && p.age >= 17 && p.pot >= 86 && rng.chance(opts.initial ? 0.15 : 0.01)) { p.mkt = { kind: 'youth', since: wk(w), until: wk(w) + 10 }; p.youthForSale = true; events.push({ t: 'youth', p, c }); } }
+      // 财政困难：公开出售三名主力（每赛季一次）
+      if ((c.money < 0 || c.debt > 15e6) && c.distressYear !== w.year) {
+        c.distressYear = w.year;
+        const top = squad.filter(p => !p.untouchable).sort((a, b) => b.ovr - a.ovr).slice(0, 3);
+        top.forEach(p => setStatus(w, p, 'distress', 10));
+        if (top.length) events.push({ t: 'distress', c, ps: top });
+      }
+    }
+    return events;
+  }
+  // 真正的非卖品：豪门的头号核心（少数）
+  function markUntouchables(w) {
+    for (const c of Object.values(w.clubs)) {
+      if (c.id === w.userClub || c.reputation < 85) continue;
+      const best = c.squad.map(id => w.players[id]).filter(Boolean).sort((a, b) => b.ovr - a.ovr)[0];
+      if (best && best.ovr >= 88 && !best.mkt) best.untouchable = true;
+    }
+  }
+
+  // ---------- 买家视角：有效供给 ----------
+  function viable(w, p, buyer, offerExtra) {
+    buyer = buyer || w.clubs[w.userClub];
+    if (p.club === buyer.id || p.retired) return { ok: false, why: '本队球员' };
+    if (p.untouchable) return { ok: false, why: '对方将其列为非卖品' };
+    const loanOnly = p.mkt && p.mkt.kind === 'loan';
+    const signOn = NX.Market.signOnNeed(w, p);
+    const fee = p.club ? (loanOnly ? NX.Market.loanFee(w, p) : NX.Market.askingPrice(w, p, buyer)) : signOn;
+    if (fee > buyer.money) return { ok: false, why: p.club ? '资金不足' : `资金不足（签约奖金约 ${NX.U.money(signOn)}）`, fee };
+    const need = NX.Market.demandWage(w, p, buyer);
+    const room = NX.Market.wageRoom(w, buyer);
+    if ((loanOnly ? need * (1 - ((p.mkt && p.mkt.share) || 0)) : need) > room) return { ok: false, why: `工资超出承受能力（需 ${NX.U.money(need)}/周，可承受约 ${NX.U.money(room)}）`, fee, wage: need };
+    const pv = NX.Market.playerVerdict(w, p, buyer, Object.assign({ fee: p.club ? fee : 0, signOn, wage: need, years: 3, playtime: 'key' }, offerExtra || {}));
+    return { ok: pv.ok, why: pv.ok ? '' : pv.reasons[0], fee, signOn, wage: need, score: pv.score, pulls: pv.pulls || [], loan: loanOnly };
+  }
+  function squadFit(w, c, p) {
+    const fam = M.FAMILY[p.pos], n = starterSlots(fam);
+    const same = c.squad.map(id => w.players[id]).filter(x => x && M.FAMILY[x.pos] === fam).map(x => x.ovr).sort((a, b) => b - a);
+    const weakest = same[n - 1] != null ? same[n - 1] : 0;
+    return Math.round(p.ovr - weakest);
+  }
+  function bondFit(w, c, p) {
+    const mates = c.squad.map(id => w.players[id]).filter(Boolean);
+    const clubsOf = q => new Set((q.history || []).map(h => h.club));
+    const pc = clubsOf(p);
+    let s = 0; for (const m of mates) { if (m.nat === p.nat) s += 1; if ([...clubsOf(m)].some(x => pc.has(x))) s += 2; }
+    return Math.min(10, s);
+  }
+  // 阵容缺口（紧急引援 / 球探推荐依据）
+  function gaps(w, c) {
+    const out = [];
+    for (const fam of ['G', 'D', 'M', 'A']) {
+      const ps = c.squad.map(id => w.players[id]).filter(p => p && M.FAMILY[p.pos] === fam && !p.injury).sort((a, b) => b.ovr - a.ovr);
+      const n = starterSlots(fam), str = NX.Club.strength(w, c);
+      const missing = Math.max(0, n - ps.length);
+      const weak = ps[n - 1] ? ps[n - 1].ovr : 0;
+      if (missing > 0 || (fam === 'G' && ps.length < 2) || weak < str - 10) out.push({ fam, missing, weak, urgent: missing > 0 || (fam === 'G' && !ps.length) });
+    }
+    return out.sort((a, b) => (b.urgent - a.urgent) || (a.weak - b.weak));
+  }
+  const FAM_CN = { G: '门将', D: '后卫', M: '中场', A: '前锋' };
+  // 紧急引援：每个缺口给出不同价格与水平的多个方案（来源：自由球员/租借/低级别联赛/青年球员/合同到期）
+  function emergency(w, c) {
+    c = c || w.clubs[w.userClub];
+    const res = [];
+    const myTier = tierOf(w, c);
+    for (const g of gaps(w, c).slice(0, 3)) {
+      const cands = [];
+      for (const p of Object.values(w.players)) {
+        if (p.retired || p.club === c.id || M.FAMILY[p.pos] !== g.fam) continue;
+        if (p.youth && !p.youthForSale) continue;
+        let src = null;
+        if (!p.club) src = '自由球员';
+        else if (p.mkt && p.mkt.kind === 'loan') src = '租借';
+        else if ((p.contractEnd || 9999) <= w.year) src = '合同即将到期';
+        else if (p.age <= 20 && p.pot >= 75) src = '青年球员';
+        else if (tierOf(w, w.clubs[p.club]) > myTier) src = '低级别联赛';
+        else if (p.listed || p.mkt) src = '挂牌';
+        if (!src) continue;
+        const v = viable(w, p, c); if (!v.ok) continue;
+        cands.push({ p, src, fee: v.fee, wage: v.wage, loan: v.loan });
+      }
+      if (!cands.length) { res.push({ gap: g, label: FAM_CN[g.fam], options: [] }); continue; }
+      cands.sort((a, b) => a.fee - b.fee || b.p.ovr - a.p.ovr);
+      const cheapest = cands.slice().sort((a, b) => (a.fee + a.wage * 20) - (b.fee + b.wage * 20))[0];
+      const best = cands.slice().sort((a, b) => b.p.ovr - a.p.ovr)[0];
+      const mid = cands.slice().sort((a, b) => (b.p.ovr / Math.log10(a.fee + 1e5)) - (a.p.ovr / Math.log10(b.fee + 1e5)))[0];
+      const seen = new Set(); const options = [];
+      for (const [tag, o] of [['最便宜', cheapest], ['性价比', mid], ['最强', best]]) if (o && !seen.has(o.p.id)) { seen.add(o.p.id); options.push(Object.assign({ tag }, o)); }
+      for (const o of cands.sort((a, b) => b.p.ovr - a.p.ovr)) { if (options.length >= 5) break; if (!seen.has(o.p.id)) { seen.add(o.p.id); options.push(Object.assign({ tag: o.src }, o)); } }
+      res.push({ gap: g, label: FAM_CN[g.fam], options });
+    }
+    return res;
+  }
+  // 球探 / 体育总监推荐：按阵容缺口 + 预算 + 意愿
+  function recommend(w, c, n = 6) {
+    c = c || w.clubs[w.userClub];
+    const g = gaps(w, c); const fams = g.length ? g.map(x => x.fam) : ['G', 'D', 'M', 'A'];
+    const scout = NX.Club.sr ? NX.Club.sr(w, c, 'scout') : 60;
+    const seedW = wk(w);
+    const out = [];
+    for (const p of pool(w)) {
+      if (!fams.includes(M.FAMILY[p.pos])) continue;
+      const fit = squadFit(w, c, p); if (fit < 1) continue;
+      const v = viable(w, p, c); if (!v.ok) continue;
+      // 球探能力越高越能发现性价比
+      const valueScore = fit * 2 + (p.pot - p.ovr) * (p.age <= 22 ? 0.6 : 0) - v.fee / 4e6 + (scout - 50) / 10 + (NX.hashStr(p.id + seedW) % 7);
+      out.push({ p, v, fit, score: valueScore });
+    }
+    return out.sort((a, b) => b.score - a.score).slice(0, n);
+  }
+
+  // ---------- 每周动态市场 ----------
+  function inbox(w, m) { w.inbox.unshift(Object.assign({ id: 'mk' + wk(w) + '_' + ((w.market = w.market || {}).seq = (w.market.seq || 0) + 1), y: w.year, wk: w.week }, m)); if (w.inbox.length > 120) w.inbox.length = 120; }
+  function weekly(w, rng) {
+    w.market = w.market || {};
+    const uc = w.clubs[w.userClub];
+    const ev = statusRefresh(w, rng);
+    // 每周小规模更新（世界状态驱动） + 每 4 周大型人才补充与推荐
+    if (w.week % 4 === 0) {
+      const r = ensureSupply(w, rng, { max: 30 });
+      const recs = recommend(w, uc, 5);
+      if (recs.length) inbox(w, { type: 'info', title: `球探周报：${recs.length} 名推荐人选`, body: recs.map(x => `${x.p.name}（${M.POS_CN[x.p.pos]} ${x.p.ovr}${x.p.age <= 21 ? `/潜力 ${x.p.pot}` : ''}，${x.v.fee ? NX.U.money(x.v.fee) : '自由身'}，适配 +${x.fit}）`).join('；'), pids: recs.map(x => x.p.id) });
+      w.market.lastBig = wk(w); w.market.lastMade = r.made;
+    }
+    // 转会窗口开启首周：特别市场
+    if (NX.Season.inWindow(w) && w.market.windowOpened !== w.year * 10 + (w.week < 10 ? 0 : 1)) {
+      w.market.windowOpened = w.year * 10 + (w.week < 10 ? 0 : 1);
+      const extra = rng.shuffle(Object.values(w.players).filter(p => p.club && p.club !== w.userClub && !p.mkt && !p.untouchable && p.ovr >= 75 && rankIn(w, w.clubs[p.club], p) >= starterSlots(M.FAMILY[p.pos]))).slice(0, 12);
+      extra.forEach(p => setStatus(w, p, 'window', 5));
+      NX.News.add(w, 'transfer', '转会窗口特别市场开启', `${extra.length} 名球员以窗口特价挂牌，窗口期内有效。`, {});
+    }
+    // 市场机会事件
+    if (rng.chance(0.35)) opportunity(w, rng);
+    for (const e of ev) {
+      if (e.t === 'distress') { NX.News.add(w, 'finance', `${e.c.name} 财政困难，公开出售三名主力`, e.ps.map(p => `${p.name}（${p.ovr}）`).join('、') + ' 以折扣价挂牌。', { club: e.c.id }); inbox(w, { type: 'info', title: `清仓机会：${e.c.name} 出售三名主力`, body: e.ps.map(p => `${p.name} ${M.POS_CN[p.pos]} ${p.ovr}，要价约 ${NX.U.money(NX.Market.askingPrice(w, p, uc))}`).join('；'), pids: e.ps.map(p => p.id) }); }
+    }
+  }
+  function opportunity(w, rng) {
+    const uc = w.clubs[w.userClub];
+    const pick = rng.weighted(['bigList', 'legendEnd', 'contactUser', 'loanShare', 'agentGem'], k => ({ bigList: 2, legendEnd: 2, contactUser: 2, loanShare: 2, agentGem: 3 })[k]);
+    const others = Object.values(w.players).filter(p => p.club && p.club !== w.userClub && !p.retired && !p.youth && !p.untouchable);
+    if (pick === 'bigList') {
+      const p = others.filter(p => p.ovr >= 92 && w.clubs[p.club].reputation >= 75 && !p.mkt).sort((a, b) => b.ovr - a.ovr)[rng.int(0, 4)];
+      if (!p) return;
+      setStatus(w, p, 'castoff', 8);
+      NX.News.add(w, 'transfer', `重磅：${w.clubs[p.club].name} 将 ${p.name} 挂牌出售`, `这名 ${p.ovr} 评分的 ${M.POS_CN[p.pos]} 不在新赛季计划内，要价约 ${NX.U.money(NX.Market.askingPrice(w, p, uc))}。`, { player: p.id });
+      inbox(w, { type: 'info', title: `豪门挂牌：${p.name}（${p.ovr}）`, body: `${w.clubs[p.club].name} 接受报价。可在“豪门弃将”分类中查看。`, pids: [p.id] });
+    } else if (pick === 'legendEnd') {
+      const p = rpick(rng, Object.values(w.players).filter(p => !p.retired && !p.youth && p.club !== w.userClub && p.age >= 33 && p.ovr >= 85 && !p.untouchable));
+      if (!p) return;
+      setStatus(w, p, 'legend', 12); p.motives = Array.from(new Set(['endCareer', 'promotion'].concat(p.motives || []))); p.prefersSmall = true;
+      NX.News.add(w, 'transfer', `${p.name} 希望在低级别俱乐部结束职业生涯`, `${p.age} 岁的 ${p.name}（${p.ovr}）表示，愿意帮助一支有雄心的球队升级。`, { player: p.id });
+      inbox(w, { type: 'info', title: `传奇谢幕：${p.name} 寻找最后一站`, body: `他更看重出场机会与球队目标，而不是俱乐部名气。`, pids: [p.id] });
+    } else if (pick === 'contactUser') {
+      const p = rpick(rng, others.filter(p => p.ovr >= 85 && rankIn(w, w.clubs[p.club], p) >= starterSlots(M.FAMILY[p.pos]) && !p.mkt));
+      if (!p) return;
+      setStatus(w, p, 'request', 8, { wantsUser: true }); p.motives = Array.from(new Set(['minutes'].concat(p.motives || [])));
+      const fee = Math.round(NX.Market.askingPrice(w, p, uc) * 0.85 / 10000) * 10000;
+      inbox(w, { type: 'offer', kind: 'buy', pid: p.id, club: p.club, fee, title: `${p.name} 的经纪人主动联系你`, body: `${p.name}（${M.POS_CN[p.pos]} ${p.ovr}）在 ${w.clubs[p.club].name} 得不到稳定出场，希望加盟你的球队。对方俱乐部可接受 ${NX.U.money(fee)}。` });
+    } else if (pick === 'loanShare') {
+      const p = rpick(rng, others.filter(p => p.ovr >= 82 && w.clubs[p.club].reputation >= 70 && rankIn(w, w.clubs[p.club], p) >= starterSlots(M.FAMILY[p.pos])));
+      if (!p) return;
+      const share = rng.pick([0.4, 0.5, 0.6]);
+      setStatus(w, p, 'loan', 8, { share });
+      inbox(w, { type: 'offer', kind: 'loan', pid: p.id, club: p.club, share, title: `${w.clubs[p.club].name} 提出租借方案：${p.name}`, body: `${p.name}（${p.ovr}）可租借至赛季结束，对方承担 ${Math.round(share * 100)}% 工资，租借费 ${NX.U.money(NX.Market.loanFee(w, p))}。` });
+    } else {
+      // 经纪人推荐被低估的原创天才（真实存在于世界中的球员；没有合适人选时生成一名新的原创球员）
+      let p = rpick(rng, Object.values(w.players).filter(p => !p.real && !p.retired && !p.youth && p.club !== w.userClub && p.age <= 21 && p.pot >= 90 && !p.untouchable));
+      if (!p) p = spawn(w, rng, { pos: rng.pick(M.POS), ovr: rng.int(74, 84), age: rng.int(18, 20), kind: 'agent', pot: rng.int(93, 99) });
+      else setStatus(w, p, 'agent', 10);
+      inbox(w, { type: 'info', title: `经纪人推荐：被低估的天才 ${p.name}`, body: `${p.age} 岁 ${M.POS_CN[p.pos]}，当前 ${p.ovr}，球探评估潜力很高。${p.club ? '所属 ' + w.clubs[p.club].name : '目前是自由身'}。`, pids: [p.id] });
+    }
+  }
+  // 收件箱市场报价（接受 = 真正发起谈判/租借，仍需球员与俱乐部同意、资金足够）
+  function resolveOffer(w, m, accept) {
+    const uc = w.clubs[w.userClub]; const p = w.players[m.pid];
+    m.done = true;
+    if (!accept) return { ok: true };
+    if (!p || p.retired || p.club === uc.id) return { ok: false, why: '机会已失效' };
+    if (p.club !== m.club) return { ok: false, why: '球员已经离开原俱乐部' };
+    const old = w.settings.transferLimit; w.settings.transferLimit = false; // 主动方案不受窗口限制（视为预先达成协议）
+    try {
+      if (m.kind === 'loan') return NX.Market.loanIn(w, uc, p, { share: m.share });
+      const offer = { fee: m.fee, wage: NX.Market.demandWage(w, p, uc), years: 3, playtime: 'key' };
+      const pv = NX.Market.playerVerdict(w, p, uc, offer);
+      if (!pv.ok) return { ok: false, why: pv.reasons[0] };
+      return NX.Market.transfer(w, p, uc, offer, { txid: m.id });
+    } finally { w.settings.transferLimit = old; }
+  }
+
+  // 旧存档：把新增的真实年代版本融入世界（同一真实人物只出现一次；已存在的人物不重复创建）
+  function integrateReal(w, rng) {
+    w.realUsed = w.realUsed || {};
+    const existing = new Set(Object.values(w.players).filter(p => p.real).map(p => p.person));
+    let n = 0;
+    for (const e of NX.REAL.players) {
+      if (w.realUsed[e.person] || existing.has(e.person)) continue;
+      w.realUsed[e.person] = e.key; existing.add(e.person);
+      const p = NX.World.makeReal(w, rng, e);
+      p.motives = pickMotives(rng, p);
+      // 一半进入自由市场，一半加入 AI 俱乐部并挂牌（进入正常转会市场）
+      if (rng.chance(0.5)) { p.club = null; p.contractEnd = null; w.freeAgents.push(p.id); }
+      else {
+        const c = rng.pick(Object.values(w.clubs).filter(x => x.id !== w.userClub && x.squad.length < 30));
+        if (c) { p.club = c.id; c.squad.push(p.id); p.joined = w.year; p.contractEnd = w.year + rng.int(1, 3); p.history.push({ year: w.year, club: c.name, note: '加盟' }); setStatus(w, p, 'listed', 16); }
+        else { p.club = null; w.freeAgents.push(p.id); }
+      }
+      n++;
+    }
+    return n;
+  }
+  // 新世界 / 旧存档：一次性融入
+  function seed(w, rng) {
+    rehydrate(w);
+    // 已有原创高级球员：补专属技能与动机（不改属性、不改合同）
+    for (const p of Object.values(w.players)) {
+      if (p.retired || p.real) continue;
+      if (p.ovr >= 85 && !p.skills.some(s => s.startsWith('sig_'))) makeSignature(w, rng, p);
+      if (!p.motives && p.ovr >= 75) p.motives = pickMotives(rng, p);
+    }
+    markUntouchables(w);
+    statusRefresh(w, rng, { initial: true });
+    const r = ensureSupply(w, rng);
+    w.market = Object.assign(w.market || {}, { v: 1, seeded: wk(w), seedMade: r.made });
+    return r;
+  }
+  NX.Talent = { integrateReal, BANDS, POOL_TARGET, KIND, MOTIVE, FAM_CN, pool, inPool, distribution, ensureSupply, statusRefresh, markUntouchables, viable, squadFit, bondFit, gaps, emergency, recommend, weekly, opportunity, resolveOffer, seed, rehydrate, spawn, makeSignature, active };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/sim/life.js ==== */
+// NEXUS LIFE（第一部分）：客场出行与酒店（游戏内虚构服务，不连接任何真实订票或支付系统）。
+// 选择会真实影响：俱乐部支出、球员赛前体能、士气。未预订时由球队行政按“经济舱 + 普通酒店”自动安排。
+(function (NX) {
+  'use strict';
+  const { clamp } = NX.U;
+  const DIST = ['近途', '中途', '远途'];
+  const TRANSPORT = {
+    bus: { name: '球队大巴', cost: [18e3, 35e3, null], fit: [-4, -8, null], morale: 0 },
+    economy: { name: '经济舱航班', cost: [45e3, 70e3, 110e3], fit: [-3, -4, -6], morale: 0 },
+    business: { name: '商务舱航班', cost: [120e3, 180e3, 260e3], fit: [-1, -2, -3], morale: 1 },
+    charter: { name: '包机', cost: [260e3, 380e3, 520e3], fit: [0, 0, -1], morale: 3 },
+  };
+  const HOTEL = {
+    basic: { name: '普通商务酒店', cost: 15e3, fit: -2, morale: -1 },
+    good: { name: '高级酒店', cost: 55e3, fit: 0, morale: 0 },
+    luxury: { name: '顶级度假酒店（含康复中心）', cost: 140e3, fit: 1, morale: 2 },
+  };
+  function distance(w, f) { const a = w.clubs[f.home], b = w.clubs[f.away]; if (!a || !b) return 1; if (a.city && a.city === b.city) return 0; return NX.hashStr([a.id, b.id].sort().join('|')) % 3; }
+  function quote(w, f, t, hId) { const d = distance(w, f), T = TRANSPORT[t], H = HOTEL[hId]; if (!T || !H || T.cost[d] == null) return null; return { d, dist: DIST[d], cost: T.cost[d] + H.cost, fit: T.fit[d] + H.fit, morale: T.morale + H.morale, t: T.name, h: H.name }; }
+  function upcoming(w, weeks = 8) { const out = []; for (let k = Math.max(1, w.week); k <= w.week + weeks; k++) for (const f of NX.Season.weekFixtures(w, k)) if ((f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]) out.push(Object.assign({ week: k }, f)); return out; }
+  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub); }
+  function book(w, key, t, hId) {
+    const f = upcoming(w, 12).find(x => x.key === key);
+    if (!f) return { ok: false, why: '找不到这场客场比赛' };
+    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '该距离无法乘坐大巴' };
+    w.travel = w.travel || {};
+    const old = w.travel[key]; const c = w.clubs[w.userClub];
+    if (old && old.applied) return { ok: false, why: '球队已经出发' };
+    const refund = old ? old.cost : 0;
+    if (c.money + refund < q.cost) return { ok: false, why: '资金不足' };
+    c.money += refund - q.cost; NX.Club.book(c, 'expense', 'travel', q.cost - refund);
+    w.travel[key] = { t, h: hId, cost: q.cost, fit: q.fit, morale: q.morale };
+    return { ok: true, q };
+  }
+  // 比赛开始前调用（Season.matchSpec）：应用出行影响（只对玩家的客场比赛，且只应用一次）
+  function apply(w, f) {
+    if (f.away !== w.userClub || w.season.played[f.key]) return;
+    w.travel = w.travel || {};
+    let b = w.travel[f.key];
+    if (!b) { const r = book(w, f.key, distance(w, f) === 0 ? 'bus' : 'economy', 'basic'); b = r.ok ? w.travel[f.key] : null; if (b) b.auto = true; }
+    if (!b || b.applied) return;
+    b.applied = true;
+    const c = w.clubs[w.userClub];
+    for (const id of c.squad) { const p = w.players[id]; if (!p) continue; p.fitness = clamp((p.fitness || 100) + b.fit, 20, 100); p.morale = clamp((p.morale || 70) + b.morale, 0, 100); }
+    const keys = Object.keys(w.travel); if (keys.length > 60) for (const k of keys.slice(0, keys.length - 60)) delete w.travel[k];
+  }
+  NX.Life = { upcoming, TRANSPORT, HOTEL, DIST, distance, quote, book, apply, upcomingAway };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/auction.js ==== */
@@ -6086,15 +6776,41 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     const data = JSON.stringify(w, strip);
     return { data, checksum: NX.hashStr(data).toString(16), size: data.length };
   }
-  // 版本迁移表：key = 源 saveVersion
+  // ======== 版本迁移表：key = 源 saveVersion ========
+  // 规则（强制）：迁移只能“增加/修正”，不得重置玩家资金、阵容、合同、资产、赛季进度与历史；
+  // 每个迁移必须幂等，可对同一存档重复执行；新增内容要融入已有世界（不与现有球员/身份冲突）。
   const MIGRATIONS = {
-    // 0: w => { ...; w.saveVersion = 1; return w; }
+    0: w => { w.saveVersion = 1; return w; },
+    // v1 → v2（0.3.0 转会市场革命）：补充可接触人才池、原创球星专属技能、新增真实球员年代版本、市场状态与非卖品修正
+    1: w => {
+      const { r, save } = NX.World.rngOf(w);
+      w.settings = w.settings || {};
+      w.market = w.market || {};
+      for (const c of Object.values(w.clubs)) { if (!c.loanOut) c.loanOut = Object.values(w.players).filter(p => p.loan && p.loan.from === c.id).map(p => p.id); }
+      const realAdded = NX.Talent.integrateReal(w, r);
+      const res = NX.Talent.seed(w, r);
+      w.market.migratedV2 = { realAdded, made: res.made, at: w.year * 100 + w.week };
+      save(); w.saveVersion = 2; return w;
+    },
   };
+  // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
+  function fingerprint(w) {
+    const uc = w.clubs[w.userClub] || {};
+    return { userClub: w.userClub, money: uc.money, debt: uc.debt, squad: (uc.squad || []).slice().sort().join(','), year: w.year, week: w.week, seasons: (w.history && w.history.seasons || []).length, transfers: (w.history && w.history.transfers || []).length, facilities: JSON.stringify(uc.facilities || {}), contracts: (uc.squad || []).map(id => (w.players[id] || {}).contractEnd).join(',') };
+  }
   function migrate(w) {
     const log = [];
     let v = w.saveVersion || 0;
-    while (v < NX.SAVE_VERSION) { if (!MIGRATIONS[v]) throw new Error('缺少存档迁移脚本：v' + v); w = MIGRATIONS[v](w); log.push(`v${v}→v${v + 1}`); v = w.saveVersion; }
     if (v > NX.SAVE_VERSION) throw new Error(`存档版本 v${v} 高于当前游戏支持的 v${NX.SAVE_VERSION}，请更新游戏`);
+    const before = fingerprint(w);
+    while (v < NX.SAVE_VERSION) { if (!MIGRATIONS[v]) throw new Error('缺少存档迁移脚本：v' + v); w = MIGRATIONS[v](w); log.push(`v${v}→v${v + 1}`); v = w.saveVersion; }
+    if (log.length) {
+      const after = fingerprint(w);
+      const broken = Object.keys(before).filter(k => before[k] !== after[k]);
+      if (broken.length) throw new Error('迁移校验失败（玩家数据被改变：' + broken.join('、') + '），已保留原始存档');
+    }
+    if (NX.Talent) NX.Talent.rehydrate(w);
+    w.version = NX.VERSION;
     return { w, log };
   }
   function makeRecord(w, id, name, kind) {
@@ -6130,10 +6846,33 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),
   };
   const Save = {
-    serialize, restore, migrate, makeRecord,
+    serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) { const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind); await IDB.put(rec); return rec; },
     async autosave(w) { return Save.save(w, 'auto_' + w.seed, (w.name || '') + '（自动存档）', 'auto'); },
-    async load(id) { const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在'); return restore(rec); },
+    // 读档：旧版本存档先自动备份原始记录（原样保留，不修改、不删除），再迁移；迁移失败时原始存档保持不变
+    async load(id) {
+      const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在');
+      let bak = null;
+      if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
+      try { const r = restore(rec); r.backupId = bak && bak.id; return r; }
+      catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
+    },
+    async backup(rec, why) {
+      const id = 'bak_' + rec.id + '_v' + (rec.saveVersion || 0) + '_' + Date.now().toString(36);
+      const b = Object.assign({}, rec, { id, kind: 'backup', backupOf: rec.id, backupWhy: why || 'manual', backupAt: Date.now(), name: `${rec.name}（备份 · ${rec.version || '旧版本'} · 存档 v${rec.saveVersion || 0}）` });
+      await IDB.put(b);
+      // 每个存档最多保留 5 份更新备份（只清理同一存档最旧的备份，不碰正式存档）
+      const all = (await IDB.list()).filter(x => x.kind === 'backup' && x.backupOf === rec.id).sort((a, c) => c.backupAt - a.backupAt);
+      for (const old of all.slice(5)) await IDB.del(old.id);
+      return b;
+    },
+    // 从备份恢复：创建一份新的存档（不覆盖任何现有存档）
+    async restoreBackup(bakId) {
+      const rec = await IDB.get(bakId); if (!rec) throw new Error('备份不存在');
+      const c = Object.assign({}, rec, { id: 'rst_' + (rec.backupOf || rec.id) + '_' + Date.now().toString(36), kind: 'manual', name: rec.name.replace(/（备份.*）/, '') + '（从备份恢复）', updated: Date.now() });
+      delete c.backupOf; delete c.backupWhy; delete c.backupAt;
+      await IDB.put(c); return c;
+    },
     list: () => IDB.list(),
     async remove(id) { await IDB.del(id); },
     async rename(id, name) { const rec = await IDB.get(id); rec.name = name; rec.updated = Date.now(); await IDB.put(rec); },
@@ -6485,7 +7224,10 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   function skillTip(d) {
     return `${d.name}【${NX.Skills.CAT_CN[d.cat]}】\n${d.desc}\n触发：${NX.Skills.TRIG_CN[d.trigger] || d.trigger}${d.active ? `\n消耗：${d.ap} AP / ${d.sta} 体力　冷却：${d.ult ? '每场一次' : d.cd + ' 回合'}` : ''}\n范围：${d.scope === 'team' ? '全队' : d.scope === 'area' ? '半径' + d.radius + '米' : '自身'}\n反制：${NX.Skills.COUNTER_CN[d.counter]}${d.flavor ? '\n设计：' + d.flavor : ''}`;
   }
-  function skillChip(id) { const d = NX.Skills.get(id); if (!d) return null; return h('span', { class: 'skillchip ' + (d.real ? 'real' : d.trait ? 'trait' : d.bond ? 'bond' : ''), title: skillTip(d) }, (d.active ? '⚡' : d.trait ? '·' : '◆') + ' ' + d.name); }
+  // 技能类型短标签：主动 / 被动 / 反应 / 辅助 / 终极 / 羁绊 / 队长 / 条件 / 无球 / 专属 / 特性
+  const CAT_SHORT = { passive: '被动', active: '主动', defense: '反应', support: '辅助', ultimate: '终极', bond: '羁绊', captain: '队长', conditional: '条件', trait: '特性' };
+  function skillKind(d) { if (d.signature) return '专属·' + (CAT_SHORT[d.cat] || ''); if (d.ult) return '终极'; const k = Object.keys(d.eff || {}); if (!d.active && k.length && k.every(x => ['move', 'oppIntercept', 'evade'].includes(x))) return '无球'; return CAT_SHORT[d.cat] || d.cat; }
+  function skillChip(id) { const d = NX.Skills.get(id); if (!d) return null; return h('span', { class: 'skillchip ' + (d.real ? 'real' : d.trait ? 'trait' : d.bond ? 'bond' : ''), title: skillTip(d) }, h('small', { class: 'skind' }, skillKind(d)), ' ', (d.active ? '⚡' : d.trait ? '·' : '◆') + ' ' + d.name); }
   function playerCard(p, w, opts = {}) {
     const r = NX.M.RARITY.find(x => x.id === p.rarity) || NX.M.rarityOf(p.ovr);
     const club = w && p.club ? w.clubs[p.club] : null;
@@ -6525,7 +7267,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     wrap.appendChild(body); render(); wrap.rerender = render; return wrap;
   }
   function stat(label, value, cls) { return h('div', null, h('div', { class: 'kpi-l' }, label), h('div', { class: 'kpi ' + (cls || '') }, value)); }
-  NX.UI = { h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, playerCard, dataTable, stat };
+  NX.UI = { h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, skillKind, playerCard, dataTable, stat };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/ui/player.js ==== */
@@ -6583,7 +7325,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       box.appendChild(h('button', { class: 'btn danger', onclick: async () => { const yrs = Math.max(0, (p.contractEnd || w.year) - w.year); if (!await NX.UI.confirm(`解约 ${p.name}？需支付补偿约 ${U.money(Math.round(p.wage * 26 * Math.max(0.5, yrs)))}`, '解约', true)) return; const r = NX.Market.release(w, uc, p); toast(r.ok ? '已解约' : r.why, r.ok ? 'good' : 'bad'); document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } }, '解约'));
     } else if (!mine && !p.retired) {
       box.appendChild(h('button', { class: 'btn primary', onclick: () => offerModal(p, w) }, p.club ? '提交转会报价' : '签约自由球员'));
-      if (p.club) box.appendChild(h('button', { class: 'btn', onclick: () => { const r = NX.Market.loanIn(w, uc, p); toast(r.ok ? `租借成功，费用 ${U.money(r.fee)}` : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } } }, '申请租借（至赛季末）'));
+      if (p.club) box.appendChild(h('button', { class: 'btn', title: p.mkt && p.mkt.kind === 'loan' ? `租借费 ${U.money(NX.Market.loanFee(w, p))}，原俱乐部承担 ${Math.round((p.mkt.share || 0) * 100)}% 工资` : '', onclick: () => { const r = NX.Market.loanIn(w, uc, p); toast(r.ok ? `租借成功，费用 ${U.money(r.fee)}` : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } } }, '申请租借（至赛季末）'));
     }
     return box;
   }
@@ -6592,9 +7334,13 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     const uc = w.clubs[w.userClub];
     const ask = NX.Market.askingPrice(w, p, uc), need = NX.Market.demandWage(w, p, uc);
     const num = v => h('input', { type: 'number', value: v, step: 10000, min: 0 });
-    const fee = num(ask), wage = num(need), years = h('input', { type: 'number', value: 3, min: 1, max: 5 }), sign = num(0), clause = num(0), gb = num(0), tb = num(0), sell = h('input', { type: 'number', value: 0, min: 0, max: 30, step: 5 });
+    const fee = num(ask), wage = num(need), years = h('input', { type: 'number', value: 3, min: 1, max: 5 }), sign = num(NX.Market.signOnNeed(w, p)), clause = num(0), gb = num(0), tb = num(0), sell = h('input', { type: 'number', value: 0, min: 0, max: 30, step: 5 });
     const play = h('select', null, h('option', { value: 'key' }, '核心主力'), h('option', { value: 'rotation', selected: true }, '轮换球员'), h('option', { value: 'backup' }, '替补'));
-    const out = h('div', { class: 'preview' }, `资金：${U.money(uc.money)}　对方要价约 ${p.club ? U.money(ask) : '自由身（无转会费）'}　球员期望周薪约 ${U.money(need)}`);
+    const pi = NX.Market.priceInfo(w, p, uc), v = NX.Talent.viable(w, p, uc);
+    const out = h('div', { class: 'preview' }, h('div', null, `资金：${U.money(uc.money)}　对方要价约 ${p.club ? U.money(ask) : '自由身（无转会费）'}　球员期望周薪约 ${U.money(need)}（可承受约 ${U.money(NX.Market.wageRoom(w, uc))}）`),
+      p.club && pi.factors.length ? h('div', { class: 'hint' }, '要价构成：身价 ' + U.money(pi.base) + ' × ' + pi.factors.map(([l, k]) => `${l} ${k.toFixed(2)}`).join(' × ')) : null,
+      v.pulls && v.pulls.length ? h('div', { class: 'good' }, '吸引他的因素：' + v.pulls.join('、')) : null,
+      !v.ok && v.why ? h('div', { class: 'warn' }, '当前条件下的主要障碍：' + v.why) : null);
     const btn = h('button', { class: 'btn primary', onclick: () => {
       const offer = { fee: p.club ? +fee.value : 0, wage: +wage.value, years: +years.value, signOn: +sign.value, releaseClause: +clause.value || null, playtime: play.value, goalBonus: +gb.value, titleBonus: +tb.value, sellOn: (+sell.value || 0) / 100 };
       const r = NX.Market.negotiate(w, p, uc, offer);
@@ -6684,6 +7430,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       ['足球百科', '真实球员库 · 技能机制 · 规则', () => go('encyclopedia')],
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
+      ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
     const ticker = h('div', { class: 'ticker' });
@@ -6710,11 +7457,14 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   async function loadSave(id) {
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
-      const { w, log } = await NX.Save.load(id);
+      const { w, log, backupId } = await NX.Save.load(id);
       App.w = w; App.saveId = id.startsWith('auto_') ? null : id;
-      if (log.length) toast('存档已迁移：' + log.join(', '));
       go('career', { tab: 'home' });
-    } catch (e) { toast('读取失败：' + e.message, 'bad'); } finally { busy(false); }
+      if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
+    } catch (e) {
+      busy(false);
+      modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', { class: 'bad' }, '读取失败：' + e.message), h('div', { class: 'hint' }, '原始存档没有被修改或删除。你可以从备份恢复、导出原始文件，或等待修复版本。'), h('div', { class: 'row' }, e.backupId ? h('button', { class: 'btn primary', onclick: async () => { const r = await NX.Save.restoreBackup(e.backupId); toast('已从备份恢复：' + r.name, 'good'); go('saves'); } }, '从备份恢复为新存档') : null, h('button', { class: 'btn', onclick: () => go('saves') }, '打开存档管理'))), { title: '存档读取失败' });
+    } finally { busy(false); }
   }
   NX.UI.loadSave = loadSave;
   function settingsModal() {
@@ -6797,7 +7547,9 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       box.innerHTML = '';
       let list = [];
       try { list = await NX.Save.list(); } catch (e) { box.appendChild(h('div', { class: 'bad' }, '无法访问本地数据库：' + e.message)); return; }
+      const backups = list.filter(s => s.kind === 'backup'); list = list.filter(s => s.kind !== 'backup');
       if (!list.length) box.appendChild(h('div', { class: 'dim' }, '暂无存档'));
+      if (list.some(s => (s.saveVersion || 0) < NX.SAVE_VERSION)) box.appendChild(h('div', { class: 'panel hint' }, `部分存档来自旧版本（存档格式低于 v${NX.SAVE_VERSION}）。读取时会先自动备份原始存档，再迁移到新版本；迁移失败时原始存档保持不变。`));
       for (const s of list) {
         box.appendChild(h('div', { class: 'panel row' }, h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${s.club} · ${s.year} 赛季第 ${s.week} 周 · ${s.kind === 'auto' ? '自动存档' : '手动存档'} · ${new Date(s.updated).toLocaleString()} · ${(s.size / 1024 / 1024).toFixed(2)}MB · 存档版本 v${s.saveVersion} / 游戏 ${s.version}`)),
           h('button', { class: 'btn primary sm', onclick: () => loadSave(s.id) }, '读取'),
@@ -6805,6 +7557,14 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
           h('button', { class: 'btn sm', onclick: async () => { await NX.Save.copy(s.id); toast('已复制'); load(); } }, '复制'),
           h('button', { class: 'btn sm', onclick: async () => { const txt = await NX.Save.exportJSON(s.id); const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: `football-nexus-${s.name.replace(/[^\w一-龥-]+/g, '_')}.json` }); document.body.appendChild(a); a.click(); a.remove(); } }, '导出'),
           h('button', { class: 'btn danger sm', onclick: async () => { if (await confirm(`确定删除存档「${s.name}」？此操作不可撤销。`, '删除', true)) { await NX.Save.remove(s.id); toast('已删除'); load(); } } }, '删除')));
+      }
+      if (backups.length) {
+        box.appendChild(h('h3', null, `更新前自动备份（${backups.length}）`));
+        box.appendChild(h('div', { class: 'hint' }, '每次用新版本读取旧存档前自动生成，内容与原始存档完全相同。“恢复”会创建一份新存档，不会覆盖现有存档。'));
+        for (const s of backups) box.appendChild(h('div', { class: 'panel row' }, h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${s.club} · ${s.year} 赛季第 ${s.week} 周 · 备份于 ${new Date(s.backupAt || s.updated).toLocaleString()}`)),
+          h('button', { class: 'btn primary sm', onclick: async () => { const r = await NX.Save.restoreBackup(s.id); toast('已恢复为新存档：' + r.name, 'good'); load(); } }, '恢复为新存档'),
+          h('button', { class: 'btn sm', onclick: async () => { const txt = await NX.Save.exportJSON(s.id); const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: `football-nexus-backup-${s.id}.json` }); document.body.appendChild(a); a.click(); a.remove(); } }, '导出原始文件'),
+          h('button', { class: 'btn danger sm', onclick: async () => { if (await confirm(`删除这份备份？原始存档不受影响。`, '删除备份', true)) { await NX.Save.remove(s.id); load(); } } }, '删除备份')));
       }
     }
     const file = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: async e => { const f = e.target.files[0]; if (!f) return; try { const r = await NX.Save.importJSON(await f.text()); toast('导入成功' + (r.migrated.length ? '（已迁移 ' + r.migrated.join(',') + '）' : ''), 'good'); load(); } catch (err) { toast('导入失败：' + err.message, 'bad'); } e.target.value = ''; } });
@@ -6946,6 +7706,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     const winOpen = NX.Season.inWindow(w);
     const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
       h('div', { class: 'grow' }), h('span', null, '资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), c.debt ? h('span', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null,
+      h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, inboxN) : null),
       h('button', { class: 'btn primary', onclick: e => advance(e.currentTarget) }, w.week > NX.Season.LEAGUE_WEEKS ? '结算赛季 ▶' : '推进一周 ▶'));
     const content = h('div', { class: 'content' });
     try { content.appendChild((TABS_IMPL[tab] || TABS_IMPL.home)(w, c, params)); } catch (e) { console.error(e); content.appendChild(h('div', { class: 'bad' }, String(e.stack || e))); }
@@ -6963,7 +7724,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     }
     const mine = NX.Season.userFixtures(w);
     if (mine.length) { if (!await confirm(`本周还有 ${mine.length} 场你的比赛未进行。是否由系统快速模拟？`, '快速模拟')) return; }
-    const ev = w.inbox.filter(m => m.type === 'event' && !m.done);
+    const ev = w.inbox.filter(m => m.type === 'event' && !m.done); const inbox0 = new Set(w.inbox.map(m => m.id));
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
     const t0 = performance.now();
@@ -6975,9 +7736,8 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     App.lastWeekMs = Math.round(performance.now() - t0);
     busy(false);
     await autosave();
-    const newEv = w.inbox.filter(m => !m.done).length;
-    if (newEv > ev.length) toast('收件箱有新消息');
     go('career', { tab: App.params.tab || 'home' });
+    if (NX.Phone) NX.Phone.afterWeek(w, inbox0);
   }
   function seasonSummary(s) {
     if (!s) return;
@@ -7039,28 +7799,48 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   TABS_IMPL.lineup = (w, c) => NX.UI.lineupEditor(w, c);
   // ---------- 球员市场（分页查询） ----------
   TABS_IMPL.market = (w, c, params) => {
-    const f = Object.assign({ scope: 'all', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
+    const T = NX.Talent;
+    const gaps0 = T.gaps(w, c).filter(g => g.urgent);
+    const f = Object.assign({ scope: gaps0.length ? 'emergency' : 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
     const out = h('div', { class: 'col' });
-    const scopes = [['all', '全部球员'], ['free', '自由球员'], ['listed', '挂牌出售'], ['expiring', '合同到期'], ['young', '高潜力新星'], ['real', '真实年代球员']];
+    const scopes = [['picks', '今日推荐'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
+    const statusTag = p => { if (p.untouchable) return h('span', { class: 'tag bad' }, '非卖品'); if (!p.club) return h('span', { class: 'tag good' }, p.mkt && p.mkt.kind === 'legend' ? '传奇谢幕·自由身' : '自由身'); const k = p.mkt && T.active(w, p) ? T.KIND[p.mkt.kind] : p.listed ? '挂牌' : null; return k ? h('span', { class: 'tag warn' }, k) : null; };
+    const priceCell = p => { if (!p.club) { const so = NX.Market.signOnNeed(w, p); return so ? h('span', { title: '自由球员：无转会费，但需要签约奖金' }, '奖金 ' + U.money(so)) : '—'; } if (p.mkt && p.mkt.kind === 'loan' && T.active(w, p)) return h('span', { title: `租借：原俱乐部承担 ${Math.round((p.mkt.share || 0) * 100)}% 工资` }, '租 ' + U.money(NX.Market.loanFee(w, p))); const pi = NX.Market.priceInfo(w, p, c); return h('span', { title: `身价 ${U.money(pi.base)}\n` + pi.factors.map(([l, k]) => `${l} ×${k.toFixed(2)}`).join('\n') }, U.money(pi.fee), pi.fee < pi.base * 0.75 ? h('span', { class: 'good' }, ' ↓') : null); };
+    const willCell = v => v.ok ? h('span', { class: 'good', title: (v.pulls || []).join('、') || '条件可以接受' }, '✓ 愿意', v.pulls && v.pulls.length ? h('small', { class: 'dim' }, ' ' + v.pulls[0]) : null) : h('span', { class: 'bad', title: v.why }, '✗ ', h('small', null, (v.why || '').slice(0, 14)));
+    const row = p => { const v = T.viable(w, p, c); return h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, face(p, 28, w)), h('td', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, ' ', statusTag(p)), h('td', null, p.pos), h('td', null, ovrBadge(p.ovr)),
+      h('td', null, p.age >= 24 || p.real ? p.pot : `${Math.max(p.ovr, p.pot - 4)}-${Math.min(99, p.pot + 4)}`), h('td', null, p.age), h('td', null, p.club ? w.clubs[p.club].name : '—'), h('td', null, priceCell(p)), h('td', null, U.money(NX.Market.demandWage(w, p, c))), h('td', null, p.contractEnd || '—'), h('td', null, willCell(v)), h('td', null, (x => h('span', { class: x > 0 ? 'good' : 'dim' }, (x > 0 ? '+' : '') + x))(T.squadFit(w, c, p))), h('td', null, p.skills.slice(0, 1).map(skillChip))); };
+    const table = items => h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球员', '位置', '评分', '潜力', '年龄', '俱乐部', '要价 / 签约奖金', '期望周薪', '合同', '加盟意愿', '阵容适配', '技能'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, items.map(row)));
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
+      out.appendChild(h('div', { class: 'tabs wrap' }, scopes.map(([k, l]) => h('div', { class: 'tb' + (f.scope === k ? ' on' : ''), onclick: () => { f.scope = k; f.page = 0; render(); } }, l, k === 'emergency' && gaps0.length ? h('span', { class: 'bad' }, ' !') : null))));
+      if (f.scope === 'emergency') {
+        const em = T.emergency(w, c);
+        if (!em.length) out.appendChild(h('div', { class: 'panel hint' }, '阵容没有明显缺口。紧急引援会在缺少门将或某个位置人数不足、水平过低时自动列出方案。'));
+        for (const g of em) out.appendChild(h('div', { class: 'panel col' }, h('h3', null, `${g.gap.urgent ? '⚠ 急需' : '建议补强'}：${g.label}${g.gap.missing ? `（缺 ${g.gap.missing} 人）` : `（最弱主力 ${g.gap.weak}）`}`),
+          g.options.length ? table(g.options.map(o => o.p)) : h('div', { class: 'warn' }, '在预算与意愿范围内没有找到合适人选：可尝试提高工资、降低要求，或在青训学院提拔。')));
+        return;
+      }
+      if (f.scope === 'picks') {
+        out.appendChild(h('div', { class: 'hint' }, `球探与体育总监根据阵容缺口、预算与球员意愿推荐（每周更新）。${gaps0.length ? '你的阵容有紧急缺口，见“紧急引援”。' : ''}`));
+      }
       const r = NX.Market.query(w, f);
       const posSel = sel(['', '全部位置'], ...M.POS.map(p => [p, M.POS_CN[p]]))(f.pos || '', v => { f.pos = v || null; f.page = 0; render(); });
       const natSel = sel(['', '全部国籍'], ...Object.entries(NX.REGIONS).map(([k, x]) => [k, x.flag + x.name]))(f.nat || '', v => { f.nat = v || null; f.page = 0; render(); });
-      const persSel = sel(['', '全部性格'], ...NX.PERSONALITIES.map(p => [p.id, p.cn]))(f.personality || '', v => { f.personality = v || null; f.page = 0; render(); });
       const num = (k, ph) => h('input', { type: 'number', placeholder: ph, value: f[k] || '', style: { width: '90px' }, onchange: e => { f[k] = +e.target.value || null; f.page = 0; render(); } });
-      out.appendChild(h('div', { class: 'tabs' }, scopes.map(([k, l]) => h('div', { class: 'tb' + (f.scope === k ? ' on' : ''), onclick: () => { f.scope = k; f.page = 0; render(); } }, l))));
-      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, persSel, num('minOvr', '最低评分'), num('maxAge', '最大年龄'), num('maxPrice', '最高要价€'),
+      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, num('minOvr', '最低评分'), num('maxAge', '最大年龄'),
         h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: f.skill ? true : null, onchange: e => { f.skill = e.target.checked; f.page = 0; render(); } }), '有独家技能'),
-        sel(['ovr', '按评分'], ['pot', '按潜力'], ['age', '按年龄'], ['value', '按身价'], ['wage', '按周薪'])(f.sort, v => { f.sort = v; render(); }), h('button', { class: 'btn sm', onclick: () => { f.dir = f.dir === 'asc' ? 'desc' : 'asc'; render(); } }, f.dir === 'asc' ? '升序' : '降序')));
-      out.appendChild(h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球员', '位置', '评分', '潜力', '年龄', '俱乐部', '要价', '期望周薪', '合同', '技能'].map(x => h('th', { class: 'nosort' }, x)))),
-        h('tbody', null, r.items.map(p => h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, face(p, 28, w)), h('td', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null), h('td', null, p.pos), h('td', null, ovrBadge(p.ovr)),
-          h('td', null, p.age >= 24 || p.real ? p.pot : `${Math.max(p.ovr, p.pot - 4)}-${Math.min(99, p.pot + 4)}`), h('td', null, p.age), h('td', null, p.club ? w.clubs[p.club].name : h('span', { class: 'good' }, '自由身')), h('td', null, p.club ? U.money(NX.Market.askingPrice(w, p, c)) : '—'), h('td', null, U.money(NX.Market.demandWage(w, p, c))), h('td', null, p.contractEnd || '—'), h('td', null, p.skills.slice(0, 1).map(skillChip)))))));
+        h('label', { class: 'row', title: '要价不超过现有资金、工资可负担、球员愿意加盟' }, h('input', { type: 'checkbox', checked: f.viable ? true : null, onchange: e => { f.viable = e.target.checked; f.page = 0; render(); } }), h('b', null, '只显示预算以内且有加盟意愿')),
+        sel(['ovr', '按总评分'], ['price', '按价格'], ['ratio', '按性价比'], ['pot', '按潜力'], ['age', '按年龄'], ['pos', '按位置'], ['skills', '按独家技能'], ['willing', '按加盟意愿'], ['wage', '按工资要求'], ['contract', '按合同到期'], ['bondFit', '按羁绊适配'], ['squadFit', '按阵容适配'])(f.sort, v => { f.sort = v; f.dir = ['price', 'age', 'wage', 'contract', 'pos'].includes(v) ? 'asc' : 'desc'; render(); }),
+        h('button', { class: 'btn sm', onclick: () => { f.dir = f.dir === 'asc' ? 'desc' : 'asc'; render(); } }, f.dir === 'asc' ? '升序' : '降序')));
+      out.appendChild(table(r.items));
       out.appendChild(h('div', { class: 'pager' }, h('span', { class: 'dim' }, `共 ${r.total} 人 · 第 ${r.page + 1}/${r.pages} 页（每页仅渲染 ${f.per} 张）`), h('button', { class: 'btn sm', disabled: r.page <= 0, onclick: () => { f.page--; render(); } }, '上一页'), h('button', { class: 'btn sm', disabled: r.page >= r.pages - 1, onclick: () => { f.page++; render(); } }, '下一页')));
     };
     render();
-    return h('div', { class: 'col' }, h('h2', null, '全球球员市场'), h('div', { class: 'hint' }, NX.Season.inWindow(w) ? '转会窗口开启中：可以报价、租借。' : '转会窗口关闭：仍可签约自由球员。夏窗为第 0-4 周，冬窗为第 13-15 周。'), out);
+    const d = T.distribution(w);
+    return h('div', { class: 'col' }, h('h2', null, '全球球员市场'),
+      h('div', { class: 'hint' }, (NX.Season.inWindow(w) ? '转会窗口开启中：可以报价、租借。' : '转会窗口关闭：仍可签约自由球员；主动联系你的报价方案不受窗口限制。夏窗为第 0-4 周，冬窗为第 13-15 周。') + ` 可签约工资上限约 ${U.money(NX.Market.wageRoom(w, c))}/周。`),
+      h('div', { class: 'hint' }, `可接触人才池 ${d.total} 人：` + Object.entries(d.bands).map(([k, v]) => `${k} ${v}`).join(' · ') + ` ｜ 80+ 按位置：门将 ${d.fam.G || 0} · 后卫 ${d.fam.D || 0} · 中场 ${d.fam.M || 0} · 前锋 ${d.fam.A || 0}`), out);
   };
   // ---------- 管理层 ----------
   function staffRadar(s, size = 160) { const keys = NX.Club.ATTR_KEYS; return h('div', { html: NX.UI.radar(keys.map(k => s.attrs[k]), keys.map(k => NX.Club.ATTR_CN[k].slice(0, 2)), { size, color: '#ffc845' }) }); }
@@ -7167,7 +7947,8 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
       m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { NX.Season.Events.resolve(w, m.id, i); toast('已决定：' + ch); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
-            m.type === 'info' ? h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了') : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
+            m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员') : null) :
+            m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------
   TABS_IMPL.history = (w, c) => {
@@ -7597,7 +8378,10 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
         const timer = h('div', { class: 'hint' }, `${secs} 秒内选择，超时由门将自动判断`);
         const body = pen ? h('div', { class: 'col' }, h('div', null, '点球！选择门将扑救方向'), h('div', { class: 'row' }, btn('↑ 屏幕上侧', { dir: 0 }), btn('站中', { dir: 1 }), btn('↓ 屏幕下侧', { dir: 2 })), timer)
           : h('div', { class: 'col' }, h('div', null, `${shooter ? shooter.ref.short : '对手'} 准备射门！选择门将的扑救方向（按屏幕方向）`), h('div', { class: 'row' }, btn('⤒ 屏幕上侧·高球', { side: 'L', h: 'H' }), btn('⤓ 屏幕下侧·高球', { side: 'R', h: 'H' })), h('div', { class: 'row' }, btn('↑ 屏幕上侧·低球', { side: 'L', h: 'L' }), btn('中路', { side: 'C' }), btn('↓ 屏幕下侧·低球', { side: 'R', h: 'L' })), h('div', { class: 'row' }, btn('交给门将自动判断', null)), timer);
-        const close = modal(body, { title: '🧤 关键扑救', onClose: () => { if (!done) { done = true; clearInterval(iv); res(null); } } });
+        // 底部浮层，不遮挡球场：玩家可以看到射门者位置再做判断
+        const ov = h('div', { class: 'save-overlay' }, h('div', { class: 'row between' }, h('b', null, '🧤 关键扑救'), h('button', { class: 'btn ghost sm', onclick: () => pick(null) }, '✕')), body);
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
         let left = secs; iv = setInterval(() => { left--; timer.textContent = `${left} 秒内选择，超时由门将自动判断`; if (left <= 0) { clearInterval(iv); pick(null); } }, 1000);
       });
     }
@@ -7613,7 +8397,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     }
     function skillCard(m, inf, onUse) {
       return h('div', { class: 'panel', style: { padding: '6px', margin: '4px 0', border: '1px solid ' + (inf.ok ? 'var(--cyan)' : 'var(--line)') } },
-        h('div', { class: 'row between' }, h('b', null, `✦ ${inf.name}`), h('span', { class: 'tag' }, `${inf.type} · Lv${inf.lv}`)),
+        h('div', { class: 'row between' }, h('b', null, `✦ ${inf.name}`), h('span', { class: 'tag' }, `${NX.UI.skillKind ? NX.UI.skillKind(NX.Skills.get(inf.id)) : ''} · ${inf.type} · Lv${inf.lv}`)),
         h('div', { class: 'hint' }, inf.desc),
         h('div', { class: 'hint' }, `消耗 ${inf.ap} AP · 体力 ${inf.sta} · 冷却 ${inf.cd} 回合 · 范围 ${inf.range} 米 · 目标：${{ point: '选择地点', defender: '选择对方球员', corner: '选择射门方向', mate: '选择队友', mates: '依次选择 2–3 名队友', none: '无需目标' }[inf.needs]}`),
         h('div', { class: 'hint' }, `被动效果：${inf.passive}`),
@@ -8337,6 +9121,130 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
   };
 })(globalThis.NX = globalThis.NX || {});
 
+/* ==== src/ui/phone.js ==== */
+// NEXUS 手机：俱乐部操作系统（邮件 / 新闻 / 市场通知 / 日程 / 出行 / 财务 / 员工 / 赞助）与“灵动岛”通知。
+// 所有 App 读取的都是真实的游戏数据；出行与酒店为游戏内虚构服务，不连接任何真实订票或支付系统。
+(function (NX) {
+  'use strict';
+  const { h, modal, toast, App } = NX.UI;
+  const U = NX.U, M = NX.M;
+  let islandTimer = null;
+  function island(text, onclick, ms = 5000) {
+    let el = document.getElementById('dyn-island');
+    if (!el) { el = h('div', { id: 'dyn-island', class: 'dyn-island hide' }); document.body.appendChild(el); }
+    el.innerHTML = ''; el.append(h('span', { class: 'cyan' }, '●'), h('span', null, String(text)));
+    el.onclick = () => { el.classList.add('hide'); if (onclick) onclick(); };
+    el.classList.remove('hide');
+    clearTimeout(islandTimer); islandTimer = setTimeout(() => el.classList.add('hide'), ms);
+  }
+  const MARKET_RE = /球探周报|经纪人|挂牌|清仓|租借|传奇|联系你|窗口/;
+  // 周推进后：把新出现的市场机会推到灵动岛
+  function afterWeek(w, inboxBefore) {
+    const fresh = w.inbox.filter(m => !inboxBefore.has(m.id) && !m.done);
+    const mk = fresh.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || ''));
+    if (mk.length) island(mk.length === 1 ? `📨 ${mk[0].title}` : `📨 ${mk.length} 条新的转会机会 · 点击查看`, () => open(w, 'mail'));
+    else if (fresh.length) island(`📨 ${fresh.length} 条新消息`, () => open(w, 'mail'));
+  }
+  function open(w, app) {
+    const c = w.clubs[w.userClub];
+    const scr = h('div', { class: 'screen-in' });
+    const unread = w.inbox.filter(m => !m.done).length;
+    const mk = w.inbox.filter(m => !m.done && (m.type === 'offer' || MARKET_RE.test(m.title || ''))).length;
+    const APPS = [
+      ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
+      ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
+    ];
+    const show = id => {
+      scr.innerHTML = '';
+      const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
+      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS.map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', null, ic, n ? h('b', null, n) : null), l)))); return; }
+      scr.append(back);
+      if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox' }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
+      if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
+      if (id === 'market') {
+        const ms = w.inbox.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || '')).slice(0, 20);
+        if (!ms.length) scr.append(h('div', { class: 'hint' }, '暂时没有新的转会机会。球探周报每 4 周一次。'));
+        for (const m of ms) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1 } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 100)), h('div', { class: 'row' }, (m.pids || (m.pid ? [m.pid] : [])).slice(0, 3).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null))));
+        scr.append(h('button', { class: 'btn sm primary', onclick: () => { close(); NX.UI.go('career', { tab: 'market' }); } }, '打开转会市场'));
+      }
+      if (id === 'cal') { const fx = NX.Life.upcoming(w, 10).slice(0, 10); for (const f of fx) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, `第 ${f.week} 周 · ${f.home === c.id ? '主场' : '客场'} vs ${(w.clubs[f.home === c.id ? f.away : f.home] || {}).name || '?'}`)); if (!fx.length) scr.append(h('div', { class: 'hint' }, '没有待进行的比赛')); }
+      if (id === 'travel') {
+        const L = NX.Life; const away = L.upcomingAway(w).slice(0, 4);
+        scr.append(h('div', { class: 'hint' }, '为客场比赛安排交通和酒店（游戏内服务）。更好的安排花费更多，但球员赛前体能和士气更好；不预订时球队行政会自动安排经济舱 + 普通酒店。'));
+        for (const f of away) {
+          const b = (w.travel || {})[f.key]; const opp = w.clubs[f.home];
+          const box = h('div', { class: 'panel col', style: { padding: '6px' } }, h('b', null, `第 ${f.week} 周 @ ${opp.name}（${opp.city || ''} · ${L.DIST[L.distance(w, f)]}）`), b ? h('div', { class: 'good' }, `已预订：${L.TRANSPORT[b.t].name} + ${L.HOTEL[b.h].name}（体能 ${b.fit >= 0 ? '+' : ''}${b.fit}，士气 ${b.morale >= 0 ? '+' : ''}${b.morale}）`) : null);
+          for (const t of Object.keys(L.TRANSPORT)) for (const ho of Object.keys(L.HOTEL)) { const q = L.quote(w, f, t, ho); if (!q) continue; if (!(ho === 'good' || (t === 'economy' && ho === 'basic') || (t === 'charter' && ho === 'luxury') || (t === 'bus' && ho === 'basic'))) continue; box.append(h('button', { class: 'btn sm', onclick: () => { const r = L.book(w, f.key, t, ho); toast(r.ok ? `已预订：${q.t} + ${q.h}` : r.why, r.ok ? 'good' : 'bad'); show('travel'); } }, `${q.t}+${q.h.slice(0, 4)} ${U.money(q.cost)}（体能${q.fit >= 0 ? '+' : ''}${q.fit}${q.morale ? ' 士气' + (q.morale > 0 ? '+' : '') + q.morale : ''}）`)); }
+          scr.append(box);
+        }
+        if (!away.length) scr.append(h('div', { class: 'hint' }, '近期没有客场比赛'));
+      }
+      if (id === 'fin') { const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); scr.append(h('div', { class: 'panel col' }, h('div', null, '资金 ', h('b', null, U.money(c.money))), c.debt ? h('div', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null, h('div', null, `本赛季收入 ${U.money(inc)} · 支出 ${U.money(exp)}`), h('div', null, `可签约周薪上限约 ${U.money(NX.Market.wageRoom(w, c))}`))); }
+      if (id === 'staff') { for (const r of NX.Club.STAFF_ROLES) { const s = NX.Club.staffOf(w, c, r.id); scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, r.cn), ' ', s ? `${s.name} · 评分 ${s.rating}` : h('span', { class: 'bad' }, '空缺'))); } }
+      if (id === 'spon') { const sp = c.sponsor; scr.append(h('div', { class: 'panel' }, sp ? `${sp.name || '赞助商'} · 至 ${sp.until} 年 · 每周 ${U.money(sp.weekly || 0)}` : '暂无赞助商')); }
+    };
+    const close = modal(h('div', { class: 'phone' }, h('div', { class: 'row between' }, h('b', null, 'NEXUS OS'), h('span', { class: 'dim' }, c.short || c.name)), scr), { title: '📱 俱乐部手机' });
+    show(app || null);
+  }
+  NX.Phone = { open, island, afterWeek };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/ui/update.js ==== */
+// 版本检测与更新：发现新版本时提示“保存并立即更新 / 稍后更新”；更新时带版本参数重新加载，避免浏览器继续使用旧缓存
+(function (NX) {
+  'use strict';
+  const { h, modal, toast, App } = NX.UI;
+  const CHECK_MS = 5 * 60 * 1000;
+  let shownFor = null, laterUntil = 0, latest = null;
+  async function check(manual) {
+    if (typeof fetch === 'undefined' || location.protocol === 'file:') return null;
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return null;
+      const v = await r.json(); latest = v;
+      if (v.build && NX.BUILD && v.build !== NX.BUILD) {
+        if (manual || (shownFor !== v.build && Date.now() > laterUntil)) prompt(v);
+        badge(true);
+      } else if (manual) toast('已是最新版本 ' + NX.VERSION, 'good');
+      return v;
+    } catch (e) { if (manual) toast('无法检查更新：' + e.message, 'bad'); return null; }
+  }
+  function badge(on) { document.body.classList.toggle('has-update', !!on); }
+  function reloadTo(build) { const u = new URL(location.href); u.searchParams.set('v', build); location.replace(u.toString()); }
+  function prompt(v) {
+    shownFor = v.build;
+    const inCareer = !!App.w;
+    const close = modal(h('div', { class: 'col', style: { width: '480px' } },
+      h('div', null, `当前版本 ${NX.VERSION} → 新版本 `, h('b', { class: 'cyan' }, v.version)),
+      v.title ? h('div', null, h('b', null, v.title)) : null,
+      h('ul', { style: { margin: '4px 0 0 18px', maxHeight: '220px', overflow: 'auto' } }, (v.notes || []).slice(0, 8).map(x => h('li', { class: 'hint' }, x))),
+      h('div', { class: 'hint' }, '更新会自动备份并迁移你的存档，资金、阵容、合同和赛季进度都会保留。' + (inCareer ? '建议先保存当前进度。' : '')),
+      h('div', { class: 'row', style: { justifyContent: 'flex-end', gap: '8px' } },
+        h('button', { class: 'btn ghost', onclick: () => { laterUntil = Date.now() + 30 * 60 * 1000; close(); toast('稍后提醒你更新；也可以在主菜单“更新公告”中立即更新'); } }, '稍后更新'),
+        h('button', { class: 'btn primary', onclick: async () => {
+          try { if (inCareer && NX.UI.saveNow) await NX.UI.saveNow(true); } catch (e) { if (!confirm('保存失败：' + e.message + '\n仍要更新吗？（不会删除任何已有存档）')) return; }
+          reloadTo(v.build);
+        } }, inCareer ? '保存并立即更新' : '立即更新'))), { title: '🆕 发现新版本' });
+  }
+  function changelogModal() {
+    const seen = (() => { try { return localStorage.getItem('nx_seen_version'); } catch (e) { return null; } })();
+    modal(h('div', { class: 'col', style: { width: '560px', maxHeight: '72vh', overflow: 'auto' } },
+      h('div', { class: 'row between' }, h('span', { class: 'hint' }, `当前版本 ${NX.VERSION} · 构建 ${NX.BUILD || '本地'} · 存档格式 v${NX.SAVE_VERSION}`), h('button', { class: 'btn sm', onclick: () => check(true) }, '检查更新')),
+      latest && latest.build !== NX.BUILD ? h('div', { class: 'warn' }, `有新版本 ${latest.version} 可用`, ' ', h('button', { class: 'btn sm primary', onclick: () => prompt(latest) }, '查看')) : null,
+      (NX.CHANGELOG || []).map(e => h('div', { class: 'panel' }, h('div', { class: 'row between' }, h('b', null, `${e.v} · ${e.title}`), h('span', { class: 'dim' }, e.date + (e.v === NX.VERSION ? ' · 当前' : ''))), h('div', { class: 'hint' }, `存档格式 v${e.save}`), h('ul', { style: { margin: '4px 0 0 18px' } }, e.items.map(x => h('li', { class: 'hint' }, x)))))), { title: '更新公告与版本历史' });
+    try { localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    void seen;
+  }
+  function start() {
+    // 首次运行新版本：自动展示更新公告
+    try { const seen = localStorage.getItem('nx_seen_version'); if (seen && seen !== NX.VERSION) setTimeout(changelogModal, 600); else if (!seen) localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    setTimeout(() => check(false), 3000);
+    setInterval(() => check(false), CHECK_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
+  }
+  NX.Update = { check, start, prompt, changelogModal, reloadTo };
+})(globalThis.NX = globalThis.NX || {});
+
 /* ==== src/ui/main.js ==== */
 // 启动入口
 (function (NX) {
@@ -8346,6 +9254,7 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     NX.UI.applySettings();
     NX.UI.bgfx();
     NX.UI.go('menu');
+    if (NX.Update) NX.Update.start();
   });
 })(globalThis.NX = globalThis.NX || {});
 </script>

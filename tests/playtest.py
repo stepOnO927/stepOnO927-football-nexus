@@ -92,9 +92,9 @@ async def main():
         await pg.evaluate("NX.UI.Settings.manualSave='all'")
         seen = False
         for _ in range(600):
-            if await pg.locator('.modal:has-text("关键扑救")').count():
+            if await pg.locator('.save-overlay').count():
                 seen = True; await pg.screenshot(path=OUT + '07_manual_save.png')
-                await pg.click('.modal button >> nth=1'); await pg.wait_for_timeout(1500); break
+                await pg.click('.save-overlay button >> nth=1'); await pg.wait_for_timeout(1500); break
             if await pg.locator('button:has-text("结束防守阶段")').count(): await pg.click('button:has-text("结束防守阶段")')
             await pg.wait_for_timeout(200)
             if await pg.evaluate("NX.UI.App.matchS.ended"): break

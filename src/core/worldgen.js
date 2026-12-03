@@ -303,6 +303,7 @@
         if (!rv.rivals.includes(c.id)) rv.rivals.push(c.id);
       }
     }
+    if (NX.Talent) NX.Talent.seed(w, rng); // 全球人才市场初始供给
     for (const c of Object.values(w.clubs)) { NX.Club.autoLineup(w, c); NX.Club.assignSponsor(w, c, rng); }
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;

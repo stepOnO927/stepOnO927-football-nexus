@@ -135,3 +135,14 @@ body.lowfx *{animation:none!important;transition:none!important}
 .tabs .tb{padding:8px 14px;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent}.tabs .tb.on{color:var(--cyan);border-color:var(--cyan)}
 .flagnm{white-space:nowrap}
 @media (max-width:900px){.menu{grid-template-columns:1fr}.menu-right{display:none}.career{grid-template-columns:1fr}.side{display:none}.match{grid-template-columns:1fr}.match-side{max-height:45vh}}
+
+.skillchip .skind{font-size:10px;padding:0 4px;margin-right:2px;border-radius:3px;background:rgba(51,209,255,.15);color:var(--cyan)}
+.save-overlay{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(8,14,26,.94);border:1px solid var(--cyan);border-radius:10px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.dyn-island{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;background:#000;color:#fff;border-radius:22px;padding:6px 16px;font-size:13px;display:flex;gap:8px;align-items:center;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.6);transition:all .3s;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dyn-island.hide{opacity:0;pointer-events:none;transform:translate(-50%,-30px)}
+.phone{width:340px;height:620px;border-radius:36px;background:#05080f;border:2px solid #223;padding:14px;display:flex;flex-direction:column;gap:8px}
+.phone .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:10px 4px}
+.phone .app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;cursor:pointer}
+.phone .app i{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;background:linear-gradient(135deg,#1b2a44,#0d1524);position:relative}
+.phone .app i b{position:absolute;top:-4px;right:-4px;background:#ff4d5e;color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.phone .screen-in{flex:1;overflow:auto;font-size:12px}

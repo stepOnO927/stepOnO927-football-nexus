@@ -312,5 +312,9 @@
     T.stats.skills++;
     return d;
   }
-  NX.Skills = { DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
+  // 原创球星专属技能：按角色从引擎已读取的效果键中组合，注册为独立定义（随存档保存规格，读档时重新注册）
+  const SIG_KEYS = (() => { const o = { G: new Set(), D: new Set(), M: new Set(), A: new Set() }; ORIG.forEach((l, i) => { const d = DEFS['o' + i]; for (const r of d.roles) if (o[r]) for (const k of Object.keys(d.eff)) if (!['reactTeam', 'apTeam'].includes(k)) o[r].add(k); }); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); })();
+  function regSig(id, spec) { // 总是按当前世界的规格注册（不同存档可能有同名 id）
+    const eff = Object.entries(spec.eff).map(([k, v]) => k + ':' + v).join(','); return reg(id, [spec.name, spec.cat || 'passive', spec.trigger || 'always', eff, 'self', 0, 0, spec.counter || 'none', spec.roles, spec.flavor || ''].join('|'), { original: false, signature: true, owner: spec.owner }); }
+  NX.Skills = { regSig, SIG_KEYS, DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
 })(globalThis.NX = globalThis.NX || {});

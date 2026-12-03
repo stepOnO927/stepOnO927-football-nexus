@@ -103,7 +103,10 @@
   function skillTip(d) {
     return `${d.name}【${NX.Skills.CAT_CN[d.cat]}】\n${d.desc}\n触发：${NX.Skills.TRIG_CN[d.trigger] || d.trigger}${d.active ? `\n消耗：${d.ap} AP / ${d.sta} 体力　冷却：${d.ult ? '每场一次' : d.cd + ' 回合'}` : ''}\n范围：${d.scope === 'team' ? '全队' : d.scope === 'area' ? '半径' + d.radius + '米' : '自身'}\n反制：${NX.Skills.COUNTER_CN[d.counter]}${d.flavor ? '\n设计：' + d.flavor : ''}`;
   }
-  function skillChip(id) { const d = NX.Skills.get(id); if (!d) return null; return h('span', { class: 'skillchip ' + (d.real ? 'real' : d.trait ? 'trait' : d.bond ? 'bond' : ''), title: skillTip(d) }, (d.active ? '⚡' : d.trait ? '·' : '◆') + ' ' + d.name); }
+  // 技能类型短标签：主动 / 被动 / 反应 / 辅助 / 终极 / 羁绊 / 队长 / 条件 / 无球 / 专属 / 特性
+  const CAT_SHORT = { passive: '被动', active: '主动', defense: '反应', support: '辅助', ultimate: '终极', bond: '羁绊', captain: '队长', conditional: '条件', trait: '特性' };
+  function skillKind(d) { if (d.signature) return '专属·' + (CAT_SHORT[d.cat] || ''); if (d.ult) return '终极'; const k = Object.keys(d.eff || {}); if (!d.active && k.length && k.every(x => ['move', 'oppIntercept', 'evade'].includes(x))) return '无球'; return CAT_SHORT[d.cat] || d.cat; }
+  function skillChip(id) { const d = NX.Skills.get(id); if (!d) return null; return h('span', { class: 'skillchip ' + (d.real ? 'real' : d.trait ? 'trait' : d.bond ? 'bond' : ''), title: skillTip(d) }, h('small', { class: 'skind' }, skillKind(d)), ' ', (d.active ? '⚡' : d.trait ? '·' : '◆') + ' ' + d.name); }
   function playerCard(p, w, opts = {}) {
     const r = NX.M.RARITY.find(x => x.id === p.rarity) || NX.M.rarityOf(p.ovr);
     const club = w && p.club ? w.clubs[p.club] : null;
@@ -143,5 +146,5 @@
     wrap.appendChild(body); render(); wrap.rerender = render; return wrap;
   }
   function stat(label, value, cls) { return h('div', null, h('div', { class: 'kpi-l' }, label), h('div', { class: 'kpi ' + (cls || '') }, value)); }
-  NX.UI = { h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, playerCard, dataTable, stat };
+  NX.UI = { h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, skillKind, playerCard, dataTable, stat };
 })(globalThis.NX = globalThis.NX || {});

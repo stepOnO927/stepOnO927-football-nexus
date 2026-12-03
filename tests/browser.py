@@ -37,6 +37,7 @@ async def main():
             t0 = time.time(); await pg.click(f'.navi:has-text("{t}")'); await pg.wait_for_timeout(50); times[t] = round((time.time() - t0) * 1000)
         ok('生涯模式 15 个页面均可打开', not errs, json.dumps(times, ensure_ascii=False))
         await pg.click('.navi:has-text("球员市场")'); await pg.wait_for_timeout(200)
+        await pg.click('.tabs .tb:has-text("全部球员")'); await pg.wait_for_timeout(300)  # 0.3.0 起默认分类为“今日推荐”
         rows = await pg.locator('table.t tbody tr').count()
         t0 = time.time()
         for i in range(5): await pg.click('text=下一页'); await pg.wait_for_timeout(20)

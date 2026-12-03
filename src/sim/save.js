@@ -7,15 +7,41 @@
     const data = JSON.stringify(w, strip);
     return { data, checksum: NX.hashStr(data).toString(16), size: data.length };
   }
-  // 版本迁移表：key = 源 saveVersion
+  // ======== 版本迁移表：key = 源 saveVersion ========
+  // 规则（强制）：迁移只能“增加/修正”，不得重置玩家资金、阵容、合同、资产、赛季进度与历史；
+  // 每个迁移必须幂等，可对同一存档重复执行；新增内容要融入已有世界（不与现有球员/身份冲突）。
   const MIGRATIONS = {
-    // 0: w => { ...; w.saveVersion = 1; return w; }
+    0: w => { w.saveVersion = 1; return w; },
+    // v1 → v2（0.3.0 转会市场革命）：补充可接触人才池、原创球星专属技能、新增真实球员年代版本、市场状态与非卖品修正
+    1: w => {
+      const { r, save } = NX.World.rngOf(w);
+      w.settings = w.settings || {};
+      w.market = w.market || {};
+      for (const c of Object.values(w.clubs)) { if (!c.loanOut) c.loanOut = Object.values(w.players).filter(p => p.loan && p.loan.from === c.id).map(p => p.id); }
+      const realAdded = NX.Talent.integrateReal(w, r);
+      const res = NX.Talent.seed(w, r);
+      w.market.migratedV2 = { realAdded, made: res.made, at: w.year * 100 + w.week };
+      save(); w.saveVersion = 2; return w;
+    },
   };
+  // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
+  function fingerprint(w) {
+    const uc = w.clubs[w.userClub] || {};
+    return { userClub: w.userClub, money: uc.money, debt: uc.debt, squad: (uc.squad || []).slice().sort().join(','), year: w.year, week: w.week, seasons: (w.history && w.history.seasons || []).length, transfers: (w.history && w.history.transfers || []).length, facilities: JSON.stringify(uc.facilities || {}), contracts: (uc.squad || []).map(id => (w.players[id] || {}).contractEnd).join(',') };
+  }
   function migrate(w) {
     const log = [];
     let v = w.saveVersion || 0;
-    while (v < NX.SAVE_VERSION) { if (!MIGRATIONS[v]) throw new Error('缺少存档迁移脚本：v' + v); w = MIGRATIONS[v](w); log.push(`v${v}→v${v + 1}`); v = w.saveVersion; }
     if (v > NX.SAVE_VERSION) throw new Error(`存档版本 v${v} 高于当前游戏支持的 v${NX.SAVE_VERSION}，请更新游戏`);
+    const before = fingerprint(w);
+    while (v < NX.SAVE_VERSION) { if (!MIGRATIONS[v]) throw new Error('缺少存档迁移脚本：v' + v); w = MIGRATIONS[v](w); log.push(`v${v}→v${v + 1}`); v = w.saveVersion; }
+    if (log.length) {
+      const after = fingerprint(w);
+      const broken = Object.keys(before).filter(k => before[k] !== after[k]);
+      if (broken.length) throw new Error('迁移校验失败（玩家数据被改变：' + broken.join('、') + '），已保留原始存档');
+    }
+    if (NX.Talent) NX.Talent.rehydrate(w);
+    w.version = NX.VERSION;
     return { w, log };
   }
   function makeRecord(w, id, name, kind) {
@@ -51,10 +77,33 @@
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),
   };
   const Save = {
-    serialize, restore, migrate, makeRecord,
+    serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) { const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind); await IDB.put(rec); return rec; },
     async autosave(w) { return Save.save(w, 'auto_' + w.seed, (w.name || '') + '（自动存档）', 'auto'); },
-    async load(id) { const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在'); return restore(rec); },
+    // 读档：旧版本存档先自动备份原始记录（原样保留，不修改、不删除），再迁移；迁移失败时原始存档保持不变
+    async load(id) {
+      const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在');
+      let bak = null;
+      if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
+      try { const r = restore(rec); r.backupId = bak && bak.id; return r; }
+      catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
+    },
+    async backup(rec, why) {
+      const id = 'bak_' + rec.id + '_v' + (rec.saveVersion || 0) + '_' + Date.now().toString(36);
+      const b = Object.assign({}, rec, { id, kind: 'backup', backupOf: rec.id, backupWhy: why || 'manual', backupAt: Date.now(), name: `${rec.name}（备份 · ${rec.version || '旧版本'} · 存档 v${rec.saveVersion || 0}）` });
+      await IDB.put(b);
+      // 每个存档最多保留 5 份更新备份（只清理同一存档最旧的备份，不碰正式存档）
+      const all = (await IDB.list()).filter(x => x.kind === 'backup' && x.backupOf === rec.id).sort((a, c) => c.backupAt - a.backupAt);
+      for (const old of all.slice(5)) await IDB.del(old.id);
+      return b;
+    },
+    // 从备份恢复：创建一份新的存档（不覆盖任何现有存档）
+    async restoreBackup(bakId) {
+      const rec = await IDB.get(bakId); if (!rec) throw new Error('备份不存在');
+      const c = Object.assign({}, rec, { id: 'rst_' + (rec.backupOf || rec.id) + '_' + Date.now().toString(36), kind: 'manual', name: rec.name.replace(/（备份.*）/, '') + '（从备份恢复）', updated: Date.now() });
+      delete c.backupOf; delete c.backupWhy; delete c.backupAt;
+      await IDB.put(c); return c;
+    },
     list: () => IDB.list(),
     async remove(id) { await IDB.del(id); },
     async rename(id, name) { const rec = await IDB.get(id); rec.name = name; rec.updated = Date.now(); await IDB.put(rec); },

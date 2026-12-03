@@ -1,6 +1,7 @@
 {
  "logic": [
   "src/core/rng.js",
+  "src/data/changelog.js",
   "src/data/names.js",
   "src/data/realdb.js",
   "src/core/model.js",
@@ -22,6 +23,8 @@
   "src/sim/season.js",
   "src/sim/discipline.js",
   "src/sim/market.js",
+  "src/sim/talent.js",
+  "src/sim/life.js",
   "src/sim/auction.js",
   "src/sim/save.js",
   "src/engine/scenarios.js"
@@ -35,6 +38,8 @@
   "src/ui/matchview.js",
   "src/ui/training.js",
   "src/ui/auctionview.js",
+  "src/ui/phone.js",
+  "src/ui/update.js",
   "src/ui/main.js"
  ]
 }
