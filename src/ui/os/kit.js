@@ -21,7 +21,7 @@
   }
   // 头像：真实人物用资源库照片（有则用），否则用程序化头像（每个人不同）
   function avatar(p, size = 40, cls = '') {
-    const photo = p && p.photo ? p.photo : null;
+    const photo = p && (p.photo || (p.real && NX.History && NX.History.photoFor ? NX.History.photoFor(p.person, (p.era && p.age != null ? p.era - p.age : 0)) : null));
     const box = h('div', { class: 'k-av ' + cls, style: { width: size + 'px', height: size + 'px' } });
     if (photo) { const im = h('img', { src: asset(photo), alt: p.name || '', loading: 'lazy' }); im.onerror = () => { Assets.missing.add(photo); im.remove(); box.innerHTML = faceSVG(p); }; box.append(im); }
     else box.innerHTML = faceSVG(p);

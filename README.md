@@ -18,6 +18,14 @@
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
 
+## 0.5.0 UPDATE VI · AUTHENTICITY（2026-12-03）
+
+* NEXUS OS 手机系统 + 28 个各有品牌设计的 App（航空、酒店、球鞋、采购、地产、市场、员工、邮件、聊天、新闻、社交、银行、赞助、浏览器等）。
+* 约 4,400 张 Wikimedia Commons 自由许可图片（本地发布，作者与许可证可查），其中 3,977 张真实球员头像、148 面国旗。
+* 历史足球数据库：72 家俱乐部 324 个赛季、962 个国家队大赛版本、16,173 名真实球员、33,272 个年代版本；历史球队生涯与国家队历史版本。评分为游戏数值，不是官方评分。
+* NEXUS SUPPLY 301 种商品；员工任务系统；存档 v4（旧存档自动迁移、不重置）。
+* 完整验收报告（含截图、数据核实、已知问题）：[docs/UPDATE_VI.md](docs/UPDATE_VI.md)
+
 ## 0.4.0 UPDATE V：THE FOOTBALL UNIVERSE（2026-12-03）
 
 报告与已知问题：[`docs/UPDATE_V.md`](docs/UPDATE_V.md)

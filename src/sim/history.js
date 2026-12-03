@@ -18,6 +18,19 @@
   }
   const person = i => { const p = DB().people[i]; return p ? { i, link: p[0], zh: p[1], en: p[2], birth: p[3], byear: Math.floor(p[3] / 1e4), bmon: Math.floor(p[3] / 100) % 100, sl: p[4], role: p[5], height: p[6], photo: !!p[7] } : null; };
   const photoId = link => 'h' + (H(link) >>> 0).toString(36);
+  // 按人物英文名查本地头像（Wikimedia Commons 自由许可照片，下载到 assets/img/people）；手工真实球员库的球员也能用
+  let PH = null;
+  const NK = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const PALIAS = { 'Ronaldo Nazário': 'Ronaldo', 'Alejandro Grimaldo': 'Álex Grimaldo' };
+  function photoFor(name, byear) {
+    if (!name || !NX.Pics || !NX.Pics.people || !NX.Pics.people.size) return null;
+    if (!PH) { PH = new Map(); for (const p of DB().people) if (p[7]) { const id = photoId(p[0]); if (!NX.Pics.people.has(id)) continue; const v = { ph: 'people/' + id + '.jpg', by: Math.floor(p[3] / 1e4), sl: p[4] };
+      for (const k of new Set([NK(p[2]), NK(p[0].replace(/ \(.*\)$/, ''))])) { const L = PH.get(k) || []; if (!L.includes(v)) L.push(v); PH.set(k, L); } } }
+    const L = PH.get(NK(PALIAS[name] || name)); if (!L) return null;
+    // 同名多人：出生年份必须吻合（相差不超过 1 年）；不知道出生年份时只在唯一时使用
+    if (byear) { const m = L.filter(x => !x.by || Math.abs(x.by - byear) <= 1).sort((a, b) => b.sl - a.sl)[0]; return m ? m.ph : null; }
+    return L.length === 1 ? L[0].ph : null;
+  }
   // 赛季结束年份 y 时的年龄（以赛季开始的 9 月计）
   const ageAt = (P, y) => (y - 1) - P.byear - (P.bmon > 9 ? 1 : 0);
 
@@ -180,5 +193,5 @@
     save(); return { ok: true, n: ids.length };
   }
   function stats() { const D = DB(); const persons = D.people.length; const cv = D.seasons.reduce((a, s) => a + s.p.length, 0), nv = D.tours.reduce((a, t) => a + t.t.reduce((b, x) => b + x.p.length, 0), 0); return { persons, clubSeasons: D.seasons.length, clubs: new Set(D.seasons.map(s => s.k)).size, natVersions: D.tours.reduce((a, t) => a + t.t.length, 0), tours: D.tours.length, playerVersions: cv + nv, nations: new Set(D.tours.flatMap(t => t.t.map(x => x.code))).size }; }
-  NX.History = { idx, person, clubs, season, preview, pickXI, sixOf, styleOf, quality, rateVersion, entryFromSeason, entryFromTour, convertClub, apply, natVersions, natPreview, applyNational, stats, clubName, ageAt, ovrOf, FORM };
+  NX.History = { photoFor, idx, person, clubs, season, preview, pickXI, sixOf, styleOf, quality, rateVersion, entryFromSeason, entryFromTour, convertClub, apply, natVersions, natPreview, applyNational, stats, clubName, ageAt, ovrOf, FORM };
 })(globalThis.NX = globalThis.NX || {});

@@ -74,6 +74,10 @@ async def main():
         # 球员市场
         await app(pg, 'market'); await shot(pg, '18_market'); S['market'] = await scrollers(pg)
         if await click(pg, '.mk-row'): await shot(pg, '19_player_detail')
+        await app(pg, 'market')
+        if await click(pg, '.mk-zones button:has-text("传奇专区")'):
+            await pg.wait_for_timeout(1500); await shot(pg, '18b_market_legends')
+            if await click(pg, '.mk-row', 0, 1500): await shot(pg, '19b_real_player_detail')
         # 员工
         await app(pg, 'staff'); await click(pg, '.k-tab:has-text("人才库")', 0, 500); await shot(pg, '20_staff_market')
         if await click(pg, '.stf-card'): await shot(pg, '21_staff_resume')

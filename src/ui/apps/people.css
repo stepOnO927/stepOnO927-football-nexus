@@ -152,3 +152,5 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 .k-flag { display: inline-grid; place-items: center; border-radius: 2px; overflow: hidden; flex: none; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); vertical-align: -1px; }
 .k-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .k-flag.txt { font: 800 8px/1 "Segoe UI", sans-serif; background: #e5e7eb; color: #374151; letter-spacing: -.2px; }
+
+.mk-phcap { margin: 8px 14px 0; font-size: 10.5px; color: #8fa0b8; line-height: 1.4; }

@@ -26,6 +26,8 @@ jobs:
         run: node tests/run.js
       - name: UPDATE V 验收
         run: node tests/universe.js
+      - name: UPDATE VI 历史数据库验收
+        run: node tests/history.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

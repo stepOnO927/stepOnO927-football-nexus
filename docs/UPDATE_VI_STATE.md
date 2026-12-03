@@ -24,7 +24,7 @@
 - 历史数据库：scripts/build_history.js → src/data/history_db.js；运行时 src/sim/history.js；选择界面 src/ui/history_select.js；国家队版本在 natnew。
 - 存档 v4（save.js MIGRATIONS[3]），版本 0.5.0。
 
-## 待做（按规格开发顺序）
+## 状态：已完成，见 docs/UPDATE_VI.md（以下为原计划）
 1. 手机 UI 与每个 App 的视觉架构（逐个截图验收）。
 2. 图片接入：航空、酒店、球鞋、采购、房地产。
 3. 邮件、聊天、新闻、社交、银行、赞助、日历、地图、浏览器等。

@@ -34,8 +34,17 @@ for (const f of FIX) {
     const newIds = Object.keys(w.players).filter(id => !raw.players[id]);
     if (from < 2) assert(newIds.length > 50, '没有补充新人才');
     // v3：每名本队球员都有一双球鞋，且装备不改变基础属性
-    for (const id of ru.squad) { const p = w.players[id]; assert(p.boot && w.gear.inv[p.boot], '迁移后球员没有球鞋：' + id); assert(JSON.stringify(p.sub) === JSON.stringify(raw.players[id].sub), '迁移改变了球员基础属性'); }
-    assert(w.profile && w.group && w.collect, '缺少个人档案/集团/收藏数据');
+    // v3 及以后的存档：原有装备原样保留（新签球员要等员工每周补鞋，没有鞋是合法的游戏状态）
+    for (const id of ru.squad) { const p = w.players[id], o = raw.players[id];
+      if (from < 3) assert(p.boot && w.gear.inv[p.boot], '迁移后球员没有球鞋：' + id);
+      else assert(p.boot === o.boot && (!o.boot || w.gear.inv[p.boot]), '迁移改变了球员装备：' + id);
+      assert(JSON.stringify(p.sub) === JSON.stringify(o.sub), '迁移改变了球员基础属性'); }
+    if (from >= 3) assert(JSON.stringify(Object.keys(w.gear.inv).sort()) === JSON.stringify(Object.keys(raw.gear.inv).sort()), '迁移改变了装备仓库');
+    // 集团数据在 0.4.0 中是首次使用时才创建的（懒初始化）：v3 存档里没有也正常，有就必须保留
+    assert(w.profile && w.collect && (from >= 3 ? !!w.group === !!raw.group : w.group), '缺少个人档案/集团/收藏数据');
+    // v4：手机系统状态 + 历史传奇注入（只新增，不出现重复人物）
+    assert(w.os, '缺少手机系统状态');
+    if (from < 4) assert(w.market && w.market.migratedV4, '没有执行 v4 迁移');
     for (const id of Object.keys(w.signatures || {})) assert(NX.Skills.get(id), '专属技能未注册：' + id);
     const d = NX.Talent.distribution(w);
     loaded[f] = w;
