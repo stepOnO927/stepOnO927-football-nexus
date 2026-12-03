@@ -58,6 +58,50 @@
     ['fun', 'PlayZone', 'Karaoke Room', 6800, 0.45, 4.6, 260, 2, '更衣室 KTV', ['标准']], ['fun', 'PixelForge', 'VR Arena', 12000, 0.4, 4.4, 200, 2, 'VR 足球训练游戏', ['4 人版']], ['fun', 'PlayZone', 'Foosball Pro', 1400, 0.3, 4.7, 400, 1, '职业级桌上足球', ['标准', '比赛版']],
   ];
   for (const [cat, brand, line, price, v, rating, dur, ship, desc, models] of LINES) models.forEach((m, i) => { const k = 1 + i * 0.35; RAW.push([cat, brand, `${line} ${m}`, Math.round(price * k), Math.round(v * (1 + i * 0.18) * 100) / 100, Math.round(Math.min(5, rating + (i % 2 ? -0.1 : 0.05)) * 10) / 10, Math.round(dur * (1 + i * 0.15)), ship + (i > 1 ? 1 : 0), `${desc}。型号：${m}。`, brand === '兄弟便利店' || brand === '老杰克' ? 'funny' : undefined]); });
+
+  // 第三批：更多品牌与专项设备（每条产品线功能不同）
+  const LINES3 = [
+    ['ball', 'Orbit', 'Skill Ball', 25, 0.12, 4.3, 30, 1, '小号技巧球，练习触球', ['1 号', '3 号']], ['ball', 'Velocita', 'Weighted', 60, 0.18, 4.2, 40, 1, '加重球，练习长传力量', ['400 g', '600 g']], ['ball', 'Apex', 'Smart Ball', 380, 0.5, 4.4, 30, 2, '内置传感器记录球速与旋转', ['Sensor 5']],
+    ['goal', 'ProNet', 'Rebounder', 680, 0.35, 4.5, 120, 2, '回弹网，一个人也能练传接', ['单面', '双面']], ['goal', 'Kinetic', 'Pop-up', 90, 0.15, 3.9, 30, 1, '弹开式小球门', ['2 个装', '4 个装']],
+    ['launcher', 'TargetMax', 'Cross Bot', 3300, 0.8, 4.5, 120, 3, '边路传中专用发球机', ['左路', '右路', '双路']], ['launcher', 'Volley', 'Keeper Feed', 2800, 0.7, 4.4, 120, 2, '门将扑救训练射门机', ['标准']],
+    ['dummy', 'Defendo', 'Mannequin Flex', 420, 0.3, 4.4, 120, 2, '可调高度人形挡板', ['4 个装', '8 个装']], ['dummy', 'ReflexOne', 'Robo Defender', 9800, 0.9, 4.5, 160, 4, '会横移的机器人防守者', ['单台', '双台']],
+    ['agility', 'Orbit', 'Speed Ladder', 40, 0.1, 4.4, 50, 1, '敏捷梯', ['6 米', '9 米']], ['agility', 'Velocita', 'Hurdle Set', 150, 0.2, 4.4, 90, 1, '可调高度栏架', ['15 cm', '30 cm']], ['agility', 'ReflexOne', 'Reaction Pods', 1900, 0.5, 4.6, 120, 2, '无线反应灯，随机亮起', ['6 盏', '12 盏']], ['agility', 'Kinetic', 'Resistance Bands', 70, 0.12, 4.3, 40, 1, '弹力带套装', ['轻', '中', '重']],
+    ['gk', 'GripLab', 'Kicker Bag', 180, 0.15, 4.3, 50, 1, '门将装备背包', ['标准']], ['gk', 'Kinetic', 'Rebound Wall', 1100, 0.4, 4.4, 160, 2, '不规则回弹墙', ['3 m', '5 m']], ['gk', 'Apex', 'Glove Dryer', 220, 0.08, 4.1, 120, 1, '手套烘干架', ['10 副位']],
+    ['medical', 'Physica', 'Laser Therapy', 7400, 0.8, 4.4, 220, 3, '低能量激光治疗仪', ['L2']], ['medical', 'MediCore', 'Rehab Treadmill', 32000, 1.2, 4.6, 300, 4, '减重跑台，伤后早期跑步', ['AG 系列']], ['medical', 'Kinetic', 'First Aid Pack', 120, 0.08, 4.4, 26, 1, '场边急救包', ['标准', '加强']],
+    ['recovery', 'AquaJet', 'Hydro Pool', 38000, 1.1, 4.6, 400, 5, '水下跑步恢复池', ['标准']], ['recovery', 'Velocita', 'Massage Gun', 300, 0.15, 4.5, 60, 1, '筋膜枪', ['Mini', 'Pro']], ['recovery', 'CryoMax', 'Ice Tub', 1600, 0.3, 4.4, 160, 2, '冰浴桶', ['单人', '三人']],
+    ['apparel', 'Velocita', 'Base Layer', 1600, 0.25, 4.4, 40, 1, '保暖紧身衣（30 套）', ['冬季', '夏季']], ['apparel', 'Apex', 'Travel Suit', 6800, 0.35, 4.5, 104, 3, '客场出行正装（30 套）', ['标准']], ['apparel', 'Kinetic', 'Bibs', 80, 0.05, 4.2, 40, 1, '训练分队背心（20 件）', ['荧光黄', '荧光橙']],
+    ['office', 'Workline', 'Ergo Chair', 2600, 0.2, 4.6, 400, 2, '人体工学椅（10 把）', ['10 把']], ['office', 'Brightroom', 'Tactics Board', 450, 0.15, 4.5, 400, 1, '磁性战术板', ['120 cm', '180 cm']], ['office', 'Workline', 'Coffee Pro', 1800, 0.12, 4.7, 300, 1, '办公室咖啡机', ['意式', '滴滤']],
+    ['computer', 'Nimbus', 'Scout DB', 7600, 0.6, 4.4, 52, 1, '球探数据库年费', ['欧洲', '南美', '全球']], ['computer', 'DataKick', 'Video Tagger', 5400, 0.5, 4.5, 52, 1, '比赛录像标注软件', ['年度']], ['computer', 'PixelForge', 'Analyst Laptop', 2400, 0.2, 4.5, 156, 1, '分析师笔记本', ['14"', '16"']],
+    ['camera', 'Panorama', 'Tripod Cam', 1800, 0.3, 4.3, 160, 2, '三脚架录像机', ['4K']], ['camera', 'TrackOne', 'Heart Strap', 2800, 0.4, 4.4, 80, 1, '心率带（25 条）', ['25 条']], ['camera', 'SkyEye', 'Tactical Mast', 7200, 0.6, 4.5, 260, 3, '10 米高战术摄像杆', ['10 m']],
+    ['pitch', 'TurfKing', 'Mini Pitch', 24000, 0.6, 4.5, 400, 4, '笼式五人制场地', ['标准']], ['pitch', 'GreenFlow', 'Grow Lights', 48000, 0.9, 4.6, 400, 5, '草坪补光灯车', ['4 台', '8 台']], ['pitch', 'LineMaster', 'Irrigation', 16000, 0.5, 4.4, 400, 4, '自动喷灌系统', ['标准']],
+    ['light', 'Lumina', 'Training LED', 32000, 0.6, 4.6, 520, 4, '训练场 LED 灯塔', ['4 塔', '6 塔']], ['light', 'SeatPro', 'Heated Seats', 42000, 0.5, 4.3, 400, 5, '贵宾区加热座椅', ['300 位']], ['light', 'Vision', 'Ribbon Board', 56000, 0.7, 4.5, 400, 5, '环场广告带', ['标准']],
+    ['vehicle', 'RoadStar', 'Team Coach', 210000, 0.8, 4.6, 520, 6, '一线队大巴（带按摩座）', ['标准']], ['vehicle', 'E-Motion', 'Golf Cart', 9800, 0.15, 4.4, 300, 2, '训练基地电瓶车', ['4 座', '6 座']], ['vehicle', 'Kinetic', 'E-Scooter', 900, 0.05, 4.0, 120, 1, '员工电动滑板车（3 辆）', ['3 辆']],
+    ['furniture', 'Lockr', 'Kit Room', 8800, 0.3, 4.5, 400, 3, '装备间货架系统', ['标准']], ['furniture', 'Calm', 'Nap Sofa', 3600, 0.2, 4.5, 260, 2, '可平躺沙发（4 张）', ['4 张']], ['furniture', 'Calm', 'Dressing Room', 26000, 0.8, 4.6, 400, 4, '更衣室翻新套装', ['主队', '客队']],
+    ['clean', 'ShinePro', 'UV Sterilizer', 2600, 0.15, 4.4, 260, 2, '紫外线装备消毒柜', ['标准']], ['clean', 'AquaJet', 'Pressure Washer', 1200, 0.1, 4.3, 200, 1, '高压清洗机', ['标准']], ['clean', 'Kinetic', 'Industrial Washer', 9600, 0.25, 4.5, 400, 3, '工业洗衣机', ['30 kg']],
+    ['kitchen', 'ChefLine', 'Pizza Oven', 3800, 0.15, 4.8, 400, 2, '石板披萨炉（主教练私人要求）', ['标准']], ['kitchen', 'BlendFit', 'Protein Station', 2600, 0.3, 4.4, 200, 2, '蛋白粉冲调站', ['标准']], ['kitchen', 'ChefLine', 'Nutrition Plan', 12000, 0.6, 4.6, 52, 1, '营养师年度餐单服务', ['一线队', '青训']],
+    ['fun', 'PlayZone', 'Table Tennis', 900, 0.2, 4.6, 400, 1, '乒乓球台', ['室内']], ['fun', 'PixelForge', 'Console Lounge', 3400, 0.3, 4.6, 200, 1, '主机游戏角', ['4 手柄', '8 手柄']], ['fun', '兄弟便利店', '充气恐龙服', 60, 0.05, 4.9, 20, 1, '庆祝进球专用', ['绿色霸王龙']], ['fun', '老杰克', '更衣室留声机', 260, 0.1, 4.7, 400, 1, '只能放一张唱片', ['怀旧款']],
+  ];
+  for (const [cat, brand, line, price, v, rating, dur, ship, desc, models] of LINES3) models.forEach((m, i) => { const k = 1 + i * 0.3; RAW.push([cat, brand, `${line} ${m}`, Math.round(price * k), Math.round(v * (1 + i * 0.15) * 100) / 100, Math.round(Math.min(5, rating + (i % 2 ? -0.1 : 0)) * 10) / 10, Math.round(dur * (1 + i * 0.1)), ship + (i > 1 ? 1 : 0), `${desc}。型号：${m}。`, brand === '兄弟便利店' || brand === '老杰克' ? 'funny' : undefined]); });
+
+  // 第四批：青训、球迷与比赛日专项
+  const LINES4 = [
+    ['ball', 'Orbit', 'Junior', 22, 0.08, 4.4, 30, 1, '青训专用轻量球', ['3 号', '4 号']], ['goal', 'ProNet', 'Youth Goal', 900, 0.25, 4.4, 160, 2, '青训 5×2 米球门', ['固定式', '移动式']],
+    ['launcher', 'Kinetic', 'Throw-in Trainer', 620, 0.25, 4.0, 80, 1, '界外球远投训练架', ['标准']], ['dummy', 'TargetMax', 'Free-kick Arc', 1500, 0.45, 4.5, 140, 2, '任意球弧线训练杆', ['3 杆', '5 杆']],
+    ['agility', 'Apex', 'Balance Board', 160, 0.15, 4.4, 120, 1, '平衡板（6 块）', ['6 块']], ['agility', 'ReflexOne', 'Vision Goggles', 1300, 0.4, 4.3, 80, 2, '频闪视觉训练眼镜', ['4 副', '8 副']],
+    ['gk', 'GripLab', 'Youth Gloves', 260, 0.1, 4.4, 20, 1, '青训门将手套（20 副）', ['20 副']], ['medical', 'Physica', 'Body Scanner', 21000, 0.9, 4.5, 260, 4, '体成分扫描仪', ['标准']],
+    ['medical', 'MediCore', 'Concussion Kit', 2400, 0.3, 4.6, 120, 2, '脑震荡评估套件', ['标准']], ['recovery', 'SleepWell', 'Sleep Tracker', 3600, 0.35, 4.4, 80, 1, '睡眠监测戒指（25 个）', ['25 个']],
+    ['recovery', 'AquaJet', 'Float Tank', 14000, 0.5, 4.5, 260, 3, '漂浮放松舱', ['单人']], ['apparel', 'Velocita', 'Fan Jersey', 4200, 0.2, 4.3, 52, 2, '球迷商店复刻球衣（200 件）', ['主场', '客场']],
+    ['apparel', 'Apex', 'Scarf Batch', 1200, 0.1, 4.6, 104, 2, '主队围巾（500 条）', ['经典条纹']], ['office', 'Brightroom', 'Press Room', 14000, 0.3, 4.4, 400, 3, '新闻发布厅背景板与灯光', ['标准']],
+    ['office', 'Workline', 'Ticket Kiosk', 8600, 0.25, 4.2, 300, 3, '自助售票机', ['2 台', '4 台']], ['computer', 'Nimbus', 'Ticketing System', 11000, 0.4, 4.3, 52, 1, '电子票务系统年费', ['标准']],
+    ['computer', 'DataKick', 'Set-piece Lab', 6400, 0.55, 4.5, 52, 1, '定位球设计软件', ['年度']], ['camera', 'Panorama', 'Broadcast Kit', 48000, 0.6, 4.5, 260, 4, '自制转播设备套装', ['4 机位']],
+    ['camera', 'SkyEye', 'Goal-line Cam', 26000, 0.4, 4.4, 260, 4, '门线摄像机', ['2 台']], ['pitch', 'TurfKing', 'Training Pitch', 52000, 1.0, 4.6, 400, 5, '训练场整片翻新', ['1 块', '2 块']],
+    ['light', 'Lumina', 'Fan Zone', 28000, 0.5, 4.5, 400, 4, '球场外球迷区（舞台 + 灯光）', ['标准']], ['light', 'SeatPro', 'Family Stand', 64000, 0.7, 4.5, 520, 6, '家庭看台改造（800 位）', ['800 位']],
+    ['vehicle', 'E-Motion', 'Ambulance Cart', 18000, 0.25, 4.6, 400, 3, '场内急救车', ['标准']], ['furniture', 'Lockr', 'Trophy Cabinet', 12000, 0.2, 4.7, 900, 3, '荣誉陈列柜', ['3 m', '6 m']],
+    ['furniture', 'Calm', 'Academy Dorm', 46000, 0.9, 4.5, 520, 6, '青训宿舍家具（20 间）', ['20 间']], ['clean', 'ShinePro', 'Seat Cleaner', 5200, 0.12, 4.3, 300, 3, '看台座椅清洗机', ['标准']],
+    ['kitchen', 'ChefLine', 'Fan Kiosk', 6400, 0.2, 4.2, 300, 2, '球场小吃亭', ['热狗', '炒面']], ['kitchen', '兄弟便利店', '赛后烧烤架', 180, 0.08, 4.8, 120, 1, '赢球才能用', ['双层']],
+    ['fun', 'PlayZone', 'Mascot Suit', 2200, 0.25, 4.6, 156, 2, '俱乐部吉祥物套装', ['标准']], ['fun', '老杰克', '幸运马蹄铁', 15, 0.02, 4.2, 900, 1, '挂在更衣室门上，效果未经证实', ['铁质']], ['fun', '兄弟便利店', '加油喇叭', 40, 0.05, 3.6, 30, 1, '音量惊人，邻居投诉风险高', ['20 个']],
+  ];
+  for (const [cat, brand, line, price, v, rating, dur, ship, desc, models] of LINES4) models.forEach((m, i) => { const k = 1 + i * 0.3; RAW.push([cat, brand, `${line} ${m}`, Math.round(price * k), Math.round(v * (1 + i * 0.15) * 100) / 100, Math.round(Math.min(5, rating + (i % 2 ? -0.1 : 0)) * 10) / 10, Math.round(dur * (1 + i * 0.1)), ship + (i > 1 ? 1 : 0), `${desc}。型号：${m}。`, brand === '兄弟便利店' || brand === '老杰克' ? 'funny' : undefined]); });
   const SUPPLIERS = { '兄弟便利店': '兄弟便利店 · 自营', '老杰克': '老杰克杂货铺', 'Nexus Gear': 'NEXUS 官方旗舰店' };
   let CAT_CACHE = null;
   function catalog() {

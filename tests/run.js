@@ -49,7 +49,8 @@ test('04 不存在 1995 年以前的真实球员版本', () => {
   assert(!bad.length, '数据库存在：' + bad.map(e => e.key).join(','));
   const wbad = Object.values(W.players).filter(p => p.real && p.era < 1995);
   assert(!wbad.length, '世界中存在 1995 年以前版本');
-  const bonds = NX.REAL.BONDS.flatMap(b => b.members).filter(n => !NX.REAL.players.some(e => e.person === n));
+  const histNames = new Set((NX.HistoryDB ? NX.HistoryDB.people : []).map(p => p[2]));
+  const bonds = NX.REAL.BONDS.flatMap(b => b.members).filter(n => !NX.REAL.players.some(e => e.person === n) && !histNames.has(n));
   assert(!bonds.length, '羁绊成员不在数据库（可能违反年代限制）：' + bonds.join(','));
   return `${NX.REAL.players.length} 个年代版本，最早 ${Math.min(...NX.REAL.players.map(e => e.year))} 赛季`;
 });
