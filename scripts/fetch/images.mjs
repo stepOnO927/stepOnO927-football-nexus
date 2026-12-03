@@ -43,7 +43,7 @@ if (mode === 'download' || mode === 'people') {
   const list = mode === 'people' ? JSON.parse(fs.readFileSync('data/history/photo_people.json', 'utf8')).map(x => ({ ...x, cat: 'people', w: 200 })) : JSON.parse(fs.readFileSync('scripts/fetch/images.json', 'utf8'));
   const credPath = 'assets/img/credits.json';
   const credits = fs.existsSync(credPath) ? JSON.parse(fs.readFileSync(credPath, 'utf8')) : {};
-  const todo = list.filter(x => !fs.existsSync(`assets/img/${x.cat}/${x.id}.jpg`));
+  const todo = list.filter(x => !fs.existsSync(`assets/img/${x.cat}/${x.id}.${x.ext || 'jpg'}`));
   const M = await meta([...new Set(todo.map(x => x.file))]);
   let ok = 0, bad = [];
   for (const x of todo) {
@@ -53,7 +53,7 @@ if (mode === 'download' || mode === 'people') {
     const buf = await get(fp(x.file, x.w || 640), true); await sleep(150);
     if (!buf) { bad.push(`${x.id}: 下载失败`); continue; }
     fs.mkdirSync(`assets/img/${x.cat}`, { recursive: true });
-    if (!toJpg(buf, `assets/img/${x.cat}/${x.id}.jpg`, x.w || 640, mode === 'people' ? 72 : 78)) { bad.push(`${x.id}: 转换失败`); continue; }
+    if (!toJpg(buf, `assets/img/${x.cat}/${x.id}.${x.ext || 'jpg'}`, x.w || 640, mode === 'people' ? 72 : 78)) { bad.push(`${x.id}: 转换失败`); continue; }
     credits[`${x.cat}/${x.id}`] = { file: x.file, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(x.file.replace(/ /g, '_')), ...m };
     ok++;
   }

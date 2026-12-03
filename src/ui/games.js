@@ -146,5 +146,5 @@
       area.append(box, h('div', { class: 'hint' }, '题目来自游戏内资料（国家队荣誉为简要整理）。'), msg); next();
     },
   };
-  NX.Games = { open, GAMES };
+  NX.Games = { open, GAMES, IMPL, tutorial };
 })(globalThis.NX = globalThis.NX || {});

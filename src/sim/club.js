@@ -88,6 +88,8 @@
     if (h && h.skill === 'mgr_press') { m.press = (m.press || 0) + 1; m.react = (m.react || 0) + 1; }
     if (sr(w, c, 'assistant') >= 75) m.react = (m.react || 0) + 1;
     if (sr(w, c, 'analyst') >= 60) m.intercept = (m.intercept || 0) + 2;
+    // 员工任务“分析下一个对手”：报告有效期内，全队拦截额外加成（NEXUS STAFF）
+    if (c.id === w.userClub && w.oppReport && w.oppReport.until >= w.week) m.intercept = (m.intercept || 0) + (w.oppReport.bonus || 1);
     return m;
   }
   function teamSpec(w, c, ctrl, opts = {}) {

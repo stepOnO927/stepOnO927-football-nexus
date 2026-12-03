@@ -10,6 +10,7 @@
     if (NX.Supply) safe(() => NX.Supply.weekly(w), 'supply');
     if (NX.SponsorHub) safe(() => NX.SponsorHub.weekly(w), 'sponsor');
     if (NX.Estate) safe(() => NX.Estate.weekly(w), 'estate');
+    if (NX.StaffWork && w.mode !== 'national') safe(() => NX.StaffWork.weekly(w), 'staffwork');
   }
   NX.Life2 = { weekly };
 })(globalThis.NX = globalThis.NX || {});

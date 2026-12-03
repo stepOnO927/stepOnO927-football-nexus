@@ -62,5 +62,13 @@
   // 可复现的伪随机（基于字符串），所有生成内容都稳定
   function rnd(seed) { let x = NX.hashStr(String(seed)) || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; }; }
   function pick(r, arr) { return arr[Math.floor(r() * arr.length) % arr.length]; }
-  NX.Kit = { img, asset, avatar, faceSVG, placeholder, stars, navbar, tabbar, seg, chip, empty, sheet, money, ago, gameDate, fmtDate, WD, rnd, pick };
+  // 国旗：assets/img/flags/<代码>.png（Wikimedia Commons 公有领域旗帜）；缺图时显示国家代码牌，不用 Emoji
+  function flag(code, h0 = 14) {
+    const box = NX.UI.h('span', { class: 'k-flag', style: { height: h0 + 'px', width: Math.round(h0 * 1.5) + 'px' }, title: code || '' });
+    if (!code) return box;
+    if (NX.Pics && NX.Pics.flags && NX.Pics.flags.has(code)) { const im = NX.UI.h('img', { src: asset('flags/' + code + '.png'), alt: code, loading: 'lazy' }); im.onerror = () => { Assets.missing.add('flags/' + code); im.remove(); box.textContent = code; box.classList.add('txt'); }; box.append(im); }
+    else { box.textContent = String(code).slice(0, 3); box.classList.add('txt'); }
+    return box;
+  }
+  NX.Kit = { flag, img, asset, avatar, faceSVG, placeholder, stars, navbar, tabbar, seg, chip, empty, sheet, money, ago, gameDate, fmtDate, WD, rnd, pick };
 })(globalThis.NX = globalThis.NX || {});

@@ -3,5 +3,6 @@
   const IDX = {};
   const PEOPLE = new Set([]);
   function pick(cat, k) { const L = IDX[cat]; if (!L || !L.length) return null; return L[Math.abs(k | 0) % L.length]; }
-  NX.Pics = { IDX, pick, count: 0, people: PEOPLE, hasPerson: id => PEOPLE.has(id), creditCount: 0 };
+  const FLAGS = new Set([]); const BOOTS = new Set([]);
+  NX.Pics = { IDX, pick, flags: FLAGS, boots: BOOTS, count: 0, people: PEOPLE, hasPerson: id => PEOPLE.has(id), creditCount: 0 };
 })(globalThis.NX = globalThis.NX || {});
