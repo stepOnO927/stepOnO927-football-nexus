@@ -1,0 +1,81 @@
+==Season overview==
+===Pre-season===
+===August===
+===September===
+===October===
+===November===
+===December===
+===January===
+===February===
+===March===
+===April===
+===May===
+==Kits==
+==Players==
+===Squad information===
+===In===
+===Out===
+==Pre-season and friendlies==
+==Competitions==
+===La Liga===
+====League table====
+====Results by round====
+====Matches====
+===Copa del Rey===
+====Round of 32====
+====Round of 16====
+====Quarter-finals====
+====Semi-finals====
+====Final====
+===UEFA Champions League===
+====Group stage====
+====Knockout phase====
+=====Round of 16=====
+=====Quarter-finals=====
+=====Semi-finals=====
+=====Final=====
+==Statistics==
+===Squad statistics===
+===Goals===
+===Disciplinary record===
+===Overall===
+==See also==
+==References==
+==External links==
+
+=====
+==Players==
+===Squad information===
+{{fb si header |age=y}}
+{{fb si player |bg= |p={{sortname|Iker|Casillas}}                     |eu=y |nb=ESP |n=1  |pos=GK |age={{Age|1981|05|20|2014|7|1}} |s={{sort|1999.0|1999}} |a=678 |g=0  |e=2017 |f=YS |cap=Y }}
+{{fb si player |bg=y |p={{sortname|Raphaël|Varane||Varane, Raphael}}   |eu=y |nb=FRA |n=2  |pos=CB |age={{Age|1993|04|25|2014|7|1}} |s={{sort|2011.4|2011}} |a=71  |g=4  |e=2017 |f={{ntsh|10}}€10M }}
+{{fb si player |bg= |p={{sortname||Pepe|Pepe (footballer, born 1983)}}          |eu=y |ni=POR |n=3  |pos=CB |age={{Age|1983|02|26|2014|7|1}} |s={{sort|2007.3|2007}} |a=248 |g=10  |e=2016 |f={{ntsh|30}}€30M|vc=vice-captain  |notes=Second nationality: Brazil }}
+{{fb si player |bg=y |p={{sortname|Sergio|Ramos}}                      |eu=y |nb=ESP |n=4  |pos=CB |age={{Age|1986|03|30|2014|7|1}} |s={{sort|2005.0|2005}} |a=403 |g=48 |e=2017 |f={{ntsh|28}}€28M|vc=vice-captain }}
+{{fb si player |bg= |p={{sortname|Fábio|Coentrão||Coentrao, Fabio}}   |eu=y |nb=POR |n=5  |pos=LB |age={{Age|1988|03|11|2014|7|1}} |s={{sort|2011.3|2011}} |a=83  |g=1  |e=2017 |f={{ntsh|30}}€30M }}
+{{fb si player |bg=y |p={{sortname|Sami|Khedira}}                      |eu=y |nb=GER |n=6  |pos=DM |age={{Age|1987|04|04|2014|7|1}} |s={{sort|2010.3|2010}} |a=144 |g=9  |e=2015 |f={{ntsh|12}}€12M |notes=Second nationality: Tunisia }}
+{{fb si player |bg= |p={{sortname|Cristiano|Ronaldo}}                 |eu=y |nb=POR |n=7  |pos=LW |age={{Age|1985|02|05|2014|7|1}} |s={{sort|2009.4|2009}} |a=246 |g=252 |e=2018 |f={{ntsh|94}}€94M }}
+{{fb si player |bg=y |p={{sortname|Karim|Benzema}}                     |eu=y |nb=FRA |n=9  |pos=ST |age={{Age|1987|12|19|2014|7|1}} |s={{sort|2009.5|2009}} |a=235 |g=111 |e=2015 |f={{ntsh|35}}€35M |notes=Second nationality: Algeria }}
+{{fb si player |bg= |p={{sortname|Gareth|Bale}}                       |eu=y |nb=WAL |n=11 |pos=RW |age={{Age|1989|07|16|2014|7|1}} |s={{sort|2013.8|2013}} |a=44  |g=22  |e=2019 |f={{ntsh|91}}€91M }}
+{{fb si player |bg=y |p={{sortname||Marcelo|Marcelo (footballer, born 1988)}}                  |eu=y |nb=BRA |n=12 |pos=LB |age={{Age|1988|05|12|2014|7|1}} |s={{sort|2007.2|2007}} |a=267 |g=19 |e=2018 |f={{ntsh|6.5}}€6.5M |tw=w|vc=vice-captain |notes=Second nationality: Spain }}
+{{fb si player |bg= |p={{sortname||Jesús|Jesús Fernández Collado|Jesus}}     |eu=y |nb=ESP |n=13 |pos=GK |age={{Age|1988|06|11|2014|7|1}} |s={{sort|2012.3|2012}} |a=2  |g=0  |e=2014 |f=YS }}
+{{fb si player |bg=y |p={{sortname|Xabi|Alonso}}                       |eu=y |nb=ESP |n=14 |pos=CM |age={{Age|1981|11|25|2014|7|1}} |s={{sort|2009.7|2009}} |a=234 |g=6  |e=2014 |f={{ntsh|30}}€30M }}
+{{fb si player |bg= |p={{sortname|Dani|Carvajal}}                     |eu=y |nb=ESP |n=15 |pos=RB |age={{Age|1992|01|11|2014|7|1}} |s={{sort|2013.4|2013}} |a=45  |g=2  |e=2019 |f={{ntsh|6.5}}€6.5M |notes=Originally from [[youth system]] }}
+{{fb si player |bg=y |p={{sortname||Casemiro}}                                   |eu=n |nb=BRA |n=16 |pos=CM |age={{Age|1992|02|23|2014|7|1}} |s={{sort|2013.1|2013}} |a=27  |g=0  |e=2017 |f={{ntsh|6}}€6M |notes=}}
+{{fb si player |bg= |p={{sortname|Álvaro|Arbeloa||Arbeloa, Alvaro}}   |eu=y |nb=ESP |n=17 |pos=RB |age={{Age|1983|01|17|2014|7|1}} |s={{sort|2009.3|2009}} |a=193 |g=4  |e=2016 |f={{ntsh|4.5}}€4.5M |notes=Originally from [[youth system]] }}
+{{fb si player |bg=y |p={{sortname|Nacho|Fernandez||Nacho}} |eu=y |nb=ESP |n=18 |pos=CB |age={{Age|1990|01|18|2014|7|1}} |s={{sort|2012.4|2012}} |a=35  |g=0  |e=2017 |f=YS }}
+{{fb si player |bg= |p={{sortname|Luka|Modrić||Modric, Luka}}         |eu=y |nb=CRO |n=19 |pos=CM |age={{Age|1985|09|09|2014|7|1}} |s={{sort|2012.2|2012}} |a=104  |g=6  |e=2017 |f={{ntsh|30}}€30M }}
+{{fb si player |bg=y |p={{sortname||Jesé||Jese}}                         |eu=y |nb=ESP |n=20 |pos=LW |age={{Age|1993|02|26|2014|7|1}} |s={{sort|2011.5|2011}} |a=33  |g=8  |e=2017 ||f=YS }}
+{{fb si player |bg= |p={{sortname|Álvaro|Morata||Morata, Alvaro}}     |eu=y |nb=ESP |n=21 |pos=ST |age={{Age|1992|10|23|2014|7|1}} |s={{sort|2012.0|2012}} |a=52  |g=11  |e=2015 |f=YS }}
+{{fb si player |bg=y |p={{sortname|Ángel|Di María||Di Maria, Angel}}   |eu=n |ni=ARG |n=22 |pos=RW |age={{Age|1988|02|14|2014|7|1}} |s={{sort|2010.7|2010}} |a=189 |g=36 |e=2018 |f={{ntsh|25}}€25M }}
+{{fb si player |bg= |p={{sortname||Isco}}                                       |eu=y |nb=ESP |n=23 |pos=AM |age={{Age|1992|04|21|2014|7|1}} |s={{sort|2013.5|2013}} |a=53  |g=11  |e=2018 |f={{ntsh|27}}€30M }}
+{{fb si player |bg=y |p={{sortname|Asier|Illarramendi}}                |eu=y |nb=ESP |n=24 |pos=CM |age={{Age|1990|03|08|2014|7|1}} |s={{sort|2013.6|2013}} |a=49  |g=3  |e=2019 |f={{ntsh|32.2}}€32.2M }}
+{{fb si player |bg= |p={{sortname|Diego|López|Diego López Rodríguez|Lopez, Diego}} |eu=y |nb=ESP |n=25 |pos=GK |age={{Age|1981|11|02|2014|7|1}} |s={{sort|2013.0|2013}} |a=73 |g=0 |e=2017 |f={{ntsh|4}}€4M |tw=w |notes=Originally from [[youth system]] }}
+{{Fb si footer|u=6 January 2014 |c=ESP |ss=2012–13 |o=squad number |s=<span class="plainlinks"> realmadrid.com, Wikipedia players' articles (for players' numbers, appearances, and goals) </span>|date=January 2011}}
+
+===In===
+{{fb in2 header }}
+{{fb in2 player |tc=ESP |bg= |p={{sortname|Dani|Carvajal}} |type=Transfer |eu=y |nb=ESP |n=15 |pos=RB |age={{Age|1992|01|11|2013|06|03}} |fcl={{flagicon|GER}} [[Bayer 04 Leverkusen|Bayer Leverkusen]]|w=S |f={{ntsh|6.5}}€6.5M |e=2019 |os=[https://web.archive.org/web/20130608060253/http://www.realmadrid.com/cs/Satellite/en/Actualidad/1330150758815/noticia/ComunicadoOficial/Official_Announcement_2013-06-03.htm Real Madrid C.F.] }}
+{{fb in2 player |tc=ESP |bg=y |p={{sortname||Casemiro}} |type=Transfer |eu=n |nb=BRA |n=16 |pos=CM |age={{Age|1992|02|23|2013|06|10}} |fcl={{flagicon|BRA}} [[São Paulo FC|São Paulo]] |w=S |f={{ntsh|6}}€6M |e=2017 |os=[https://web.archive.org/web/20130613030108/http://www.realmadrid.com/cs/Satellite/en/Actualidad_Primer_Equipo_en/1330151543903/noticia/ComunicadoOficial/Official_announcement_2013-06-10.htm Real Madrid C.F.] }}
+{{fb in2 player |tc=ESP |bg= |p={{sortname||Isco}} |type=Transfer |eu=y |nb=ESP |n=23 |pos=AM |age={{Age|1992|04|21|2013|06|27}} |fcl={{flagicon|ESP}} [[Málaga CF|Málaga]]|fcnat=ESP|w=S |f={{ntsh|27}}€30M |e=2018 |os=[https://web.archive.org/web/20131203102015/http://www.realmadrid.com/cs/Satellite/en/Actualidad/News/1193040523950/1330153496668/noticia/ComunicadoOficial/Official_Announcement_2013-06-27.htm Real Madrid C.F.] }}
+{{fb in2 player |tc=ESP |bg=y |p={{sortname|Asier|Illarramendi}} |type=Transfer |eu=y |nb=ESP |n=24  |pos=CM |age={{Age|1990|03|08|2013|07|12}} |fcl={{flagicon|ESP}} [[Real Sociedad|Real&nbsp;Sociedad]]|fcnat=ESP|w=S |f={{ntsh|32.2}}€32.2M |e=2019 |os=[https://web.archive.org/web/20130715053149/http://www.realmadrid.com/cs/Satellite/en/Actualidad/1330154574395/noticia/ComunicadoOficial/Official_announcement_about_the_signing_of_Illarramendi.htm Real Madrid C.F.] }}
+{{fb in2 player |tc=ESP |b

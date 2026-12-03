@@ -1,85 +1,3357 @@
 {
- "ac_a319": [],
- "ac_a320": [],
- "ac_a321": [],
- "ac_a330": [],
- "ac_a340": [],
- "ac_a350": [],
- "ac_a380": [],
- "ac_b737": [],
- "ac_b747": [],
- "ac_b757": [],
- "ac_b767": [],
- "ac_b777": [],
- "ac_b787": [],
- "ac_crj": [],
- "ac_e190": [],
- "ac_atr72": [],
- "ac_g650": [],
- "ac_global": [],
- "ac_citation": [],
- "ac_pc24": [],
- "cab_econ": [],
- "cab_prem": [],
- "cab_biz": [],
- "cab_first": [],
- "cab_jet": [],
- "cab_a380bar": [],
- "meal_econ": [],
- "meal_biz": [],
- "ht_lux": [],
- "ht_biz": [],
- "ht_resort": [],
- "ht_hostel": [],
+ "ac_a319": [
+  {
+   "i": 0,
+   "file": "Czech Airbus A319 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Parasini"
+  },
+  {
+   "i": 1,
+   "file": "American Airbus A319 N763US DCA VA1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 2,
+   "file": "EasyJet G-EZIR Airbus A319 takeoff from Polderbaan, Schiphol (AMS - EHAM) at sunset.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 3,
+   "file": "United N434UA Airbus A319 Takeoff ATL1116.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "formulanone"
+  },
+  {
+   "i": 4,
+   "file": "G-EUPJ - Airbus A319-131 - British Airways Takeoff from Schiphol.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 5,
+   "file": "Delta Airlines Airbus A319 Takeoff.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Flyfishmcd"
+  },
+  {
+   "i": 6,
+   "file": "G-EZAG easyJet Airbus A319 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 7,
+   "file": "G-EZDI - Airbus A319-111 - EasyJet takeoff from Schiphol pic1.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  }
+ ],
+ "ac_a320": [
+  {
+   "i": 0,
+   "file": "F-HEPG Air France Airbus A320-214(WL) takeoff from Schiphol (AMS - EHAM), The Netherlands, 11june2014, pic-1.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 1,
+   "file": "OE-LBN Austrian Airlines Airbus A320-214 - cn 768 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-4.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 2,
+   "file": "EC-LAB - Airbus A320-214 - Vueling takeoff from Schiphol pic2.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 3,
+   "file": "EC-LAB - Airbus A320-214 - Vueling takeoff from Schiphol pic1.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 4,
+   "file": "F-GKXV AIRFRANCE, Airbus A320 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-4.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 5,
+   "file": "F-GKXV AIRFRANCE, Airbus A320 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-3.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 6,
+   "file": "F-GKXV AIRFRANCE, Airbus A320 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-1.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 7,
+   "file": "F-GKXV AIRFRANCE, Airbus A320 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-2.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  }
+ ],
+ "ac_a321": [
+  {
+   "i": 0,
+   "file": "Aeroflot Airbus A321 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "parasini"
+  },
+  {
+   "i": 1,
+   "file": "D-AIRN Lufthansa Airbus A321-131 takeoff from Polderbaan, Schiphol (AMS - EHAM) at sunset, pic1.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 2,
+   "file": "F-GTAE Air France Airbus A321-212 takeoff from Schiphol runway 36C.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 3,
+   "file": "F-GTAE, Airbus A321-212 - Air France, takeoff from Schiphol runway 36C.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 4,
+   "file": "VP-BAZ, Aeroflot, Airbus A321-211 takeoff from Schiphol (AMS - EHAM), The Netherlands pic2.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 5,
+   "file": "VP-BAZ, Aeroflot, Airbus A321-211 takeoff from Schiphol (AMS - EHAM), The Netherlands pic1.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 6,
+   "file": "D-AIRN Lufthansa Airbus A321-131 takeoff from Polderbaan, Schiphol (AMS - EHAM) at sunset, pic2.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 7,
+   "file": "OH-LZF Finnair Airbus A321 takeoff from Schiphol (AMS - EHAM), The Netherlands, 16may2014, pic-2.JPG",
+   "lic": "CC0",
+   "artist": "Alf van Beem"
+  }
+ ],
+ "ac_a330": [
+  {
+   "i": 0,
+   "file": "Nordwind Airbus A330 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "parasini"
+  },
+  {
+   "i": 1,
+   "file": "Northwind Airbus A330 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "parasini"
+  },
+  {
+   "i": 2,
+   "file": "Air Asia X Airbus A330 after takeoff from Perth Airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Trainandbus123"
+  },
+  {
+   "i": 3,
+   "file": "Aeroflot Airbus A330-343 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Parasini"
+  },
+  {
+   "i": 4,
+   "file": "Korean Air Airbus A330-323 takeoff at SVO.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Parasini"
+  },
+  {
+   "i": 5,
+   "file": "DHL Aviation Airbus A330-243F D-ALEJ at BRU (15.03.2025).02.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Nenea hartia"
+  },
+  {
+   "i": 6,
+   "file": "DHL Aviation Airbus A330-243F D-ALEJ at BRU (15.03.2025).01.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Nenea hartia"
+  },
+  {
+   "i": 7,
+   "file": "KLM A330 crosswind takeoff (6483116085).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Maarten Visser from Capelle aan den IJssel, Nederland"
+  }
+ ],
+ "ac_a340": [
+  {
+   "i": 0,
+   "file": "Thai airways a340-600 hs-tna takeoff arp.jpg",
+   "lic": "Public domain",
+   "artist": "Adrian Pingstone (Arpingstone)"
+  },
+  {
+   "i": 1,
+   "file": "Air Belgium Airbus A340 (OO-ABA) takeoff at Krasnoyarsk airport (KJA - UNKL) 2020.05.11.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "DS28"
+  },
+  {
+   "i": 2,
+   "file": "Airbus A340-642, Lufthansa AN0507666.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 3,
+   "file": "Airbus A340-211, Lufthansa AN0336466.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 4,
+   "file": "Airbus A340-211, Lufthansa AN0336439.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 5,
+   "file": "Airbus A340-211, Star Alliance (Lufthansa) AN0136500.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 6,
+   "file": "Airbus A340-313X, Iberia AN0332842.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 7,
+   "file": "Airbus A340-313X, Lufthansa AN0387566.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  }
+ ],
+ "ac_a350": [
+  {
+   "i": 0,
+   "file": "Airbus A350-941 F-WWCF MSN002 ILA Berlin 2016 17.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Julian Herzog (Website)"
+  },
+  {
+   "i": 1,
+   "file": "A350 Takeoff (44812955014).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Delta News Hub"
+  },
+  {
+   "i": 2,
+   "file": "Cathay Pacific A350-941 preparing to takeoff on runway 25L@HKG.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "BenYung0531"
+  },
+  {
+   "i": 3,
+   "file": "A350 First Flight - Takeoff 04.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Don-vip"
+  },
+  {
+   "i": 4,
+   "file": "A350 First Flight - Takeoff 06.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Don-vip"
+  },
+  {
+   "i": 5,
+   "file": "A350 First Flight - Takeoff 02.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Don-vip"
+  },
+  {
+   "i": 6,
+   "file": "A350 First Flight - Takeoff 05.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Don-vip"
+  },
+  {
+   "i": 7,
+   "file": "A350 First Flight - Takeoff 03.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Don-vip"
+  }
+ ],
+ "ac_a380": [
+  {
+   "i": 0,
+   "file": "Airbus A380-800 Takeoff (7234017116) (5).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Clemens Vasters from Viersen, Germany"
+  },
+  {
+   "i": 1,
+   "file": "Qantas a380 vh-oqa takeoff heathrow arp.jpg",
+   "lic": "Public domain",
+   "artist": "Adrian Pingstone (talk)"
+  },
+  {
+   "i": 2,
+   "file": "A7-APG Qatar A380 unusual takeoff Perth.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "LuvsMG481"
+  },
+  {
+   "i": 3,
+   "file": "A6-EDK Emirates Airbus A380-861 - cn 030 takeoff from Schiphol runway 36C pic1.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 4,
+   "file": "A6-EDK Emirates Airbus A380-861 - cn 030 takeoff from Schiphol runway 36C pic2.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 5,
+   "file": "A6-EDK Emirates Airbus A380-861 - cn 030 takeoff from Schiphol runway 36C pic4.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 6,
+   "file": "A6-EDK Emirates Airbus A380-861 - cn 030 takeoff from Schiphol runway 36C pic3.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  },
+  {
+   "i": 7,
+   "file": "A6-EDK Emirates Airbus A380-861 - cn 030 takeoff from Schiphol runway 36C pic5.JPG",
+   "lic": "Public domain",
+   "artist": "Alf van Beem"
+  }
+ ],
+ "ac_b737": [
+  {
+   "i": 0,
+   "file": "Southwest Boeing 737-800 N8676A BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 1,
+   "file": "United Boeing 737-800 N78509 BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 2,
+   "file": "American Boeing 737-800 N923NN DCA VA1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 3,
+   "file": "Southwest Boeing 737-800 N8699A BWI MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 4,
+   "file": "American Boeing 737-800 N359PX BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 5,
+   "file": "Southwest Boeing 737-800 N500WR BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 6,
+   "file": "Boeing 737 8AS - EI-DLV from Ryanair after landing at LFBT airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hugo LUC"
+  },
+  {
+   "i": 7,
+   "file": "Leipzig Halle Airport SkyUp Airlines Boeing 737-8H6(WL) UR-SQF (DSC09029).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "MarcelX42"
+  }
+ ],
+ "ac_b747": [
+  {
+   "i": 0,
+   "file": "Leipzig Halle Airport Aerotranscargo Boeing 747-409(BDSF) ER-BAM (DSC02596).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "MarcelX42"
+  },
+  {
+   "i": 1,
+   "file": "747-400 City of Bangkok landing at Princess Juliana 11-27-2012b.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Aperissinotti"
+  },
+  {
+   "i": 2,
+   "file": "Landing of Boeing 747-400 of Qantas at Brisbane Airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Stirling Day"
+  },
+  {
+   "i": 3,
+   "file": "A KLM Boeing 747-400 landing at SFO.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Dylan Ashe from San Jose, USA"
+  },
+  {
+   "i": 4,
+   "file": "Atlas Air Boeing 747-400 landing in Riga Airport (14885994065).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "YuJeen from Riga, Latvia"
+  },
+  {
+   "i": 5,
+   "file": "VIDEO - Operation of flaps, spoilers and ailerons on a landing Boeing 747-400 (Landing configuration) (6129413784).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Jorge Láscar from Australia"
+  },
+  {
+   "i": 6,
+   "file": "KLM Boeing 747-400 landing SXM Coleman.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Dale Coleman"
+  },
+  {
+   "i": 7,
+   "file": "United Airlines Boeing 747-400 landing beside of the same type at Tokyo Narita Airport.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Nanashinodensyaku"
+  }
+ ],
+ "ac_b757": [
+  {
+   "i": 0,
+   "file": "Leipzig Halle Airport DHL Air Austria Boeing 757-223(PCF)(WL) OE-LNR (DSC04626).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "MarcelX42"
+  },
+  {
+   "i": 1,
+   "file": "Delta Boeing 757-200 N709TW landing in Boston December 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 2,
+   "file": "Delta Boeing 757-200 N707TW landing in Boston December 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 3,
+   "file": "Delta Boeing 757-200 N707TW landing in Boston December 2024 2.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 4,
+   "file": "Icelandair Boeing 757-200 Wedelstaedt.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Konstantin von Wedelstaedt"
+  },
+  {
+   "i": 5,
+   "file": "Delta Boeing 757-200 N543US BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 6,
+   "file": "Delta Boeing 757-200 N722TW BWI MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 7,
+   "file": "Delta Boeing 757-200 N6709 BWI MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  }
+ ],
+ "ac_b767": [
+  {
+   "i": 0,
+   "file": "Air Canada Boeing 767-300 landing at SFO (26498252673).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Bill Abbott"
+  },
+  {
+   "i": 1,
+   "file": "Delta Airline Boeing 767-300 N180DN.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Lasse Fuss"
+  },
+  {
+   "i": 2,
+   "file": "Qantas 767-300 landing (5686610479).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Jordan Vuong from Perth, Australia"
+  },
+  {
+   "i": 3,
+   "file": "Patriots Boeing 767-300 N225NE BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 4,
+   "file": "Patriots Boeing 767-300 N225NE BWI MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 5,
+   "file": "Patriots Boeing 767-300 N225NE BWI MD3.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 6,
+   "file": "Air Canada Boeing 767-300 landing at SFO (27007777742).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Bill Abbott"
+  },
+  {
+   "i": 7,
+   "file": "S7 Airlines B767-33AER (VP-BVH) landing at Domodedovo International Airport.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Dmitriy Pichugin"
+  }
+ ],
+ "ac_b777": [
+  {
+   "i": 0,
+   "file": "Air Canada Boeing 777-333ER.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "self-made"
+  },
+  {
+   "i": 1,
+   "file": "United Boeing 777-300ER N2644U landing at San Francisco January 2026 1.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 2,
+   "file": "EVA Air Boeing 777-300ER B-16739 landing at Taoyuan February 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 3,
+   "file": "United Boeing 777-300ER N2644U landing at San Francisco January 2026 2.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 4,
+   "file": "United Boeing 777-300ER N2644U landing at San Francisco January 2026 3.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 5,
+   "file": "EVA Air Boeing 777-300ER B-16712 landing at Taoyuan May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 6,
+   "file": "Air New Zealand Boeing 777-300ER ZK-OKV landing at Taoyuan February 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 7,
+   "file": "Korean Air Boeing 777-300ER HL7204 landing at Boston November 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  }
+ ],
+ "ac_b787": [
+  {
+   "i": 0,
+   "file": "Biman Bangladesh Airlines Boeing 787 Dreamliner 2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Jubair Bin Iqbal"
+  },
+  {
+   "i": 1,
+   "file": "American Boeing 787-9 N838AA landing at Boston Dec 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 2,
+   "file": "Air New Zealand Boeing 787-9 landing at Perth Airport.jpg",
+   "lic": "GFDL 1.2",
+   "artist": "Darren Koch"
+  },
+  {
+   "i": 3,
+   "file": "Qantas Boeing 787-9 Dreamliner VH-ZNJ (100th Anniversary livery) landing at JFK Airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Adam Moreira (AEMoreira042281)"
+  },
+  {
+   "i": 4,
+   "file": "Scoot Boeing 787-9 9V-OJH landing at Taoyuan February 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 5,
+   "file": "Hainan Boeing 787-9 B-7837 landing on Runway 22L at Boston Dec 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 6,
+   "file": "Etihad Boeing 787-9 Dreamliner A6-BLH.jpg",
+   "lic": "CC0",
+   "artist": "Malokkii"
+  },
+  {
+   "i": 7,
+   "file": "All Nippon Airways Boeing 787-9 JA899A landing at Taipei Songshan April 2026 2.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  }
+ ],
+ "ac_crj": [
+  {
+   "i": 0,
+   "file": "N932XJ (Delta Conn. - Endeavor Air) at Toronto Lester B. Pearson Airport 20241005.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Reinhard Zinabold"
+  },
+  {
+   "i": 1,
+   "file": "Delta airplane N932XJ (Delta Connection Flight 4819).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Andy"
+  },
+  {
+   "i": 2,
+   "file": "Delta N183GJ Bombardier CRJ900 at Atlanta - May 2023.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "formulanone"
+  },
+  {
+   "i": 3,
+   "file": "Air Canada Express Bombardier CRJ900 C-GJZS on final approach to Boston December 2024.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 4,
+   "file": "Delta Connection Endeavor Air Bombardier CRJ900 N228PQ BWI MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 5,
+   "file": "Air Canada Express Bombardier CRJ900 C-FKJZ departing Boston March 2025.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 6,
+   "file": "American N572NN Bombardier CRJ900 (32818499125).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "formulanone from Huntsville, United States"
+  },
+  {
+   "i": 7,
+   "file": "Bombardier CRJ900 landing in Vienna.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Tobago"
+  }
+ ],
+ "ac_e190": [
+  {
+   "i": 0,
+   "file": "Air Canada Embraer E190 C-FLWE (Quintin Soloviev).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Quintin Soloviev"
+  },
+  {
+   "i": 1,
+   "file": "JetBlue Embraer E190.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Henry Lunger"
+  },
+  {
+   "i": 2,
+   "file": "N981EE Embraer ERJ 195ECJ Lineage 1000 E190 - Embraer Executive Aircraft (18853496615).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Markus Eigenheer from Genève"
+  },
+  {
+   "i": 3,
+   "file": "First Embraer E190 ever built, retired in Kingman, AZ.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Quintin Soloviev"
+  },
+  {
+   "i": 4,
+   "file": "Embraer E190 of JetBlue Airways at DCA.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "PlanespotterA320"
+  },
+  {
+   "i": 5,
+   "file": "JetBlue Embraer E190 N337JB with paint damage departing Boston March 2025.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 6,
+   "file": "Embraer E190 engine in-flight.jpg",
+   "lic": "Public domain",
+   "artist": "Michael"
+  }
+ ],
+ "ac_atr72": [
+  {
+   "i": 0,
+   "file": "ATR 42 of AirSWIFT departing from Palawan.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Photographer: Mosbatho"
+  },
+  {
+   "i": 1,
+   "file": "Binter Canarias ATR 72-600 (EC-MXQ) @ TFS, Jan 2019.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Alan Wilson from Peterborough, Cambs, UK"
+  },
+  {
+   "i": 2,
+   "file": "S2-STA - Air Astra - ATR 72-600 (72-212A) - 1311 - VGHS.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Md Shaifuzzaman Ayon"
+  },
+  {
+   "i": 3,
+   "file": "Cebgo (Cebu Pacific) ATR 72-600.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hetzark Segundo RPLL"
+  },
+  {
+   "i": 4,
+   "file": "US-Bangla Airlines ATR 72-600 (S2-AKH) @ DAC, June 2020.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Md Shaifuzzaman Ayon"
+  },
+  {
+   "i": 5,
+   "file": "ATR 72-600 - 50505204912.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "ATR Aircraft"
+  },
+  {
+   "i": 6,
+   "file": "S2-STA - ATR 72-600 (72-212) - Air Astra - VGHS.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Md Shaifuzzaman Ayon"
+  },
+  {
+   "i": 7,
+   "file": "S2-STA Air Astra ATR 72-600 (72-212A) 1311 VGHS.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Md Shaifuzzaman Ayon"
+  }
+ ],
+ "ac_g650": [
+  {
+   "i": 0,
+   "file": "Qatar Executive G650, EBACE 2019, Le Grand-Saconnex (EB190516).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 1,
+   "file": "Gulfstream G650ER, EBACE 2018, Le Grand-Saconnex (BL7C0749).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 2,
+   "file": "Gulfstream G650 N657FX FDK MD3.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 3,
+   "file": "EC-MLR Gulfstream G650 SCQ 03.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Bene Riobó"
+  },
+  {
+   "i": 4,
+   "file": "Gulfstream G650 N657FX FDK MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 5,
+   "file": "Gulfstream G650 N657FX FDK MD4.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 6,
+   "file": "Gulfstream G650 N657FX FDK MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 7,
+   "file": "Gulfstream G650 departs Bristol 23rdAug2014 arp.jpg",
+   "lic": "Public domain",
+   "artist": "Myself (Adrian Pingstone)."
+  }
+ ],
+ "ac_global": [
+  {
+   "i": 0,
+   "file": "Bombardier Global 6000, EBACE 2019, Le Grand-Saconnex (EB190597).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 1,
+   "file": "VistaJet Bombardier Global 6000, Le Grand-Saconnex (BL7C0566).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 2,
+   "file": "Bombardier Global 6000 N835GL cockpit.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 3,
+   "file": "EBACE 2019, Le Grand-Saconnex (EB190310).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 4,
+   "file": "Bombardier Global 6000 at Trivandrum airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Arunpnair 787"
+  },
+  {
+   "i": 5,
+   "file": "VistaJet - Bombardier BD-700-1A10 Global 6000 - 9H-VJW - Zurich International Airport-5278.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Raimond Spekking"
+  },
+  {
+   "i": 6,
+   "file": "Bombardier BD-700-1A10 Global 6000 Rolex all'Aeroporto di Milano Linate.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Baldo Fabio Scotti"
+  },
+  {
+   "i": 7,
+   "file": "Bombardier Global 6000 N728HG FDK MD7.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  }
+ ],
+ "ac_citation": [
+  {
+   "i": 0,
+   "file": "NetJets Cessna Citation Latitude N947QS IAD VA1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 1,
+   "file": "Cessna Citation Latitude N571QS FDK MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 2,
+   "file": "Cessna Citation Latitude N596QS FDK MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 3,
+   "file": "Antwerp NetJets Europe Cessna Citation Latitude CS-LAS.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Ad Meskens\nYou are free to use this picture for any purpose as long as you credi"
+  },
+  {
+   "i": 4,
+   "file": "Cessna Citation Latitude N980JF FDK MD1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 5,
+   "file": "Cessna Citation Latitude N980JF FDK MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 6,
+   "file": "Citation Latitude, EBACE 2019, Le Grand-Saconnex (EB190627).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 7,
+   "file": "NetJets Cessna Citation Latitude N670QS IAD VA1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  }
+ ],
+ "ac_pc24": [
+  {
+   "i": 0,
+   "file": "EC-NRA Pilatus PC-24 during landing at LFBT airport.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hugo LUC"
+  },
+  {
+   "i": 1,
+   "file": "Pilatus PC-24 at AERO Friedrichshafen 2025-0428.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "New York-air"
+  },
+  {
+   "i": 2,
+   "file": "Pilatus PC-24 at AERO Friedrichshafen 2025-0441.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "New York-air"
+  },
+  {
+   "i": 3,
+   "file": "Pilatus PC-24 at AERO Friedrichshafen 2025-0447.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "New York-air"
+  },
+  {
+   "i": 4,
+   "file": "EBACE 2019, Le Grand-Saconnex (EB190188).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 5,
+   "file": "EBACE 2019, Le Grand-Saconnex (EB190160).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 6,
+   "file": "Pilatus PC-12NG N834NG FDK MD2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Acroterion"
+  },
+  {
+   "i": 7,
+   "file": "EBACE 2023, Le Grand-Saconnex (EB237697).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  }
+ ],
+ "cab_econ": [
+  {
+   "i": 0,
+   "file": "Economy class cabin interior of Boeing 737 MAX aircraft of Flydubai, 2022.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kgbo"
+  },
+  {
+   "i": 1,
+   "file": "Air France Airbus A350-900 F-HUVJ economy interior May 2025.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "4300streetcar"
+  },
+  {
+   "i": 2,
+   "file": "SWISS International Air Lines HB-JCI economy class interior.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Stimpy"
+  },
+  {
+   "i": 3,
+   "file": "JP 沖繩 Okinawa 亞洲航空 AirAsia flying to HKG flight aircraft economy class interior seats February 2026 N13P 01.jpg",
+   "lic": "CC0",
+   "artist": "NORTLAUKAU 26088 JP"
+  },
+  {
+   "i": 4,
+   "file": "JP 沖繩 Okinawa 亞洲航空 AirAsia flying to HKG flight aircraft economy class interior seats February 2026 N13P 02.jpg",
+   "lic": "CC0",
+   "artist": "NORTLAUKAU 26088 JP"
+  },
+  {
+   "i": 5,
+   "file": "Economy class interior of B-209N (20210615125047).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 6,
+   "file": "Economy class interior of B-1385 (20180212154323).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 7,
+   "file": "Economy class interior of B-209N (20210615125052).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 8,
+   "file": "Economy class interior of B-209N (20210615125022).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 9,
+   "file": "Economy class interior of B-304L (20230807130556).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  }
+ ],
+ "cab_prem": [
+  {
+   "i": 0,
+   "file": "Premium Economy seats in B-LRM 20250614-125707.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "XiaYZ2023"
+  },
+  {
+   "i": 1,
+   "file": "Premium Economy Cabin on Cathay Pacific Boeing 777-300ER 20250309161042.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "XiaYZ2023"
+  },
+  {
+   "i": 2,
+   "file": "Premium Economy Cabin on Cathay Pacific Boeing 777-300ER 20250309161058.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "XiaYZ2023"
+  },
+  {
+   "i": 3,
+   "file": "Qantas Premium Economy Seat (4026216932).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "DearEdward from New York, NY, USA"
+  },
+  {
+   "i": 4,
+   "file": "Premium Economy Class seats on Cathay Pacific Boeing 777-300ER 20250309161011.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "XiaYZ2023"
+  },
+  {
+   "i": 5,
+   "file": "Premium economy class cabin of B-322H (20250405121135).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 6,
+   "file": "Air New Zealand's new 777-300ER interior - Premium Economy Cabin. - Flickr - PhillipC (1).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Phillip Capper from Wellington, New Zealand"
+  },
+  {
+   "i": 7,
+   "file": "JAL Premium Economy class SKY SHELL SEAT.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "衛兵隊衛士"
+  }
+ ],
+ "cab_biz": [
+  {
+   "i": 0,
+   "file": "Airbus Airspace Business Class, AIX 2023, Hamburg (PEW37918-1).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 1,
+   "file": "CX Business Class seats 747 upper.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "marco antonio torres from sylmar, united states of america (north)"
+  },
+  {
+   "i": 2,
+   "file": "Business class cabin of B-7970 (20230922135151).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 3,
+   "file": "Business class cabin of B-7970 (20230922135144).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 4,
+   "file": "Business class seats of B-5679 (20230916150138).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 5,
+   "file": "Business class seats of B-5679 (20230916150144).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 6,
+   "file": "ID73NCClass 2021 Business Class cabin on Batik Air.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ValleyGuide"
+  },
+  {
+   "i": 7,
+   "file": "Business class cabin of B-2043 (20191223175955).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 8,
+   "file": "Business class cabin of B-322H (20250405121123).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 9,
+   "file": "Business class cabin of B-2043 (20191223180006).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  }
+ ],
+ "cab_first": [
+  {
+   "i": 0,
+   "file": "JAL First Class Suite 777-300ER.JPG",
+   "lic": "Public domain",
+   "artist": "JAL_International_flight_F-class_seat_\"SUITE\"1.JPG: 衛兵隊衛士　EIHEITAI-EISHI\nderivat"
+  },
+  {
+   "i": 1,
+   "file": "First class cabin of B-2447 (20190717162108).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "N509FZ"
+  },
+  {
+   "i": 2,
+   "file": "CX First Class Suite view.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "https://www.flickr.com/photos/richardmoross/"
+  },
+  {
+   "i": 3,
+   "file": "Malaysia Airlines First Class Suite on A350.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Raymondeuro"
+  },
+  {
+   "i": 4,
+   "file": "Qantas First Class Suite.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "David Lytle from San Francisco, CA, USA"
+  },
+  {
+   "i": 5,
+   "file": "Emirates First Class Suite.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Bryan Allison (bryangeek) from Las Vegas, NV"
+  },
+  {
+   "i": 6,
+   "file": "CX First Class Suites 747.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "https://www.flickr.com/photos/richardmoross/"
+  },
+  {
+   "i": 7,
+   "file": "CX First Class Suites 747 nose.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "https://www.flickr.com/photos/richardmoross/"
+  }
+ ],
+ "cab_jet": [
+  {
+   "i": 0,
+   "file": "Hellas Jet A320 cabin interior.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Ferengi"
+  },
+  {
+   "i": 1,
+   "file": "Interior of Hawker 1000 cabin with passengers.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "JetRequest.com"
+  },
+  {
+   "i": 2,
+   "file": "Hawker 4000 cabin interior facing aft.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "JetRequest.com"
+  },
+  {
+   "i": 3,
+   "file": "Hawker 4000 cabin interior facing forward.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "JetRequest.com"
+  },
+  {
+   "i": 4,
+   "file": "Piaggio P180 Avanti cabin interior facing forward.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "JetRequest.com"
+  },
+  {
+   "i": 5,
+   "file": "Interior of Gulfstream G550 cabin with passengers.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "JetRequest.com"
+  },
+  {
+   "i": 6,
+   "file": "Boeing Business Jet BBJ 787 floorplan.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Alexander Craker"
+  },
+  {
+   "i": 7,
+   "file": "Boeing Business Jet BBJ 777 floorplan.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Alexander Craker"
+  }
+ ],
+ "cab_a380bar": [
+  {
+   "i": 0,
+   "file": "Emirates A380 onboard lounge ITB2014 (2).jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Travelarz"
+  }
+ ],
+ "meal_econ": [
+  {
+   "i": 0,
+   "file": "China Airlines 中華航空 meal food tray n food box n white drinking cup Feb-2013.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Tiowiafuk"
+  },
+  {
+   "i": 1,
+   "file": "China Airlines Economy Class Meal B-18918.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Simply Aviation"
+  },
+  {
+   "i": 2,
+   "file": "Airline meal-Thai UDT-BKK.JPG",
+   "lic": "Public domain",
+   "artist": "User:Mattes"
+  },
+  {
+   "i": 3,
+   "file": "Breakfast airline meal Thai Airways.JPG",
+   "lic": "Public domain",
+   "artist": "User:Mattes"
+  },
+  {
+   "i": 4,
+   "file": "Thai Airways airline meal-dinner.JPG",
+   "lic": "Public domain",
+   "artist": "User:Mattes"
+  },
+  {
+   "i": 5,
+   "file": "Thai Airways meal long haul flight economy.JPG",
+   "lic": "Public domain",
+   "artist": "User:Mattes"
+  },
+  {
+   "i": 6,
+   "file": "HK 國泰航空 Cathay Pacific Airline CX 飛機餐食品 set meal food box 肉醬飯 Minced pork rice March 2024 R12S 01.jpg",
+   "lic": "CC0",
+   "artist": "Chow Shing Wang SimonZA"
+  },
+  {
+   "i": 7,
+   "file": "HK 國泰航空 Cathay Pacific Airline CX 飛機餐食品 set meal food box 肉醬飯 Minced pork rice March 2024 R12S 04.jpg",
+   "lic": "CC0",
+   "artist": "Chow Shing Wang SimonZA"
+  }
+ ],
+ "meal_biz": [
+  {
+   "i": 0,
+   "file": "Xiamen Airline - Business Class Meal - 2.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "TKK4000-Motomachi-Chukagai"
+  },
+  {
+   "i": 1,
+   "file": "Xiamen Airline - Business Class Meal - 1.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "TKK4000-Motomachi-Chukagai"
+  },
+  {
+   "i": 2,
+   "file": "Airline meal asiana.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Architxture"
+  },
+  {
+   "i": 3,
+   "file": "China Airlines Business Class Meal Dan Zai Noodles.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "KCS"
+  },
+  {
+   "i": 4,
+   "file": "Turkish Airlines Business Class meal, Istanbul—Cairo.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Sebastian White from New York, United States"
+  },
+  {
+   "i": 5,
+   "file": "Business class meal - appetizer.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Robert Douglass"
+  },
+  {
+   "i": 6,
+   "file": "Lot meal (LRM 20240820 174823).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 7,
+   "file": "China airlines business class meal.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Rintojiang"
+  }
+ ],
+ "ht_lux": [
+  {
+   "i": 0,
+   "file": "Palácio Ludovice Wine Experience Hotel Entrance at Night, Lisbon (54748362902).jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Dale Cruse - 10M views from San Francisco, CA, USA"
+  },
+  {
+   "i": 1,
+   "file": "DZ6 0939 A modern hotel building lit up at night its triangular façade and rows of balconies glowing against the dark sky.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "PattayaPatrol"
+  },
+  {
+   "i": 2,
+   "file": "Hotel Negresco from the street.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hammondtravels"
+  },
+  {
+   "i": 3,
+   "file": "Hotel Negresco from the promenade.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hammondtravels"
+  },
+  {
+   "i": 4,
+   "file": "The view from the promenade of Hotel Negresco.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hammondtravels"
+  },
+  {
+   "i": 5,
+   "file": "Солдатська Церква в Будинку Інвалідів.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Небір Володимир"
+  },
+  {
+   "i": 6,
+   "file": "Hotel Ca Sagredo - Grand Canal - Rialto - Venice Italy Venezia - Creative Commons by gnuckx (4795636754).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "gnuckx"
+  },
+  {
+   "i": 7,
+   "file": "Hotel Ca Sagredo - Grand Canal - Rialto - Venice Italy Venezia - Creative Commons by gnuckx (4710737245).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "gnuckx"
+  },
+  {
+   "i": 8,
+   "file": "Hotel Ca Sagredo - Grand Canal - Rialto - Venice Italy Venezia - Creative Commons by gnuckx (4708708992).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "gnuckx"
+  },
+  {
+   "i": 9,
+   "file": "Hotel Ca Sagredo - Grand Canal - Rialto - Venice Italy Venezia - Creative Commons by gnuckx (4795639882).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "gnuckx"
+  }
+ ],
+ "ht_biz": [
+  {
+   "i": 0,
+   "file": "Exterior of Hotel Calhoun, Seattle, 1910 (MOHAI 11071).jpg",
+   "lic": "Public domain",
+   "artist": "Webster &amp; Stevens"
+  },
+  {
+   "i": 1,
+   "file": "Hotel Bristol - Bristol VA TN.jpg",
+   "lic": "Public domain",
+   "artist": "Various"
+  },
+  {
+   "i": 2,
+   "file": "Trump International Hotel and Tower, Chicago, Illinois (11004603113).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Ken Lund from Reno, Nevada, USA"
+  },
+  {
+   "i": 3,
+   "file": "Trump International Hotel and Tower, Chicago, Illinois (11004533564).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Ken Lund from Reno, Nevada, USA"
+  },
+  {
+   "i": 4,
+   "file": "Trump International Hotel and Tower, Chicago, Illinois (11004374635).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Ken Lund from Reno, Nevada, USA"
+  },
+  {
+   "i": 5,
+   "file": "Trump International Hotel and Tower, Chicago, Illinois (11004598523).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Ken Lund from Reno, Nevada, USA"
+  },
+  {
+   "i": 6,
+   "file": "Trump International Hotel and Tower, Chicago, Illinois (42675300414).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Ken Lund from Reno, Nevada, USA"
+  },
+  {
+   "i": 7,
+   "file": "Occidental Hotel, ca. 1885 - DPLA - 091a54c7344ecba4423d8cacdcb0d0df.jpg",
+   "lic": "Public domain",
+   "artist": ""
+  },
+  {
+   "i": 8,
+   "file": "Terrace Plaza Hotel, E 6th St & Vine St, Cincinnati, OH, upper view.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Warren LeMay"
+  },
+  {
+   "i": 9,
+   "file": "Terrace Plaza Hotel from E 6th St & Vine St intersection, Cincinnati, OH.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Warren LeMay"
+  }
+ ],
+ "ht_resort": [
+  {
+   "i": 0,
+   "file": "Ideal Beach Resort Pool Mahabalipuram Sep22 R16 06310.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "This Photo was taken by Timothy A. Gonsalves.  Feel free to use my photos, but p"
+  },
+  {
+   "i": 1,
+   "file": "Eden Roc Resort Hotel Reni Beach Rhodes 29 August 2023.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Pjotr Mahhonin"
+  },
+  {
+   "i": 2,
+   "file": "Chateau Beach Resort Kenting swimming pool night 20110310a.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Jerry Lai"
+  },
+  {
+   "i": 3,
+   "file": "Chateau Beach Resort Kenting swimming pool night 20110310b.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Jerry Lai"
+  },
+  {
+   "i": 4,
+   "file": "Chateau Beach Resort Kenting swimming pool 20111127.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "caich"
+  },
+  {
+   "i": 5,
+   "file": "Negombo Beach resort pool (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "Recal Media recalmedia"
+  },
+  {
+   "i": 6,
+   "file": "Marriott's Kaua'i Beach Club Pool - Hawaii Resort and Hotel.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Tony Webster"
+  },
+  {
+   "i": 7,
+   "file": "Montage Laguna Beach pool 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Seasonscreep"
+  }
+ ],
+ "ht_hostel": [
+  {
+   "i": 0,
+   "file": "Whitby Youth Hostel - geograph.org.uk - 2534686.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Humphrey Bolton"
+  },
+  {
+   "i": 1,
+   "file": "Whitby Youth Hostel (Abbey House) - geograph.org.uk - 6029483.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Stephen Craven"
+  },
+  {
+   "i": 2,
+   "file": "Saffron Walden Youth Hostel - geograph.org.uk - 1803794.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Keith Evans"
+  },
+  {
+   "i": 3,
+   "file": "Bryn Gwynant Youth Hostel main building - geograph.org.uk - 2086931.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Jeremy Bolwell"
+  },
+  {
+   "i": 4,
+   "file": "Eyam Youth Hostel - geograph.org.uk - 2191516.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Trevor Littlewood"
+  },
+  {
+   "i": 5,
+   "file": "Inverness Youth Hostel - geograph.org.uk - 5655753.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Richard Sutcliffe"
+  },
+  {
+   "i": 6,
+   "file": "Youth Hostel Doddington 1970s.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Stefan Oemisch (Germany)"
+  },
+  {
+   "i": 7,
+   "file": "Oxford Youth Hostel - geograph.org.uk - 5176908.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Philip Halling"
+  }
+ ],
  "ht_motel": [],
- "ht_inn": [],
+ "ht_inn": [
+  {
+   "i": 0,
+   "file": "Gedenktafel Sándor Petőfi, Szabadságstrasse 11, 2026 Szarvas.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Globetrotter19"
+  },
+  {
+   "i": 1,
+   "file": "Eingang, Szabadságstrasse 11, 2026 Szarvas.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Globetrotter19"
+  },
+  {
+   "i": 2,
+   "file": "Petőfi-Relief, Szabadságstrasse 11, 2026 Szarvas.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Globetrotter19"
+  },
+  {
+   "i": 3,
+   "file": "Kulturdenkmal Sándor Petőfi, Szabadságstrasse 11, 2026 Szarvas.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Globetrotter19"
+  },
+  {
+   "i": 4,
+   "file": "Gedenktafel Gyula Lohr, Szabadságstrasse 11, 2026 Szarvas.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Globetrotter19"
+  }
+ ],
  "ht_lobby": [],
  "ht_room_lux": [],
- "ht_room_std": [],
- "ht_room_cheap": [],
- "ht_dorm": [],
- "ht_breakfast": [],
- "ht_gym": [],
- "ht_pool": [],
- "ht_spa": [],
- "sp_ball": [],
- "sp_goal": [],
+ "ht_room_std": [
+  {
+   "i": 0,
+   "file": "Deluxe Room - Twin beds.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Holidayinnklg"
+  },
+  {
+   "i": 1,
+   "file": "Deluxe Room - Twin beds banner.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "User:Holidayinnklg"
+  },
+  {
+   "i": 2,
+   "file": "Twin room.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Hawksapsan"
+  },
+  {
+   "i": 3,
+   "file": "Hotel room Hotel Burgenland in Eisenstadt.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Usien"
+  },
+  {
+   "i": 4,
+   "file": "Accessible room at Hotel Spenerhaus (3227740249).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Martin Kliehm from Frankfurt am Main, Germany"
+  },
+  {
+   "i": 5,
+   "file": "The Mirage - modern twin room.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Mike Mize"
+  },
+  {
+   "i": 6,
+   "file": "Superior Bed Room at Shaza Al Madina.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Shazaalmadina"
+  },
+  {
+   "i": 7,
+   "file": "Room pic.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Samreddy350"
+  },
+  {
+   "i": 8,
+   "file": "Hotel Kasererbräu, Salzburg - Zimmer 323 (05).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "© 1971markus"
+  },
+  {
+   "i": 9,
+   "file": "N1 Hotel Bulawayo Twin.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Rufouslark"
+  }
+ ],
+ "ht_room_cheap": [
+  {
+   "i": 0,
+   "file": "Motel-6-room-interior-Santa-Barbara-CA.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Original photo: gamene on FlickrModified by Gazebo with lossless optimization, t"
+  },
+  {
+   "i": 1,
+   "file": "Lesspay Motel - Whats in a Name.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Mary"
+  },
+  {
+   "i": 2,
+   "file": "Professor Theodore \"Ted\" Stern at Paisley Cave -1 (Oregon, USA) 1966.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "John Atherton"
+  },
+  {
+   "i": 3,
+   "file": "Arne jacobsen, st. catherine's college, oxford 11 (5068702912).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "seier+seier"
+  }
+ ],
+ "ht_dorm": [
+  {
+   "i": 0,
+   "file": "Hostel 6-bed dorm room, Kuching, Malaysia.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Sgroey"
+  },
+  {
+   "i": 1,
+   "file": "Schronisko Magurka A 871.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Ciacho5"
+  }
+ ],
+ "ht_breakfast": [
+  {
+   "i": 0,
+   "file": "Potato wedges at Hotel Taipa Square breakfast buffet 20071225.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "GoDragonMO"
+  },
+  {
+   "i": 1,
+   "file": "Hotel Nikko breakfast buffet Kaohsiung May 2026 3.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  },
+  {
+   "i": 2,
+   "file": "Sushi Hotel Nikko breakfast buffet Kaohsiung May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  },
+  {
+   "i": 3,
+   "file": "Ratatouille Hotel Nikko breakfast buffet Kaohsiung May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  },
+  {
+   "i": 4,
+   "file": "Vegetables at Hotel Nikko breakfast buffet Kaohsiung May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  },
+  {
+   "i": 5,
+   "file": "Porridge at Hotel Nikko breakfast buffet Kaohsiung May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  },
+  {
+   "i": 6,
+   "file": "Breakfast buffet Marriott Hotel Lima 01.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Kim"
+  },
+  {
+   "i": 7,
+   "file": "Breakfast buffet Marriott Hotel Lima 05.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Kim"
+  },
+  {
+   "i": 8,
+   "file": "Breakfast buffet Marriott Hotel Lima 02.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Kim"
+  },
+  {
+   "i": 9,
+   "file": "Fish at Hotel Nikko breakfast buffet Kaohsiung May 2026.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Heidi Meudt"
+  }
+ ],
+ "ht_gym": [
+  {
+   "i": 0,
+   "file": "JW Marriott Hotel Macau Gym Room 2016.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Wpcpey"
+  },
+  {
+   "i": 1,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 03.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 2,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 07.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 3,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 08.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 4,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 06.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 5,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 02.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 6,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 04.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  },
+  {
+   "i": 7,
+   "file": "GD 廣東 Guangdong 河源市 HeYuan 越王大道 YueWang Avenue Double Tree by Hilton Hotel fittness gym room center n machines April 2026 N13P 05.jpg",
+   "lic": "CC0",
+   "artist": "LANENWM Meso Amermbalin"
+  }
+ ],
+ "ht_pool": [
+  {
+   "i": 0,
+   "file": "Indoor pool and showers of the spa at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 1,
+   "file": "Indoor pool of spa with open door at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 2,
+   "file": "Indoor pool and shower of spa at Amantaka luxury Resort & Hotel in Luang Prabang Laos front view.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 3,
+   "file": "Corridor leading to indoor pool of spa at Amantaka luxury Resort & Hotel in Luang Prabang Laos front view.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 4,
+   "file": "Jack Tar Hotel and Bathhouse.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Valis55"
+  },
+  {
+   "i": 5,
+   "file": "Hotel with an indoor swimming pool.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Buthena2022"
+  },
+  {
+   "i": 6,
+   "file": "Indoor swimming pool at Hotel Mercure Krynica Zdroj Resort & Spa, Poland, 2023, 02.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kgbo"
+  },
+  {
+   "i": 7,
+   "file": "Indoor swimming pool at Hotel Mercure Krynica Zdroj Resort & Spa, Poland, 2023, 03.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kgbo"
+  }
+ ],
+ "ht_spa": [
+  {
+   "i": 0,
+   "file": "Sauna of the spa at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 1,
+   "file": "Sauna, Clarion Hotel Karlatornet, Elements Spa - 20250330 - 15.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "AleWi"
+  },
+  {
+   "i": 2,
+   "file": "Spa and Hotel JN-Family.jpg",
+   "lic": "CC0",
+   "artist": "妖精書士"
+  },
+  {
+   "i": 3,
+   "file": "Curia Palace Hotel, Spa & Golf - Portugal 🇵🇹 (54783859018).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Vitor Oliveira from Torres Vedras, PORTUGAL"
+  },
+  {
+   "i": 4,
+   "file": "Curia Palace Hotel, Spa & Golf - Portugal 🇵🇹 (54783617271).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Vitor Oliveira from Torres Vedras, PORTUGAL"
+  },
+  {
+   "i": 5,
+   "file": "Curia Palace Hotel, Spa & Golf - Portugal 🇵🇹 (54783859123).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Vitor Oliveira from Torres Vedras, PORTUGAL"
+  }
+ ],
+ "sp_ball": [
+  {
+   "i": 0,
+   "file": "Soccer ball on grass.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Speedrunz"
+  },
+  {
+   "i": 1,
+   "file": "Adidas soccer ball on a grass pitch (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "Peter Glaser baraida"
+  },
+  {
+   "i": 2,
+   "file": "Football ball.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Илья Яковлев"
+  },
+  {
+   "i": 3,
+   "file": "Ball on the field (16584976247).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "samuelrodgers752"
+  },
+  {
+   "i": 4,
+   "file": "Soccer Ball (46208304925).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Wutthichai Charoenburi from Bangkok"
+  },
+  {
+   "i": 5,
+   "file": "Soccer Ball (4393850108).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Jarrett Campbell from Cary, NC, USA"
+  },
+  {
+   "i": 6,
+   "file": "GAME Ball (2844102817).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Soccer Dad"
+  },
+  {
+   "i": 7,
+   "file": "Soccer Ball (33246801238).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Wutthichai Charoenburi from Bangkok"
+  },
+  {
+   "i": 8,
+   "file": "Soccer Ball (27181880724).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "USARJ NCO CORPS"
+  },
+  {
+   "i": 9,
+   "file": "Soccer ball (20174935849).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "J Dimas"
+  }
+ ],
+ "sp_goal": [
+  {
+   "i": 0,
+   "file": "Bilateral barbecue bash builds better bonds 141203-M-RZ020-001.jpg",
+   "lic": "Public domain",
+   "artist": "Lance Cpl. Tyler Giguere"
+  },
+  {
+   "i": 1,
+   "file": "3rd ABCT conducts Iron Soccer Tournament in Poland (8623006).jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Army photo by 1st Lt. Kimberly Blair"
+  },
+  {
+   "i": 2,
+   "file": "7th MSC Hosts Second Annual Army vs Navy Game in Europe (8750502).jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Army Reserve photo by Capt. Samantha Gustafson"
+  },
+  {
+   "i": 3,
+   "file": "NFL Blitz at DPTA (7047222).jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Army photo by Spc. Hedil Hernandez"
+  },
+  {
+   "i": 4,
+   "file": "CARAT 2012 121109-N-QU339-076.jpg",
+   "lic": "Public domain",
+   "artist": "FFG 57"
+  },
+  {
+   "i": 5,
+   "file": "7th MSC Hosts Second Annual Army vs Navy Game in Europe (8750505).jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Army 7MSC by Capt. Samantha Gustafson"
+  },
+  {
+   "i": 6,
+   "file": "CARAT 2012 121109-N-QU339-010.jpg",
+   "lic": "Public domain",
+   "artist": "FFG 57"
+  }
+ ],
  "sp_cones": [],
  "sp_dummy": [],
  "sp_ballmachine": [],
  "sp_hurdle": [],
- "sp_gkgloves": [],
- "sp_medical": [],
+ "sp_gkgloves": [
+  {
+   "i": 0,
+   "file": "Goalkeeperglove pano FCB981.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Fcb981"
+  },
+  {
+   "i": 1,
+   "file": "Football goalkeeper gloves Force 1000.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Santeri Viinamäki"
+  },
+  {
+   "i": 2,
+   "file": "Guanti da portiere.jpg",
+   "lic": "Public domain",
+   "artist": "Triple 8"
+  },
+  {
+   "i": 3,
+   "file": "Football goalkeeper gloves Select 34.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Santeri Viinamäki"
+  },
+  {
+   "i": 4,
+   "file": "Reebok football goalkeeper gloves.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Santeri Viinamäki"
+  },
+  {
+   "i": 5,
+   "file": "Football Gloves Cone1.jpg",
+   "lic": "Public domain",
+   "artist": "Walter Mains"
+  },
+  {
+   "i": 6,
+   "file": "Michael Rensing goalkeeper FC Bayern Munich.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Bernd Schrade"
+  },
+  {
+   "i": 7,
+   "file": "Manuel Bento gloves at Museu Cosme Damião.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Threeohsix"
+  }
+ ],
+ "sp_medical": [
+  {
+   "i": 0,
+   "file": "Maats Sports room at Physiotherapy Assaph.jpg",
+   "lic": "Public domain",
+   "artist": "photographers unknown, PD in Israel after 50 years."
+  }
+ ],
  "sp_icebath": [],
- "sp_laptop": [],
- "sp_camera": [],
- "sp_drone": [],
- "sp_bus": [],
- "sp_van": [],
- "sp_mower": [],
- "sp_floodlight": [],
- "sp_seats": [],
- "sp_kitchen": [],
- "sp_arcade": [],
- "sp_massage": [],
- "sp_bench": [],
+ "sp_laptop": [
+  {
+   "i": 0,
+   "file": "Laptop on desk book stacks (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "freddie marriage fredmarriage"
+  },
+  {
+   "i": 1,
+   "file": "Computer mouse laptop and phone on a desk.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Enoch Leung"
+  },
+  {
+   "i": 2,
+   "file": "Laptop on a neat desk (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "Norbert Levajsics levajsics"
+  },
+  {
+   "i": 3,
+   "file": "Laptop on a green thumb's desk (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "Farrel Nobel farrelnobel"
+  },
+  {
+   "i": 4,
+   "file": "Computer Desk at Narita Airport 2 (3545071562).jpg",
+   "lic": "CC0",
+   "artist": "D Coetzee from San Mateo, CA, USA"
+  },
+  {
+   "i": 5,
+   "file": "Computer Desk at Narita Airport 1 (3545071396).jpg",
+   "lic": "CC0",
+   "artist": "D Coetzee from San Mateo, CA, USA"
+  }
+ ],
+ "sp_camera": [
+  {
+   "i": 0,
+   "file": "Arantxa Parra Santonja, Moers I-A.jpg",
+   "lic": "CC BY-SA 3.0 de",
+   "artist": "kaʁstn Disk/Cat"
+  },
+  {
+   "i": 1,
+   "file": "Arantxa Parra Santonja, Moers I.jpg",
+   "lic": "CC BY-SA 3.0 de",
+   "artist": "kaʁstn Disk/Cat"
+  },
+  {
+   "i": 2,
+   "file": "M2-F1 lifting body and Paresev 1B on ramp DVIDS735192.jpg",
+   "lic": "Public domain",
+   "artist": "NASA/Dryden"
+  }
+ ],
+ "sp_drone": [
+  {
+   "i": 0,
+   "file": "Sign - No drone flying in Regents Park (geograph 4495005).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "David Hawgood"
+  },
+  {
+   "i": 1,
+   "file": "Flying a drone over Ogmore Castle - geograph.org.uk - 7946443.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Alan Hughes"
+  },
+  {
+   "i": 2,
+   "file": "William Duncan Manor. Friends flying a camera drone. (23008892773).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ron Frazier from Bloomington IL, United States"
+  },
+  {
+   "i": 3,
+   "file": "William Duncan Manor. Friends flying a camera drone. (23635971985).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ron Frazier from Bloomington IL, United States"
+  },
+  {
+   "i": 4,
+   "file": "Drone flying on Hoad Hill - geograph.org.uk - 6674609.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Stephen Craven"
+  },
+  {
+   "i": 5,
+   "file": "Flying a drone, Portstewart - geograph.org.uk - 6240013.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Kenneth  Allen"
+  }
+ ],
+ "sp_bus": [
+  {
+   "i": 0,
+   "file": "Guideline Coaches London coach (FA60 ENG), England football team coach, 10 June 2011.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "D464-Darren Hall"
+  },
+  {
+   "i": 1,
+   "file": "Korea Football Team Bus 1177.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "hyolee2"
+  },
+  {
+   "i": 2,
+   "file": "Korea Football Team Bus 9581.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "hyolee2"
+  },
+  {
+   "i": 3,
+   "file": "Iraqi football team bus in Toronto 20260625.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "VynedJ"
+  },
+  {
+   "i": 4,
+   "file": "Silkeborg IF player team bus back Lyngby Stadium.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Froztbyte"
+  },
+  {
+   "i": 5,
+   "file": "Silkeborg IF player team bus front Lyngby Stadium.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Froztbyte"
+  },
+  {
+   "i": 6,
+   "file": "Dansk Boldspil-Union team player bus back Amager.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Froztbyte"
+  },
+  {
+   "i": 7,
+   "file": "Dansk Boldspil-Union team player bus front Amager.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Froztbyte"
+  }
+ ],
+ "sp_van": [
+  {
+   "i": 0,
+   "file": "Indcar Mobi, Busworld Europe 2023, Brussels (P1140023).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "MB-one"
+  },
+  {
+   "i": 1,
+   "file": "ATAC Indcar Mobi City (201).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kaga tau"
+  },
+  {
+   "i": 2,
+   "file": "Indcar Mobi CSC Latina.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Er Kebabbaro"
+  },
+  {
+   "i": 3,
+   "file": "Hautmont - 59330 - 2024.01.08 - Stibus - TISA - Indcar Mobi LE n°224 © Anthony Levrot.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Anthony Levrot"
+  },
+  {
+   "i": 4,
+   "file": "Chazey-Bons - 01300 - 2023.04.02 - Transarc Segui - Indcar Mobi n°938 (vue avant gauche) © Anthony Levrot.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Anthony Levrot"
+  },
+  {
+   "i": 5,
+   "file": "Chazey-Bons - 01300 - 2023.04.02 - Transarc Segui - Indcar Mobi n°938 (vue avant droit) © Anthony Levrot.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Anthony Levrot"
+  }
+ ],
+ "sp_mower": [
+  {
+   "i": 0,
+   "file": "Petit véhicule pour tailler du gazon sur terrain de football au stade rene pleven au Bénin.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Adoscam"
+  }
+ ],
+ "sp_floodlight": [
+  {
+   "i": 0,
+   "file": "Floodlight at M. A. Chidambaram Stadium, Chennai.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Aravind Sivaraj"
+  },
+  {
+   "i": 1,
+   "file": "Floodlight tower, Tuanku Abdul Rahman Stadium.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "AyyanD"
+  },
+  {
+   "i": 2,
+   "file": "Floodlight on the cricket pitch, Headingley Stadium (21st August 2020).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Mtaylor848"
+  },
+  {
+   "i": 3,
+   "file": "Eirias Stadium floodlights - geograph-5066971-by-Jaggery.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Jaggery"
+  },
+  {
+   "i": 4,
+   "file": "Kadriorg Stadium floodlights and Maakri high-rises.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Sancos"
+  },
+  {
+   "i": 5,
+   "file": "Floodlights at the ABAX Stadium - geograph.org.uk - 6002991.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Steve Daniels"
+  },
+  {
+   "i": 6,
+   "file": "Grandstand and floodlight tower at LB Stadium Hyderabad.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Asimali2003"
+  },
+  {
+   "i": 7,
+   "file": "Floodlight of Shahid Abdur Rab Serniabat Stadium, Barisal.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ANKAN GHOSH DASTIDER"
+  }
+ ],
+ "sp_seats": [
+  {
+   "i": 0,
+   "file": "Nationals Park Opening Day empty stadium 2020-07-23.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "All-Pro Reels"
+  },
+  {
+   "i": 1,
+   "file": "Roosevelt Stadium abandoned 2.jpg",
+   "lic": "Public domain",
+   "artist": "Historic American Buildings Survey/Historic American Engineering Record"
+  },
+  {
+   "i": 2,
+   "file": "Green seats Olympiastadion Munich.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Spielvogel"
+  },
+  {
+   "i": 3,
+   "file": "Washington Football Team entering empty MetLife Stadium.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "All-Pro Reels"
+  },
+  {
+   "i": 4,
+   "file": "Vinnytsia Vinnytsia Humanitarian Pedagogical College Stadium 13.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Вінницька обласна державна адміністрація"
+  },
+  {
+   "i": 5,
+   "file": "Vinnytsia Vinnytsia Humanitarian Pedagogical College Stadium 17.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Вінницька обласна державна адміністрація"
+  },
+  {
+   "i": 6,
+   "file": "Vinnytsia Vinnytsia Humanitarian Pedagogical College Stadium 18.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Вінницька обласна державна адміністрація"
+  },
+  {
+   "i": 7,
+   "file": "Emirates stadium.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Nazmi Amin-Tai from Melaka, Malaysia"
+  }
+ ],
+ "sp_kitchen": [
+  {
+   "i": 0,
+   "file": "Grandmother preparing food inside traditional kitchen (edited).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Original:  Mithun Kunwar\nDerivative work:  Radomianin"
+  },
+  {
+   "i": 1,
+   "file": "Toy Kitchen MET ES5699.jpg",
+   "lic": "CC0",
+   "artist": ""
+  },
+  {
+   "i": 2,
+   "file": "Kitchen in Earthship Brighton.jpg",
+   "lic": "CC0",
+   "artist": "Andy Li"
+  },
+  {
+   "i": 3,
+   "file": "Kitchen Scene MET DP146469.jpg",
+   "lic": "CC0",
+   "artist": "Peter Wtewael"
+  },
+  {
+   "i": 4,
+   "file": "Standen House kitchen 2024-10-08.jpg",
+   "lic": "CC0",
+   "artist": "Andy Li"
+  },
+  {
+   "i": 5,
+   "file": "Foreign Female Servants in Kitchen of Villa 20110204.jpg",
+   "lic": "CC0",
+   "artist": "玄史生"
+  }
+ ],
+ "sp_arcade": [
+  {
+   "i": 0,
+   "file": "Tron Arcade Machine.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Darth-Wiki-Man"
+  },
+  {
+   "i": 1,
+   "file": "Japanese computer arcade gaming machine.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "User:Piotrus"
+  },
+  {
+   "i": 2,
+   "file": "The Fast and the Furious arcade game machines.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Joost J. Bakker IJmuiden"
+  },
+  {
+   "i": 3,
+   "file": "SAKIKO - Arcade game machine. (40004108183).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "MIKI Yoshihito from Sapporo City,Hokkaido., JAPAN"
+  },
+  {
+   "i": 4,
+   "file": "Grip Strength Arcade Game - 54798504380.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Tim Sheerman-Chase"
+  },
+  {
+   "i": 5,
+   "file": "Pole position arcade flickr.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "presta"
+  }
+ ],
+ "sp_massage": [
+  {
+   "i": 0,
+   "file": "Aescape Massage Robot.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "BrokenSegue"
+  },
+  {
+   "i": 1,
+   "file": "Thai Massage Tables.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Azoma"
+  },
+  {
+   "i": 2,
+   "file": "Skye Massage Table .jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Cardonrehab"
+  },
+  {
+   "i": 3,
+   "file": "2019-VCT-MB01-electric-massage-table-thermal.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Camilla Terapeutica - Piedras de jade"
+  },
+  {
+   "i": 4,
+   "file": "Massage tables at Estádio da Luz.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Threeohsix"
+  },
+  {
+   "i": 5,
+   "file": "Massage Bench.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Gabi from Frankfurt, Germany"
+  }
+ ],
+ "sp_bench": [
+  {
+   "i": 0,
+   "file": "Players Bench, Santiago Bernabéu Stadium.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Daniel R. Walker / Danwalk"
+  },
+  {
+   "i": 1,
+   "file": "Japan bench with No. 7 shirt FIFA Women's World Cup CMR vs JPN June 12th, 2015.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "GoToVan from Vancouver, Canada"
+  },
+  {
+   "i": 2,
+   "file": "Messi Podolski Boateng bench 2010.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Saadick Dhansay"
+  },
+  {
+   "i": 3,
+   "file": "Banquillo Rico Pérez 2010.JPG",
+   "lic": "Public domain",
+   "artist": "Dilema"
+  },
+  {
+   "i": 4,
+   "file": "Sign-1100830, Dingle Peninsula, Co. Kerry, Ireland.jpg",
+   "lic": "CC0",
+   "artist": "Mucklagh"
+  },
+  {
+   "i": 5,
+   "file": "Campnoubanquillo.JPG",
+   "lic": "CC BY 3.0",
+   "artist": "Dnklr"
+  },
+  {
+   "i": 6,
+   "file": "Mecz piłkarski Wisła Kraków - Zagłębie Sosnwoiec, 28 października 2022, Pożegnanie Stadionu Ludowego, KP.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Krzysztof Popławski"
+  }
+ ],
  "sp_kit": [],
- "es_stadium_small": [],
- "es_training": [],
- "es_academy": [],
- "es_office": [],
- "es_land": [],
- "es_shop": [],
- "es_parking": [],
- "es_restaurant": [],
- "es_complex": [],
- "es_dressing": [],
- "wall_city": [],
- "wall_mountain": [],
- "wall_ocean": [],
- "wall_stadium": [],
- "news_press": [],
- "news_fans": [],
- "news_training": [],
- "news_trophy": []
+ "es_stadium_small": [
+  {
+   "i": 0,
+   "file": "Small indoor football stadium 2.webp",
+   "lic": "CC0",
+   "artist": "Wikideas1"
+  },
+  {
+   "i": 1,
+   "file": "Small indoor football stadium 1.webp",
+   "lic": "CC0",
+   "artist": "Wikideas1"
+  },
+  {
+   "i": 2,
+   "file": "Small indoor football stadium 5.webp",
+   "lic": "CC0",
+   "artist": "Wikideas1"
+  },
+  {
+   "i": 3,
+   "file": "Small indoor football stadium 3.webp",
+   "lic": "CC0",
+   "artist": "Wikideas1"
+  },
+  {
+   "i": 4,
+   "file": "Small indoor football stadium 4.webp",
+   "lic": "CC0",
+   "artist": "Wikideas1"
+  },
+  {
+   "i": 5,
+   "file": "Kratovo Gradski stadion 1.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "Валерий Дед"
+  },
+  {
+   "i": 6,
+   "file": "Kratovo Gradski stadion 2.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "Валерий Дед"
+  },
+  {
+   "i": 7,
+   "file": "Gradski stadion Poljud - Split.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Velebit 1993."
+  },
+  {
+   "i": 8,
+   "file": "Clubhouse - Cambridge Football Stadium - geograph.org.uk - 1045577.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Sebastian Ballard"
+  },
+  {
+   "i": 9,
+   "file": "Army-football-takes-on-the-university-of-louisiana-at-monroe-at-malone-stadium-in-monroe-la-sep-2-2023-us-army-photo-by-cadet-patrick-faherty 53164062197 o.jpg",
+   "lic": "Public domain",
+   "artist": "United States Army photograph"
+  }
+ ],
+ "es_training": [
+  {
+   "i": 0,
+   "file": "Old Patesians 5-aside football-training pitch - geograph.org.uk - 1175457.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Terry Jacombs"
+  },
+  {
+   "i": 1,
+   "file": "Abandoned Football Ground - geograph.org.uk - 497072.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Paul Anderson"
+  },
+  {
+   "i": 2,
+   "file": "Pontefract Collieries Football Ground. - geograph.org.uk - 455203.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Bill Henderson"
+  },
+  {
+   "i": 3,
+   "file": "Aerial view of the Chatham Town FC football pitch.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Stephen Kennard"
+  },
+  {
+   "i": 4,
+   "file": "Charlton Athletic FC training ground - geograph.org.uk - 6902859.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "David Martin"
+  },
+  {
+   "i": 5,
+   "file": "Manchester United Training Ground - The Cliff - geograph.org.uk - 1876553.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Anthony Parkes"
+  },
+  {
+   "i": 6,
+   "file": "Brentford FC training ground from the air - geograph.org.uk - 5074386.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Thomas Nugent"
+  },
+  {
+   "i": 7,
+   "file": "Stoke City Academy and Training Ground, Clayton Wood - geograph.org.uk - 5002773.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Jonathan Hutchins"
+  },
+  {
+   "i": 8,
+   "file": "Former Anlaby Road Football Ground 'Kop' End Outer Wall, Kingston upon Hull Mar26.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hullian111"
+  },
+  {
+   "i": 9,
+   "file": "Former Anlaby Road Football Ground 'Kop' End Terracing 01, Kingston upon Hull Mar26.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Hullian111"
+  }
+ ],
+ "es_academy": [
+  {
+   "i": 0,
+   "file": "Yerevan Football Academy, main building.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Preacher lad"
+  },
+  {
+   "i": 1,
+   "file": "City Football Academy - geograph.org.uk - 4378843.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "David Dixon"
+  },
+  {
+   "i": 2,
+   "file": "Bunyodkor football academy building.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "AnvarxonM"
+  },
+  {
+   "i": 3,
+   "file": "Malappuram District Sports Complex & Football Academy.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kamarudheenelankur"
+  },
+  {
+   "i": 4,
+   "file": "St. Helena College and Career Academy Stadium, Louisiana.jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Department of Agriculture"
+  },
+  {
+   "i": 5,
+   "file": "Residential Football Academy Inaugural Plaque - Multi-utility Building - Bidhannagar Municipal Sports Complex - Salt Lake City - Kolkata 2016-05-24 3011.JPG",
+   "lic": "CC BY 3.0",
+   "artist": "Biswarup Ganguly"
+  },
+  {
+   "i": 6,
+   "file": "Tiberias Municipal Football Stadium10.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Moti Bodek"
+  },
+  {
+   "i": 7,
+   "file": "Athletic complex for St. Helena College and Career Academy, Louisiana.jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Department of Agriculture"
+  }
+ ],
+ "es_office": [
+  {
+   "i": 0,
+   "file": "Illuminated white and purple facade of the office building Rohm Semiconductor in Kyoto, Japan.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 1,
+   "file": "Hallidie Building in San Francisco dllu.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dllu"
+  },
+  {
+   "i": 2,
+   "file": "Tehran Stock Exchange new building 8279.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  },
+  {
+   "i": 3,
+   "file": "Tehran Stock Exchange new building 8261.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  },
+  {
+   "i": 4,
+   "file": "Tehran Stock Exchange new building 8290.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  },
+  {
+   "i": 5,
+   "file": "Tehran Stock Exchange new building 8275.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  },
+  {
+   "i": 6,
+   "file": "Tehran Stock Exchange new building 8250.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  },
+  {
+   "i": 7,
+   "file": "Tehran Stock Exchange new building 8295.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GTVM92"
+  }
+ ],
+ "es_land": [
+  {
+   "i": 0,
+   "file": "Empty plot of land - geograph.org.uk - 1075714.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Stephen McCulloch"
+  },
+  {
+   "i": 1,
+   "file": "Empty plot of land next to driving test centre - geograph.org.uk - 8375071.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Joseph French"
+  },
+  {
+   "i": 2,
+   "file": "An empty plot of land on Fishleigh Road, Roundswell, Barnstaple - geograph.org.uk - 8248204.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Roger A Smith"
+  },
+  {
+   "i": 3,
+   "file": "Empty plot, Ilsham Marine Drive - geograph.org.uk - 6919789.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Derek Harper"
+  }
+ ],
+ "es_shop": [
+  {
+   "i": 0,
+   "file": "Legal hashish shop in Kathmandu, Nepal in 1973.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Roger McLassus."
+  },
+  {
+   "i": 1,
+   "file": "The Money Shop - Front Street - geograph.org.uk - 1741328.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Betty Longbottom"
+  },
+  {
+   "i": 2,
+   "file": "Haribo gift shop, Front Street, Pontefract (7th April 2023).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Mtaylor848"
+  },
+  {
+   "i": 3,
+   "file": "Keen Hands Craft Shop - Front Street - geograph.org.uk - 1742247.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Betty Longbottom"
+  },
+  {
+   "i": 4,
+   "file": "Ex-Cat Shop - Front Street - geograph.org.uk - 1742109.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Betty Longbottom"
+  },
+  {
+   "i": 5,
+   "file": "Shop front on High Street - geograph.org.uk - 2309655.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Oast House Archive"
+  }
+ ],
+ "es_parking": [
+  {
+   "i": 0,
+   "file": "Parking lot, Gross-Gerau (P1090665).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matti Blume"
+  },
+  {
+   "i": 1,
+   "file": "ParkingLot 20250511 145525.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Ka23 13"
+  },
+  {
+   "i": 2,
+   "file": "Parking Monthieu.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Touam"
+  },
+  {
+   "i": 3,
+   "file": "Dülmen, Merfeld, Volvo PV 544 B18 -- 2021 -- 0075-9.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich"
+  },
+  {
+   "i": 4,
+   "file": "Vitoria - Hospital de Txagorritxu - Parking - Plazas para minusválidos 01.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basotxerri"
+  },
+  {
+   "i": 5,
+   "file": "Parking lot, CUSAT.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dr. Chinchu C."
+  }
+ ],
+ "es_restaurant": [
+  {
+   "i": 0,
+   "file": "Van Gogh - Interieur eines Restaurants.jpeg",
+   "lic": "Public domain",
+   "artist": "Vincent van Gogh"
+  },
+  {
+   "i": 1,
+   "file": "Van Gogh - Interior of a restaurant.jpg",
+   "lic": "Public domain",
+   "artist": "Vincent van Gogh"
+  },
+  {
+   "i": 2,
+   "file": "Van.Gogh.still.life.interior.of.restaurant.Paris.1887.P1044675.jpg",
+   "lic": "CC0",
+   "artist": "Membeth"
+  },
+  {
+   "i": 3,
+   "file": "Childs' Restaurant building interior (84200).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Rhododendrites"
+  },
+  {
+   "i": 4,
+   "file": "Restaurant in Place D'Youville, Quebec City.jpg",
+   "lic": "CC0",
+   "artist": "Wilfredo Rodríguez (Wilfredor)"
+  },
+  {
+   "i": 5,
+   "file": "Restaurant room of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  }
+ ],
+ "es_complex": [
+  {
+   "i": 0,
+   "file": "Uwl sports complex aerial view.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "User:Wikideas1"
+  },
+  {
+   "i": 1,
+   "file": "Meadowlands Sports Complex aerial 1 2018.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ZappaOMati"
+  },
+  {
+   "i": 2,
+   "file": "Hua Mak Sports Complex aerial view.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Reversemos.sapanaht"
+  },
+  {
+   "i": 3,
+   "file": "Meadowlands Sports Complex aerial 2 2018.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ZappaOMati"
+  },
+  {
+   "i": 4,
+   "file": "Trusler Sports Complex, 2012.png",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Corkythehornetfan"
+  },
+  {
+   "i": 5,
+   "file": "Truman Sports Complex Aerial.jpg",
+   "lic": "Public domain",
+   "artist": "U.S. Air National Guard photo by Staff Sgt. Patrick Evenson"
+  },
+  {
+   "i": 6,
+   "file": "Football stadium, Rizal Memorial Sports Complex, Malate, Manila.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Patrick Roque"
+  },
+  {
+   "i": 7,
+   "file": "Dwight Merkel Sports Complex & Joe Albi Stadium.png",
+   "lic": "CC BY 3.0",
+   "artist": "Ewkada"
+  }
+ ],
+ "es_dressing": [
+  {
+   "i": 0,
+   "file": "Manchester City dressing room 2022.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Christian David"
+  },
+  {
+   "i": 1,
+   "file": "Manchester City dressing room 2022 (Julián Álvarez).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Christian David"
+  },
+  {
+   "i": 2,
+   "file": "Anfield dressing room.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ben Sutherland from Forest Hill, London, European Union"
+  },
+  {
+   "i": 3,
+   "file": "East Kilbride YM FC changing room, 2023.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ChrisMcColl13"
+  },
+  {
+   "i": 4,
+   "file": "W.C.F.C. ground (07) - Home Team Dressing Room, St. George's Lane North, Worcester - geograph.org.uk - 3436228.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "P L Chadwick"
+  },
+  {
+   "i": 5,
+   "file": "W.C.F.C. ground (13) - Men's toilet at Dressing Room End, St. George's Lane North, Worcester - geograph.org.uk - 3436943.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "P L Chadwick"
+  },
+  {
+   "i": 6,
+   "file": "Villa Park dressing room (2), September 1995 - Flickr - Ben Sutherland.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ben Sutherland from Crystal Palace, London, UK"
+  },
+  {
+   "i": 7,
+   "file": "Boys Games Changing Room -2.jpg",
+   "lic": "Public domain",
+   "artist": "Rodney Emmott"
+  }
+ ],
+ "wall_city": [
+  {
+   "i": 0,
+   "file": "Price Building illuminated at night in Quebec City.jpg",
+   "lic": "CC0",
+   "artist": "Wilfredo Rodríguez (Wilfredor)"
+  },
+  {
+   "i": 1,
+   "file": "Québec city at night, view from Lévis city.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Wilfredo Rodríguez (Wilfredor)"
+  },
+  {
+   "i": 2,
+   "file": "Chateau Frontenac illuminated at night in Quebec City.jpg",
+   "lic": "CC0",
+   "artist": "Wilfredo Rodríguez (Wilfredor)"
+  },
+  {
+   "i": 3,
+   "file": "Château Frontenac city at night.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Wilfredo Rodríguez (Wilfredor)"
+  },
+  {
+   "i": 4,
+   "file": "New York City at night HDR.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Paulo Barcellos Jr."
+  },
+  {
+   "i": 5,
+   "file": "New York Midtown Skyline at night - Jan 2006 edit1.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Diliff"
+  },
+  {
+   "i": 6,
+   "file": "Lower Manhattan from Jersey City September 2020 panorama.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "King of Hearts"
+  },
+  {
+   "i": 7,
+   "file": "Minato City, Tokyo, Japan (Night).jpg",
+   "lic": "CC BY 4.0",
+   "artist": "David Kernan"
+  }
+ ],
+ "wall_mountain": [
+  {
+   "i": 0,
+   "file": "Mountains clouds Mekong and dwellings from Mount Phou Si at sunrise in Luang Prabang Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 1,
+   "file": "Lake Sylvester during the sunrise, Kahurangi, New Zealand.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Michal Klajban"
+  },
+  {
+   "i": 2,
+   "file": "Sunrise in Pieniny, Poland 02.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Pudelek"
+  },
+  {
+   "i": 3,
+   "file": "Sunrise at Maligne lake.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Sergey Pesterev"
+  },
+  {
+   "i": 4,
+   "file": "Karst mountains colorful clouds and mist at sunrise from the top of Mount Nam Xay Vang Vieng Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 5,
+   "file": "Wooden walkway leading to a hut with straw roof in front of karst mountains with mist, at sunrise, Vang Vieng, Laos.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Basile Morin"
+  },
+  {
+   "i": 6,
+   "file": "Sugarloaf Sunrise 2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Donatas Dabravolskas"
+  },
+  {
+   "i": 7,
+   "file": "Sunrise at Maligne lake 2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Sergey Pesterev"
+  }
+ ],
+ "wall_ocean": [
+  {
+   "i": 0,
+   "file": "Drone view of ocean waves (Unsplash).jpg",
+   "lic": "CC0",
+   "artist": "Caleb Jones gcalebjones"
+  },
+  {
+   "i": 1,
+   "file": "Ocean waves drone view of Palm Coast beach.jpg",
+   "lic": "CC0",
+   "artist": "Lance Asper lance_asper"
+  },
+  {
+   "i": 2,
+   "file": "Τριόπετρα 2950.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "C messier"
+  },
+  {
+   "i": 3,
+   "file": "Forte de Santo Antônio--Farol da Barra Salvador Bahia Vista Aérea 2021-0149.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Paul R. Burley"
+  },
+  {
+   "i": 4,
+   "file": "Rockall wave March 1943.jpg",
+   "lic": "Public domain",
+   "artist": "RAF photographer"
+  },
+  {
+   "i": 5,
+   "file": "Lonely Wave.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Eddie Oosthuizen"
+  }
+ ],
+ "wall_stadium": [
+  {
+   "i": 0,
+   "file": "M&T Bank Stadium Aerial 2022.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Matthew Binebrink"
+  }
+ ],
+ "news_press": [
+  {
+   "i": 0,
+   "file": "Doug Flutie, Generals football press conference.jpg",
+   "lic": "Public domain",
+   "artist": "Gotfryd, Bernard, photographer"
+  },
+  {
+   "i": 1,
+   "file": "Doug Flutie, Donald Trump, Generals football press conference.jpg",
+   "lic": "Public domain",
+   "artist": "Gotfryd, Bernard, photographer"
+  },
+  {
+   "i": 2,
+   "file": "Press conference of the national football teams of Iran and Uzbekistan 7 (Mehr, 23 March 2025).jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Fatemeh Amuzad"
+  },
+  {
+   "i": 3,
+   "file": "Press conference of the national football teams of Iran and Uzbekistan 2 (Mehr, 23 March 2025).jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Fatemeh Amuzad"
+  },
+  {
+   "i": 4,
+   "file": "Abbosbek Fayzullaev at Press conference of the national football teams of Iran and Uzbekistan (Mehr, 23 March 2025) (cropped).jpg",
+   "lic": "CC BY 4.0",
+   "artist": "Fatemeh Amuzad"
+  },
+  {
+   "i": 5,
+   "file": "Doug Flutie, Donald Trump, Generals football press conference (cropped).jpg",
+   "lic": "Public domain",
+   "artist": "Gotfryd, Bernard, photographer"
+  },
+  {
+   "i": 6,
+   "file": "Manor Solomon - Press Conference - Israel Football Association - 26 May 2022.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "NivAhronson"
+  },
+  {
+   "i": 7,
+   "file": "A press conference was held on the topic Current status of Uzbek football development - achievements and problems.jpg",
+   "lic": "CC BY 4.0",
+   "artist": "AIMC of Uzbekistan"
+  }
+ ],
+ "news_fans": [
+  {
+   "i": 0,
+   "file": "London Stadium crowd control.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Egghead06"
+  },
+  {
+   "i": 1,
+   "file": "Houston Cougars fans rush Robertson Stadium after 2009 win against Texas Tech.png",
+   "lic": "GFDL",
+   "artist": "Miriam Villalta"
+  },
+  {
+   "i": 2,
+   "file": "Crowd of fans taking pictures of 6 Lombardi trophies.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "daveynin"
+  },
+  {
+   "i": 3,
+   "file": "Wallace Wade Stadium record crowd 1939.jpg",
+   "lic": "Public domain",
+   "artist": "Wolcott, Marion Post, 1910-1990, photographer"
+  },
+  {
+   "i": 4,
+   "file": "Wisconsin Badger football fans 09-15-2012 342 (7990705852).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Richard Hurd from Green Bay, USA"
+  },
+  {
+   "i": 5,
+   "file": "Partial stadium collapse at Big12 college football championship - 2005.JPG",
+   "lic": "CC BY 2.5",
+   "artist": "Johntex"
+  },
+  {
+   "i": 6,
+   "file": "Al-Hilal crowd 2010.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Rami Al-Khowaiter"
+  },
+  {
+   "i": 7,
+   "file": "Fans entering Ohio Stadium - DPLA - f8d97acca5fae254e5d0b53ce3bac037 (page 4).jpg",
+   "lic": "Public domain",
+   "artist": ""
+  }
+ ],
+ "news_training": [
+  {
+   "i": 0,
+   "file": "Training session, World Football Day in Nigeria 2026.jpg",
+   "lic": "CC0",
+   "artist": "Uncle Bash007"
+  },
+  {
+   "i": 1,
+   "file": "American football training session - geograph.org.uk - 1612295.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Thomas Nugent"
+  },
+  {
+   "i": 2,
+   "file": "Training session, World Football Day in Nigeria 2026 5.jpg",
+   "lic": "CC0",
+   "artist": "Uncle Bash007"
+  },
+  {
+   "i": 3,
+   "file": "Training session, World Football Day in Nigeria 2026 3.jpg",
+   "lic": "CC0",
+   "artist": "Uncle Bash007"
+  },
+  {
+   "i": 4,
+   "file": "Training session, World Football Day in Nigeria 2026 4.jpg",
+   "lic": "CC0",
+   "artist": "Uncle Bash007"
+  },
+  {
+   "i": 5,
+   "file": "Training session, World Football Day in Nigeria 2026 2.jpg",
+   "lic": "CC0",
+   "artist": "Uncle Bash007"
+  },
+  {
+   "i": 6,
+   "file": "Spanish national football team during the training session in Madrid, 1921.jpg",
+   "lic": "Public domain",
+   "artist": "Unknown authorUnknown author"
+  },
+  {
+   "i": 7,
+   "file": "Chirk Football Club training session for young players (1493433).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Geoff Charles"
+  }
+ ],
+ "news_trophy": [
+  {
+   "i": 0,
+   "file": "Huge trophy cabinet at Museum Mundo Sporting.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Threeohsix"
+  },
+  {
+   "i": 1,
+   "file": "Vihorlat Museum in Humenné - History and art history permanent exhibition - Hallway with Andrássy arms, armour and trophy collection - Antique cabinet with upper glass case (September 2026).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ZemplinTemplar"
+  },
+  {
+   "i": 2,
+   "file": "Handball trophy cabinet at Museum Mundo Sporting.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Threeohsix"
+  },
+  {
+   "i": 3,
+   "file": "Vihorlat Museum in Humenné - History and art history permanent exhibition - Hallway with Andrássy arms, armour and trophy collection - Antique cabinet with many drawers and storage spaces (September 2026) 01.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ZemplinTemplar"
+  },
+  {
+   "i": 4,
+   "file": "Vihorlat Museum in Humenné - History and art history permanent exhibition - Hallway with Andrássy arms, armour and trophy collection - Antique cabinet with many drawers and storage spaces (September 2026) 02.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ZemplinTemplar"
+  },
+  {
+   "i": 5,
+   "file": "Manchester United trophy cabinet.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Kskhh"
+  }
+ ]
 }

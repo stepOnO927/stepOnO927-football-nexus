@@ -1,0 +1,82 @@
+==Kits==
+==Season review==
+==Pre-season and friendlies==
+===International Champions Cup===
+===Super Match===
+===Costa Brava Trophy===
+==Competitions==
+===Premier League===
+====League table====
+====Results summary====
+====Results by matchday====
+====Matches====
+===FA Cup===
+===EFL Cup===
+===UEFA Champions League===
+====Group stage====
+====Knockout phase====
+=====Round of 16=====
+=====Quarter-finals=====
+==Squad information==
+===First team squad===
+==Statistics==
+===Squad statistics===
+===Goalscorers===
+===Clean sheets===
+==Awards==
+===Etihad Player of the Month===
+===Premier League Player of the Month===
+===Premier League Manager of the Month===
+===UEFA Team of the Year===
+===BBC Young Sports Personality of the Year===
+===Alan Hardaker Trophy===
+===PFA Team of the Year===
+===PFA Young Player of the Year===
+===Premier League Playmaker of the Season===
+===Premier League Manager of the Season===
+===LMA Manager of the Year===
+===Etihad Player of the Season===
+==Transfers and loans==
+===Transfers in===
+===Transfers out===
+===Loans out===
+===Overall transfer activity===
+====Expenditure====
+====Income====
+====Net totals====
+==References==
+==External links==
+
+=====
+==Squad information==
+===First team squad===
+{{fb si header |age=y |bc=|style="font-size:70%; text-align:center; line-height:14px; width:100%;"}}
+{{fb si player |bg= |p={{sortname|Claudio|Bravo}}                                   |eu=n |nb=CHL |n=1  |pos=GK |age={{Age|1983|04|13|2018|05|13}} |s={{sort|2016.0|2016}} |a=43 |g=0 |e=2020 |f={{ntsh|15.4}}£15.4M |notes= Second nationality: Spain}}<ref>{{cite web|title=Claudio Bravo already has double nationality|url=http://real-sociedad.diariovasco.com/noticias/2009-07-18/claudio-bravo-cuenta-doble-20090718.html|publisher=El Diario Vasco|access-date=31 July 2017|language=es|date=18 July 2009|archive-date=18 May 2019|archive-url=https://web.archive.org/web/20190518191526/https://real-sociedad.diariovasco.com/noticias/2009-07-18/claudio-bravo-cuenta-doble-20090718.html|url-status=dead}}</ref>
+{{fb si player |bg=y |p={{sortname|Kyle|Walker}}                             |eu=y |nb=ENG|n=2   |pos=RB|age={{Age|1990|05|28|2018|05|13}} |s={{sort|2017.0|2017}} |a=48 |g=0 |e=2022|f={{ntsh|45}}£45M  |notes=}}
+{{fb si player |bg=|p={{sortname||Danilo|Danilo (footballer, born July 1991)}} |eu=n |nb=BRA|n=3  |pos=RB|age={{Age|1991|7|15|2018|05|13}}  |s={{sort|2017.0|2017}} |a=38 |g=3 |e=2022 |f={{ntsh|26.5}}£26.5M }}
+{{fb si player |bg=y |p={{sortname|Vincent|Kompany}}                             |eu=y |nb=BEL |n=4   |pos=CB |age={{Age|1986|04|10|2018|05|13}} |s={{sort|2008.0|2008}} |a=334 |g=19 |e=2019 |f={{ntsh|6}}£6M |cap=y
+  |notes=}}
+{{fb si player |bg=|p={{sortname|John|Stones}}                                  |eu=y |nb=ENG |n=5  |pos=CB |age={{Age|1994|05|28|2018|05|13}} |s={{sort|2016.0|2016}} |a=67 |g=5  |e=2022 |f={{ntsh|47.5}}£47.5M }}
+{{fb si player |bg=y|p={{sortname|Raheem|Sterling}}                             |eu=y |nb=ENG |n=7   |pos=RW |age={{Age|1994|12|08|2018|05|13}} |s={{sort|2015.0|2015}} |a=140 |g=44  |e=2020 |f={{ntsh|44}}£44M }}
+{{fb si player |bg=|p={{sortname|İlkay|Gündoğan||Gundogan, Ilkay}}                                   |eu=y |nb=GER |n=8 |pos=CM |age={{Age|1990|10|14|2018|05|13}} |s={{sort|2016.0|2016}} |a=64 |g=11 |e=2020 |f={{ntsh|20}}£20M }}
+{{fb si player |bg=y |p={{sortname|Sergio|Agüero}}                               |eu=y |nb=ARG |n=10  |pos=ST |age={{Age|1988|06|02|2018|05|13}} |s={{sort|2011.0|2011}} |a=292 |g=199 |e=2020 |f={{ntsh|28}}£31.5M |notes= Leading all time goalscorer for the club }}
+{{fb si player |bg= |p={{sortname|Aymeric|Laporte}}                             |eu=y |nb=FRA |n=14  |pos=CB|age={{Age|1994|5|27|2018|05|13}}  |s={{sort|2018.0|2018}} |a=13 |g=0 |e=2023 |f={{ntsh|57}}£57M|notes= Record signing }}
+{{fb si player |bg=y |p={{sortname|Eliaquim|Mangala}}                             |eu=y |nb=FRA |n=15  |pos=CB|age={{Age|1991|2|13|2018|05|13}}  |s={{sort|2014.0|2014}} |a=79  |g=0 |e=2019 |f={{ntsh|31.8}}£42M|notes= Loaned out to [[Everton F.C.|Everton]] on 31 January 2018<ref name="Mangala" /> }}
+{{fb si player |bg=|p={{sortname|Kevin|De Bruyne}}                             |eu=y |nb=BEL |n=17  |pos=AM |age={{Age|1991|6|28|2018|05|13}} |s={{sort|2015.0|2015}}  |a=142   |g=35  |e=2023 |f={{ntsh|54.5}}£54.5M}}
+{{fb si player |bg=y |p={{sortname|Fabian|Delph}}                               |eu=y |nb=ENG |n=18  |pos=CM |age={{Age|1989|11|21|2018|05|13}} |s={{sort|2015.0|2015}} |a=69  |g=5  |e=2020 |f={{ntsh|8}}£8M}}
+{{fb si player |bg= |p={{sortname|Leroy|Sané}}                               |eu=y |nb=GER |n=19  |pos=LW |age={{Age|1996|01|11|2018|05|13}} |s={{sort|2016.0|2016}} |a=86 |g=23  |e=2021 |f={{ntsh|37}}£37M}}
+{{fb si player |bg=y|p={{sortname|Bernardo|Silva}}                               |eu=y |nb= POR |n=20| pos=RM |age={{Age|1994|08|10|2018|05|13}} |s={{sort|2017.0|2017}} |a=53  |g=9  |e=2022 |f={{ntsh|43.5}}£43.5M}}
+{{fb si player |bg=|p={{sortname|David|Silva}}                                 |eu=y |nb= ESP |n=21  |pos=AM |age={{Age|1986|01|08|2018|05|13}} |s={{sort|2010.0|2010}} |a=346 |g=61 |e=2020 |f={{ntsh|24}}£24M }}
+{{fb si player |bg=y |p={{sortname|Benjamin|Mendy}}                             |eu=y |nb= FRA |n=22  |pos=LB|age={{Age|1994|7|17|2018|05|13}}  |s={{sort|2017.0|2017}} |a=8|g=0|e=2022 |f={{ntsh|52}}£52M }}
+{{fb si player |bg=|p={{sortname|Tosin|Adarabioyo}}                             |eu=y |nb= ENG |n=24 |pos=CB|age={{Age|1997|9|28|2018|05|13}}  |s={{sort|2016.0|2016}} |a=8  |g=0 |e=2021 |f={{0|0}}[[Youth system]] |notes= [[Manchester City F.C. Reserves and Academy|Academy graduate]]}}
+{{fb si player |bg=y|p={{sortname||Fernandinho|Fernandinho (footballer, born May 1985)}}|eu=n |nb= BRA |n=25  |pos=DM|age={{Age|1985|05|04|2018|05|13}} |s={{sort|2013.0|2013}} |a=230 |g=22 |e=2020 |f={{ntsh|30}}£30M }}
+{{fb si player |bg=|p={{sortname|Nicolás|Otamendi}}                             |eu=n |nb= ARG |n=30  |pos=CB |age={{Age|1988|02|12|2018|05|13}} |s={{sort|2015.0|2015}} |a=136 |g=7  |e=2022  |f={{ntsh|28}}£28M |}}
+{{fb si player |bg=y|p={{sortname||Ederson|Ederson (footballer, born 1993)}}                             |eu=y |nb=BRA|n=31  |pos=GK|age={{Age|1993|8|17|2018|05|13}}  |s={{sort|2017|2017}} |a=45  |g=0 |e=2025 |f={{ntsh|34.9}}£34.9M|notes= Second nationality: Portugal}}<ref>{{cite web|title=Who is Ederson? The man that could solve Pep Guardiola's goalkeeping issues at Man City|url=https://www.manchestereveningnews.co.uk/sport/football/transfer-news/man-city-ederson-profile-wiki-13101135|publisher=manchestereveningnews.co.uk|access-date=7 December 2017|date=28 May 2017}}</ref>
+{{fb si player |bg=|p={{sortname|Gabriel|Jesus}}                                  |eu=n |nb=BRA |n=33 |pos=ST |age={{Age|1997|04|03|2018|05|13}} |s={{sort|2017.1|2017}} |a=53  |g=24  |e=2021  |f={{ntsh|27}}£27M }}
+{{fb si player |bg=y|p={{sortname|Oleksandr|Zinchenko|Oleksandr Zinchenko (footballer)}}                             |eu=n |nb=UKR |n= 35  |pos=AM|age={{Age|1996|12|15|2018|05|13}}  |s={{sort|2016.0|2016|2018|05|13}} |a=14   |g=0 |e=2021 |f={{ntsh|1.7}}£1.7M }}
+{{fb si player |bg=|p={{sortname|Yaya|Touré}}                                   |eu=n |nb=CIV |n=42  |pos=CM |age={{Age|1983|05|13|2018|05|13}} |s={{sort|2010.0|2010}} |a=316 |g=82 |e=2018 |f={{ntsh|24}}£24M }}
+{{fb si player |bg=y|p={{sortname|Lukas|Nmecha}}                             |eu=y |nb=ENG |n=43|pos=FW|age={{Age|1998|12|14|2018|05|13}}  |s={{sort|2017.0|2017}} |a=3  |g=0 |e=2021 |f={{0|0}}[[Youth system]]|notes= [[Manchester City F.C. Reserves and Academy|Academy graduate]]}}
+{{fb si player |bg=|p={{sortname|Phil|Foden}}                             |eu=y |nb=ENG |n=47|pos=AM|age={{Age|2000|5|28|2018|05|13}}  |s={{sort|2017.0|2017}}
+ |a=10  |g=0 |e=2020 |f={{0|0}}[[Youth system]]|notes= [[Manchester City F.C. Reserves and Academy|Academy graduate]]}}
+{{fb si player |bg=y|p={{sortname||Brahim|Brahim Díaz}}                             |eu=y |nb=ESP|n=55|pos=AM|age={{Age|1999|8|3|2018|05|13}}  |s={{sort|2016.0|2016}}
+ |a=11  |g=0 |e=2019 |f={{ntsh|.2}}£0.2M |notes= [[Manchester City F.C. Reserves 

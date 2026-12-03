@@ -1,0 +1,126 @@
+==Review and events==
+===Summer transfer window and pre-season===
+===August===
+===September===
+===October===
+===November===
+===December===
+===January===
+===February===
+===March===
+===April===
+===May/June===
+===Bayern–Brazil dispute===
+===Broken records===
+==Match results==
+===Friendly matches===
+====Friendly matches====
+====Pre-season cup matches====
+===Bundesliga===
+====League table====
+====Results summary====
+====League results====
+===DFB-Pokal===
+===DFL-Supercup===
+===UEFA Champions League===
+====Group stage (Group F)====
+=====Group results=====
+=====Group standings=====
+=====Results summary=====
+====Knockout phase====
+=====Round of 16=====
+=====Quarter-finals=====
+=====Semi-finals=====
+=====Final=====
+==Team statistics==
+===Record===
+====Record by competition====
+==Squad information==
+===Squad and statistics===
+====Squad, appearances and goals====
+====Minutes played====
+====Discipline====
+=====Bookings=====
+=====Suspensions=====
+===Transfers===
+====In====
+====Out====
+==Awards==
+==References==
+
+=====
+==Squad information==
+
+===Squad and statistics===
+
+====Squad, appearances and goals====
+{| class="wikitable"
+|- align="center" style="background:#DCDCDC"
+! colspan="12"| Squad Season 2012–2013
+|- align="center" style="background:#9C9C9C"
+| No. || Player || Nat. || Birthdate || at FCB since || previous club || BL matches || BL goals || Cup matches || Cup goals || CL matches || CL goals
+|- align="center" style="background:#DCDCDC"
+! colspan="12"| Goalkeepers
+|- align="center" style="background:#7EC0EE"
+|'''1'''||[[Manuel Neuer]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1986|3|27}}||2011||[[FC Schalke 04|Schalke 04]]|| 31 || 0 || 5 || 0 || 13 || 0
+|- align="center" style="background:#7EC0EE"
+|'''22'''||[[Tom Starke]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1981|3|18}}||2012||[[TSG 1899 Hoffenheim|1899 Hoffenheim]]|| 3 || 0 || 1 || 0 || 0 || 0
+|- align="center" style="background:#7EC0EE"
+|'''24'''||[[Maximilian Riedmüller]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1988|01|4}}||2008||[[SV Heimstetten]]|| 0 || 0 || 0 || 0 || 0 || 0
+|- align="center" style="background:#7EC0EE"
+|'''32'''||[[Lukas Raeder]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1993|12|30}}||2012||[[FC Schalke 04|Schalke 04]]|| 0 || 0 || 0 || 0 || 0 || 0
+|- align="center" style="background:#7EC0EE"
+! colspan="12"| Defenders
+|- align="center" style="background:#B9FFC5"
+|'''4'''||[[Dante (footballer)|Dante]]||[[File:Flag of Brazil.svg|20px|Brazilian]]||{{dts|format=dmy|1983|10|18}}||2012||[[Borussia Mönchengladbach|M'gladbach]]|| 29 || 1 || 3 || 0 || 11(1) || 0
+|- align="center" style="background:#B9FFC5"
+|'''5'''||[[Daniel Van Buyten]]||[[File:Flag of Belgium.svg|20px|Belgen]]||{{dts|format=dmy|1978|02|7}}||2006||[[Hamburger SV]]|| 11(2) || 0 || 4 || 0 || 6 || 0
+|- align="center" style="background:#B9FFC5"
+|'''13'''||[[Rafinha (footballer, born 1985)|Rafinha]]||[[File:Flag of Brazil.svg|20px|Brazilian]]||{{dts|format=dmy|1985|09|7}}||2011||[[Genoa C.F.C.|Genoa]]|| 6(7) || 2 || 1(1) || 0 || 1(1) || 0
+|- align="center" style="background:#B9FFC5"
+|'''17'''||[[Jérôme Boateng]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1988|09|3}}||2011||[[Manchester City F.C.|Manchester City]]|| 25(1) || 2 || 3(1) || 0 || 8(1) || 0
+|- align="center" style="background:#B9FFC5"
+|'''21'''||[[Philipp Lahm]] ''[[Captain (association football)|(captain)]]''|| [[File:Flag of Germany.svg|20px|German]] || {{dts|format=dmy|1983|11|11}}||1995||''[[Bayern Munich Junior Team|Junior Team]]''|| 28(1) || 0 || 5 || 0 || 12 || 0
+|- align="center" style="background:#B9FFC5"
+|'''26'''||[[Diego Contento]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1990|05|1}}||1995||''[[Bayern Munich Junior Team|Junior Team]]''|| 4(1) || 0 || 2 || 0 || 1 || 0
+|- align="center" style="background:#B9FFC5"
+|'''27'''|| [[David Alaba]] ||[[File:Flag of Austria.svg|20px|Austrian]]||{{dts|format=dmy|1992|6|24}}||2008||''[[Bayern Munich Junior Team|Junior Team]]''|| 22(1) || 3 || 4 || 0 || 9(2) || 2
+|- align="center" style="background:#B9FFC5"
+|'''28'''||[[Holger Badstuber]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1989|3|13}}||2002||''[[Bayern Munich Junior Team|Junior Team]]''|| 12 || 0 || 1 || 0 || 4 || 0
+|- align="center" style="background:#B9FFC5"
+|- align="center" style="background:#DCDCDC"
+! colspan="12"| Midfielders
+|- align="center" style="background:#FFEBAD"
+|'''7'''||[[Franck Ribéry]]||[[File:Flag of France.svg|20px|French]]||{{dts|format=dmy|1983|04|7}}||2007|| [[Olympique de Marseille|Marseille]]|| 24(3) || 10 || 3 || 0 || 11(1) || 1
+|- align="center" style="background:#FFEBAD"
+|'''8'''||[[Javi Martínez]]||[[File:Flag of Spain.svg|20px|Spanish]]||{{dts|format=dmy|1988|09|2}}||2012|| [[Athletic Bilbao]]|| 19(8) || 3 || 4(1) || 0 || 11 || 0
+|- align="center" style="background:#FFEBAD"
+|'''10'''||[[Arjen Robben]]||[[File:Flag of the Netherlands.svg|20px|Dutch]]||{{dts|format=dmy|1984|1|23}}||2009||[[Real Madrid C.F.|Real Madrid]]|| 11(5) || 5 || 5 || 4 || 7(2) || 4
+|- align="center" style="background:#FFEBAD"
+|'''11'''|| [[Xherdan Shaqiri]] ||[[File:Flag of Switzerland.svg|20px|Swiss]]||{{dts|format=dmy|1991|10|10}}||2012||[[FC Basel|Basel]]|| 13(13) || 4 || 3(2) || 3 || 1(6) || 1
+|- align="center" style="background:#FFEBAD"
+|'''23'''|| [[Mitchell Weiser]] ||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1994|4|21}}||2012||[[1. FC Köln]]|| 0 || 0 || 0(1) || 0 || 0 || 0
+|- align="center" style="background:#FFEBAD"
+|'''25'''||[[Thomas Müller]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1989|9|13}}||2000||''[[Bayern Munich Junior Team|Junior Team]]''|| 25(3) || 13 || 4(1) || 1 || 12(1) || 8
+|- align="center" style="background:#FFEBAD"
+|'''30'''||[[Luiz Gustavo]]||[[File:Flag of Brazil.svg|20px|Brazilian]]||{{dts|format=dmy|1987|7|23}}||2011||[[TSG 1899 Hoffenheim|1899 Hoffenheim]]|| 16(6) || 4 || 1(2) || 0 || 3(7) || 0
+|- align="center" style="background:#FFEBAD"
+|'''31'''||[[Bastian Schweinsteiger]] ''[[Captain (association football)#Vice-captain|(vice-captain)]]''||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1984|08|1}}||1998||''[[Bayern Munich Junior Team|Junior Team]]''|| 27(1) || 7 || 4(1) || 0 || 11(1) || 2
+|- align="center" style="background:#FFEBAD"
+|'''34'''||[[Pierre-Emile Højbjerg]]||[[File:Flag of Denmark.svg|20px|Denmark]]||{{dts|format=dmy|1995|08|5}}||2012||[[Brøndby IF]]|| 0(2) || 0 || 0 || 0 || 0 || 0
+|- align="center" style="background:#FFEBAD"
+|'''36'''||[[Emre Can]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1994|1|12}}||2009||''[[Bayern Munich Junior Team|Junior Team]]''|| 2(2) || 1 || 2 || 0 || 0 || 0
+|- align="center" style="background:#FFEBAD"
+|'''39'''||[[Toni Kroos]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1990|01|4}}||2006||''[[Bayern Munich Junior Team|Junior Team]]''|| 23(1) || 6 || 3 || 0 || 8(1) || 3
+|- align="center" style="background:#FFEBAD"
+|'''44'''||[[Anatoliy Tymoshchuk]]||[[File:Flag of Ukraine.svg|20px|Ukrainian]]||{{dts|format=dmy|1979|3|30}}||2009||[[FC Zenit Saint Petersburg|Zenit]]|| 5(11) || 1 || 2(1) || 0 || 1(3) || 0
+|- align="center" style="background:#DCDCDC"
+! colspan="12"| Forwards
+|- align="center" style="background:#FFCBCB"
+|''' 9'''||[[Mario Mandžukić]]||[[File:Flag of Croatia.svg|20px|Croatian]]||{{dts|format=dmy|1986|5|21}}||2012||[[VfL Wolfsburg]]|| 22(2) || 15 || 3(2) || 3 || 8(2) || 3
+|- align="center" style="background:#FFCBCB"
+| '''14'''||[[Claudio Pizarro]]||[[File:Flag of Peru.svg|20px|Peruvian]]||{{dts|format=dmy|1978|10|3}}||2012||[[SV Werder Bremen|Werder Bremen]]|| 7(13) || 6 || 1(1) || 3 || 3(3) || 4
+|- align="center" style="background:#FFCBCB"
+|'''20'''||[[Patrick Weihrauch]]||[[File:Flag of Germany.svg|20px|German]]||{{dts|format=dmy|1994|03|3}}||2010||''[[Bayern Munich Junior Team|Junior Team]]''|| 0 || 0 || 0 || 0 || 0 || 0
+|- align="center" style="background:#FFCBCB"
+|'''33'''||[[Mario Gó
