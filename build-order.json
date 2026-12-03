@@ -28,6 +28,13 @@
   "src/sim/talent.js",
   "src/sim/life.js",
   "src/sim/travel.js",
+  "src/sim/mail.js",
+  "src/sim/chat.js",
+  "src/sim/media.js",
+  "src/sim/supply.js",
+  "src/sim/estate.js",
+  "src/sim/sponsor.js",
+  "src/sim/os_weekly.js",
   "src/sim/gear.js",
   "src/sim/national.js",
   "src/sim/empire.js",
@@ -54,6 +61,10 @@
   "src/ui/os/os.js",
   "src/ui/apps/air.js",
   "src/ui/apps/stay.js",
+  "src/ui/apps/mail.js",
+  "src/ui/apps/chat.js",
+  "src/ui/apps/media_apps.js",
+  "src/ui/apps/commerce.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/main.js"
@@ -61,6 +72,10 @@
  "css": [
   "src/ui/os/os.css",
   "src/ui/apps/air.css",
-  "src/ui/apps/stay.css"
+  "src/ui/apps/stay.css",
+  "src/ui/apps/mail.css",
+  "src/ui/apps/chat.css",
+  "src/ui/apps/media_apps.css",
+  "src/ui/apps/commerce.css"
  ]
 }

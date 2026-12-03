@@ -243,5 +243,5 @@
     render();
     modal(root, { title: 'FOOTLOOP', wide: true });
   }
-  NX.Footloop = { open, bootSVG, gearRadar };
+  NX.Footloop = { open, bootSVG, gearRadar, pic, credit };
 })(globalThis.NX = globalThis.NX || {});

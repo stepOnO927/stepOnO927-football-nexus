@@ -21,7 +21,7 @@
     const M = mailState(w); const out = {};
     const uc = w.clubs[w.userClub];
     const sur = ['Rossi', 'Müller', 'García', 'Smith', 'Dubois', 'Silva', 'Novak', 'Jansen', 'Kowalski', 'Andersen', 'Moreau', 'Costa'];
-    for (const c of Object.values(w.clubs)) { if (c.id === w.userClub) continue; const k = H(c.id); out['dir:' + c.id] = { id: 'dir:' + c.id, name: `${['Marco', 'Lukas', 'Javier', 'James', 'Pierre', 'Tiago', 'Jan', 'Erik'][k % 8]} ${sur[(k >> 3) % sur.length]}`, role: '体育总监', org: c.name, club: c.id, style: ['formal', 'warm', 'blunt', 'shark'][k % 4], email: `director@${c.name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) || 'club'}.fc`, cat: 'transfer', color: c.colors[0] }; }
+    for (const c of Object.values(w.clubs)) { if (c.id === w.userClub) continue; const k = H(c.id); out['dir:' + c.id] = { id: 'dir:' + c.id, name: `${['Marco', 'Lukas', 'Javier', 'James', 'Pierre', 'Tiago', 'Jan', 'Erik'][k % 8]} ${sur[(k >>> 3) % sur.length]}`, role: '体育总监', org: c.name, club: c.id, style: ['formal', 'warm', 'blunt', 'shark'][k % 4], email: `director@${c.name.toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) || 'club'}.fc`, cat: 'transfer', color: c.colors[0] }; }
     out['board'] = { id: 'board', name: '董事会秘书处', role: '董事会', org: uc ? uc.name : '', style: 'formal', email: 'board@club.fc', cat: 'board', color: '#334155' };
     out['media'] = { id: 'media', name: 'NEXUS NEWS 编辑部', role: '记者', org: 'NEXUS NEWS', style: 'warm', email: 'desk@nexusnews.fc', cat: 'media', color: '#d7191c' };
     out['bro'] = { id: 'bro', name: '兄弟便利店客服', role: '客服', org: '兄弟便利店集团', style: 'funny', email: 'service@brother.shop', cat: 'other', color: '#d97706' };
