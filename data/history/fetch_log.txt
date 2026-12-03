@@ -62,54 +62,74 @@ T confed 2013 8 teams 184 players
 T confed 2017 8 teams 184 players
 C BAR 1996–97 27 players · Bobby Robson · Runners-up
 C BAR 1998–99 29 players · Louis van Gaal · 1st
+C BAR 2000–01 31 players · Lorenzo Serra Ferrer · 4th
 C BAR 2003–04 28 players · Frank Rijkaard · 2nd
 C BAR 2005–06 36 players · Frank Rijkaard · 1st
+C BAR 2006–07 25 players · Frank Rijkaard · 2nd
 C BAR 2008–09 32 players · Pep Guardiola · 1st
 C BAR 2010–11 34 players · Pep Guardiola · 1st
+C BAR 2011–12 34 players · Pep Guardiola · 2nd
 C BAR 2014–15 33 players · Luis Enrique · 1st
 C BAR 2015–16 33 players · Luis Enrique · 1st
 C BAR 2018–19 41 players · Ernesto Valverde · 1st
+C BAR 2019–20 45 players · Ernesto Valverde · 2nd
+C BAR 2020–21 32 players · Ronald Koeman · 3rd
 C BAR 2022–23 39 players · Xavi · 1st
 C BAR 2024–25 41 players · Hansi Flick · 1st
 C RMA 1997–98 28 players · Jupp Heynckes · 4th
 C RMA 1999–2000 34 players · John Toshack · 5th
 C RMA 2001–02 33 players · Vicente del Bosque · 3rd
 C RMA 2002–03 37 players · Vicente del Bosque · 1st
+C RMA 2004–05 44 players · José Antonio Camacho · 2nd
 C RMA 2006–07 41 players · Fabio Capello · 1st
+C RMA 2008–09 33 players · Bernd Schuster · 2nd
 C RMA 2011–12 32 players · José Mourinho · 1st
 C RMA 2013–14 0 players · Carlo Ancelotti · 3rd
+C RMA 2014–15 30 players · Carlo Ancelotti · 2nd
 C RMA 2015–16 27 players · Rafael Benítez · 2nd
 C RMA 2016–17 0 players · Zinedine Zidane · 1st
 C RMA 2017–18 29 players · Zinedine Zidane · 3rd
+C RMA 2019–20 25 players · Zinedine Zidane · 1st
 C RMA 2021–22 25 players · Carlo Ancelotti · 1st
 C RMA 2023–24 24 players · Carlo Ancelotti · 1st
+C RMA 2024–25 25 players · Carlo Ancelotti · 2nd
 C ATM 1995–96 24 players · Radomir Antić · 1st
 C ATM 2009–10 0 players · Abel Resino · 9th
 C ATM 2011–12 0 players · Gregorio Manzano · 5th
 C ATM 2013–14 29 players · Diego Simeone · 1st
 C ATM 2015–16 26 players · Diego Simeone · 3rd
+C ATM 2017–18 19 players · Diego Simeone · 2nd
 C ATM 2020–21 22 players · Diego Simeone · 1st
+C ATM 2023–24 31 players · Diego Simeone · 4th
 C VAL 1999–2000 31 players · Héctor Cúper · 3rd
 C VAL 2000–01 30 players · Héctor Cúper · 5th
 C VAL 2001–02 29 players · Rafael Benítez · 1st
 C VAL 2003–04 34 players · Rafael Benítez · 1st
+C VAL 2004–05 34 players · Claudio Ranieri · 7th
+C VAL 2008–09 41 players · Unai Emery · 6th
+C VAL 2018–19 33 players · Marcelino · 4th
 C DEP 1999–2000 41 players · Javier Irureta · 1st
 C DEP 2001–02 34 players · Javier Irureta · 2nd
 C DEP 2003–04 29 players · Javier Irureta · 3rd
 C SEV 2005–06 26 players · Juande Ramos · 5th
 C SEV 2006–07 27 players · Juande Ramos · 3rd
+C SEV 2009–10 33 players · Manolo Jiménez · 4th
 C SEV 2013–14 34 players · Unai Emery · 5th
 C SEV 2015–16 37 players · Unai Emery · 7th
+C SEV 2016–17 34 players · Jorge Sampaoli · 4th
 C SEV 2019–20 29 players · Julen Lopetegui · 4th
 C SEV 2022–23 51 players · Julen Lopetegui · 12th
 C VIL 2005–06 35 players · Manuel Pellegrini · 7th
 C VIL 2007–08 32 players · Manuel Pellegrini · 2nd
+C VIL 2010–11 31 players · Juan Carlos Garrido · 4th
+C VIL 2015–16 33 players · Marcelino · 4th
 C VIL 2020–21 37 players · Unai Emery · 7th
 C RSO 2002–03 27 players · Raynald Denoueix · 2nd
 C RSO 2019–20 40 players · Imanol Alguacil · 6th
 C RSO 2022–23 40 players · Imanol Alguacil · 4th
 C ATH 1997–98 28 players · Luis Fernández · 2nd
 C ATH 2011–12 0 players · Marcelo Bielsa · 10th
+C ATH 2012–13 28 players · Marcelo Bielsa · 12th
 C ATH 2014–15 26 players · Ernesto Valverde · 7th
 C ATH 2023–24 28 players · Ernesto Valverde · 5th
 C BET 2004–05 34 players · Lorenzo Serra Ferrer · 4th
@@ -121,66 +141,108 @@ C MAL 2012–13 24 players · Manuel Pellegrini · 6th
 C GET 2007–08 34 players · Michael Laudrup · 14th
 C GET 2019–20 39 players · José Bordalás · 8th
 C MUN 1995–96 27 players · Alex Ferguson · 1st
+C MUN 1996–97 32 players · Alex Ferguson · 1st
 C MUN 1998–99 33 players · Alex Ferguson · 1st
+C MUN 1999–2000 37 players · Sir Alex Ferguson · 1st
 C MUN 2002–03 30 players · Sir Alex Ferguson · 1st
+C MUN 2003–04 31 players · Sir Alex Ferguson · 3rd
 C MUN 2006–07 31 players · Sir Alex Ferguson · 1st
 C MUN 2007–08 42 players · Sir Alex Ferguson · 1st
 C MUN 2008–09 48 players · Sir Alex Ferguson · 1st
+C MUN 2009–10 46 players · Sir Alex Ferguson · 2nd
 C MUN 2010–11 49 players · Sir Alex Ferguson · 1st
 C MUN 2012–13 46 players · Sir Alex Ferguson · 1st
+C MUN 2016–17 41 players · José Mourinho · 6th
+C MUN 2022–23 44 players · Erik ten Hag · 3rd
 C ARS 1997–98 28 players · Arsène Wenger · 1st
+C ARS 1998–99 30 players · Arsène Wenger · 2nd
 C ARS 2001–02 33 players · Arsène Wenger · 1st
 C ARS 2003–04 34 players · Arsène Wenger · Winners
+C ARS 2004–05 32 players · Arsène Wenger · 2nd
 C ARS 2005–06 34 players · Arsène Wenger · 4th
+C ARS 2007–08 34 players · Arsène Wenger · 3rd
 C ARS 2013–14 48 players · Arsène Wenger · 4th
+C ARS 2016–17 0 players · Arsène Wenger · 5th
 C ARS 2022–23 35 players · Mikel Arteta · 2nd
 C ARS 2023–24 30 players · Mikel Arteta · 2nd
 C CHE 1997–98 38 players · Ruud Gullit · 4th
+C CHE 2003–04 51 players · Claudio Ranieri · 2nd
 C CHE 2004–05 65 players · José Mourinho · 1st
 C CHE 2005–06 37 players · José Mourinho · 1st
+C CHE 2006–07 45 players · José Mourinho · 2nd
+C CHE 2007–08 44 players · José Mourinho · 2nd
 C CHE 2009–10 69 players · Carlo Ancelotti · 1st
 C CHE 2011–12 44 players · André Villas-Boas · 6th
+C CHE 2012–13 48 players · Roberto Di Matteo · 3rd
 C CHE 2014–15 28 players · José Mourinho · 1st
 C CHE 2016–17 28 players · Antonio Conte · 1st
+C CHE 2018–19 34 players · Maurizio Sarri · 3rd
 C CHE 2020–21 29 players · Frank Lampard · 4th
+C CHE 2021–22 37 players · Thomas Tuchel · 3rd
 C LIV 2000–01 28 players · Gérard Houllier · 3rd
 C LIV 2004–05 0 players · Rafael Benitez · 5th
+C LIV 2005–06 43 players · Rafael Benítez · 3rd
+C LIV 2007–08 48 players · Rafael Benítez · 4th
 C LIV 2008–09 0 players · Rafael Benítez · 2nd
+C LIV 2009–10 58 players · Rafael Benítez · 7th
 C LIV 2013–14 28 players · Brendan Rodgers · 2nd
+C LIV 2015–16 41 players · Brendan Rodgers · 8th
 C LIV 2018–19 28 players · Jürgen Klopp · 2nd
 C LIV 2019–20 29 players · Jürgen Klopp · 1st
 C LIV 2021–22 0 players · Jürgen Klopp · 2nd
+C LIV 2022–23 0 players · Jürgen Klopp · 5th
 C MCI 2011–12 29 players · Roberto Mancini · 1st
 C MCI 2013–14 26 players · Manuel Pellegrini · 1st
+C MCI 2014–15 0 players · Manuel Pellegrini · 2nd
 C MCI 2017–18 0 players · Pep Guardiola · 1st
 C MCI 2018–19 0 players · Pep Guardiola · 1st
+C MCI 2019–20 1 players · Pep Guardiola · 2nd
 C MCI 2020–21 1 players · Pep Guardiola · 1st
+C MCI 2021–22 0 players · Pep Guardiola · 1st
 C MCI 2022–23 24 players · Pep Guardiola · 1st
+C MCI 2023–24 22 players · Pep Guardiola · 1st
 C NEW 1995–96 39 players · Kevin Keegan · 2nd
+C NEW 1996–97 38 players · Kevin Keegan · 2nd
+C NEW 2001–02 104 players · Sir Bobby Robson · 4th
 C NEW 2022–23 38 players · Eddie Howe · 4th
 C LEE 1999–2000 20 players · David O'Leary · 3rd
 C LEE 2000–01 28 players · David O'Leary · 4th
+C LEE 2001–02 21 players · David O'Leary · 5th
 C EVE 2004–05 35 players · David Moyes · 4th
+C EVE 2009–10 44 players · David Moyes · 8th
+C EVE 2017–18 49 players · Ronald Koeman · 8th
 C POR 2007–08 47 players · Harry Redknapp · 8th
 C LEI 2015–16 33 players · Claudio Ranieri · 1st
+C TOT 2010–11 41 players · Harry Redknapp · 5th
 C TOT 2016–17 24 players · Mauricio Pochettino · 2nd
 C TOT 2018–19 29 players · Mauricio Pochettino · 4th
+C TOT 2021–22 29 players · Nuno Espírito Santo · 4th
 C BHA 2022–23 42 players · Graham Potter · 6th
+C AVL 2009–10 37 players · Martin O'Neill · 6th
 C AVL 2023–24 54 players · Unai Emery · 4th
+C AVL 2024–25 51 players · Unai Emery · 6th
 C MIL 1995–96 26 players · Fabio Capello · 1st(in 1996–97 UEFA Champions League)
+C MIL 1996–97 39 players · Oscar Tabarez · 11th
 C MIL 1998–99 30 players · Alberto Zaccheroni · 1st
 C MIL 2002–03 57 players · Carlo Ancelotti · 3rd
 C MIL 2003–04 39 players · Carlo Ancelotti · 1st
 C MIL 2004–05 35 players · Carlo Ancelotti · 2nd
+C MIL 2005–06 37 players · Carlo Ancelotti · 3rd (originally 2nd)
 C MIL 2006–07 35 players · Carlo Ancelotti · 4th
+C MIL 2007–08 40 players · Carlo Ancelotti · 5th
 C MIL 2010–11 0 players · Massimiliano Allegri · 1st
+C MIL 2011–12 0 players · Massimiliano Allegri · 2nd
 C MIL 2021–22 35 players · Stefano Pioli · 1st
 C INT 1997–98 30 players · Luigi Simoni · 2nd(in 1998-99 UEFA Champions League)
 C INT 2001–02 36 players · Héctor Cúper · 3rd
+C INT 2002–03 42 players · Héctor Cúper · 2nd
 C INT 2006–07 34 players · Roberto Mancini · 1st
+C INT 2007–08 39 players · Roberto Mancini · 1st
 C INT 2008–09 30 players · José Mourinho · 1st
 C INT 2009–10 40 players · José Mourinho · 1st
+C INT 2010–11 36 players · Rafael Benítez · 2nd
 C INT 2020–21 26 players · Antonio Conte · 1st
+C INT 2021–22 28 players · Simone Inzaghi · 2nd
 C INT 2022–23 38 players · Simone Inzaghi · 3rd
 C INT 2023–24 27 players · Simone Inzaghi · 1st
 C JUV 1995–96 26 players · Marcello Lippi · 2nd
@@ -188,79 +250,152 @@ C JUV 1996–97 29 players · Marcello Lippi · 1st
 C JUV 1997–98 33 players · Marcello Lippi · 1st
 C JUV 2001–02 39 players · Marcello Lippi · 1st
 C JUV 2002–03 30 players · Marcello Lippi · 1st
+C JUV 2003–04 39 players · Marcello Lippi · 3rd
 C JUV 2005–06 34 players · Fabio Capello · 20th (originally 1st, stripped of the title, relegated)
+C JUV 2006–07 32 players · Didier Deschamps · 1st (promoted)
 C JUV 2011–12 32 players · Antonio Conte · 1st
+C JUV 2012–13 71 players · Antonio Conte · 1st
 C JUV 2014–15 31 players · Massimiliano Allegri · 1st
+C JUV 2015–16 30 players · Massimiliano Allegri · 1st
 C JUV 2016–17 29 players · Massimiliano Allegri · 1st
+C JUV 2017–18 25 players · Massimiliano Allegri · 1st
 C JUV 2018–19 33 players · Massimiliano Allegri · 1st
+C JUV 2019–20 33 players · Maurizio Sarri · 1st
+C JUV 2020–21 34 players · Andrea Pirlo · 4th
 C PAR 1995–96 28 players · Nevio Scala · 6th
 C PAR 1998–99 30 players · Alberto Malesani · 4th
+C PAR 1999–2000 39 players · Alberto Malesani · 5th
 C LAZ 1998–99 37 players · Sven-Göran Eriksson · 2nd
 C LAZ 1999–2000 29 players · Sven-Göran Eriksson · 1st
+C LAZ 2000–01 32 players · Sven-Göran Eriksson · 3rd
+C LAZ 2014–15 32 players · Stefano Pioli · 3rd
 C ROM 2000–01 30 players · Fabio Capello · 1st
+C ROM 2001–02 30 players · Fabio Capello · 2nd
 C ROM 2006–07 29 players · Luciano Spalletti · 2nd
+C ROM 2007–08 58 players · Luciano Spalletti · 2nd
+C ROM 2017–18 29 players · Eusebio Di Francesco · 3rd
 C FIO 1998–99 28 players · Giovanni Trapattoni · 3rd
 C FIO 2005–06 0 players · Cesare Prandelli · 9th (originally 4th)
+C FIO 2007–08 36 players · Cesare Prandelli · 4th
+C NAP 2013–14 30 players · Rafael Benítez · 3rd
 C NAP 2015–16 26 players · Maurizio Sarri · 2nd
 C NAP 2017–18 27 players · Maurizio Sarri · 2nd
+C NAP 2018–19 26 players · Carlo Ancelotti · 2nd
 C NAP 2022–23 30 players · Luciano Spalletti · 1st
+C NAP 2023–24 43 players · Rudi Garcia · 10th
 C ATA 2019–20 32 players · Gian Piero Gasperini · 3rd
 C ATA 2023–24 36 players · Gian Piero Gasperini · 4th
+C FCB 1996–97 21 players · Giovanni Trapattoni · 1st (champions)
 C FCB 1998–99 25 players · Ottmar Hitzfeld · Winners
+C FCB 1999–2000 28 players · Ottmar Hitzfeld · Winners
 C FCB 2000–01 29 players · Ottmar Hitzfeld · 1st
+C FCB 2001–02 30 players · Ottmar Hitzfeld · 3rd
 C FCB 2005–06 0 players · Felix Magath · 1st
+C FCB 2007–08 35 players · Ottmar Hitzfeld · 1st
 C FCB 2009–10 29 players · Louis van Gaal · 1st
 C FCB 2012–13 0 players · Jupp Heynckes · 1st
 C FCB 2013–14 35 players · Pep Guardiola · 1st
+C FCB 2014–15 52 players · Pep Guardiola · 1st
 C FCB 2015–16 34 players · Pep Guardiola · 1st
+C FCB 2016–17 23 players · Carlo Ancelotti · 1st
+C FCB 2017–18 29 players · Carlo Ancelotti · 1st
 C FCB 2019–20 37 players · Niko Kovač · 1st
 C FCB 2020–21 45 players · Hansi Flick · 1st
+C FCB 2021–22 42 players · Julian Nagelsmann · 1st
+C FCB 2022–23 32 players · Julian Nagelsmann · 1st
 C BVB 1995–96 29 players · Ottmar Hitzfeld · 1st
 C BVB 1996–97 27 players · Ottmar Hitzfeld · 3rd
 C BVB 2001–02 36 players · Matthias Sammer · 1st
+C BVB 2002–03 51 players · Matthias Sammer · 3rd
 C BVB 2010–11 41 players · Jürgen Klopp · 1st
 C BVB 2011–12 37 players · Jürgen Klopp · 1st
 C BVB 2012–13 42 players · Jürgen Klopp · 2nd
+C BVB 2013–14 28 players · Jürgen Klopp · 2nd
 C BVB 2015–16 28 players · Thomas Tuchel · 2nd
+C BVB 2016–17 31 players · Thomas Tuchel · 3rd
+C BVB 2018–19 35 players · Lucien Favre · 2nd
 C BVB 2023–24 37 players · Edin Terzić · 5th
 C FCK 1997–98 27 players · Otto Rehhagel · 1st
 C B04 2001–02 32 players · Klaus Toppmöller · 2nd
+C B04 2009–10 32 players · Jupp Heynckes · 4th
+C B04 2010–11 39 players · Jupp Heynckes · 2nd
+C B04 2022–23 35 players · Gerardo Seoane · 6th
 C B04 2023–24 34 players · Xabi Alonso · 1st
 C SVW 2003–04 39 players · Thomas Schaaf · 1st
+C SVW 2008–09 36 players · Thomas Schaaf · 10th
+C VFB 2002–03 32 players · Felix Magath · 2nd
 C VFB 2006–07 57 players · Armin Veh · 1st
 C WOB 2008–09 35 players · Felix Magath · 1st
+C WOB 2014–15 39 players · Dieter Hecking · 2nd
+C S04 2004–05 33 players · Jupp Heynckes · 2nd
 C S04 2010–11 58 players · Felix Magath · 14th
 C RBL 2019–20 35 players · Julian Nagelsmann · 3rd
 C PSG 1995–96 38 players · Luis Fernandez · 2nd
 C PSG 2012–13 43 players · Carlo Ancelotti · 1st
+C PSG 2013–14 40 players · Laurent Blanc · 1st
 C PSG 2015–16 37 players · Laurent Blanc · 1st
+C PSG 2016–17 32 players · Unai Emery · 2nd
 C PSG 2017–18 32 players · Unai Emery · 1st
+C PSG 2018–19 32 players · Thomas Tuchel · 1st
 C PSG 2019–20 32 players · Thomas Tuchel · 1st (awarded)
+C PSG 2020–21 35 players · Thomas Tuchel · 2nd
 C PSG 2021–22 49 players · Mauricio Pochettino · 1st
+C PSG 2022–23 45 players · Christophe Galtier · 1st
 C PSG 2024–25 35 players · Luis Enrique · 1st
 C OL 2001–02 25 players · Jacques Santini · 1st
+C OL 2002–03 37 players · Paul Le Guen · 1st (champions)
+C OL 2003–04 29 players · Paul Le Guen · 1st (champions)
+C OL 2004–05 31 players · Paul Le Guen · 1st (champions)
 C OL 2005–06 38 players · Gérard Houllier · 1st
 C OL 2006–07 36 players · Gérard Houllier · 1st
+C OL 2007–08 43 players · Alain Perrin · 1st
+C OL 2009–10 39 players · Claude Puel · 2nd
 C ASM 2003–04 39 players · Didier Deschamps · 3rd
 C ASM 2016–17 81 players · Leonardo Jardim · 1st
+C ASM 2017–18 44 players · Leonardo Jardim · 2nd
+C OM 1998–99 28 players · Rolland Courbis · 2nd
 C OM 2009–10 51 players · Didier Deschamps · 1st
+C OM 2011–12 50 players · Didier Deschamps · 10th
 C MHSC 2011–12 30 players · René Girard · 1st
+C LOSC 2010–11 26 players · Rudi Garcia · 1st
 C LOSC 2020–21 44 players · Christophe Galtier · 1st
 C FCP 2002–03 36 players · José Mourinho · 1st
 C FCP 2003–04 31 players · José Mourinho · 1st
+C FCP 2004–05 0 players · Luigi Delneri · 2nd
+C FCP 2005–06 39 players · Co Adriaanse · 1st
+C FCP 2008–09 36 players · Jesualdo Ferreira · 1st
 C FCP 2010–11 26 players · André Villas-Boas · 1st
+C FCP 2011–12 45 players · Vítor Pereira · 1st
+C FCP 2019–20 0 players · Sérgio Conceição · 1st
 C SLB 2013–14 35 players · Jorge Jesus · 1st
+C SLB 2014–15 36 players · Jorge Jesus · 1st
+C SLB 2015–16 33 players · Rui Vitória · 1st
+C SLB 2016–17 33 players · Rui Vitória · 1st
 C SLB 2019–20 38 players · Bruno Lage · 2nd
+C SLB 2022–23 40 players · Roger Schmidt · 1st
+C SCP 2006–07 MISSING
 C SCP 2020–21 55 players · Ruben Amorim · 1st
+C SCP 2023–24 34 players · Ruben Amorim · 1st
 C AJA 1995–96 31 players · Louis van Gaal · 1st
+C AJA 1996–97 34 players · ? · 
 C AJA 2002–03 36 players · Ronald Koeman · 2nd
+C AJA 2003–04 34 players · Ronald Koeman · 1st
+C AJA 2010–11 37 players · Martin Jol · 1st
 C AJA 2018–19 36 players · Erik ten Hag · 1st
+C AJA 2021–22 40 players · Erik ten Hag · 1st
 C FEY 2001–02 28 players · Bert van Marwijk · 3rd
+C FEY 2016–17 10 players · Giovanni van Bronckhorst · 1st
 C FEY 2022–23 40 players · Arne Slot · 1st
 C PSV 2004–05 35 players · Guus Hiddink · 1st
+C PSV 2005–06 34 players · Guus Hiddink · 1st
+C PSV 2014–15 38 players · Phillip Cocu · 1st
+C PSV 2017–18 31 players · Phillip Cocu · 1st
 C CEL2 2002–03 31 players · Martin O'Neill · 2nd
+C CEL2 2003–04 35 players · Martin O'Neill · 1st
+C CEL2 2004–05 34 players · Martin O'Neill · 2nd
 C CEL2 2016–17 0 players · Brendan Rodgers · 1st
 C RAN 1998–99 34 players · Dick Advocaat · 1st (champions)
+C RAN 2007–08 35 players · Walter Smith · 2nd
 C RAN 2020–21 32 players · Steven Gerrard · 1st
 C SHA 2008–09 34 players · Mircea Lucescu · 2nd
 C DYN 1998–99 26 players · Valeriy Lobanovskyi · 1st
@@ -295,4 +430,10 @@ C HIL 2019–20 44 players · Răzvan Lucescu · 1st
 C HIL 2023–24 42 players · Jorge Jesus · 1st
 C NAS 2023–24 49 players · Luís Castro · 2nd
 C AHL 2005–06 MISSING
-people 16202
+C WHU 2015–16 67 players · Slaven Bilić · 7th
+C WHU 2022–23 34 players · David Moyes · 14th
+C BLB 1995–96 42 players · Ray Harford · 7th
+C SAM 2009–10 37 players · Luigi Delneri · 4th
+C HSV 2005–06 40 players · Thomas Doll · 3rd
+C UDI 2010–11 35 players · Francesco Guidolin · 4th
+people 17480
