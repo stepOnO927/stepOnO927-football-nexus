@@ -70,8 +70,8 @@ if (mode === 'candidates') {
     fs.mkdirSync(`tmp/candidates/${key}`, { recursive: true });
     for (const [i, f] of files.entries()) {
       const m = M[f]; if (!m || !OK_LIC.test(m.lic)) continue;
-      const buf = await get(fp(f, 320), true); await sleep(120); if (!buf) continue;
-      if (toJpg(buf, `tmp/candidates/${key}/${i}.jpg`, 320, 70)) index[key].push({ i, file: f, lic: m.lic, artist: m.artist });
+      const buf = await get(fp(f, 240), true); await sleep(120); if (!buf) continue;
+      if (toJpg(buf, `tmp/candidates/${key}/${i}.jpg`, 240, 68)) index[key].push({ i, file: f, lic: m.lic, artist: m.artist });
     }
     console.log(key, index[key].length);
   }

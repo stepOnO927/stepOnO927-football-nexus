@@ -1,0 +1,417 @@
+[
+{
+"key": "ac_a319",
+"q": "Airbus A319 takeoff",
+"n": 8
+},
+{
+"key": "ac_a320",
+"q": "Airbus A320 takeoff",
+"n": 8
+},
+{
+"key": "ac_a321",
+"q": "Airbus A321 takeoff",
+"n": 8
+},
+{
+"key": "ac_a330",
+"q": "Airbus A330 takeoff",
+"n": 8
+},
+{
+"key": "ac_a340",
+"q": "Airbus A340 takeoff",
+"n": 8
+},
+{
+"key": "ac_a350",
+"q": "Airbus A350 takeoff",
+"n": 8
+},
+{
+"key": "ac_a380",
+"q": "Airbus A380 takeoff",
+"n": 8
+},
+{
+"key": "ac_b737",
+"q": "Boeing 737-800 landing",
+"n": 8
+},
+{
+"key": "ac_b747",
+"q": "Boeing 747-400 landing",
+"n": 8
+},
+{
+"key": "ac_b757",
+"q": "Boeing 757-200 landing",
+"n": 8
+},
+{
+"key": "ac_b767",
+"q": "Boeing 767-300 landing",
+"n": 8
+},
+{
+"key": "ac_b777",
+"q": "Boeing 777-300ER landing",
+"n": 8
+},
+{
+"key": "ac_b787",
+"q": "Boeing 787-9 landing",
+"n": 8
+},
+{
+"key": "ac_crj",
+"q": "Bombardier CRJ900 aircraft",
+"n": 8
+},
+{
+"key": "ac_e190",
+"q": "Embraer E190 aircraft",
+"n": 8
+},
+{
+"key": "ac_atr72",
+"q": "ATR 72-600 aircraft",
+"n": 8
+},
+{
+"key": "ac_g650",
+"q": "Gulfstream G650 aircraft",
+"n": 8
+},
+{
+"key": "ac_global",
+"q": "Bombardier Global 6000",
+"n": 8
+},
+{
+"key": "ac_citation",
+"q": "Cessna Citation Latitude",
+"n": 8
+},
+{
+"key": "ac_pc24",
+"q": "Pilatus PC-24",
+"n": 8
+},
+{
+"key": "cab_econ",
+"q": "economy class cabin aircraft interior",
+"n": 10
+},
+{
+"key": "cab_prem",
+"q": "premium economy cabin seats",
+"n": 8
+},
+{
+"key": "cab_biz",
+"q": "business class cabin seats aircraft",
+"n": 10
+},
+{
+"key": "cab_first",
+"q": "first class suite aircraft cabin",
+"n": 8
+},
+{
+"key": "cab_jet",
+"q": "business jet cabin interior",
+"n": 8
+},
+{
+"key": "cab_a380bar",
+"q": "A380 onboard bar lounge",
+"n": 6
+},
+{
+"key": "meal_econ",
+"q": "airline meal economy tray",
+"n": 8
+},
+{
+"key": "meal_biz",
+"q": "business class meal airline",
+"n": 8
+},
+{
+"key": "ht_lux",
+"q": "luxury hotel facade night",
+"n": 10
+},
+{
+"key": "ht_biz",
+"q": "business hotel exterior city",
+"n": 10
+},
+{
+"key": "ht_resort",
+"q": "beach resort hotel pool",
+"n": 8
+},
+{
+"key": "ht_hostel",
+"q": "youth hostel building",
+"n": 8
+},
+{
+"key": "ht_motel",
+"q": "motel sign roadside",
+"n": 10
+},
+{
+"key": "ht_inn",
+"q": "small guesthouse inn street",
+"n": 8
+},
+{
+"key": "ht_lobby",
+"q": "hotel lobby interior",
+"n": 10
+},
+{
+"key": "ht_room_lux",
+"q": "luxury hotel room suite bed",
+"n": 10
+},
+{
+"key": "ht_room_std",
+"q": "hotel room twin beds",
+"n": 10
+},
+{
+"key": "ht_room_cheap",
+"q": "cheap motel room",
+"n": 8
+},
+{
+"key": "ht_dorm",
+"q": "hostel dormitory bunk beds",
+"n": 8
+},
+{
+"key": "ht_breakfast",
+"q": "hotel breakfast buffet",
+"n": 10
+},
+{
+"key": "ht_gym",
+"q": "hotel gym fitness room",
+"n": 8
+},
+{
+"key": "ht_pool",
+"q": "hotel swimming pool indoor",
+"n": 8
+},
+{
+"key": "ht_spa",
+"q": "hotel spa sauna",
+"n": 6
+},
+{
+"key": "sp_ball",
+"q": "football ball on grass",
+"n": 10
+},
+{
+"key": "sp_goal",
+"q": "football goal net training",
+"n": 8
+},
+{
+"key": "sp_cones",
+"q": "training cones football pitch",
+"n": 8
+},
+{
+"key": "sp_dummy",
+"q": "football training mannequin free kick wall",
+"n": 8
+},
+{
+"key": "sp_ballmachine",
+"q": "ball launcher machine sport",
+"n": 8
+},
+{
+"key": "sp_hurdle",
+"q": "agility ladder hurdles training",
+"n": 8
+},
+{
+"key": "sp_gkgloves",
+"q": "goalkeeper gloves",
+"n": 8
+},
+{
+"key": "sp_medical",
+"q": "sports physiotherapy room",
+"n": 8
+},
+{
+"key": "sp_icebath",
+"q": "ice bath recovery athlete",
+"n": 6
+},
+{
+"key": "sp_laptop",
+"q": "laptop computer desk",
+"n": 6
+},
+{
+"key": "sp_camera",
+"q": "video camera tripod sport",
+"n": 8
+},
+{
+"key": "sp_drone",
+"q": "camera drone flying",
+"n": 6
+},
+{
+"key": "sp_bus",
+"q": "team coach bus football",
+"n": 8
+},
+{
+"key": "sp_van",
+"q": "minibus van",
+"n": 6
+},
+{
+"key": "sp_mower",
+"q": "ride-on lawn mower stadium",
+"n": 8
+},
+{
+"key": "sp_floodlight",
+"q": "stadium floodlight",
+"n": 8
+},
+{
+"key": "sp_seats",
+"q": "stadium seats empty",
+"n": 8
+},
+{
+"key": "sp_kitchen",
+"q": "commercial kitchen",
+"n": 6
+},
+{
+"key": "sp_arcade",
+"q": "arcade game machine",
+"n": 6
+},
+{
+"key": "sp_massage",
+"q": "massage table",
+"n": 6
+},
+{
+"key": "sp_bench",
+"q": "football dugout bench",
+"n": 8
+},
+{
+"key": "sp_kit",
+"q": "football shirts hanging dressing room",
+"n": 8
+},
+{
+"key": "es_stadium_small",
+"q": "small football stadium",
+"n": 10
+},
+{
+"key": "es_training",
+"q": "football training ground pitches",
+"n": 10
+},
+{
+"key": "es_academy",
+"q": "football academy building",
+"n": 8
+},
+{
+"key": "es_office",
+"q": "office building glass",
+"n": 8
+},
+{
+"key": "es_land",
+"q": "empty land plot field",
+"n": 6
+},
+{
+"key": "es_shop",
+"q": "shop front street",
+"n": 6
+},
+{
+"key": "es_parking",
+"q": "parking lot cars",
+"n": 6
+},
+{
+"key": "es_restaurant",
+"q": "restaurant interior",
+"n": 6
+},
+{
+"key": "es_complex",
+"q": "sports complex aerial",
+"n": 8
+},
+{
+"key": "es_dressing",
+"q": "football dressing room",
+"n": 8
+},
+{
+"key": "wall_city",
+"q": "city skyline night",
+"n": 8
+},
+{
+"key": "wall_mountain",
+"q": "mountain landscape sunrise",
+"n": 8
+},
+{
+"key": "wall_ocean",
+"q": "ocean waves aerial",
+"n": 6
+},
+{
+"key": "wall_stadium",
+"q": "stadium night lights aerial",
+"n": 8
+},
+{
+"key": "news_press",
+"q": "press conference football",
+"n": 8
+},
+{
+"key": "news_fans",
+"q": "football fans stadium crowd",
+"n": 8
+},
+{
+"key": "news_training",
+"q": "football training session",
+"n": 8
+},
+{
+"key": "news_trophy",
+"q": "trophy cabinet museum",
+"n": 6
+}
+]
