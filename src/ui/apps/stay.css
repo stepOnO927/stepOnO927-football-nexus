@@ -6,9 +6,9 @@
 .stay-q { margin-top: 8px; border-radius: 22px; box-shadow: 0 6px 22px rgba(0,0,0,.12); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .stay-f label { display: block; font-size: 10.5px; font-weight: 700; color: #717171; margin-bottom: 2px; }
 .stay-f select { width: 100%; border: 0; font-size: 16px; font-weight: 700; background: transparent; padding: 2px 0; color: #222; }
-.stay-f2 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; border-top: 1px solid #eee; padding-top: 8px; }
+.stay-f2 { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap: 4px; border-top: 1px solid #eee; padding-top: 8px; }
 .stay-step { display: flex; align-items: center; gap: 4px; } .stay-step b { flex: 1; text-align: center; font-size: 13px; white-space: nowrap; }
-.stay-step button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ccc; background: #fff; cursor: pointer; color: #222; flex: none; }
+.stay-step button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid #ccc; background: #fff; cursor: pointer; color: #222; flex: none; }
 .stay-hint { font-size: 11.5px; color: #717171; }
 .stay-banner { margin: 8px 16px 0; background: #fff3f5; color: #a0193a; border-radius: 14px; padding: 9px 12px; font-size: 12px; }
 .stay-cats { padding: 10px 16px 2px; } .stay-chip.on { background: #222; }

@@ -565,9 +565,9 @@ html.os-open, html.os-open body { overflow: hidden; }
 .stay-q { margin-top: 8px; border-radius: 22px; box-shadow: 0 6px 22px rgba(0,0,0,.12); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .stay-f label { display: block; font-size: 10.5px; font-weight: 700; color: #717171; margin-bottom: 2px; }
 .stay-f select { width: 100%; border: 0; font-size: 16px; font-weight: 700; background: transparent; padding: 2px 0; color: #222; }
-.stay-f2 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; border-top: 1px solid #eee; padding-top: 8px; }
+.stay-f2 { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr); gap: 4px; border-top: 1px solid #eee; padding-top: 8px; }
 .stay-step { display: flex; align-items: center; gap: 4px; } .stay-step b { flex: 1; text-align: center; font-size: 13px; white-space: nowrap; }
-.stay-step button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ccc; background: #fff; cursor: pointer; color: #222; flex: none; }
+.stay-step button { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1px solid #ccc; background: #fff; cursor: pointer; color: #222; flex: none; }
 .stay-hint { font-size: 11.5px; color: #717171; }
 .stay-banner { margin: 8px 16px 0; background: #fff3f5; color: #a0193a; border-radius: 14px; padding: 9px 12px; font-size: 12px; }
 .stay-cats { padding: 10px 16px 2px; } .stay-chip.on { background: #222; }
@@ -1541,7 +1541,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '692503ad73';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'd1e4e5a882';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -8706,23 +8706,29 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function cancelTrip(w, id) { const t = trips(w)[id]; if (!t || t.status !== 'booked') return { ok: false, why: '无法取消' }; const c = w.clubs[w.userClub]; const refund = Math.round(t.cost * 0.7); c.money += refund; NX.Club.book(c, 'income', 'refund', refund, `退票 ${t.flightNo}（扣除 30% 手续费）`); t.status = 'cancelled'; if (t.fixture) link(w, t.fixture); return { ok: true, refund }; }
   // ---------- 酒店 ----------
   const HOTEL_T = [
-    { key: 'lux', type: '豪华五星酒店', stars: 5, names: ['The Regent', 'Grand Palace', 'Royal Crown', 'Aurora Grand'], q: [82, 96], price: [420, 980], fac: ['泳池', '健身房', '水疗', '康复中心', '会议室', '行政酒廊'] },
-    { key: 'biz', type: '国际商务酒店', stars: 4, names: ['Nexus Business', 'Metro Plaza', 'Atlas Tower', 'Skyline Inn'], q: [70, 86], price: [150, 330], fac: ['健身房', '会议室', '洗衣服务'] },
-    { key: 'city', type: '城市中心酒店', stars: 4, names: ['Central Square', 'Old Town', 'Riverside', 'City Lights'], q: [62, 84], price: [120, 260], fac: ['餐厅', '酒吧'] },
-    { key: 'stadium', type: '球场附近酒店', stars: 3, names: ['Stadium View', 'Matchday Lodge', 'Kick-Off Hotel'], q: [58, 82], price: [90, 210], fac: ['餐厅', '早餐', '球迷酒吧'], near: true },
-    { key: 'resort', type: '度假村', stars: 5, names: ['Seaside Resort', 'Green Valley Resort', 'Lakeside Retreat'], q: [76, 94], price: [300, 760], fac: ['泳池', '水疗', '高尔夫', '健身房', '康复中心'], far: true },
-    { key: 'hostel', type: '青年旅舍', stars: 1, names: ['Backpacker Base', 'Happy Hostel'], q: [40, 72], price: [22, 55], fac: ['公共厨房'] },
-    { key: 'inn', type: '普通旅馆', stars: 2, names: ['Family Inn', 'Corner Guesthouse'], q: [42, 78], price: [45, 110], fac: ['早餐'] },
-    { key: 'motel', type: '汽车旅馆', stars: 2, names: ['Highway Motel', 'Sunset Motor Inn'], q: [30, 66], price: [40, 90], fac: ['停车场'] },
+    { key: 'lux', type: '豪华五星酒店', stars: 5, names: ['The Regent', 'Grand Palace', 'Royal Crown', 'Aurora Grand', 'Sovereign House', 'The Belvedere', 'Imperial Lancaster', 'Maison Lumière', 'The Ambassador', 'Palazzo Vittoria', 'Golden Laurel', 'The Kensington Crest', 'Hotel Monarch', 'Celestine Palace'], q: [82, 96], price: [420, 980], fac: ['泳池', '健身房', '水疗', '康复中心', '会议室', '行政酒廊'] },
+    { key: 'biz', type: '国际商务酒店', stars: 4, names: ['Nexus Business', 'Metro Plaza', 'Atlas Tower', 'Skyline Inn', 'Meridian Executive', 'Harbourfront Suites', 'Pinnacle Hotel', 'Corporate Arc', 'The Exchange', 'Northgate Business', 'Quayside Plaza', 'Vertex Tower', 'Summit Executive', 'Bridgeview Hotel', 'Linden Court', 'Orbit Business', 'The Gateway', 'Crossroads Hotel'], q: [70, 86], price: [150, 330], fac: ['健身房', '会议室', '洗衣服务'] },
+    { key: 'city', type: '城市中心酒店', stars: 4, names: ['Central Square', 'Old Town', 'Riverside', 'City Lights', 'Cathedral View', 'Market Hall Hotel', 'The Tram Stop', 'Boulevard Hotel', 'Lantern House', 'Clocktower Inn', 'Plaza Mayor', 'The Arcade', 'Canal House', 'Park Lane Hotel'], q: [62, 84], price: [120, 260], fac: ['餐厅', '酒吧'] },
+    { key: 'stadium', type: '球场附近酒店', stars: 3, names: ['Stadium View', 'Matchday Lodge', 'Kick-Off Hotel', 'Final Whistle', 'Penalty Spot Inn', 'Terrace House', 'The Dugout', 'Floodlight Lodge', 'Extra Time Hotel', 'Corner Flag Inn'], q: [58, 82], price: [90, 210], fac: ['餐厅', '早餐', '球迷酒吧'], near: true },
+    { key: 'resort', type: '度假村', stars: 5, names: ['Seaside Resort', 'Green Valley Resort', 'Lakeside Retreat', 'Pine Ridge Spa', 'Coral Bay Resort', 'Highland Lodge', 'Olive Grove Retreat', 'Sunset Cliffs', 'Thermal Springs Resort'], q: [76, 94], price: [300, 760], fac: ['泳池', '水疗', '高尔夫', '健身房', '康复中心'], far: true },
+    { key: 'hostel', type: '青年旅舍', stars: 1, names: ['Backpacker Base', 'Happy Hostel', 'Bunk & Boots', 'The Wandering Fan', 'Away Day Hostel', 'Nomad Nest', 'Rucksack House', 'Youth Squad Hostel'], q: [40, 72], price: [22, 55], fac: ['公共厨房'] },
+    { key: 'inn', type: '普通旅馆', stars: 2, names: ['Family Inn', 'Corner Guesthouse', 'Rose Cottage', 'The Little Lantern', 'Grandma\'s Guesthouse', 'Blue Door Inn', 'The Old Bakery', 'Ivy House', 'Willow Lodge', 'The Red Kettle', 'Harbour Rooms', 'Swallow Guesthouse'], q: [42, 78], price: [45, 110], fac: ['早餐'] },
+    { key: 'motel', type: '汽车旅馆', stars: 2, names: ['Highway Motel', 'Sunset Motor Inn', 'Route 9 Motel', 'Starlite Motel', 'Interchange Inn', 'Truckstop Rest', 'Desert Rose Motel'], q: [30, 66], price: [40, 90], fac: ['停车场'] },
   ];
   const CHAINS = [ // 原创奇葩连锁：每座城市都有
     { key: 'bro', name: '兄弟旅馆', type: '原创奇葩酒店', stars: 1, q: [18, 52], price: [19, 39], fac: ['自助泡面机'], funny: 'bro' },
     { key: 's747', name: '747 竞技场酒店', type: '原创奇葩酒店', stars: 3, q: [45, 70], price: [80, 150], fac: ['机舱主题客房', '跑道健身房'], funny: 's747' },
     { key: 'jack', name: '老杰克汽车旅馆', type: '原创奇葩酒店', stars: 2, q: [34, 74], price: [35, 70], fac: ['祖传壁炉', '停车场'], funny: 'jack' },
+    { key: 'var', name: 'VAR 观景酒店', type: '原创奇葩酒店', stars: 3, q: [40, 72], price: [70, 130], fac: ['每个房间都有回放屏幕', '早餐需要等待复核'], funny: 'var' },
+    { key: 'capsule', name: 'NEXUS 胶囊旅馆', type: '原创奇葩酒店', stars: 2, q: [50, 80], price: [30, 60], fac: ['太空舱床位', '自助洗衣'], funny: 'capsule' },
+    { key: 'keeper', name: '守门员之家', type: '原创奇葩酒店', stars: 2, q: [38, 70], price: [40, 80], fac: ['墙上全是球网', '早餐抛接服务'], funny: 'keeper' },
   ];
   const HOTEL_REVIEWS = {
     bro: [['LeoMessy', 1, '房间里的老鼠比我们的边锋跑得还快。'], ['Trump1234', 1, '非常糟糕的酒店，可能是世界上最糟糕的酒店。'], ['BroHotelOfficial', 5, '本人觉得这里非常舒适。', true], ['替补门将', 3, '便宜。真的很便宜。别的就不说了。']],
     s747: [['GOAT404', 3, '房间设计成头等舱，床只有 1 米宽。'], ['747Official', 5, '欢迎登机……我是说入住！', true], ['队长Kai', 2, '半夜广播“请系好安全带”把全队吵醒了。']],
+    var: [['DefinitelyNotARef', 5, '服务员每次上菜前都要看三遍回放，非常严谨。'], ['ultra_1899', 1, '退房用了 7 分钟，因为前台要复核。'], ['VARHotelOfficial', 5, '经过复核，本店是五星级。', true]],
+    capsule: [['TacticalTom', 4, '比想象中舒服，就是翻身的时候会撞到头。'], ['BenchWarmer9', 3, '和替补席一样挤。']],
+    keeper: [['门将老王', 5, '终于有人懂我了。'], ['GOAT404', 2, '早上被扔过来的面包砸醒。'], ['KeeperHomeOfficial', 5, '我们扑救了所有的差评。', true]],
     jack: [['Grandpa_Jack', 5, '我爷爷在这里住过，我爸爸也住过。'], ['FootballEnjoyer88', 4, '老板做的早餐是全城最好的，意外地好。'], ['Mrobama', 2, '壁炉很温暖，Wi-Fi 是不存在的。']],
   };
   function hotels(w, city) {
@@ -8730,7 +8736,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const r = R('ht' + city); const out = [];
     const pickT = HOTEL_T.filter(t => t.key !== 'resort' || r() < 0.7);
     for (const T of pickT) {
-      const n = T.key === 'lux' || T.key === 'biz' ? 2 : 1;
+      const n = T.key === 'lux' || T.key === 'biz' || T.key === 'city' ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const name = `${T.names[Math.floor(r() * T.names.length)]} ${city}`.replace(/(\w+) \1/, '$1');
         const q = Math.round(T.q[0] + r() * (T.q[1] - T.q[0]));
@@ -9200,6 +9206,31 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     ['kitchen', 'ChefLine', '运动员营养厨房（整套）', 26000, 0.6, 4.6, 400, 4, '为球员定制低脂高蛋白餐。'], ['kitchen', 'ChefLine', '商用咖啡机', 2800, 0.25, 4.7, 300, 2, '教练组的生命线。'], ['kitchen', 'BlendFit', '蛋白奶昔吧', 4200, 0.3, 4.3, 200, 2, '训练后 30 分钟补充。'], ['kitchen', '兄弟便利店', '泡面自动售货机', 900, 0.15, 3.9, 200, 1, '全队最受欢迎的设备，营养师强烈反对。', 'funny'],
     ['fun', 'PlayZone', '更衣室游戏机套装', 1800, 0.4, 4.6, 150, 1, '客场酒店也能带上。'], ['fun', 'PlayZone', '乒乓球台', 900, 0.3, 4.5, 300, 1, '训练间隙的团队活动。'], ['fun', 'PlayZone', '复古街机（足球游戏）', 3200, 0.35, 4.4, 300, 2, '球员可以在游戏里选自己。'], ['fun', 'SoundWave', '更衣室音响系统', 2400, 0.35, 4.5, 300, 1, '赛前歌单由队长决定。'], ['fun', '兄弟便利店', '卡拉 OK 麦克风（只有一首歌）', 25, 0.05, 2.9, 30, 1, '唯一的曲目是《兄弟便利店之歌》。', 'funny'],
   ];
+
+  // 第二批商品：每个类别再加入多个不同品牌的产品线，每个品牌有自己的设计侧重（价格、作用、耐久、物流各不相同）
+  // [类别, 品牌, 产品线, 基础价格, 基础效果, 评分, 耐久(周), 物流(周), 设计侧重说明, 型号后缀列表]
+  const LINES = [
+    ['ball', 'Velocita', 'Aero', 140, 0.35, 4.5, 36, 1, '12 片热粘合球皮，高速飞行更稳定', ['Pro 5', 'Training 5', 'Futsal 4']], ['ball', 'Kinetic', 'StreetKing', 35, 0.15, 4.0, 20, 1, '耐磨橡胶内胆，适合硬地', ['硬地球', '夜光球']], ['ball', 'Apex', 'Storm', 220, 0.45, 4.7, 40, 2, '雨天防滑涂层，湿地触感稳定', ['Match 5', 'Winter 5']], ['ball', '老杰克', '祖传皮球', 18, 0.05, 2.9, 60, 1, '真牛皮手工缝制，下雨天会变重', ['经典款']],
+    ['goal', 'ProNet', 'Arena', 5200, 0.7, 4.7, 260, 3, '电视转播级球门，带可伸缩网架', ['7.32 m 固定式', '移动式 7.32 m']], ['goal', 'Kinetic', 'Flex', 260, 0.3, 4.2, 60, 1, '可折叠训练球门，三种尺寸', ['5 人制', '7 人制', '小门 2 个装']], ['goal', 'TargetMax', 'Corner Shot', 420, 0.35, 4.4, 80, 1, '挂在球门四角的射门靶', ['四角靶套装', '门柱训练环']],
+    ['launcher', 'Volley', 'Pitchmaster', 4600, 1.1, 4.7, 140, 3, '可编程 30 种传球路线，App 控制', ['V3', 'V3 Pro']], ['launcher', 'Kinetic', 'FeedBox', 1600, 0.6, 4.1, 80, 2, '电池供电，可放在边线外', ['Mini', 'Standard']], ['launcher', 'Apex', 'Header Pro', 2100, 0.7, 4.4, 100, 2, '专门训练头球的高吊发球机', ['头球版']],
+    ['dummy', 'Defendo', 'Wall Pro', 980, 0.6, 4.6, 140, 2, '气动起跳人墙，模拟跳跃时机', ['3 人组', '5 人组']], ['dummy', 'Kinetic', 'Slalom', 260, 0.25, 4.1, 80, 1, '弹性绕杆假人', ['6 个装', '12 个装']], ['dummy', '老杰克', '稻草人', 25, 0.05, 3.1, 30, 1, '农场直供的稻草人，站姿非常防守', ['标准款']],
+    ['agility', 'Velocita', 'QuickStep', 120, 0.2, 4.5, 70, 1, '彩色可调敏捷环', ['敏捷环 12 个', '反应灯 6 盏']], ['agility', 'Apex', 'Sprint Sled', 640, 0.4, 4.5, 160, 2, '负重雪橇，提升爆发力', ['单人', '双人']], ['agility', 'Kinetic', 'Parachute', 45, 0.12, 4.0, 40, 1, '阻力伞冲刺训练', ['标准', '加大']],
+    ['gk', 'GripLab', 'Pro Contact', 820, 0.35, 4.6, 24, 1, '负切手套，湿地抓握出色', ['10 副装', '冬季加绒 10 副']], ['gk', 'ReflexOne', 'Light Wall', 6800, 0.9, 4.7, 180, 3, '灯光反应墙，记录扑救反应时间', ['标准版']], ['gk', 'Kinetic', 'Dive Pad', 240, 0.2, 4.2, 120, 1, '扑救落地垫', ['单块', '三块组合']],
+    ['medical', 'Physica', 'Shockwave X', 9200, 1.0, 4.6, 220, 3, '冲击波治疗仪，处理肌腱问题', ['X1', 'X2 Pro']], ['medical', 'MediCore', 'Scan Lite', 26000, 1.3, 4.5, 260, 4, '便携超声扫描，场边快速诊断', ['便携版']], ['medical', 'Kinetic', 'Tape Pro', 180, 0.12, 4.3, 12, 1, '肌内效贴（50 卷）', ['肤色', '黑色']],
+    ['recovery', 'CryoMax', 'Chamber', 52000, 1.5, 4.7, 300, 5, '-110°C 全身冷疗舱', ['单人舱']], ['recovery', 'Velocita', 'Compression', 1800, 0.4, 4.4, 80, 2, '压缩恢复服（20 套）', ['20 套']], ['recovery', 'SleepWell', 'Pod', 7800, 0.6, 4.5, 200, 3, '球员午睡舱，改善睡眠质量', ['2 个装', '4 个装']],
+    ['apparel', 'Velocita', 'Club Line', 3200, 0.45, 4.4, 52, 2, '俱乐部配色训练服', ['30 套', '50 套']], ['apparel', 'Apex', 'Rain Shell', 2900, 0.4, 4.5, 80, 2, '轻量防雨外套', ['30 件']], ['apparel', '兄弟便利店', '一次性雨衣', 30, 0.03, 2.5, 2, 1, '透明塑料雨衣，100 件装', ['100 件']],
+    ['office', 'Workline', 'Desk Pro', 3400, 0.3, 4.5, 400, 2, '升降办公桌（10 张）', ['10 张']], ['office', 'Brightroom', 'Meeting Kit', 5600, 0.35, 4.4, 300, 2, '视频会议套装', ['中型会议室', '大型会议室']], ['office', '老杰克', '算盘', 12, 0.02, 3.8, 900, 1, '财务部最可靠的计算设备', ['祖传款']],
+    ['computer', 'Nimbus', 'Cloud Tactics', 9000, 0.7, 4.5, 52, 1, '战术分析云平台年费', ['俱乐部版', '青训版']], ['computer', 'DataKick', 'Opponent AI', 18000, 1.0, 4.6, 52, 1, '对手倾向自动分析', ['年度订阅']], ['computer', 'PixelForge', 'Gaming Rig', 2600, 0.25, 4.6, 150, 2, '球员休息室电竞主机', ['标准', '顶配']],
+    ['camera', 'Panorama', 'Sky360', 12500, 0.9, 4.6, 220, 3, '360° 全景摄像，自动跟踪球', ['单机位', '双机位']], ['camera', 'TrackOne', 'GPS Vest', 14000, 1.1, 4.6, 120, 2, 'GPS 体能背心（25 件）', ['25 件']], ['camera', 'SkyEye', 'Drone Pro', 3600, 0.5, 4.4, 100, 2, '训练场航拍无人机', ['Pro', 'Pro Max']],
+    ['pitch', 'TurfKing', 'Hybrid Grass', 85000, 1.5, 4.7, 400, 6, '混合草皮翻新（人工纤维 + 天然草）', ['半场', '全场']], ['pitch', 'GreenFlow', 'Undersoil Heat', 60000, 1.2, 4.6, 520, 6, '地下加热系统，冬季不结冰', ['标准']], ['pitch', 'LineMaster', 'Robot Marker', 9800, 0.4, 4.5, 260, 3, '自动划线机器人', ['标准']],
+    ['light', 'Lumina', 'Show LED', 180000, 1.4, 4.8, 520, 8, '可编程灯光秀', ['标准']], ['light', 'SeatPro', 'Safe Standing', 95000, 1.1, 4.5, 520, 6, '安全站立看台（1500 位）', ['1500 位']], ['light', 'Vision', 'Big Screen', 140000, 1.2, 4.6, 520, 6, '球场大屏幕（120 ㎡）', ['80 ㎡', '120 ㎡']],
+    ['vehicle', 'E-Motion', 'Team Shuttle', 98000, 0.5, 4.5, 400, 4, '电动接驳巴士', ['24 座']], ['vehicle', 'RoadStar', 'Kit Truck', 72000, 0.3, 4.3, 400, 4, '装备运输卡车', ['标准']], ['vehicle', '兄弟便利店', '二手面包车', 6800, 0.1, 2.7, 80, 1, '能开，偶尔', ['白色', '还是白色']],
+    ['furniture', 'Lockr', 'Smart Locker', 15600, 0.6, 4.6, 520, 3, '指纹储物柜（30 个）', ['30 个']], ['furniture', 'Calm', 'Players Lounge', 22000, 0.7, 4.6, 400, 4, '球员休息室整套家具', ['标准', '豪华']], ['furniture', '老杰克', '木长凳', 90, 0.05, 3.9, 900, 1, '坐上去会咯吱响，但永远不会坏', ['3 米']],
+    ['clean', 'ShinePro', 'Boot Wash', 3200, 0.15, 4.4, 300, 2, '球鞋清洗站', ['标准']], ['clean', 'AquaJet', 'Pitch Sweeper', 14000, 0.3, 4.4, 300, 3, '人工草清扫机', ['标准']], ['clean', 'Kinetic', 'Laundry Bags', 60, 0.03, 4.1, 30, 1, '球衣分拣洗衣袋（50 个）', ['50 个']],
+    ['kitchen', 'ChefLine', 'Smart Fridge', 4800, 0.25, 4.5, 400, 2, '营养分区冰箱', ['双门']], ['kitchen', 'BlendFit', 'Recovery Bar', 9800, 0.45, 4.6, 260, 3, '赛后恢复饮品吧', ['标准']], ['kitchen', '兄弟便利店', '泡面自动售货机', 900, 0.05, 3.2, 200, 1, '24 小时供应，口味只有一种', ['红烧牛肉味']],
+    ['fun', 'PlayZone', 'Karaoke Room', 6800, 0.45, 4.6, 260, 2, '更衣室 KTV', ['标准']], ['fun', 'PixelForge', 'VR Arena', 12000, 0.4, 4.4, 200, 2, 'VR 足球训练游戏', ['4 人版']], ['fun', 'PlayZone', 'Foosball Pro', 1400, 0.3, 4.7, 400, 1, '职业级桌上足球', ['标准', '比赛版']],
+  ];
+  for (const [cat, brand, line, price, v, rating, dur, ship, desc, models] of LINES) models.forEach((m, i) => { const k = 1 + i * 0.35; RAW.push([cat, brand, `${line} ${m}`, Math.round(price * k), Math.round(v * (1 + i * 0.18) * 100) / 100, Math.round(Math.min(5, rating + (i % 2 ? -0.1 : 0.05)) * 10) / 10, Math.round(dur * (1 + i * 0.15)), ship + (i > 1 ? 1 : 0), `${desc}。型号：${m}。`, brand === '兄弟便利店' || brand === '老杰克' ? 'funny' : undefined]); });
   const SUPPLIERS = { '兄弟便利店': '兄弟便利店 · 自营', '老杰克': '老杰克杂货铺', 'Nexus Gear': 'NEXUS 官方旗舰店' };
   let CAT_CACHE = null;
   function catalog() {

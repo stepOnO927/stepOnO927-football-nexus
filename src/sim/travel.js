@@ -103,23 +103,29 @@
   function cancelTrip(w, id) { const t = trips(w)[id]; if (!t || t.status !== 'booked') return { ok: false, why: '无法取消' }; const c = w.clubs[w.userClub]; const refund = Math.round(t.cost * 0.7); c.money += refund; NX.Club.book(c, 'income', 'refund', refund, `退票 ${t.flightNo}（扣除 30% 手续费）`); t.status = 'cancelled'; if (t.fixture) link(w, t.fixture); return { ok: true, refund }; }
   // ---------- 酒店 ----------
   const HOTEL_T = [
-    { key: 'lux', type: '豪华五星酒店', stars: 5, names: ['The Regent', 'Grand Palace', 'Royal Crown', 'Aurora Grand'], q: [82, 96], price: [420, 980], fac: ['泳池', '健身房', '水疗', '康复中心', '会议室', '行政酒廊'] },
-    { key: 'biz', type: '国际商务酒店', stars: 4, names: ['Nexus Business', 'Metro Plaza', 'Atlas Tower', 'Skyline Inn'], q: [70, 86], price: [150, 330], fac: ['健身房', '会议室', '洗衣服务'] },
-    { key: 'city', type: '城市中心酒店', stars: 4, names: ['Central Square', 'Old Town', 'Riverside', 'City Lights'], q: [62, 84], price: [120, 260], fac: ['餐厅', '酒吧'] },
-    { key: 'stadium', type: '球场附近酒店', stars: 3, names: ['Stadium View', 'Matchday Lodge', 'Kick-Off Hotel'], q: [58, 82], price: [90, 210], fac: ['餐厅', '早餐', '球迷酒吧'], near: true },
-    { key: 'resort', type: '度假村', stars: 5, names: ['Seaside Resort', 'Green Valley Resort', 'Lakeside Retreat'], q: [76, 94], price: [300, 760], fac: ['泳池', '水疗', '高尔夫', '健身房', '康复中心'], far: true },
-    { key: 'hostel', type: '青年旅舍', stars: 1, names: ['Backpacker Base', 'Happy Hostel'], q: [40, 72], price: [22, 55], fac: ['公共厨房'] },
-    { key: 'inn', type: '普通旅馆', stars: 2, names: ['Family Inn', 'Corner Guesthouse'], q: [42, 78], price: [45, 110], fac: ['早餐'] },
-    { key: 'motel', type: '汽车旅馆', stars: 2, names: ['Highway Motel', 'Sunset Motor Inn'], q: [30, 66], price: [40, 90], fac: ['停车场'] },
+    { key: 'lux', type: '豪华五星酒店', stars: 5, names: ['The Regent', 'Grand Palace', 'Royal Crown', 'Aurora Grand', 'Sovereign House', 'The Belvedere', 'Imperial Lancaster', 'Maison Lumière', 'The Ambassador', 'Palazzo Vittoria', 'Golden Laurel', 'The Kensington Crest', 'Hotel Monarch', 'Celestine Palace'], q: [82, 96], price: [420, 980], fac: ['泳池', '健身房', '水疗', '康复中心', '会议室', '行政酒廊'] },
+    { key: 'biz', type: '国际商务酒店', stars: 4, names: ['Nexus Business', 'Metro Plaza', 'Atlas Tower', 'Skyline Inn', 'Meridian Executive', 'Harbourfront Suites', 'Pinnacle Hotel', 'Corporate Arc', 'The Exchange', 'Northgate Business', 'Quayside Plaza', 'Vertex Tower', 'Summit Executive', 'Bridgeview Hotel', 'Linden Court', 'Orbit Business', 'The Gateway', 'Crossroads Hotel'], q: [70, 86], price: [150, 330], fac: ['健身房', '会议室', '洗衣服务'] },
+    { key: 'city', type: '城市中心酒店', stars: 4, names: ['Central Square', 'Old Town', 'Riverside', 'City Lights', 'Cathedral View', 'Market Hall Hotel', 'The Tram Stop', 'Boulevard Hotel', 'Lantern House', 'Clocktower Inn', 'Plaza Mayor', 'The Arcade', 'Canal House', 'Park Lane Hotel'], q: [62, 84], price: [120, 260], fac: ['餐厅', '酒吧'] },
+    { key: 'stadium', type: '球场附近酒店', stars: 3, names: ['Stadium View', 'Matchday Lodge', 'Kick-Off Hotel', 'Final Whistle', 'Penalty Spot Inn', 'Terrace House', 'The Dugout', 'Floodlight Lodge', 'Extra Time Hotel', 'Corner Flag Inn'], q: [58, 82], price: [90, 210], fac: ['餐厅', '早餐', '球迷酒吧'], near: true },
+    { key: 'resort', type: '度假村', stars: 5, names: ['Seaside Resort', 'Green Valley Resort', 'Lakeside Retreat', 'Pine Ridge Spa', 'Coral Bay Resort', 'Highland Lodge', 'Olive Grove Retreat', 'Sunset Cliffs', 'Thermal Springs Resort'], q: [76, 94], price: [300, 760], fac: ['泳池', '水疗', '高尔夫', '健身房', '康复中心'], far: true },
+    { key: 'hostel', type: '青年旅舍', stars: 1, names: ['Backpacker Base', 'Happy Hostel', 'Bunk & Boots', 'The Wandering Fan', 'Away Day Hostel', 'Nomad Nest', 'Rucksack House', 'Youth Squad Hostel'], q: [40, 72], price: [22, 55], fac: ['公共厨房'] },
+    { key: 'inn', type: '普通旅馆', stars: 2, names: ['Family Inn', 'Corner Guesthouse', 'Rose Cottage', 'The Little Lantern', 'Grandma\'s Guesthouse', 'Blue Door Inn', 'The Old Bakery', 'Ivy House', 'Willow Lodge', 'The Red Kettle', 'Harbour Rooms', 'Swallow Guesthouse'], q: [42, 78], price: [45, 110], fac: ['早餐'] },
+    { key: 'motel', type: '汽车旅馆', stars: 2, names: ['Highway Motel', 'Sunset Motor Inn', 'Route 9 Motel', 'Starlite Motel', 'Interchange Inn', 'Truckstop Rest', 'Desert Rose Motel'], q: [30, 66], price: [40, 90], fac: ['停车场'] },
   ];
   const CHAINS = [ // 原创奇葩连锁：每座城市都有
     { key: 'bro', name: '兄弟旅馆', type: '原创奇葩酒店', stars: 1, q: [18, 52], price: [19, 39], fac: ['自助泡面机'], funny: 'bro' },
     { key: 's747', name: '747 竞技场酒店', type: '原创奇葩酒店', stars: 3, q: [45, 70], price: [80, 150], fac: ['机舱主题客房', '跑道健身房'], funny: 's747' },
     { key: 'jack', name: '老杰克汽车旅馆', type: '原创奇葩酒店', stars: 2, q: [34, 74], price: [35, 70], fac: ['祖传壁炉', '停车场'], funny: 'jack' },
+    { key: 'var', name: 'VAR 观景酒店', type: '原创奇葩酒店', stars: 3, q: [40, 72], price: [70, 130], fac: ['每个房间都有回放屏幕', '早餐需要等待复核'], funny: 'var' },
+    { key: 'capsule', name: 'NEXUS 胶囊旅馆', type: '原创奇葩酒店', stars: 2, q: [50, 80], price: [30, 60], fac: ['太空舱床位', '自助洗衣'], funny: 'capsule' },
+    { key: 'keeper', name: '守门员之家', type: '原创奇葩酒店', stars: 2, q: [38, 70], price: [40, 80], fac: ['墙上全是球网', '早餐抛接服务'], funny: 'keeper' },
   ];
   const HOTEL_REVIEWS = {
     bro: [['LeoMessy', 1, '房间里的老鼠比我们的边锋跑得还快。'], ['Trump1234', 1, '非常糟糕的酒店，可能是世界上最糟糕的酒店。'], ['BroHotelOfficial', 5, '本人觉得这里非常舒适。', true], ['替补门将', 3, '便宜。真的很便宜。别的就不说了。']],
     s747: [['GOAT404', 3, '房间设计成头等舱，床只有 1 米宽。'], ['747Official', 5, '欢迎登机……我是说入住！', true], ['队长Kai', 2, '半夜广播“请系好安全带”把全队吵醒了。']],
+    var: [['DefinitelyNotARef', 5, '服务员每次上菜前都要看三遍回放，非常严谨。'], ['ultra_1899', 1, '退房用了 7 分钟，因为前台要复核。'], ['VARHotelOfficial', 5, '经过复核，本店是五星级。', true]],
+    capsule: [['TacticalTom', 4, '比想象中舒服，就是翻身的时候会撞到头。'], ['BenchWarmer9', 3, '和替补席一样挤。']],
+    keeper: [['门将老王', 5, '终于有人懂我了。'], ['GOAT404', 2, '早上被扔过来的面包砸醒。'], ['KeeperHomeOfficial', 5, '我们扑救了所有的差评。', true]],
     jack: [['Grandpa_Jack', 5, '我爷爷在这里住过，我爸爸也住过。'], ['FootballEnjoyer88', 4, '老板做的早餐是全城最好的，意外地好。'], ['Mrobama', 2, '壁炉很温暖，Wi-Fi 是不存在的。']],
   };
   function hotels(w, city) {
@@ -127,7 +133,7 @@
     const r = R('ht' + city); const out = [];
     const pickT = HOTEL_T.filter(t => t.key !== 'resort' || r() < 0.7);
     for (const T of pickT) {
-      const n = T.key === 'lux' || T.key === 'biz' ? 2 : 1;
+      const n = T.key === 'lux' || T.key === 'biz' || T.key === 'city' ? 2 : 1;
       for (let i = 0; i < n; i++) {
         const name = `${T.names[Math.floor(r() * T.names.length)]} ${city}`.replace(/(\w+) \1/, '$1');
         const q = Math.round(T.q[0] + r() * (T.q[1] - T.q[0]));
