@@ -85,7 +85,7 @@
     return { gx, d, aimY, aimZ, sigma, sigmaZ, v, side };
   }
   function reactionTime(S, gk, sh, extra) {
-    let r = 0.2 + (100 - g(gk, 'ref')) * 0.0042 - mod(S, gk, 'reflex') * 0.01;
+    let r = 0.21 + (100 - g(gk, 'ref')) * 0.0032 - mod(S, gk, 'reflex') * 0.01;
     // 视野遮挡：射门线路上门将前方的球员
     const own = MG.goalX(sh.team);
     for (const o of NX.Match.onPitch(S, 0).concat(NX.Match.onPitch(S, 1))) { if (o === gk || o === sh) continue; const s = NX.U.segDist(o, sh, { x: own, y: gk.y }); if (s.d < 1.1 && s.t > 0.15 && s.t < 0.9) r += 0.06; }
@@ -109,8 +109,8 @@
     let margin;
     if (need <= 0) margin = avail + 0.3;
     else margin = avail - need / vd - (need > R1 ? (need - R1) / 2.2 : 0);
-    const close = setup.d < 7 ? (g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 60) / 60 : 0;
-    const p = clamp(sigmoid(margin * 6.5 + (skill - 70) / 18 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
+    const close = setup.d < 7 ? clamp((g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 70) / 90, -0.3, 0.3) : 0; // 近距离：出击/单刀能力只做温和修正
+    const p = clamp(sigmoid(margin * 6.5 + (skill - 72) / 26 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
     return { p, margin, lateral, yi, zi, tPlane, need };
   }
   // 射门结果（onTarget 由射手精度决定；门将只对实际轨迹做出反应）

@@ -120,6 +120,7 @@
     const fx = m.x, fy = m.y; m.x = clamp(x, 0.5, L - 0.5); m.y = clamp(y, 0.5, W - 0.5);
     const d = Math.hypot(m.x - fx, m.y - fy);
     if (S._touched) S._touched.add(m.id);
+    if (m.distRun != null && d < 40) m.distRun += d;
     anim(S, { t: 'move', id: m.id, fx, fy, x: m.x, y: m.y, at: at != null ? at : (S.aclock || 0), dur: dur != null ? dur : Math.max(0.3, d / (NX.Space ? NX.Space.speed(m) * 0.9 : 7)) });
   }
   function giveBall(S, m) { S.ball.owner = m.id; S.ball.x = m.x; S.ball.y = m.y; S.ball.flight = null; anim(S, { t: 'own', id: m.id }); }
@@ -207,6 +208,9 @@
     let txt = `全场结束 ${a.name} ${a.score}-${b.score} ${b.name}`;
     if (S.shootout) txt += `（点球 ${a.pens}-${b.pens}）`;
     log(S, 'whistle', txt); anim(S, { t: 'banner', text: '全场结束' });
+    // 跑动距离：引擎行动时间轴上的移动距离按“比赛真实时长 / 行动时间轴”换算为全场公里数（估算）
+    const kScale = S.clock > 0 ? S.minute * 60 / S.clock : 0;
+    for (const m of Object.values(S.P)) if (m.distRun) m.st.km = +(m.distRun * kScale / 1000).toFixed(1);
     for (const m of Object.values(S.P)) {
       if (m.st.mins === 0 && !S.teams[m.team].on.includes(m.id)) continue;
       const T = S.teams[m.team], O = S.teams[opp(m.team)];
@@ -954,20 +958,56 @@
   }
 
   // ---------- 定位球 ----------
+  // 定位球战术站位：进攻方分配近门柱/远门柱/点球点/小禁区中路/弧顶补射/留守；防守方区域 + 人盯人混合、人墙、留一人反击
+  function arrangeSetPiece(S, team, type, x, y, taker) {
+    const goalX = MG.goalX(team), dir = goalX === L ? 1 : -1, near = y < W / 2 ? -1 : 1;
+    const gx = d => goalX - dir * d;
+    const atkAll = onPitch(S, team).filter(m => m !== taker && m.ref.pos !== 'GK');
+    const byHead = atkAll.slice().sort((a, b) => (b.ref.sub.hea || 0) + (b.ref.sub.str || 0) * 0.5 - (a.ref.sub.hea || 0) - (a.ref.sub.str || 0) * 0.5);
+    const isFK = type === 'freekick';
+    const spots = [
+      { k: '近门柱', s: { x: gx(10), y: W / 2 + near * 2 }, r: { x: gx(5), y: W / 2 + near * 3.2 } },
+      { k: '点球点', s: { x: gx(14), y: W / 2 }, r: { x: gx(10.5), y: W / 2 - near * 0.5 } },
+      { k: '远门柱', s: { x: gx(12), y: W / 2 - near * 5 }, r: { x: gx(5.5), y: W / 2 - near * 4 } },
+      { k: '小禁区中路', s: { x: gx(8), y: W / 2 - near * 1 }, r: { x: gx(4.5), y: W / 2 } },
+      { k: '弧顶补射', s: { x: gx(20), y: W / 2 + near * 3 }, r: { x: gx(17), y: W / 2 + near * 2 } },
+    ];
+    const n = isFK ? 4 : 5;
+    const runners = byHead.slice(0, n);
+    // 留守：至少 2 名后卫在中圈附近防反击
+    const rest = atkAll.filter(m => !runners.includes(m)).sort((a, b) => MG.prog(team, a.x) - MG.prog(team, b.x)).slice(0, 2);
+    rest.forEach((m, i) => { setPos(S, m, L / 2 - dir * (6 + i * 4), W / 2 + (i ? 10 : -10), 0, 1.2); NX.Brain.setPlan(S, m, 'restDef', { x: m.x, y: m.y }, 12, '定位球留守，防止反击'); });
+    runners.forEach((m, i) => {
+      const sp = spots[i]; setPos(S, m, sp.s.x, sp.s.y, 0, 1.2);
+      // 发球时的冲刺跑位：从站位点冲向攻击点（提前量传球会传向攻击点）
+      NX.Brain.setPlan(S, m, 'receive', sp.r, 6, `定位球跑位：${sp.k}`);
+    });
+    // 防守：区域（近门柱、小禁区中路、远门柱）+ 盯防最强的争顶者 + 一人在弧顶 + 一名前锋留在前场
+    const D = opp(team), def = onPitch(S, D).filter(m => m.ref.pos !== 'GK');
+    const used = new Set();
+    const pick = (cond, sortKey) => { const c = def.filter(m => !used.has(m.id) && cond(m)).sort(sortKey)[0]; if (c) used.add(c.id); return c; };
+    const fwd = pick(m => NX.M.FAMILY[m.ref.pos] === 'A', (a, b) => (b.ref.sub.spd || 0) - (a.ref.sub.spd || 0));
+    if (fwd) { setPos(S, fwd, L / 2 + dir * 2, W / 2, 0, 1.2); NX.Brain.setPlan(S, fwd, 'cmd', { x: fwd.x, y: fwd.y }, 12, '留在前场准备反击'); }
+    if (isFK && MG.goalDist(team, x, y) < 30) {
+      // 人墙：距离越近、角度越正，人数越多
+      const ang = MG.goalAngle(team, x, y); const wn = Math.max(2, Math.min(5, Math.round(ang * 9)));
+      const dx = goalX - x, dy = W / 2 + near * 1.2 - y, dd = Math.hypot(dx, dy);
+      for (let i = 0; i < wn; i++) { const m = pick(() => true, (a, b) => (b.ref.sub.str || 0) - (a.ref.sub.str || 0)); if (!m) break; setPos(S, m, x + dx / dd * 9.15 - dy / dd * (i - (wn - 1) / 2) * 0.75, y + dy / dd * 9.15 + dx / dd * (i - (wn - 1) / 2) * 0.75, 0, 1.2); NX.Brain.setPlan(S, m, 'cmd', { x: m.x, y: m.y }, 12, '组成人墙'); }
+    } else {
+      const zones = [{ x: gx(5.5), y: W / 2 + near * 3 }, { x: gx(5.5), y: W / 2 }, { x: gx(5.5), y: W / 2 - near * 3 }];
+      for (const z of zones) { const m = pick(m => NX.M.FAMILY[m.ref.pos] !== 'A', (a, b) => (b.ref.sub.hea || 0) - (a.ref.sub.hea || 0)); if (m) { setPos(S, m, z.x, z.y, 0, 1.2); NX.Brain.setPlan(S, m, 'cmd', { x: z.x, y: z.y }, 12, '区域防守：守住小禁区落点'); } }
+    }
+    for (const r of runners) { const m = pick(() => true, (a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y)); if (!m) break; setPos(S, m, r.x + dir * 1.0, r.y + 0.6, 0, 1.2); m.markOn = r.id; NX.Brain.setPlan(S, m, 'cmd', { x: m.x, y: m.y }, 12, `定位球人盯人：${r.ref.short}`, { mark: r.id }); }
+    const edge = pick(() => true, (a, b) => Math.hypot(a.x - gx(19), a.y - W / 2) - Math.hypot(b.x - gx(19), b.y - W / 2)); if (edge) { setPos(S, edge, gx(19), W / 2 + near * 2, 0, 1.2); NX.Brain.setPlan(S, edge, 'cmd', { x: edge.x, y: edge.y }, 12, '弧顶：封堵二点球'); }
+    const g = gkOf(S, D); if (g) { setPos(S, g, goalX - dir * (isFK ? 1.5 : 0.8), W / 2 + (isFK ? -near * 1.2 : near * 0.8), 0, 1.2); NX.Keeper.setState(S, g, 'set', 2, isFK ? '指挥人墙，站在人墙另一侧' : '角球：站在门线偏近门柱一侧，准备出击'); }
+  }
   function setPiece(S, team, type, x, y, taker) {
     S.poss = team; S.passChain = 0; S.assistCand = null; S.turnover = true;
     if (!taker || taker.off) taker = nearestOf(S, team, x, y, type !== 'goalkick');
     setPos(S, taker, x, y); giveBall(S, taker);
     S.setPiece = { type, team, taker: taker.id };
     const goalX = MG.goalX(team);
-    if (type === 'corner' || (type === 'freekick' && MG.goalDist(team, x, y) < 32)) {
-      // 布置禁区站位
-      const att = onPitch(S, team).filter(m => m !== taker && m.ref.pos !== 'GK').sort((a, b) => (b.ref.sub.hea || 0) - (a.ref.sub.hea || 0)).slice(0, 5);
-      att.forEach((m, i) => setPos(S, m, goalX === L ? L - 6 - (i % 3) * 4 : 6 + (i % 3) * 4, W / 2 - 8 + i * 4));
-      const def = onPitch(S, opp(team)).filter(m => m.ref.pos !== 'GK');
-      att.forEach((m, i) => { if (def[i]) setPos(S, def[i], m.x + (goalX === L ? 1.2 : -1.2), m.y + 0.6); });
-      if (type === 'freekick') { const wall = def.slice(5, 8); const gy = W / 2, dx = goalX - x, dy = gy - y, dd = Math.hypot(dx, dy); wall.forEach((m, i) => setPos(S, m, x + dx / dd * 9.15, y + dy / dd * 9.15 + (i - 1) * 0.9)); }
-    }
+    if (type === 'corner' || (type === 'freekick' && MG.goalDist(team, x, y) < 32)) arrangeSetPiece(S, team, type, x, y, taker);
     if (type === 'penalty') {
       onPitch(S, 0).concat(onPitch(S, 1)).forEach(m => { if (m !== taker && m.ref.pos !== 'GK') setPos(S, m, goalX === L ? L - 22 - S.rng.float(0, 8) : 22 + S.rng.float(0, 8), S.rng.float(14, 54)); });
       const g = gkOf(S, opp(team)); if (g) setPos(S, g, goalX === L ? L - 0.5 : 0.5, W / 2);
@@ -1129,7 +1169,8 @@
 
   // 所有对外接口在调用时绑定当前比赛（引擎是单线程同步执行）
   const bind = f => function (S, ...a) { const prev = CUR; CUR = S; try { return f(S, ...a); } finally { CUR = prev; } };
-  const B = { act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
+  const startSetPiece = (S, team, type, x, y) => { setPiece(S, team, type, x, y, null); S.phase = 'attack'; S.teams[team].ap = S.teams[team].apMax || NX.TUNE.ap; S.turnover = false; return carrier(S); };
+  const B = { startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});

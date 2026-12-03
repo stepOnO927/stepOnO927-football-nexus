@@ -16,6 +16,6 @@ function duel(dA, dB, n) {
 }
 Object.assign(NX.TUNE, JSON.parse(process.env.TUNE || '{}'));
 const n = +process.argv[2] || 40;
-const rows = [duel('legend', 'casual', n), duel('expert', 'normal', n), duel('normal', 'casual', n), duel('normal', 'normal', n)];
+const rows = [duel('legend', 'casual', n), duel('hard', 'casual', n), duel('normal', 'casual', n), duel('legend', 'normal', n), duel('casual', 'casual', n)];
 console.table(rows);
 if (process.argv[3]) require('fs').writeFileSync(process.argv[3], JSON.stringify(rows, null, 1));

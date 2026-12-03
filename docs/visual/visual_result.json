@@ -1,8 +1,9 @@
 {
- "movingPerFrame": 13.2,
- "framesWithMany": 38,
+ "movingPerFrame": 12.7,
+ "framesWithMany": 33,
  "frames": 47,
  "inspectorPanel": true,
  "freezeWorks": true,
+ "dragMoved": 7.6,
  "errors": []
 }

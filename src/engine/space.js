@@ -44,9 +44,9 @@
     const calc = c => {
       const s0 = st[c], x = s0.x, y = s0.y;
       let ta = 99, td = 99, press = 0;
-      for (let k = 0; k < na; k++) { const t = REACT + Math.hypot(x - ax[k], y - ay[k]) * av[k]; if (t < ta) ta = t; }
+      for (let k = 0; k < na; k++) { const ex = x - ax[k], ey = y - ay[k]; const t = REACT + Math.sqrt(ex * ex + ey * ey) * av[k]; if (t < ta) ta = t; }
       const pdef = L - s0.pr;
-      for (let k = 0; k < nd; k++) { const d = Math.hypot(x - dx[k], y - dy[k]); let t = REACT + d * dv[k]; if (pdef < dp[k] - 3) t += 0.25; if (t < td) td = t; if (d < 8) press += (8 - d) / 8; }
+      for (let k = 0; k < nd; k++) { const ex = x - dx[k], ey = y - dy[k]; const d = Math.sqrt(ex * ex + ey * ey); let t = REACT + d * dv[k]; if (pdef < dp[k] - 3) t += 0.25; if (t < td) td = t; if (d < 8) press += (8 - d) / 8; }
       const control = 1 / (1 + Math.exp(-(td - ta) * 2.2));
       return (cells[c] = { x, y, ta, td, control, press, value: s0.value, offside: s0.pr > offLine + 0.5, angle: s0.angle, risk: 1 - control });
     };

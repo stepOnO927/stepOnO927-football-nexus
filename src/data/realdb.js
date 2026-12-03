@@ -215,10 +215,54 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     'INT:2010': 'https://en.wikipedia.org/wiki/2009%E2%80%9310_Inter_Milan_season',
     'LIV:2005': 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Liverpool_F.C._season',
   };
+  // 逐个核对（2026-12-02）：确认该球员在该赛季属于该俱乐部一线队名单；六项数值仍为游戏设计值
+  const VERIFIED_P = {
+    messi12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
+    iniesta12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
+    messi22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Paris_Saint-Germain_FC_season',
+    r9_97: 'https://en.wikipedia.org/wiki/1996%E2%80%9397_FC_Barcelona_season',
+    dinho05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_FC_Barcelona_season',
+    zidane02: 'https://en.wikipedia.org/wiki/2001%E2%80%9302_Real_Madrid_CF_season',
+    rcarlos02: 'https://en.wikipedia.org/wiki/2001%E2%80%9302_Real_Madrid_CF_season',
+    maldini03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_AC_Milan_season',
+    xavi11: 'https://en.wikipedia.org/wiki/2010%E2%80%9311_FC_Barcelona_season',
+    busquets15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    neymar15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    suarez15: 'https://en.wikipedia.org/wiki/2014%E2%80%9315_FC_Barcelona_season',
+    beckham99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    cannavaro06: 'https://en.wikipedia.org/wiki/2005%E2%80%9306_Juventus_FC_season',
+    debruyne20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Manchester_City_F.C._season',
+    modric18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Real_Madrid_CF_season',
+    modric22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    benzema22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    courtois22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    cech05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    terry05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    lampard05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    figo00: 'https://en.wikipedia.org/wiki/1999%E2%80%932000_FC_Barcelona_season',
+    rivaldo99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_FC_Barcelona_season',
+    shevchenko04: 'https://en.wikipedia.org/wiki/2003%E2%80%9304_AC_Milan_season',
+    nedved03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_Juventus_FC_season',
+    totti01: 'https://en.wikipedia.org/wiki/2000%E2%80%9301_AS_Roma_season',
+    vanni03: 'https://en.wikipedia.org/wiki/2002%E2%80%9303_Manchester_United_F.C._season',
+    lewa20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_FC_Bayern_Munich_season',
+    mbappe18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Paris_Saint-Germain_FC_season',
+    salah18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Liverpool_F.C._season',
+    vvd19: 'https://en.wikipedia.org/wiki/2018%E2%80%9319_Liverpool_F.C._season',
+    haaland23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    kane18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Tottenham_Hotspur_F.C._season',
+    ibra09: 'https://en.wikipedia.org/wiki/2008%E2%80%9309_Inter_Milan_season',
+    casillas08: 'https://en.wikipedia.org/wiki/2007%E2%80%9308_Real_Madrid_CF_season',
+    kante16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    degea18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Manchester_United_F.C._season',
+    oblak16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Atl%C3%A9tico_Madrid_season',
+    ederson19: 'https://en.wikipedia.org/wiki/2018%E2%80%9319_Manchester_City_F.C._season',
+    emartinez22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Aston_Villa_F.C._season',
+  };
   const players = RAW.trim().split('\n').map(line => {
     const [key, cn, latin, nat, birth, year, club, pos, alt, attrs, skill] = line.split('|');
     return { key, person: latin, cn, latin, nat, birth: +birth, year: +year, club, pos, alt: alt === '-' ? null : alt,
-      attrs: attrs.split(',').map(Number), skill: skill || null, verified: !!VERIFIED[club + ':' + year], source: VERIFIED[club + ':' + year] || null };
+      attrs: attrs.split(',').map(Number), skill: skill || null, verified: !!(VERIFIED[club + ':' + year] || VERIFIED_P[key]), source: VERIFIED[club + ':' + year] || VERIFIED_P[key] || null };
   });
   // 真实俱乐部（第一阶段每家提供一个可接管年代版本）
   const CLUBS = {
