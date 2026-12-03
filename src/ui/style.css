@@ -203,3 +203,5 @@ body.lowfx *{animation:none!important;transition:none!important}
 .scratch{width:140px;height:90px;border-radius:10px;background:repeating-linear-gradient(45deg,#90a4ae,#90a4ae 8px,#b0bec5 8px,#b0bec5 16px);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;color:#111;text-align:center;padding:6px}
 .fk-goal{position:relative;width:420px;height:140px;border:6px solid #eee;border-bottom:0;background:repeating-linear-gradient(90deg,#1b5e20,#1b5e20 20px,#2e7d32 20px,#2e7d32 40px);cursor:crosshair}
 .fk-mark{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);left:-20px}
+
+.fl-photo{position:relative;margin:0 auto}.fl-photo-tag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#b6ff00;font-size:10px;padding:1px 6px;border-radius:8px}.fl-credit a{color:#b6ff00}

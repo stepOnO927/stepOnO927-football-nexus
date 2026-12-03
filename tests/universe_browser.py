@@ -18,7 +18,7 @@ async def main():
         pg = await b.new_page(viewport={'width': 1440, 'height': 900})
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and '404' not in m.text and 'version.json' not in m.text else None)
+        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and '404' not in m.text and 'version.json' not in m.text and 'Failed to load resource' not in m.text else None)  # 沙盒里外网图片会被拦截，图片失败另行检查回退
         await pg.goto(URL); await pg.wait_for_timeout(800)
         ok('主菜单有两个独立入口', await pg.locator('.menu-item:has-text("CLUB EMPIRE")').count() == 1 and await pg.locator('.menu-item:has-text("NATIONAL LEGACY")').count() == 1)
         await pg.screenshot(path=f'{SHOT}/01_menu.png')
@@ -33,7 +33,13 @@ async def main():
         for t in pages:
             await pg.click(f'.fl-nav span:text-is("{t}")'); await pg.wait_for_timeout(120)
         ok(f'FOOTLOOP {len(pages)} 个页面均可打开', len(pages) >= 15 and not errs, '; '.join(errs[:2]))
+        # 实物照片：有照片的商品显示 <img>，加载失败时自动换回示意图（沙盒没有外网，正好检验回退）
         await pg.click('.fl-nav span:text-is("首页")'); await pg.wait_for_timeout(150)
+        await pg.select_option('select:has(option[value="1"]:text("只看有实物照片"))', '1'); await pg.wait_for_timeout(2500)
+        ph = await pg.evaluate("(()=>{const c=[...document.querySelectorAll('.fl-card')];const p=c.filter(x=>x.querySelector('.fl-photo'));const ok=p.filter(x=>{const i=x.querySelector('.fl-photo img');return (i.complete&&i.naturalWidth>0)||x.querySelector('.fl-photo svg').parentElement.style.display==='block'});return [c.length,p.length,ok.length]})()")
+        await pg.screenshot(path=f'{SHOT}/02b_footloop_photos.png')
+        ok('“只看有实物照片”筛选：每张卡片都是照片或回退示意图', ph[0] >= 20 and ph[0] == ph[1] == ph[2], f'{ph[0]} 款，照片 {ph[1]}，显示正常 {ph[2]}')
+        await pg.select_option('select:has(option[value="1"]:text("只看有实物照片"))', ''); await pg.wait_for_timeout(150)
         money0 = await pg.evaluate("NX.UI.App.w.clubs[NX.UI.App.w.userClub].money")
         await pg.locator('.fl-card').first.click(); await pg.wait_for_timeout(250)
         await pg.screenshot(path=f'{SHOT}/03_footloop_detail.png')
