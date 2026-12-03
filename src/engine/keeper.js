@@ -54,7 +54,7 @@
   function position(S, gk, dt) {
     const k = gk.kst || setState(S, gk, 'alert', 0, '开赛') || gk.kst;
     if (k.state === 'recover' && S.clock < k.until) { /* 出击失败后回撤 */ }
-    const ip = idealPosition(S, gk);
+    const ip = gk.gkHold && S.clock < gk.gkHold.until ? { x: gk.gkHold.x, y: gk.gkHold.y, state: (gk.kst && gk.kst.state) || 'adjust', reason: '执行玩家站位指令' } : idealPosition(S, gk);
     const v = 4.2 + g(gk, 'out') * 0.02;
     const d = Math.hypot(ip.x - gk.x, ip.y - gk.y);
     if (!k.state || (k.state !== ip.state && !(k.state === 'recover' && S.clock < k.until))) setState(S, gk, ip.state, 0, ip.reason);
@@ -79,10 +79,10 @@
     const aimY = W / 2 + side * (HALF_GOAL - inside);
     const high = opts.high != null ? opts.high : (opts.header ? false : sk > 70 && d > 12);
     const aimZ = opts.chip ? 1.9 : high ? 1.75 : 0.35;
-    const sigma = Math.max(0.35, d * (0.05 + (100 - sk) / 100 * 0.13) * (opts.header ? 1.35 : 1) * (opts.chip ? 1.2 : 1));
+    const sigma = Math.max(0.35, d * (0.05 + (100 - sk) / 100 * 0.13) * (opts.header ? 1.35 : 1) * (opts.chip ? 1.2 : 1)) * (opts.acc || 1);
     const sigmaZ = Math.max(0.15, d * (0.02 + (100 - sk) / 100 * 0.05));
     const v = opts.chip ? 12 : opts.header ? 15 + (sh.ref.sub.hea || 50) * 0.08 : 15 + (sh.ref.sub.pow || 50) * 0.17 - Math.max(0, d - 25) * 0.1;
-    return { gx, d, aimY, aimZ, sigma, sigmaZ, v, side };
+    return { gx, d, aimY, aimZ, sigma, sigmaZ, v: v * (opts.power || 1), side };
   }
   function reactionTime(S, gk, sh, extra) {
     let r = 0.21 + (100 - g(gk, 'ref')) * 0.0032 - mod(S, gk, 'reflex') * 0.01;
@@ -139,7 +139,9 @@
       return out;
     }
     if (!gk) { out.result = 'goal'; return out; }
-    out.react = reactionTime(S, gk, sh, opts.deflected ? 0.15 : 0);
+    out.react = reactionTime(S, gk, sh, (opts.deflected ? 0.15 : 0) + (opts.extraReact || 0) + (opts.curl || 0));
+    // 玩家手动扑救：射门前选择的方向/高度（看不到结果）。猜对 → 更早启动；猜错 → 需要重新调整
+    if (opts.guess) { const zy = pt.y < W / 2 - 1.2 ? 'L' : pt.y > W / 2 + 1.2 ? 'R' : 'C'; const zh = pt.z > 1.3 ? 'H' : 'L'; const sideOK = opts.guess.side === zy, hOK = !opts.guess.h || opts.guess.h === zh; const gy = gk.team === 0 ? zy : zy; void gy; if (sideOK) out.react = Math.max(0.1, out.react - (hOK ? 0.1 : 0.05)); else out.react += 0.14; out.guessHit = sideOK; setState(S, gk, 'set', 0.3, sideOK ? '玩家判断正确，提前启动' : '玩家判断方向错误'); }
     if (opts.chip) {
       const depth = Math.abs(gk.x - setup.gx);
       const pSave = chipSave(gk, depth);
@@ -237,14 +239,14 @@
     return { type: 'pass', from: gk.id, to: best.m.id, label: best.label, opts };
   }
   // ---------------- 点球 ----------------
-  function penalty(S, kicker, gk, dir, kickSkill) {
+  function penalty(S, kicker, gk, dir, kickSkill, forced) {
     const r = S.rng;
     // 门将在射门前做出判断（依据射手习惯与心理战技能），不能看到结果
     const hist = S.penHist || (S.penHist = {}); const h = hist[kicker.ref.id] || [1, 1, 1];
     const tot = h[0] + h[1] + h[2];
     const read = clamp((g(gk, 'gpo') - 50) / 100 + mod(S, gk, 'penSave') * 0.04, 0, 0.6);
     const w = [0, 1, 2].map(i => (i === 1 ? 0.6 : 1) * (1 - read) + read * h[i] / tot * 3);
-    const gkDir = r.weighted([0, 1, 2], i => w[i]);
+    const gkDir = forced != null ? forced : r.weighted([0, 1, 2], i => w[i]);
     h[dir]++; hist[kicker.ref.id] = h;
     let p = clamp(sigmoid((kickSkill - (g(gk, 'div') * 0.5 + g(gk, 'ref') * 0.5) * 0.8) / 12 + 1.1 - mod(S, gk, 'penSave') * 0.05), 0.45, 0.95);
     if (gkDir === dir) p *= dir === 1 ? 0.35 : 0.55; else p = Math.min(0.97, p + 0.1);

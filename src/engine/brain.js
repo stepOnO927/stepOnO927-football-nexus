@@ -53,6 +53,10 @@
       else if (min >= 60 && diff < 0 && level >= 1) mode = mode === 'counter' ? 'fastAttack' : mode;
     }
     if (tac.press >= 4) inMode = 'highPress'; else if (tac.line <= 2 || mode === 'counter' || mode === 'solidDefense') inMode = 'lowBlock';
+    const ins = T.instr || {};
+    if (tac.style) { const ST = { fullpress: ['balanced', 'highPress'], midpress: ['balanced', 'midBlock'], bus: ['solidDefense', 'lowBlock'], tiki: ['possession', 'highPress'], vertical: ['fastAttack', 'midBlock'], wings: ['wingPlay', 'midBlock'], central: ['centralPenetration', 'midBlock'], longball: ['longBall', 'midBlock'], timewaste: ['slowDown', 'lowBlock'], allout: ['allOut', 'highPress'], counter: ['counter', 'lowBlock'] }[tac.style]; if (ST) { mode = ST[0]; inMode = ST[1]; } }
+    if (ins.pressMore) inMode = 'highPress'; if (ins.protect) { mode = 'solidDefense'; inMode = 'lowBlock'; }
+    if (ins.fast && mode === 'balanced') mode = 'fastAttack'; if (ins.slow) mode = 'slowDown';
     if (mode === 'allOut') inMode = 'highPress';
     if (sta < 45 && inMode === 'highPress' && aware) inMode = 'midBlock';
     const W8 = {
@@ -96,6 +100,9 @@
     const ballP = MG.prog(t, S.ball.x);
     let h = st.inMode === 'highPress' ? 42 : st.inMode === 'lowBlock' ? 18 : 30;
     h += (tac.line - 3) * 4;
+    if (T.lineShift && S.clock < T.lineShift.until) h += T.lineShift.v;           // 门将/技能指挥防线
+    const ins = T.instr || {};
+    if (ins.push) h += 6; if (ins.drop) h -= 6; if (ins.protect) h -= 4;
     h = Math.min(h, Math.max(10, ballP - 6));       // 防线不能高过足球太多
     h = Math.max(h, Math.min(ballP - 35, 50));      // 球在前场时整体前压
     h = clamp(h, 6, 55);
@@ -118,6 +125,9 @@
       py = W / 2 + (fy - 0.5) * W * wMul;
       if (['LW', 'RW', 'LM', 'RM'].includes(m.slotRole) && m.prof.cutInside > 1.2 && phase === 'final') py = W / 2 + (fy - 0.5) * W * 0.55; // 内切型边锋进入肋部
       py += (by - W / 2) * 0.12;
+      const ins = T.instr || {};
+      if (ins.push) px += 5; if (ins.drop) px -= 5;
+      if (ins.left || ins.right) { const side = (ins.left ? -1 : 1) * (t === 0 ? 1 : -1); py += side * 7; } // 进攻方向的左/右路
     } else {
       const lh = lineHeight(S, t);
       const span = st.inMode === 'lowBlock' ? 28 : st.inMode === 'highPress' ? 38 : 33;
@@ -210,7 +220,7 @@
     let boxSlots = 0;
     const decided = [];
     for (const m of players) {
-      if (m.plan && m.plan.beh === 'cmd' && planValid(S, m)) continue;
+      if (m.plan && (m.plan.beh === 'cmd' || m.plan.order) && planValid(S, m)) continue; // 玩家指令优先
       if (m.plan && (m.plan.beh === 'receive' || m.plan.beh === 'giveAndGo') && planValid(S, m)) continue;
       const pr = m.prof;
       const ctx = {
@@ -231,7 +241,15 @@
       if (st.mode === 'centralPenetration') { ctx.cutInside *= 1.3; ctx.findSpace *= 1.2; ctx.width *= 0.7; }
       if (st.mode === 'allOut') { ctx.boxAttack *= 1.4; ctx.runInBehind *= 1.2; }
       if (st.mode === 'slowDown') { ctx.support *= 1.3; ctx.runInBehind *= 0.5; ctx.hold = 0.7; }
-      if (fam(m) === 'D' && !isFB(m)) { ctx.runInBehind = 0; ctx.boxAttack *= cp > 85 ? 1 : 0; ctx.cutInside = 0; ctx.width = 0; ctx.findSpace *= 0.3; ctx.hold = 1.2; }
+      const ins = T.instr || {};
+      if (ins.fbOverlap && isFB(m)) ctx.overlap = (ctx.overlap || 0.6) * 1.9;
+      if (ins.wingIn && ['LW', 'RW', 'LM', 'RM'].includes(m.slotRole)) ctx.cutInside = (ctx.cutInside || 0.5) * 1.9;
+      if (ins.stDrop && ['ST', 'CF'].includes(m.slotRole)) ctx.dropDeep = (ctx.dropDeep || 0.4) * 2;
+      if (ins.dmDrop && m.slotRole === 'CDM') ctx.restDef = Math.max(ctx.restDef || 0, 2.5);
+      if (ins.fast) { ctx.runInBehind *= 1.3; ctx.support *= 0.85; }
+      if (ins.slow) { ctx.support *= 1.3; ctx.runInBehind *= 0.6; }
+      if (fam(m) === 'D' && !isFB(m) && ins.cbJoin) { ctx.findSpace = 0.5; ctx.hold = 0.5; }
+      else if (fam(m) === 'D' && !isFB(m)) { ctx.runInBehind = 0; ctx.boxAttack *= cp > 85 ? 1 : 0; ctx.cutInside = 0; ctx.width = 0; ctx.findSpace *= 0.3; ctx.hold = 1.2; }
       if (m.stamina < 30) { for (const k of ['runInBehind', 'overlap', 'boxAttack']) ctx[k] *= 0.4; ctx.hold += 0.4; }
       // 行为惯性：未到期且仍有意义的计划保持不变（承诺）；只有计划到期、目标达成或行为失去意义时才重新决策
       const cur = planValid(S, m) ? m.plan.beh : null;
@@ -281,7 +299,7 @@
   }
   function assignDefense(S, t, c) {
     const T = S.teams[t], st = T.strat, ps = T.pstate;
-    const defs = MG.onPitch(S, t).filter(m => !isKeeper(m) && !(m.plan && m.plan.beh === 'cmd' && planValid(S, m)));
+    const defs = MG.onPitch(S, t).filter(m => !isKeeper(m) && !(m.plan && (m.plan.beh === 'cmd' || m.plan.order) && planValid(S, m)));
     const ownGoalX = t === 0 ? 0 : L;
     const cDist = Math.hypot(c.x - ownGoalX, c.y - W / 2);
     const tt = m => SP.tReach(m, c.x, c.y) + (fam(m) === 'D' && !isFB(m) && cDist > 30 ? 0.8 : 0) - m.prof.pressEager * 0.25 - (m.plan && ['press', 'counterPress', 'contain'].includes(m.plan.beh) ? 0.45 : m.plan && m.plan.beh === 'cover' ? 0.2 : 0);
@@ -302,6 +320,26 @@
     const threats = MG.onPitch(S, c.team).filter(o => o !== c && !isKeeper(o)).map(o => ({ o, v: dangerOf(S, c.team, o) })).sort((a, b) => b.v - a.v);
     const third = order.slice(2).find(m => fam(m) !== 'D' || cDist < 30);
     if (third && threats[0]) { const o = threats[0].o; plan(third, 'blockLane', { x: c.x + (o.x - c.x) * 0.5, y: c.y + (o.y - c.y) * 0.5 }, 3, `封堵 ${c.ref.short} → ${o.ref.short} 的传球线路`); }
+    // 高位逼抢：团队分工（不是所有人冲向足球）
+    //  前锋压迫持球后卫 / 边锋封堵向边后卫的出球线路 / 中场贴住对方后腰 / 其余球员封堵潜在线路
+    if ((st.inMode === 'highPress' || (T.tactics.style === 'fullpress')) && MG.prog(c.team, c.x) < (T.tactics.style === 'fullpress' ? 60 : 42)) {
+      const oppOn = MG.onPitch(S, c.team).filter(o => o !== c && !isKeeper(o));
+      const free = () => defs.filter(m => !used.has(m.id));
+      for (const w of free().filter(m => ['LW', 'RW', 'LM', 'RM'].includes(m.slotRole))) {
+        const fb = oppOn.filter(o => ['LB', 'RB'].includes(o.slotRole) || (NX.M.FAMILY[o.ref.pos] === 'D' && (o.anchorFy < 0.25 || o.anchorFy > 0.75))).sort((a, b) => Math.abs(a.y - w.y) - Math.abs(b.y - w.y))[0];
+        if (fb) plan(w, 'blockLane', { x: c.x + (fb.x - c.x) * 0.55, y: c.y + (fb.y - c.y) * 0.55 }, 4, `高位逼抢：封堵 ${c.ref.short} → 边后卫 ${fb.ref.short} 的出球线路`);
+      }
+      const dms = oppOn.filter(o => ['CDM', 'CM'].includes(o.slotRole)).sort((a, b) => MG.prog(c.team, a.x) - MG.prog(c.team, b.x));
+      for (const cm of free().filter(m => ['CM', 'CDM', 'CAM'].includes(m.slotRole))) {
+        const tgt = dms.find(o => !defs.some(d2 => d2 !== cm && d2.markOn === o.id && used.has(d2.id))); if (!tgt) break;
+        const dx = (t === 0 ? 0 : L) - tgt.x, dy = W / 2 - tgt.y, dd = Math.hypot(dx, dy) || 1;
+        cm.markOn = tgt.id; plan(cm, 'mark', { x: tgt.x + dx / dd * 1.6, y: tgt.y + dy / dd * 1.6 }, 4, `高位逼抢：前移贴住对方中场 ${tgt.ref.short}`, { mark: tgt.id });
+      }
+      for (const f of free().filter(m => ['ST', 'CF'].includes(m.slotRole))) {
+        const cb = oppOn.filter(o => NX.M.FAMILY[o.ref.pos] === 'D').sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0];
+        if (cb) plan(f, 'blockLane', { x: (c.x + cb.x) / 2, y: (c.y + cb.y) / 2 }, 4, `高位逼抢：切断回传给 ${cb.ref.short} 的线路`);
+      }
+    }
     // 后防线：保持一条线，必要时回追或保护禁区
     const lh = lineHeight(S, t);
     const lineX = t === 0 ? lh : L - lh;
@@ -338,7 +376,7 @@
   function intensity(S, m) {
     const b = m.plan ? m.plan.beh : 'hold';
     if (m.stamina < 22) return 0.45;
-    if (SPRINT.has(b)) return 0.95;
+    if (SPRINT.has(b) || (m.plan && m.plan.sprint)) return 0.95;
     if (JOG.has(b)) return 0.55;
     return 0.75;
   }
@@ -387,7 +425,7 @@
       if (moved < 0.05) continue;
       const inten = intensity(S, m);
       const save = clamp(NX.Skills.mod(S, m, 'staminaSave'), 0, 70);
-      m.stamina = clamp(m.stamina - moved * (inten > 0.9 ? 0.05 : inten > 0.7 ? 0.028 : 0.015) * (1 - save / 100) * (1.2 - (m.ref.sub.sta || 60) / 250), 0, 100);
+      m.stamina = clamp(m.stamina - moved * (S.poss !== t && S.teams[t].strat && S.teams[t].strat.inMode === 'highPress' ? 1.25 : 1) * (inten > 0.9 ? 0.05 : inten > 0.7 ? 0.028 : 0.015) * (1 - save / 100) * (1.2 - (m.ref.sub.sta || 60) / 250), 0, 100);
       m.distRun += moved; S.brainStats.autoMoves++;
       const fx = m.x, fy = m.y; m.x = nx; m.y = ny; m._lv = [nx - fx, ny - fy];
       if (!S.fast) S.anim.push({ t: 'move', id: m.id, fx, fy, x: nx, y: ny, at: at0, dur: Math.min(dt, Math.max(0.2, moved / v)), auto: true });

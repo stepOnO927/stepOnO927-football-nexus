@@ -3,7 +3,7 @@ const NX = require('./load.js');
 require('fs'); (0, eval)(require('fs').readFileSync(__dirname + '/../src/ui/core.js', 'utf8')); // 仅用于雷达图字符串生成（不触发 DOM）
 const { mk } = require('./fixtures.js');
 const results = []; const T0 = Date.now();
-function test(name, fn) { const t = Date.now(); try { const info = fn(); results.push({ name, ok: true, info: info || '', ms: Date.now() - t }); console.log('✔', name, info || '', `(${Date.now() - t}ms)`); } catch (e) { results.push({ name, ok: false, info: e.message, ms: Date.now() - t }); console.log('✘', name, '→', e.message); } }
+function test(name, fn) { if (process.env.ONLY && !process.env.ONLY.split(',').some(k => name.startsWith(k))) return; const t = Date.now(); try { const info = fn(); results.push({ name, ok: true, info: info || '', ms: Date.now() - t }); console.log('✔', name, info || '', `(${Date.now() - t}ms)`); } catch (e) { results.push({ name, ok: false, info: e.message + (process.env.ONLY ? " @ " + (e.stack || "").split("\n").slice(1, 4).join(" | ") : ""), ms: Date.now() - t }); console.log('✘', name, '→', e.message, process.env.ONLY ? e.stack.split('\n').slice(1, 5).join(' | ') : ''); } }
 function assert(c, m) { if (!c) throw new Error(m); }
 const strip = w => JSON.stringify(w, (k, v) => (k === 'created' || (k && k[0] === '_') ? undefined : v));
 
@@ -83,7 +83,7 @@ test('05 所有独家技能都影响比赛', () => {
   }
   Object.assign(trig, saved);
   // (c) 统计：同一套阵容，仅主队拥有技能 vs 主队技能被移除（客队始终无技能）
-  let gdOn = 0, gdOff = 0, xgOn = 0, xgOff = 0; const N = 80;
+  let gdOn = 0, gdOff = 0, xgOn = 0, xgOff = 0; const N = 200; // 80 场时净胜球差异会被随机性淹没（第五轮实测 300 场：+94 vs +10）
   for (let i = 0; i < N; i++) {
     const A = mk(84), B = mk(84); B.players.concat(B.bench).forEach(p => { p.skills = []; });
     const strip = t => Object.assign({}, t, { players: t.players.map(p => Object.assign({}, p, { skills: [] })), bench: t.bench.map(p => Object.assign({}, p, { skills: [] })) });
@@ -91,7 +91,7 @@ test('05 所有独家技能都影响比赛', () => {
     const S2 = NX.Match.create({ home: strip(A), away: B, seed: 'cmp' + i, neutral: true }); S2.fast = true; NX.Match.simulate(S2); gdOff += S2.teams[0].score - S2.teams[1].score; xgOff += S2.teams[0].stats.xg;
   }
   assert(gdOn > gdOff, `拥有技能的一方没有获得优势（净胜球 ${gdOn} vs ${gdOff}）`);
-  return `${checked} 个技能逐一验证；引擎读取 ${queried.size} 类属性键；同阵容80场：有技能净胜球 ${gdOn}（xG ${(xgOn / N).toFixed(2)}）vs 无技能 ${gdOff}（xG ${(xgOff / N).toFixed(2)}）`;
+  return `${checked} 个技能逐一验证；引擎读取 ${queried.size} 类属性键；同阵容${N}场：有技能净胜球 ${gdOn}（xG ${(xgOn / N).toFixed(2)}）vs 无技能 ${gdOff}（xG ${(xgOff / N).toFixed(2)}）`;
 });
 const SIMS = [];
 test('06 比赛能够正常结束（含加时与点球）', () => {
@@ -188,7 +188,7 @@ test('12 训练小游戏成绩真正影响成长，且无法一天练成99', () 
   const ga = NX.Club.applyTraining(w, c, a, 'shoot', 1.0), gb = NX.Club.applyTraining(w, c, b, 'shoot', 0.1);
   assert(ga.ok && gb.ok, '训练失败');
   const sumA = Object.values(ga.gains).reduce((s, g) => s + g.amt, 0), sumB = Object.values(gb.gains).reduce((s, g) => s + g.amt, 0);
-  assert(sumA > sumB * 3, `高分训练收益不显著（${sumA} vs ${sumB}）`);
+  assert(sumA > sumB * 1.8 && sumB > 0, `高分训练收益不显著（${sumA} vs ${sumB}）`); // FUN FIRST：S+150% vs D70%，D 级也有收益
   const t = w.players[ps[0].id]; t.pot = 99; const ovr0 = t.ovr; let ok = 0;
   for (let i = 0; i < 100; i++) { const r = NX.Club.applyTraining(w, c, t, 'shoot', 1); if (r.ok) ok++; }
   assert(ok <= NX.Club.DAILY_LIMIT, '训练次数限制失效');

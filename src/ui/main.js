@@ -6,5 +6,6 @@
     NX.UI.applySettings();
     NX.UI.bgfx();
     NX.UI.go('menu');
+    if (NX.Update) NX.Update.start();
   });
 })(globalThis.NX = globalThis.NX || {});

@@ -52,7 +52,7 @@
       box.appendChild(h('button', { class: 'btn danger', onclick: async () => { const yrs = Math.max(0, (p.contractEnd || w.year) - w.year); if (!await NX.UI.confirm(`解约 ${p.name}？需支付补偿约 ${U.money(Math.round(p.wage * 26 * Math.max(0.5, yrs)))}`, '解约', true)) return; const r = NX.Market.release(w, uc, p); toast(r.ok ? '已解约' : r.why, r.ok ? 'good' : 'bad'); document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } }, '解约'));
     } else if (!mine && !p.retired) {
       box.appendChild(h('button', { class: 'btn primary', onclick: () => offerModal(p, w) }, p.club ? '提交转会报价' : '签约自由球员'));
-      if (p.club) box.appendChild(h('button', { class: 'btn', onclick: () => { const r = NX.Market.loanIn(w, uc, p); toast(r.ok ? `租借成功，费用 ${U.money(r.fee)}` : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } } }, '申请租借（至赛季末）'));
+      if (p.club) box.appendChild(h('button', { class: 'btn', title: p.mkt && p.mkt.kind === 'loan' ? `租借费 ${U.money(NX.Market.loanFee(w, p))}，原俱乐部承担 ${Math.round((p.mkt.share || 0) * 100)}% 工资` : '', onclick: () => { const r = NX.Market.loanIn(w, uc, p); toast(r.ok ? `租借成功，费用 ${U.money(r.fee)}` : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } } }, '申请租借（至赛季末）'));
     }
     return box;
   }
@@ -61,9 +61,13 @@
     const uc = w.clubs[w.userClub];
     const ask = NX.Market.askingPrice(w, p, uc), need = NX.Market.demandWage(w, p, uc);
     const num = v => h('input', { type: 'number', value: v, step: 10000, min: 0 });
-    const fee = num(ask), wage = num(need), years = h('input', { type: 'number', value: 3, min: 1, max: 5 }), sign = num(0), clause = num(0), gb = num(0), tb = num(0), sell = h('input', { type: 'number', value: 0, min: 0, max: 30, step: 5 });
+    const fee = num(ask), wage = num(need), years = h('input', { type: 'number', value: 3, min: 1, max: 5 }), sign = num(NX.Market.signOnNeed(w, p)), clause = num(0), gb = num(0), tb = num(0), sell = h('input', { type: 'number', value: 0, min: 0, max: 30, step: 5 });
     const play = h('select', null, h('option', { value: 'key' }, '核心主力'), h('option', { value: 'rotation', selected: true }, '轮换球员'), h('option', { value: 'backup' }, '替补'));
-    const out = h('div', { class: 'preview' }, `资金：${U.money(uc.money)}　对方要价约 ${p.club ? U.money(ask) : '自由身（无转会费）'}　球员期望周薪约 ${U.money(need)}`);
+    const pi = NX.Market.priceInfo(w, p, uc), v = NX.Talent.viable(w, p, uc);
+    const out = h('div', { class: 'preview' }, h('div', null, `资金：${U.money(uc.money)}　对方要价约 ${p.club ? U.money(ask) : '自由身（无转会费）'}　球员期望周薪约 ${U.money(need)}（可承受约 ${U.money(NX.Market.wageRoom(w, uc))}）`),
+      p.club && pi.factors.length ? h('div', { class: 'hint' }, '要价构成：身价 ' + U.money(pi.base) + ' × ' + pi.factors.map(([l, k]) => `${l} ${k.toFixed(2)}`).join(' × ')) : null,
+      v.pulls && v.pulls.length ? h('div', { class: 'good' }, '吸引他的因素：' + v.pulls.join('、')) : null,
+      !v.ok && v.why ? h('div', { class: 'warn' }, '当前条件下的主要障碍：' + v.why) : null);
     const btn = h('button', { class: 'btn primary', onclick: () => {
       const offer = { fee: p.club ? +fee.value : 0, wage: +wage.value, years: +years.value, signOn: +sign.value, releaseClause: +clause.value || null, playtime: play.value, goalBonus: +gb.value, titleBonus: +tb.value, sellOn: (+sell.value || 0) / 100 };
       const r = NX.Market.negotiate(w, p, uc, offer);

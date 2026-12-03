@@ -108,6 +108,11 @@
     degea_feet: '脚扑本能|passive|always|reflex:10,save:3|self|0|0|none|G|近距离反应极快，常用脚完成扑救',
     oblak_pos: '完美站位|passive|always|gkPos:5,save:4|self|0|0|none|G|几乎没有站位误差，压缩射门角度',
     ederson_kick: '发动机长传|passive|always|kickDist:12,longPass:10|self|0|0|none|G|门将长传可直接发动进攻',
+    // 现役球员技能（游戏机制设计，不代表官方能力评价）
+    rodri_anchor: '中场锚点|passive|always|pass:6,intercept:8,tackle:4|self|0|0|none|M|节奏控制与中路拦截，持球极少丢失',
+    yamal_curl: '左脚内切弧线|conditional|wing|dribble:10,shot:8,cutInside:1|self|0|0|none|A|右路内切后的左脚弧线射门与突破',
+    bellingham_surge: '后插上终结|conditional|inBox|shot:12,header:8|self|0|0|none|M|从中场后插进入禁区完成终结',
+    vini_burst: '左路爆点|active|attacking|carry:12,dribble:10,evade:8|self|1|3|doubleTeam|A|左路持球加速一对一突破',
     emart_pen: '点球心理战|passive|always|penSave:10,oneOnOne:2|self|0|0|none|G|点球与单刀时更容易读懂射手意图',
     modric_metro: '中场节拍器|active|attacking|apTeam:1,pass:6|self|1|4|pressed|M|优化连续组织进攻效率',
     muller_space: '空间阅读者|passive|attacking|move:5,offsideSmart:1,shot:5|self|0|0|tightMark|AM|提高无球跑位质量',
@@ -307,5 +312,9 @@
     T.stats.skills++;
     return d;
   }
-  NX.Skills = { DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
+  // 原创球星专属技能：按角色从引擎已读取的效果键中组合，注册为独立定义（随存档保存规格，读档时重新注册）
+  const SIG_KEYS = (() => { const o = { G: new Set(), D: new Set(), M: new Set(), A: new Set() }; ORIG.forEach((l, i) => { const d = DEFS['o' + i]; for (const r of d.roles) if (o[r]) for (const k of Object.keys(d.eff)) if (!['reactTeam', 'apTeam'].includes(k)) o[r].add(k); }); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); })();
+  function regSig(id, spec) { // 总是按当前世界的规格注册（不同存档可能有同名 id）
+    const eff = Object.entries(spec.eff).map(([k, v]) => k + ':' + v).join(','); return reg(id, [spec.name, spec.cat || 'passive', spec.trigger || 'always', eff, 'self', 0, 0, spec.counter || 'none', spec.roles, spec.flavor || ''].join('|'), { original: false, signature: true, owner: spec.owner }); }
+  NX.Skills = { regSig, SIG_KEYS, DEFS, TRIG, TRIG_CN, COUNTER_CN, STAT_CN, CAT_CN, get: id => DEFS[id], genFor, ensureSkills, mod, canUse, use, ORIG_COUNT: ORIG.length, BOND_IDS: Object.keys(BOND).map(k => 'b_' + k) };
 })(globalThis.NX = globalThis.NX || {});

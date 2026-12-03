@@ -165,8 +165,11 @@
     const targetSize = 23;
     while (c.squad.length < targetSize && need.length) {
       const pos = need.shift();
-      const ovr = Math.round(level + rng.normal(0, 4.5) - (c.squad.length > 15 ? 4 : 0));
-      const age = clamp(Math.round(rng.normal(25 + ageBias, 4)), 17, 36);
+      // 年龄结构：小年轻（17–21）、巅峰期（22–29）、经验型（30–33）与老炮（34–37）同时存在
+      const u = rng.next() - ageBias * 0.02;
+      const age = u < 0.27 ? rng.int(17, 21) : u < 0.74 ? rng.int(22, 29) : u < 0.93 ? rng.int(30, 33) : rng.int(34, 37);
+      const ageAdj = age <= 19 ? -6 : age <= 21 ? -3 : age <= 29 ? 1.5 : age <= 33 ? 0 : -2; // 巅峰期能力最高，小年轻潜力高
+      const ovr = Math.round(level + ageAdj + rng.normal(0, 4.5) - (c.squad.length > 15 ? 4 : 0));
       const p = genPlayer(w, rng, { pos, ovr, age, region: rng.chance(0.55) ? c.country : null });
       signPlayer(w, p, c, rng);
     }
@@ -256,13 +259,14 @@
       if (c.real) lvl = 74;
       fillSquad(w, rng, c, lvl, c.ageBias || (S.mode === 'sandbox' ? S.ageShift || 0 : 0));
       genYouth(w, rng, c, c.youthBoost ? 14 : 6, TIERS[t].ovr - (c.youthBoost ? -6 : 0));
-      if (c.money) c.money = Math.round(c.money * (c === user ? S.moneyMult : 1));
+      if (c.money) c.money = Math.round(c.money * (c === user ? S.moneyMult * (NX.Diff ? (NX.Diff.PRESETS[S.diffPreset || 'standard'] || NX.Diff.PRESETS.standard).startFunds : 1) : 1));
     }));
     // ---- 自由球员 ----
-    const fa = Math.round(420 * (S.worldScale || 1));
+    const fa = Math.round(520 * (S.worldScale || 1));
     for (let i = 0; i < fa; i++) {
       const pos = rng.pick(SQUAD_TEMPLATE);
-      const p = genPlayer(w, rng, { pos, ovr: Math.round(rng.normal(58, 9)), age: clamp(Math.round(rng.normal(26, 5)), 17, 36) });
+      const u = rng.next(), age = u < 0.3 ? rng.int(17, 21) : u < 0.72 ? rng.int(22, 29) : u < 0.92 ? rng.int(30, 33) : rng.int(34, 37);
+      const p = genPlayer(w, rng, { pos, ovr: Math.round(rng.normal(58, 9) + (age <= 20 ? -5 : age <= 29 ? 1 : -1)), age });
       p.contractEnd = null; w.freeAgents.push(p.id);
     }
     // ---- 管理人员 ----
@@ -280,7 +284,7 @@
     // ---- 裁判 ----
     for (let i = 0; i < 40; i++) {
       const region = NX.pickRegion(rng); const nm = NX.makeName(rng, region);
-      const r = { id: nid(w, 'f'), name: nm.full, flag: NX.REGIONS[region].flag, strict: rng.int(25, 95), pro: rng.int(40, 95), integrity: rng.int(40, 99), judge: rng.int(40, 95), persona: rng.pick(['冷静', '强势', '宽松', '严苛', '经验派']) };
+      const r = { id: nid(w, 'f'), name: nm.full, flag: NX.REGIONS[region].flag, strict: rng.int(25, 95), pro: rng.int(40, 95), integrity: rng.int(40, 99), judge: rng.int(40, 95), rules: rng.int(45, 96), obs: rng.int(40, 96), calm: rng.int(35, 96), persona: rng.pick(['冷静', '强势', '宽松', '严苛', '经验派']) };
       w.referees[r.id] = r;
     }
     // ---- 联赛 ----
@@ -299,6 +303,7 @@
         if (!rv.rivals.includes(c.id)) rv.rivals.push(c.id);
       }
     }
+    if (NX.Talent) NX.Talent.seed(w, rng); // 全球人才市场初始供给
     for (const c of Object.values(w.clubs)) { NX.Club.autoLineup(w, c); NX.Club.assignSponsor(w, c, rng); }
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;

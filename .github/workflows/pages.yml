@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: Build single-file game
         run: node build.js
+      - name: Old-save compatibility + transfer market acceptance (mandatory)
+        run: node tests/compat.js
       - name: Acceptance tests (logic layer)
         run: node tests/run.js
       - uses: actions/configure-pages@v5

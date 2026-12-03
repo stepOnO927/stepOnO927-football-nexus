@@ -42,6 +42,7 @@
       ['足球百科', '真实球员库 · 技能机制 · 规则', () => go('encyclopedia')],
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
+      ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
     const ticker = h('div', { class: 'ticker' });
@@ -68,11 +69,14 @@
   async function loadSave(id) {
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
-      const { w, log } = await NX.Save.load(id);
+      const { w, log, backupId } = await NX.Save.load(id);
       App.w = w; App.saveId = id.startsWith('auto_') ? null : id;
-      if (log.length) toast('存档已迁移：' + log.join(', '));
       go('career', { tab: 'home' });
-    } catch (e) { toast('读取失败：' + e.message, 'bad'); } finally { busy(false); }
+      if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
+    } catch (e) {
+      busy(false);
+      modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', { class: 'bad' }, '读取失败：' + e.message), h('div', { class: 'hint' }, '原始存档没有被修改或删除。你可以从备份恢复、导出原始文件，或等待修复版本。'), h('div', { class: 'row' }, e.backupId ? h('button', { class: 'btn primary', onclick: async () => { const r = await NX.Save.restoreBackup(e.backupId); toast('已从备份恢复：' + r.name, 'good'); go('saves'); } }, '从备份恢复为新存档') : null, h('button', { class: 'btn', onclick: () => go('saves') }, '打开存档管理'))), { title: '存档读取失败' });
+    } finally { busy(false); }
   }
   NX.UI.loadSave = loadSave;
   function settingsModal() {
@@ -94,7 +98,8 @@
     function opt() {
       body.innerHTML = '';
       const common = h('div', { class: 'grid g3' }, NX.UI.field('世界名称', h('input', { type: 'text', value: st.name, placeholder: '留空自动命名', oninput: e => st.name = e.target.value })), NX.UI.field('随机种子', h('input', { type: 'text', value: st.seed, oninput: e => st.seed = e.target.value }), '相同种子 + 相同版本 = 相同的初始世界'),
-        NX.UI.field('AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
+        NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
+        NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
       body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
@@ -129,7 +134,7 @@
     async function create(btn) {
       busy(true, '正在生成足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const settings = { mode: st.mode, difficulty: st.difficulty, realClub: st.realClub, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
+        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         const w = NX.World.create({ seed: st.seed, name: st.name || undefined, settings, now: Date.now() });
         App.w = w; App.saveId = null;
@@ -154,7 +159,9 @@
       box.innerHTML = '';
       let list = [];
       try { list = await NX.Save.list(); } catch (e) { box.appendChild(h('div', { class: 'bad' }, '无法访问本地数据库：' + e.message)); return; }
+      const backups = list.filter(s => s.kind === 'backup'); list = list.filter(s => s.kind !== 'backup');
       if (!list.length) box.appendChild(h('div', { class: 'dim' }, '暂无存档'));
+      if (list.some(s => (s.saveVersion || 0) < NX.SAVE_VERSION)) box.appendChild(h('div', { class: 'panel hint' }, `部分存档来自旧版本（存档格式低于 v${NX.SAVE_VERSION}）。读取时会先自动备份原始存档，再迁移到新版本；迁移失败时原始存档保持不变。`));
       for (const s of list) {
         box.appendChild(h('div', { class: 'panel row' }, h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${s.club} · ${s.year} 赛季第 ${s.week} 周 · ${s.kind === 'auto' ? '自动存档' : '手动存档'} · ${new Date(s.updated).toLocaleString()} · ${(s.size / 1024 / 1024).toFixed(2)}MB · 存档版本 v${s.saveVersion} / 游戏 ${s.version}`)),
           h('button', { class: 'btn primary sm', onclick: () => loadSave(s.id) }, '读取'),
@@ -162,6 +169,14 @@
           h('button', { class: 'btn sm', onclick: async () => { await NX.Save.copy(s.id); toast('已复制'); load(); } }, '复制'),
           h('button', { class: 'btn sm', onclick: async () => { const txt = await NX.Save.exportJSON(s.id); const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: `football-nexus-${s.name.replace(/[^\w一-龥-]+/g, '_')}.json` }); document.body.appendChild(a); a.click(); a.remove(); } }, '导出'),
           h('button', { class: 'btn danger sm', onclick: async () => { if (await confirm(`确定删除存档「${s.name}」？此操作不可撤销。`, '删除', true)) { await NX.Save.remove(s.id); toast('已删除'); load(); } } }, '删除')));
+      }
+      if (backups.length) {
+        box.appendChild(h('h3', null, `更新前自动备份（${backups.length}）`));
+        box.appendChild(h('div', { class: 'hint' }, '每次用新版本读取旧存档前自动生成，内容与原始存档完全相同。“恢复”会创建一份新存档，不会覆盖现有存档。'));
+        for (const s of backups) box.appendChild(h('div', { class: 'panel row' }, h('div', { class: 'grow' }, h('b', null, s.name), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${s.club} · ${s.year} 赛季第 ${s.week} 周 · 备份于 ${new Date(s.backupAt || s.updated).toLocaleString()}`)),
+          h('button', { class: 'btn primary sm', onclick: async () => { const r = await NX.Save.restoreBackup(s.id); toast('已恢复为新存档：' + r.name, 'good'); load(); } }, '恢复为新存档'),
+          h('button', { class: 'btn sm', onclick: async () => { const txt = await NX.Save.exportJSON(s.id); const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'application/json' })), download: `football-nexus-backup-${s.id}.json` }); document.body.appendChild(a); a.click(); a.remove(); } }, '导出原始文件'),
+          h('button', { class: 'btn danger sm', onclick: async () => { if (await confirm(`删除这份备份？原始存档不受影响。`, '删除备份', true)) { await NX.Save.remove(s.id); load(); } } }, '删除备份')));
       }
     }
     const file = h('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' }, onchange: async e => { const f = e.target.files[0]; if (!f) return; try { const r = await NX.Save.importJSON(await f.text()); toast('导入成功' + (r.migrated.length ? '（已迁移 ' + r.migrated.join(',') + '）' : ''), 'good'); load(); } catch (err) { toast('导入失败：' + err.message, 'bad'); } e.target.value = ''; } });

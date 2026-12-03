@@ -1,0 +1,66 @@
+// NEXUS 手机：俱乐部操作系统（邮件 / 新闻 / 市场通知 / 日程 / 出行 / 财务 / 员工 / 赞助）与“灵动岛”通知。
+// 所有 App 读取的都是真实的游戏数据；出行与酒店为游戏内虚构服务，不连接任何真实订票或支付系统。
+(function (NX) {
+  'use strict';
+  const { h, modal, toast, App } = NX.UI;
+  const U = NX.U, M = NX.M;
+  let islandTimer = null;
+  function island(text, onclick, ms = 5000) {
+    let el = document.getElementById('dyn-island');
+    if (!el) { el = h('div', { id: 'dyn-island', class: 'dyn-island hide' }); document.body.appendChild(el); }
+    el.innerHTML = ''; el.append(h('span', { class: 'cyan' }, '●'), h('span', null, String(text)));
+    el.onclick = () => { el.classList.add('hide'); if (onclick) onclick(); };
+    el.classList.remove('hide');
+    clearTimeout(islandTimer); islandTimer = setTimeout(() => el.classList.add('hide'), ms);
+  }
+  const MARKET_RE = /球探周报|经纪人|挂牌|清仓|租借|传奇|联系你|窗口/;
+  // 周推进后：把新出现的市场机会推到灵动岛
+  function afterWeek(w, inboxBefore) {
+    const fresh = w.inbox.filter(m => !inboxBefore.has(m.id) && !m.done);
+    const mk = fresh.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || ''));
+    if (mk.length) island(mk.length === 1 ? `📨 ${mk[0].title}` : `📨 ${mk.length} 条新的转会机会 · 点击查看`, () => open(w, 'mail'));
+    else if (fresh.length) island(`📨 ${fresh.length} 条新消息`, () => open(w, 'mail'));
+  }
+  function open(w, app) {
+    const c = w.clubs[w.userClub];
+    const scr = h('div', { class: 'screen-in' });
+    const unread = w.inbox.filter(m => !m.done).length;
+    const mk = w.inbox.filter(m => !m.done && (m.type === 'offer' || MARKET_RE.test(m.title || ''))).length;
+    const APPS = [
+      ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
+      ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
+    ];
+    const show = id => {
+      scr.innerHTML = '';
+      const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
+      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS.map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', null, ic, n ? h('b', null, n) : null), l)))); return; }
+      scr.append(back);
+      if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox' }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
+      if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
+      if (id === 'market') {
+        const ms = w.inbox.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || '')).slice(0, 20);
+        if (!ms.length) scr.append(h('div', { class: 'hint' }, '暂时没有新的转会机会。球探周报每 4 周一次。'));
+        for (const m of ms) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1 } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 100)), h('div', { class: 'row' }, (m.pids || (m.pid ? [m.pid] : [])).slice(0, 3).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null))));
+        scr.append(h('button', { class: 'btn sm primary', onclick: () => { close(); NX.UI.go('career', { tab: 'market' }); } }, '打开转会市场'));
+      }
+      if (id === 'cal') { const fx = NX.Life.upcoming(w, 10).slice(0, 10); for (const f of fx) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, `第 ${f.week} 周 · ${f.home === c.id ? '主场' : '客场'} vs ${(w.clubs[f.home === c.id ? f.away : f.home] || {}).name || '?'}`)); if (!fx.length) scr.append(h('div', { class: 'hint' }, '没有待进行的比赛')); }
+      if (id === 'travel') {
+        const L = NX.Life; const away = L.upcomingAway(w).slice(0, 4);
+        scr.append(h('div', { class: 'hint' }, '为客场比赛安排交通和酒店（游戏内服务）。更好的安排花费更多，但球员赛前体能和士气更好；不预订时球队行政会自动安排经济舱 + 普通酒店。'));
+        for (const f of away) {
+          const b = (w.travel || {})[f.key]; const opp = w.clubs[f.home];
+          const box = h('div', { class: 'panel col', style: { padding: '6px' } }, h('b', null, `第 ${f.week} 周 @ ${opp.name}（${opp.city || ''} · ${L.DIST[L.distance(w, f)]}）`), b ? h('div', { class: 'good' }, `已预订：${L.TRANSPORT[b.t].name} + ${L.HOTEL[b.h].name}（体能 ${b.fit >= 0 ? '+' : ''}${b.fit}，士气 ${b.morale >= 0 ? '+' : ''}${b.morale}）`) : null);
+          for (const t of Object.keys(L.TRANSPORT)) for (const ho of Object.keys(L.HOTEL)) { const q = L.quote(w, f, t, ho); if (!q) continue; if (!(ho === 'good' || (t === 'economy' && ho === 'basic') || (t === 'charter' && ho === 'luxury') || (t === 'bus' && ho === 'basic'))) continue; box.append(h('button', { class: 'btn sm', onclick: () => { const r = L.book(w, f.key, t, ho); toast(r.ok ? `已预订：${q.t} + ${q.h}` : r.why, r.ok ? 'good' : 'bad'); show('travel'); } }, `${q.t}+${q.h.slice(0, 4)} ${U.money(q.cost)}（体能${q.fit >= 0 ? '+' : ''}${q.fit}${q.morale ? ' 士气' + (q.morale > 0 ? '+' : '') + q.morale : ''}）`)); }
+          scr.append(box);
+        }
+        if (!away.length) scr.append(h('div', { class: 'hint' }, '近期没有客场比赛'));
+      }
+      if (id === 'fin') { const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); scr.append(h('div', { class: 'panel col' }, h('div', null, '资金 ', h('b', null, U.money(c.money))), c.debt ? h('div', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null, h('div', null, `本赛季收入 ${U.money(inc)} · 支出 ${U.money(exp)}`), h('div', null, `可签约周薪上限约 ${U.money(NX.Market.wageRoom(w, c))}`))); }
+      if (id === 'staff') { for (const r of NX.Club.STAFF_ROLES) { const s = NX.Club.staffOf(w, c, r.id); scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, r.cn), ' ', s ? `${s.name} · 评分 ${s.rating}` : h('span', { class: 'bad' }, '空缺'))); } }
+      if (id === 'spon') { const sp = c.sponsor; scr.append(h('div', { class: 'panel' }, sp ? `${sp.name || '赞助商'} · 至 ${sp.until} 年 · 每周 ${U.money(sp.weekly || 0)}` : '暂无赞助商')); }
+    };
+    const close = modal(h('div', { class: 'phone' }, h('div', { class: 'row between' }, h('b', null, 'NEXUS OS'), h('span', { class: 'dim' }, c.short || c.name)), scr), { title: '📱 俱乐部手机' });
+    show(app || null);
+  }
+  NX.Phone = { open, island, afterWeek };
+})(globalThis.NX = globalThis.NX || {});

@@ -191,6 +191,91 @@ degea18|德赫亚|David de Gea|ESP|1990|2018|MUN|GK|-|88,92,80,84,74,72|degea_fe
 oblak16|奥布拉克|Jan Oblak|SVN|1993|2016|ATM|GK|-|88,88,86,90,72,70|oblak_pos
 ederson19|埃德森|Ederson|BRA|1993|2019|MCI|GK|-|82,84,80,84,84,92|ederson_kick
 emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|GK|-|84,84,80,84,78,76|emart_pen
+rodri24|罗德里|Rodri|ESP|1996|2024|MCI|CDM|CM|62,72,86,80,85,84|rodri_anchor
+yamal25|亚马尔|Lamine Yamal|ESP|2007|2025|BAR|RW|-|86,80,84,92,30,58|yamal_curl
+pedri25|佩德里|Pedri|ESP|2002|2025|BAR|CM|CAM|74,72,88,90,64,64|
+raphinha25|拉菲尼亚|Raphinha|BRA|1996|2025|BAR|LW|RW|88,84,82,86,44,70|
+cubarsi25|库巴西|Pau Cubarsí|ESP|2007|2025|BAR|CB|-|70,40,78,66,82,72|
+dejong25|德容|Frenkie de Jong|NED|1997|2025|BAR|CM|-|76,66,86,86,74,74|
+bellingham24|贝林厄姆|Jude Bellingham|ENG|2003|2024|RMA|CAM|CM|80,85,82,86,72,84|bellingham_surge
+vini24|维尼修斯|Vinícius Júnior|BRA|2000|2024|RMA|LW|-|95,84,80,92,30,68|vini_burst
+valverde24|巴尔韦德|Federico Valverde|URU|1998|2024|RMA|CM|RM|88,80,82,82,74,82|
+saka25|萨卡|Bukayo Saka|ENG|2001|2025|ARS|RW|-|86,80,82,88,56,68|
+rice25|赖斯|Declan Rice|ENG|1999|2025|ARS|CDM|CM|74,72,82,80,84,84|
+saliba25|萨利巴|William Saliba|FRA|2001|2025|ARS|CB|-|80,40,72,72,88,82|
+odegaard24|厄德高|Martin Ødegaard|NOR|1998|2024|ARS|CAM|-|74,80,90,88,58,64|
+musiala25|穆西亚拉|Jamal Musiala|GER|2003|2025|FCB|CAM|LW|80,80,82,92,46,62|
+kimmich25|基米希|Joshua Kimmich|GER|1995|2025|FCB|CDM|RB|70,70,88,82,80,72|
+olise25|奥利塞|Michael Olise|FRA|2001|2025|FCB|RW|-|82,82,86,88,40,62|
+wirtz25|维尔茨|Florian Wirtz|GER|2003|2025|LEV|CAM|-|78,82,88,90,50,64|
+kvara25|克瓦拉茨赫利亚|Khvicha Kvaratskhelia|GEO|2001|2025|PSG|LW|-|84,80,80,90,40,72|
+dembele25|登贝莱|Ousmane Dembélé|FRA|1997|2025|PSG|RW|ST|90,86,82,90,42,66|
+vitinha25|维蒂尼亚|Vitinha|POR|2000|2025|PSG|CM|-|74,72,88,88,70,66|
+hakimi25|阿什拉夫|Achraf Hakimi|MAR|1998|2025|PSG|RB|-|91,72,80,82,78,78|
+donnarumma25|多纳鲁马|Gianluigi Donnarumma|ITA|1999|2025|PSG|GK|-|88,88,80,84,72,70|
+doue25|杜埃|Désiré Doué|FRA|2005|2025|PSG|RW|LW|84,78,80,86,42,62|
+neves25|若昂·内维斯|João Neves|POR|2004|2025|PSG|CM|CDM|76,66,84,84,76,70|
+lautaro24|劳塔罗|Lautaro Martínez|ARG|1997|2024|INT|ST|-|84,88,74,84,46,80|
+barella24|巴雷拉|Nicolò Barella|ITA|1997|2024|INT|CM|-|80,76,84,84,74,76|
+foden24|福登|Phil Foden|ENG|2000|2024|MCI|CAM|RW|82,84,84,90,52,62|
+gvardiol24|格瓦迪奥尔|Joško Gvardiol|CRO|2002|2024|MCI|CB|LB|78,58,76,76,86,82|
+palmer24|帕尔默|Cole Palmer|ENG|2002|2024|CHE|CAM|RW|78,86,86,86,44,62|
+isak25|伊萨克|Alexander Isak|SWE|1999|2025|NEW|ST|-|86,88,74,84,40,74|
+macallister25|麦卡利斯特|Alexis Mac Allister|ARG|1998|2025|LIV|CM|-|70,76,86,84,74,72|
+alisson20|阿利松|Alisson|BRA|1992|2020|LIV|GK|-|88,88,86,90,80,84|
+trent20|阿诺德|Trent Alexander-Arnold|ENG|1998|2020|LIV|RB|-|76,74,90,80,74,70|
+bruno21|B·费尔南德斯|Bruno Fernandes|POR|1994|2021|MUN|CAM|-|72,84,88,82,64,74|
+dias21|鲁本·迪亚斯|Rúben Dias|POR|1997|2021|MCI|CB|-|70,40,70,66,90,84|
+son22|孙兴慜|Son Heung-min|KOR|1992|2022|TOT|LW|ST|88,88,80,86,42,70|
+griezmann18|格列兹曼|Antoine Griezmann|FRA|1991|2018|ATM|ST|CF|80,88,84,86,56,70|
+leao23|莱奥|Rafael Leão|POR|1999|2023|MIL|LW|-|93,80,76,88,30,76|
+theo22|特奥|Theo Hernández|FRA|1997|2022|MIL|LB|-|93,74,78,82,76,82|
+fabinho20|法比尼奥|Fabinho|BRA|1993|2020|LIV|CDM|CB|64,64,78,72,86,86|
+robertson20|罗伯逊|Andy Robertson|SCO|1994|2020|LIV|LB|-|84,58,82,80,80,80|
+henderson20|亨德森|Jordan Henderson|ENG|1990|2020|LIV|CM|CDM|66,70,82,76,78,80|
+firmino20|菲尔米诺|Roberto Firmino|BRA|1991|2020|LIV|CF|ST|78,82,82,88,60,78|
+mane20|马内|Sadio Mané|SEN|1992|2020|LIV|LW|ST|92,84,78,88,44,78|
+walker23|沃克|Kyle Walker|ENG|1990|2023|MCI|RB|CB|90,60,76,78,80,82|
+stones23|斯通斯|John Stones|ENG|1994|2023|MCI|CB|CDM|70,50,80,76,84,78|
+gundogan23|京多安|İlkay Gündoğan|GER|1990|2023|MCI|CM|CAM|66,82,86,84,70,70|
+grealish23|格拉利什|Jack Grealish|ENG|1995|2023|MCI|LW|CAM|78,74,84,88,44,72|
+mahrez23|马赫雷斯|Riyad Mahrez|ALG|1991|2023|MCI|RW|-|80,82,84,89,38,62|
+militao22|米利唐|Éder Militão|BRA|1998|2022|RMA|CB|-|82,48,64,70,86,84|
+mendy22|门迪|Ferland Mendy|FRA|1995|2022|RMA|LB|-|86,58,74,80,82,84|
+camavinga22|卡马文加|Eduardo Camavinga|FRA|2002|2022|RMA|CM|CDM|80,64,78,84,78,80|
+schmeichel16|卡斯帕·舒梅切尔|Kasper Schmeichel|DEN|1986|2016|LEI|GK|-|82,86,78,82,84,84|
+morgan16|摩根|Wes Morgan|JAM|1984|2016|LEI|CB|-|50,40,56,52,82,88|
+huth16|胡特|Robert Huth|GER|1984|2016|LEI|CB|-|46,48,52,48,84,90|
+fuchs16|富克斯|Christian Fuchs|AUT|1986|2016|LEI|LB|-|72,62,76,70,78,80|
+drinkwater16|德林克沃特|Danny Drinkwater|ENG|1990|2016|LEI|CM|CDM|68,66,82,74,76,76|
+vardy16|瓦尔迪|Jamie Vardy|ENG|1987|2016|LEI|ST|-|94,86,70,80,44,80|
+mahrez16|马赫雷斯|Riyad Mahrez|ALG|1991|2016|LEI|RW|-|84,82,82,90,38,60|
+godin14|戈丁|Diego Godín|URU|1986|2014|ATM|CB|-|62,52,62,60,90,86|
+juanfran14|胡安弗兰|Juanfran|ESP|1985|2014|ATM|RB|-|82,56,76,76,80,74|
+filipe14|菲利佩·路易斯|Filipe Luís|BRA|1985|2014|ATM|LB|-|78,58,80,80,82,76|
+gabi14|加比|Gabi|ESP|1983|2014|ATM|CDM|CM|62,68,80,72,80,80|
+koke14|科克|Koke|ESP|1992|2014|ATM|CM|LM|72,72,86,82,70,74|
+costa14|迭戈·科斯塔|Diego Costa|ESP|1988|2014|ATM|ST|-|80,86,64,80,46,90|
+xhaka24|扎卡|Granit Xhaka|SUI|1992|2024|LEV|CDM|CM|56,76,88,76,78,80|
+frimpong24|弗林蓬|Jeremie Frimpong|NED|2000|2024|LEV|RB|RM|94,72,76,86,66,64|
+grimaldo24|格里马尔多|Alejandro Grimaldo|ESP|1995|2024|LEV|LB|LM|80,80,86,84,70,64|
+tah24|塔|Jonathan Tah|GER|1996|2024|LEV|CB|-|72,40,64,62,86,86|
+hradecky24|赫拉德茨基|Lukáš Hrádecký|FIN|1989|2024|LEV|GK|-|80,82,80,82,76,82|
+makelele05|马克莱莱|Claude Makélélé|FRA|1973|2005|CHE|CDM|-|70,48,76,74,86,80|
+carvalho05|里卡多·卡瓦略|Ricardo Carvalho|POR|1978|2005|CHE|CB|-|72,42,66,66,88,80|
+stam99|斯塔姆|Jaap Stam|NED|1972|1999|MUN|CB|-|74,40,62,58,90,90|
+keane99|罗伊·基恩|Roy Keane|IRL|1971|1999|MUN|CM|CDM|72,70,80,74,84,86|
+gneville99|加里·内维尔|Gary Neville|ENG|1975|1999|MUN|RB|CB|72,46,74,66,82,78|
+cole99|安迪·科尔|Andy Cole|ENG|1971|1999|MUN|ST|-|86,86,66,82,36,74|
+lloris17|洛里斯|Hugo Lloris|FRA|1986|2017|TOT|GK|-|86,90,80,84,86,72|
+alderweireld17|阿尔德维雷尔德|Toby Alderweireld|BEL|1989|2017|TOT|CB|RB|66,56,78,66,88,80|
+vertonghen17|维尔通亨|Jan Vertonghen|BEL|1987|2017|TOT|CB|LB|66,56,74,70,88,80|
+alli17|阿里|Dele Alli|ENG|1996|2017|TOT|CAM|CM|76,82,80,84,58,78|
+maignan22|迈尼昂|Mike Maignan|FRA|1995|2022|MIL|GK|-|86,88,82,86,80,86|
+bernardo23|B·席尔瓦|Bernardo Silva|POR|1994|2023|MCI|RW|CM|76,76,86,90,64,64|
+terstegen23|特尔施特根|Marc-André ter Stegen|GER|1992|2023|BAR|GK|-|86,88,84,86,80,90|
+gyokeres25|约克雷斯|Viktor Gyökeres|SWE|1998|2025|SPO|ST|-|88,88,72,82,44,88|
+nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64|
 `;
   const NAT = {
     ESP: ['西班牙', '🇪🇸'], FRA: ['法国', '🇫🇷'], BRA: ['巴西', '🇧🇷'], MEX: ['墨西哥', '🇲🇽'], CIV: ['科特迪瓦', '🇨🇮'], MLI: ['马里', '🇲🇱'],
@@ -199,7 +284,8 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     ENG: ['英格兰', '🏴'], SRB: ['塞尔维亚', '🇷🇸'], KOR: ['韩国', '🇰🇷'], SWE: ['瑞典', '🇸🇪'], AUT: ['奥地利', '🇦🇹'], SUI: ['瑞士', '🇨🇭'],
     ROU: ['罗马尼亚', '🇷🇴'], MKD: ['北马其顿', '🇲🇰'], NGA: ['尼日利亚', '🇳🇬'], GHA: ['加纳', '🇬🇭'], POL: ['波兰', '🇵🇱'], IRL: ['爱尔兰', '🇮🇪'],
     FIN: ['芬兰', '🇫🇮'], NOR: ['挪威', '🇳🇴'], AUS: ['澳大利亚', '🇦🇺'], CHI: ['智利', '🇨🇱'], URU: ['乌拉圭', '🇺🇾'], BEL: ['比利时', '🇧🇪'],
-    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'], SVN: ['斯洛文尼亚', '🇸🇮'],
+    UKR: ['乌克兰', '🇺🇦'], EGY: ['埃及', '🇪🇬'], SVN: ['斯洛文尼亚', '🇸🇮'], MAR: ['摩洛哥', '🇲🇦'],
+    SCO: ['苏格兰', '🏴'], SEN: ['塞内加尔', '🇸🇳'], ALG: ['阿尔及利亚', '🇩🇿'], DEN: ['丹麦', '🇩🇰'], JAM: ['牙买加', '🇯🇲'],
   };
   // 已与维基百科对应赛季页面的阵容名单逐一核对“该球员属于该赛季该俱乐部一线队”（2026-12 核对）。
   // 核对范围仅限身份/赛季/俱乐部归属；六维数值始终是游戏设计值。
@@ -217,6 +303,91 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
   };
   // 逐个核对（2026-12-02）：确认该球员在该赛季属于该俱乐部一线队名单；六项数值仍为游戏设计值
   const VERIFIED_P = {
+    fabinho20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    robertson20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    henderson20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    firmino20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    mane20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    walker23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    stones23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    gundogan23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    grealish23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    mahrez23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    militao22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    mendy22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    camavinga22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Real_Madrid_CF_season',
+    schmeichel16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    morgan16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    huth16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    fuchs16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    drinkwater16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    vardy16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    mahrez16: 'https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season',
+    godin14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    juanfran14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    filipe14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    gabi14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    koke14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    costa14: 'https://en.wikipedia.org/wiki/2013%E2%80%9314_Atl%C3%A9tico_Madrid_season',
+    xhaka24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    frimpong24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    grimaldo24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    tah24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    hradecky24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Bayer_04_Leverkusen_season',
+    makelele05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    carvalho05: 'https://en.wikipedia.org/wiki/2004%E2%80%9305_Chelsea_F.C._season',
+    stam99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    keane99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    gneville99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    cole99: 'https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season',
+    lloris17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    alderweireld17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    vertonghen17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    alli17: 'https://en.wikipedia.org/wiki/2016%E2%80%9317_Tottenham_Hotspur_F.C._season',
+    rodri24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Manchester_City_F.C._season',
+    yamal25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
+    pedri25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
+    raphinha25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
+    cubarsi25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
+    dejong25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Barcelona_season',
+    bellingham24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Real_Madrid_CF_season',
+    vini24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Real_Madrid_CF_season',
+    valverde24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Real_Madrid_CF_season',
+    saka25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Arsenal_F.C._season',
+    rice25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Arsenal_F.C._season',
+    saliba25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Arsenal_F.C._season',
+    odegaard24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Arsenal_F.C._season',
+    musiala25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Bayern_Munich_season',
+    kimmich25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Bayern_Munich_season',
+    olise25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_FC_Bayern_Munich_season',
+    wirtz25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Bayer_04_Leverkusen_season',
+    kvara25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    dembele25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    vitinha25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    hakimi25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    donnarumma25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    doue25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    neves25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Paris_Saint-Germain_FC_season',
+    lautaro24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Inter_Milan_season',
+    barella24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Inter_Milan_season',
+    foden24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Manchester_City_F.C._season',
+    gvardiol24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Manchester_City_F.C._season',
+    palmer24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Chelsea_F.C._season',
+    isak25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Newcastle_United_F.C._season',
+    macallister25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Liverpool_F.C._season',
+    alisson20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    trent20: 'https://en.wikipedia.org/wiki/2019%E2%80%9320_Liverpool_F.C._season',
+    bruno21: 'https://en.wikipedia.org/wiki/2020%E2%80%9321_Manchester_United_F.C._season',
+    dias21: 'https://en.wikipedia.org/wiki/2020%E2%80%9321_Manchester_City_F.C._season',
+    son22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Tottenham_Hotspur_F.C._season',
+    griezmann18: 'https://en.wikipedia.org/wiki/2017%E2%80%9318_Atl%C3%A9tico_Madrid_season',
+    leao23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_AC_Milan_season',
+    theo22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_AC_Milan_season',
+    maignan22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_AC_Milan_season',
+    bernardo23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_Manchester_City_F.C._season',
+    terstegen23: 'https://en.wikipedia.org/wiki/2022%E2%80%9323_FC_Barcelona_season',
+    gyokeres25: 'https://en.wikipedia.org/wiki/2024%E2%80%9325_Sporting_CP_season',
+    nicow24: 'https://en.wikipedia.org/wiki/2023%E2%80%9324_Athletic_Bilbao_season',
     messi12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
     iniesta12: 'https://en.wikipedia.org/wiki/2011%E2%80%9312_FC_Barcelona_season',
     messi22: 'https://en.wikipedia.org/wiki/2021%E2%80%9322_Paris_Saint-Germain_FC_season',
@@ -278,7 +449,7 @@ emartinez22|埃米利亚诺·马丁内斯|Emiliano Martínez|ARG|1992|2022|AVL|G
     JUV: { name: '尤文图斯', latin: 'Juventus', era: 2015, country: 'ITA', city: 'Torino', stadium: 'Juventus Stadium', colors: ['#111111', '#ffffff'], coach: 'Massimiliano Allegri', coachCn: '阿莱格里', coachSkill: null, formation: '3-5-2', template: 'balanced' },
   };
   // 其它真实俱乐部名称（仅用于显示“该赛季所属俱乐部”）
-  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', ATM: '马德里竞技', AVL: '阿斯顿维拉', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
+  const OTHER = { PSG: '巴黎圣日耳曼', MCI: '曼城', LEV: '勒沃库森', NEW: '纽卡斯尔联', SPO: '葡萄牙体育', ATH: '毕尔巴鄂竞技', ATM: '马德里竞技', AVL: '阿斯顿维拉', ROM: '罗马', TOT: '热刺', LEI: '莱斯特城' };
   // 历史羁绊（成员以“人物”计，任意年代版本同时在阵即可激活）
   const BONDS = [
     { id: 'msn', name: 'MSN', members: ['Lionel Messi', 'Luis Suárez', 'Neymar'], effect: 'combo_attack' },

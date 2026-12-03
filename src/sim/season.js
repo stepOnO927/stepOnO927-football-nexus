@@ -48,10 +48,11 @@
   }
   function userFixtures(w) { return weekFixtures(w).filter(f => (f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]); }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
+    if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { refBias: br && !br.refused ? { team: br.team, k: br.k } : null, home: NX.Club.teamSpec(w, hc, ctrlHome), away: NX.Club.teamSpec(w, ac, ctrlAway), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: w.settings.difficulty || 'normal', neutral: f.comp === 'cup' && f.round === 5, dynBonds: w.bonds };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, home: NX.Club.teamSpec(w, hc, ctrlHome), away: NX.Club.teamSpec(w, ac, ctrlAway), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5, dynBonds: w.bonds };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -176,6 +177,7 @@
       if (c.id !== w.userClub) NX.Club.autoLineup(w, c);
     }
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
+    if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
     NX.Market.aiSquadCare(w, rng);
     if (w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
@@ -296,6 +298,7 @@
       if (c.sponsor && c.sponsor.until <= w.year) NX.Club.assignSponsor(w, c, rng);
     }
     const uc = w.clubs[w.userClub]; if (uc.sponsor && uc.sponsor.until <= w.year) NX.Club.assignSponsor(w, uc, rng);
+    NX.Market.aiSquadCare(w, rng); // 债务重组后再补一次阵容（之前资金为负时签不了人）
     cleanup(w);
     w.year++;
     init(w);
