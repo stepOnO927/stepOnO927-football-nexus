@@ -62,7 +62,7 @@
   {
     "name": "U14 新功能兼容旧存档（0.2.0 / 0.3.0 真实旧存档迁移到 v3）",
     "ok": true,
-    "info": "v020_amateur v1→v2,v2→v3；v020_elite v1→v2,v2→v3；v020_mid v1→v2,v2→v3；v030_amateur v2→v3；v030_elite v2→v3；v030_mid v2→v3"
+    "info": "v020_amateur v1→v2,v2→v3,v3→v4；v020_elite v1→v2,v2→v3,v3→v4；v020_mid v1→v2,v2→v3,v3→v4；v030_amateur v2→v3,v3→v4；v030_elite v2→v3,v3→v4；v030_mid v2→v3,v3→v4"
   },
   {
     "name": "U15 关系网络、颁奖典礼、技能进化、特殊拍卖真实影响游戏",

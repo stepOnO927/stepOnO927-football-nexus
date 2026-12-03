@@ -3,8 +3,11 @@
   'use strict';
   const { h } = NX.UI; const K = NX.Kit; const T = () => NX.Travel;
   const tailLogo = (code, size = 34) => { const A = T().AIRLINES[code]; const ini = A.name.split(' ').map(s => s[0]).join('').slice(0, 2); return h('div', { class: 'air-logo', style: { width: size + 'px', height: size + 'px' }, html: `<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="${A.color2}"/><path d="M9 33 L22 7 L31 7 L24 33 Z" fill="${A.color}"/><path d="M24 33 L31 7 L33 7 L28 33Z" fill="${A.color}" opacity=".55"/><text x="20" y="25" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="11" fill="#fff" stroke="${A.color}" stroke-width=".6">${ini}</text></svg>` }); };
-  const acImg = (t, cls) => K.img(`air/${t}.jpg`, T().AIRCRAFT[t].name, 'air-acimg ' + (cls || ''));
-  const cabImg = (cb, k = 0, cls) => K.img(NX.Pics ? NX.Pics.pick('cabin_' + cb, k) : null, T().CABINS[cb].name + ' 客舱', cls);
+  const AC_PIC = { gl6000: 'global', c700: 'citation', crj9: 'crj' };
+  // 机型照片：assets/img/air/ac_<机型>_<n>.jpg（Wikimedia Commons，标题/描述核对过机型）
+  const acImg = (t, cls, k = 0) => K.img(NX.Pics ? NX.Pics.pick('ac_' + (AC_PIC[t] || t), k) : null, T().AIRCRAFT[t].name, 'air-acimg ' + (cls || ''));
+  const CAB_PIC = { suite: 'first' };
+  const cabImg = (cb, k = 0, cls) => K.img(NX.Pics ? NX.Pics.pick('cab_' + (CAB_PIC[cb] || cb), k) : null, T().CABINS[cb].name + ' 客舱', cls);
   const ICON = { home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>', trips: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18"/></svg>', fleet: '<svg viewBox="0 0 24 24"><path d="M2 14l20-6-3 6-9 2-4 4-1-4z"/></svg>', me: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>' };
   function open(ctx) {
     const w = ctx.w; const c = w.clubs[w.userClub];

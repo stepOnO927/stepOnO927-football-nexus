@@ -145,6 +145,9 @@
     const { r, save } = NX.World.rngOf(w); const uc = w.clubs[w.userClub];
     if (opts.mode === 'sandbox') w.settings.allowMultiEra = true;
     const res = convertClub(w, uc, opts.club, opts.year, r, { mode: opts.mode, takeOver: true }); w.settings.historyMode = opts.mode || 'cross';
+    // 初始资金按历史阵容水平给出（与选择界面显示的一致），保证有足够的工资空间运营一支历史豪门
+    const xi = uc.lineup && uc.lineup.slots ? uc.lineup.slots.map(id => w.players[id]).filter(Boolean) : []; const avg = xi.length ? xi.reduce((a, p) => a + p.ovr, 0) / xi.length : 75;
+    uc.money = Math.round((30 + avg * 1.4) * 1e6 / 1e6) * 1e6;
     const top = Object.values(w.clubs).filter(c => c.id !== uc.id && c.league === uc.league);
     if (opts.mode === 'immersion') {
       // 同一年份能找到的其他历史俱乐部，替换同级联赛的原创俱乐部；其他年代的真实球员退场
