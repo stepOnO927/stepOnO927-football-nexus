@@ -19,7 +19,7 @@
       const T = { idx: i, id: t.id, name: t.name, short: t.short || t.name.slice(0, 3).toUpperCase(), colors: t.colors || (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
         formation: t.formation || '4-3-3', slots: t.slots || NX.FORMATIONS[t.formation] || NX.FORMATIONS['4-3-3'], tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, t.tactics || {}),
         on: [], bench: [], subsLeft: 5, score: 0, pens: 0, ap: 0, dp: 0, react: 0, buffs: [], captain: null, pk: null, fk: null, ck: null, mgr: Object.assign({}, t.mgr || {}),
-        ctrl: t.ctrl || 'ai', reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0 },
+        ctrl: t.ctrl || 'ai', difficulty: t.difficulty, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0 },
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       t.players.slice(0, 11).forEach((p, si) => { const m = mkMP(S, p, i, si); T.on.push(m.id); });
@@ -40,6 +40,7 @@
     resetKickoff(S, 0);
     NX.Brain.init(S);
     S.phase = 'attack'; startAttack(S, true);
+    if (spec.penaltiesOnly) { S.phase = 'shootout'; S.shootout = { kicks: [[], []], turn: 0, order: [0, 0] }; S.anim.length = 0; }
     log(S, 'info', `比赛开始！${S.teams[0].name} vs ${S.teams[1].name}　天气：${S.weather.cn}　主裁判：${S.refName}`);
     CUR = prevCur;
     return S;
@@ -380,8 +381,8 @@
     const offside = rec && kind !== 'through' && isOffside(S, rec) && MG.prog(a.team, rec.x) > MG.prog(a.team, a.x);
     return { p: offside ? 0 : p, pAcc, ints, pCtl, skill, offside, kind, d, tf };
   }
-  function calcThrough(S, a, rec, tx, ty, reactDef) {
-    const base = calcPass(S, a, tx, ty, 'through', rec, reactDef);
+  function calcThrough(S, a, rec, tx, ty, reactDef, ground = false) {
+    const base = calcPass(S, a, tx, ty, ground ? 'pass' : 'through', rec, reactDef);
     const offside = isOffside(S, rec);
     const running = rec.plan && ['runInBehind', 'giveAndGo', 'overlap'].includes(rec.plan.beh) ? 0.35 : 0;
     const recT = NX.Space.tReach(rec, tx, ty) * (100 / (90 + A(rec, 'spd') * 0.15 + mod(S, rec, 'move') * 2)) - running;
@@ -501,11 +502,15 @@
         if (react) { const b = best(id => calcPass(S, a, lp.x, lp.y, kind, rec, id).p, near({ x: (a.x + lp.x) / 2, y: (a.y + lp.y) / 2 }, Math.max(8, c.d / 2 + 4))); out.pReact = b.bp; }
         break;
       }
-      case 'through': {
-        const rec = S.P[act.to]; const c = calcThrough(S, a, rec, act.x, act.y, null); out.p = c.p;
+      case 'aimPass': case 'through': {
+        const rec = S.P[act.to], ground = act.type === 'aimPass';
+        if (!rec || rec.off || rec === a || rec.team !== a.team || ![act.x, act.y].every(Number.isFinite) || act.x < 1 || act.x > L - 1 || act.y < 1 || act.y > W - 1) { out.ok = false; out.p = 0; out.warn.push('请选择场内落点和有效接应球员'); break; }
+        const c = calcThrough(S, a, rec, act.x, act.y, null, ground); out.p = c.p;
+        if (ground && (c.d > 30 || dist(rec, { x: act.x, y: act.y }) > 6)) { out.ok = false; out.warn.push('地面传球最多 30 米，落点需在接应者 6 米内'); }
+        if (!c.reachOK) out.ok = false;
         if (c.offside) out.warn.push('接应者越位！'); if (!c.reachOK) out.warn.push('接应者跑不到该点');
         if (c.raceBy) out.risk.push(`${c.raceBy.ref.short} 争抢落点 ${((1 - c.race) * 100) | 0}%`);
-        if (react) { const b = best(id => calcThrough(S, a, rec, act.x, act.y, id).p, near({ x: act.x, y: act.y }, 25)); out.pReact = b.bp; }
+        if (react) { const b = best(id => calcThrough(S, a, rec, act.x, act.y, id, ground).p, near({ x: act.x, y: act.y }, 25)); out.pReact = b.bp; }
         break;
       }
       case 'dribble': {
@@ -549,6 +554,7 @@
     return out;
   }
   function apCost(S, act) {
+    if (act.type === 'aimPass') return AP.pass;
     if (act.type === 'pass') { const a = S.P[act.from], r = S.P[act.to]; const k = passKind(S, a, r.x, r.y); return AP[k === 'pass' ? 'pass' : k]; }
     if (act.type === 'skill') return Sk.get(act.skill).ap;
     if (act.type === 'carry' || act.type === 'dribble') { const a = S.P[act.from]; return (AP[act.type] || 1) + Math.min(2, a.carries || 0); }
@@ -596,11 +602,11 @@
     const T = S.teams[a.team];
     if (action.type === 'end') { T.ap = 0; S.setPiece = S.setPiece && S.setPiece.type === 'penalty' ? S.setPiece : null; return { ok: true }; }
     if (S.setPiece && S.setPiece.type === 'penalty') return { ok: false, why: '请选择点球方向' };
-    if ((action.type === 'pass' || action.type === 'cross' || action.type === 'through' || action.type === 'onetwo')) { const r = S.P[action.to]; if (!r || r.off || r.team !== a.team || r === a) return { ok: false, why: '无效的接球人' }; }
+    if ((action.type === 'pass' || action.type === 'cross' || action.type === 'through' || action.type === 'aimPass' || action.type === 'onetwo')) { const r = S.P[action.to]; if (!r || r.off || r.team !== a.team || r === a) return { ok: false, why: '无效的接球人' }; }
     const pv = preview(S, action);
     if (!pv.ok) return { ok: false, why: pv.warn.join('；') };
     const isCarrier = S.ball.owner === a.id;
-    if (['pass', 'cross', 'through', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
+    if (['pass', 'cross', 'through', 'aimPass', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
     const XA = NX.Control && NX.Control.ATTACK[action.type];
     if (XA && XA.needBall && !isCarrier) return { ok: false, why: '该球员没有持球' };
     S.anim.length = 0; S.aclock = 0; S._touched = new Set([a.id]);
@@ -612,7 +618,7 @@
       case 'move': res = doMove(S, a, action.x, action.y); break;
       case 'run': res = doRun(S, a); break;
       case 'pass': case 'cross': res = doPass(S, a, S.P[action.to], action.type === 'cross'); break;
-      case 'through': res = doThrough(S, a, S.P[action.to], action.x, action.y); break;
+      case 'aimPass': case 'through': res = doThrough(S, a, S.P[action.to], action.x, action.y, action.type === 'aimPass'); break;
       case 'dribble': res = doDribble(S, a, action.x, action.y); break;
       case 'carry': res = doCarry(S, a, action.x, action.y); break;
       case 'shot': res = doShot(S, a, false); break;
@@ -637,7 +643,7 @@
     switch (action.type) {
       case 'move': case 'run': return 2.2;
       case 'carry': return 2.4; case 'dribble': return 2.8;
-      case 'pass': case 'cross': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
+      case 'pass': case 'cross': case 'aimPass': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
       case 'shot': case 'header': return 1.4; case 'onetwo': return Math.max(2.5, (S.aclock || 2) + 0.5);
       case 'skill': return 0.3;
     }
@@ -744,17 +750,17 @@
     log(S, 'pass', `${a.ref.short} ${kcn}给 ${rec ? rec.ref.short : '空当'}`, { team: a.team, minor: true });
     return { ok: true, success: true };
   }
-  function doThrough(S, a, rec, tx, ty) {
+  function doThrough(S, a, rec, tx, ty, ground = false) {
     noteTend(S, a.team, 'through');
     const cands = MG.opps(S, a).filter(o => Math.hypot(o.x - tx, o.y - ty) < 25);
-    const rd = decideReaction(S, a, id => calcThrough(S, a, rec, tx, ty, id).p, cands, dangerOf(S, a.team, tx));
+    const rd = decideReaction(S, a, id => calcThrough(S, a, rec, tx, ty, id, ground).p, cands, dangerOf(S, a.team, tx));
     if (rd) useReact(S, rd, { x: tx, y: ty }, '回追落点');
-    const c = calcThrough(S, a, rec, tx, ty, rd ? rd.id : null);
+    const c = calcThrough(S, a, rec, tx, ty, rd ? rd.id : null, ground);
     S.teams[a.team].stats.passes++; a.st.passes++; drain(S, a, 1.6); drain(S, rec, 3);
-    if (NX.Referee && Math.abs(offMargin(S, rec)) < 0.7) { const call = NX.Referee.offsideCall(S, rec, c.offside, offMargin(S, rec)); if (call !== c.offside) { S._offCall = { id: rec.id, v: call }; const c2 = calcThrough(S, a, rec, tx, ty, null); S._offCall = null; Object.assign(c, c2); c.offside = call; } }
+    if (NX.Referee && Math.abs(offMargin(S, rec)) < 0.7) { const call = NX.Referee.offsideCall(S, rec, c.offside, offMargin(S, rec)); if (call !== c.offside) { S._offCall = { id: rec.id, v: call }; const c2 = calcThrough(S, a, rec, tx, ty, null, ground); S._offCall = null; Object.assign(c, c2); c.offside = call; } }
     if (c.offside) return offside(S, rec);
     S.patterns.through = (S.patterns.through || 0) + 1;
-    if (!S.rng.chance(c.race)) {
+    if (c.raceBy && !S.rng.chance(c.race)) {
       const o = c.raceBy; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: false, dur: c.tf });
       setPos(S, o, tx, ty, 0, c.tf); setPos(S, rec, rec.x + (tx - rec.x) * 0.7, rec.y + (ty - rec.y) * 0.7, 0, c.tf);
       if (o.ref.pos === 'GK') NX.Keeper.setState(S, o, 'rush', 0.8, '判断能先于对手拿到直塞球，果断出击');
@@ -762,7 +768,7 @@
       o.st.ints++; o.st.rating += 0.15; turnover(S, o); return { ok: true, lost: true };
     }
     setPos(S, rec, tx, ty, 0, Math.max(c.tf, 0.4));
-    return resolvePass(S, a, rec, tx, ty, Object.assign({}, c, { pCtl: c.pCtl }), 'through');
+    return resolvePass(S, a, rec, tx, ty, c, ground ? 'pass' : 'through');
   }
   function offside(S, rec) {
     const T = S.teams[rec.team]; T.stats.offsides++;
@@ -1077,7 +1083,7 @@
     return { ok: true };
   }
   // 点球大战
-  function shootoutKick(S, dir) {
+  function shootoutKick(S, dir, keeperDir) {
     const so = S.shootout; if (!so || S.ended) return null;
     const t = so.turn % 2; const T = S.teams[t];
     const kickers = onPitch(S, t).sort((a, b) => (b.ref.sub.pen || 0) - (a.ref.sub.pen || 0));
@@ -1086,7 +1092,7 @@
     if (dir == null) dir = S.rng.weighted([0, 1, 2], d => d === 1 ? 0.6 : 1);
     const sk = A(k, 'pen') * .7 + A(k, 'cmp') * .3 + mod(S, k, 'penalty') + ((k.ref.pressure || 50) - 50) / 8;
     let gkDir = 1, p = 0.97;
-    if (g) { const pk = NX.Keeper.penalty(S, k, g, dir, sk); gkDir = pk.gkDir; p = pk.p; }
+    if (g) { const pk = NX.Keeper.penalty(S, k, g, dir, sk, keeperDir); gkDir = pk.gkDir; p = pk.p; }
     const scored = S.rng.chance(p);
     so.kicks[t].push(scored); if (scored) T.pens++;
     log(S, 'pens', `点球大战：${k.ref.short} ${scored ? '罚进 ✓' : '罚失 ✗'}　(${S.teams[0].pens}-${S.teams[1].pens})`, { team: t });
@@ -1100,7 +1106,9 @@
 
   // ---------- 防守阶段 ----------
   function defPreview(S, a) {
-    const m = S.P[a.id]; const D = S.teams[m.team]; const c = carrier(S);
+    const m = S.P[a.id];
+    if (!m || m.off || !S.teams[m.team].on.includes(m.id)) return { ok: false, ap: 0, warn: ['请选择场上的防守球员'], risk: [] };
+    const D = S.teams[m.team]; const c = carrier(S);
     const out = { ok: true, warn: [], ap: a.type === 'press' ? 2 : a.type === 'dskill' ? Sk.get(a.skill).ap : 1, p: null, risk: [] };
     if (S.phase !== 'defense' || m.team === S.poss) { out.ok = false; out.warn.push('当前不是你的防守阶段'); }
     const XD = NX.Control && NX.Control.DEFENSE[a.type];

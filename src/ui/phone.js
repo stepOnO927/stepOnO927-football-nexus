@@ -43,7 +43,7 @@
       if (id === 'games') { close(); NX.Games.open(w); return; }
       if (id === 'awards') { const ys = Object.keys(w.awards || {}).sort().reverse(); scr.innerHTML = ''; scr.append(h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕'), ys.length ? ys.map(y => h('button', { class: 'btn', style: { display: 'block', margin: '6px 0' }, onclick: () => { close(); U2.ceremony(w, +y); } }, `${y} 年度颁奖典礼`)) : h('div', { class: 'hint' }, '每个赛季结束时举行颁奖典礼')); return; }
       scr.append(back);
-      if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox' }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
+      if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox', mailId: m.id }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
       if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
       if (id === 'market') {
         const ms = w.inbox.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || '')).slice(0, 20);
@@ -58,14 +58,39 @@
         for (const f of away) {
           const b = (w.travel || {})[f.key]; const opp = w.clubs[f.home];
           const box = h('div', { class: 'panel col', style: { padding: '6px' } }, h('b', null, `第 ${f.week} 周 @ ${opp.name}（${opp.city || ''} · ${L.DIST[L.distance(w, f)]}）`), b ? h('div', { class: 'good' }, `已预订：${L.TRANSPORT[b.t].name} + ${L.HOTEL[b.h].name}（体能 ${b.fit >= 0 ? '+' : ''}${b.fit}，士气 ${b.morale >= 0 ? '+' : ''}${b.morale}）`) : null);
-          for (const t of Object.keys(L.TRANSPORT)) for (const ho of Object.keys(L.HOTEL)) { const q = L.quote(w, f, t, ho); if (!q) continue; if (!(ho === 'good' || (t === 'economy' && ho === 'basic') || (t === 'charter' && ho === 'luxury') || (t === 'bus' && ho === 'basic'))) continue; box.append(h('button', { class: 'btn sm', onclick: () => { const r = L.book(w, f.key, t, ho); toast(r.ok ? `已预订：${q.t} + ${q.h}` : r.why, r.ok ? 'good' : 'bad'); show('travel'); } }, `${q.t}+${q.h.slice(0, 4)} ${U.money(q.cost)}（体能${q.fit >= 0 ? '+' : ''}${q.fit}${q.morale ? ' 士气' + (q.morale > 0 ? '+' : '') + q.morale : ''}）`)); }
+          const routes = Object.entries(L.TRANSPORT).filter(([key]) => L.quote(w, f, key, 'basic'));
+          let transport = b?.t || (routes.some(([key]) => key === 'economy') ? 'economy' : routes[0][0]);
+          let hotel = b?.h || 'basic';
+          const total = h('div', { class: 'hint' });
+          const estimate = () => {
+            const q = L.quote(w, f, transport, hotel);
+            total.textContent = `${U.money(q.cost)} · 体能 ${q.fit >= 0 ? '+' : ''}${q.fit} · 士气 ${q.morale >= 0 ? '+' : ''}${q.morale}`;
+          };
+          box.append(NX.UI.field('交通', NX.UI.sel(...routes.map(([key, option]) => [key, option.name]))(transport, v => { transport = v; estimate(); })),
+            NX.UI.field('住宿', NX.UI.sel(...Object.entries(L.HOTEL).map(([key, option]) => [key, option.name]))(hotel, v => { hotel = v; estimate(); })),
+            total, h('button', { class: 'btn sm primary', onclick: () => {
+              const result = L.book(w, f.key, transport, hotel);
+              toast(result.ok ? '行程已预订' : result.why, result.ok ? 'good' : 'bad');
+              show('travel');
+            } }, b ? '改订行程' : '预订行程'));
+          estimate();
           scr.append(box);
         }
         if (!away.length) scr.append(h('div', { class: 'hint' }, '近期没有客场比赛'));
       }
       if (id === 'fin') { const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); scr.append(h('div', { class: 'panel col' }, h('div', null, '资金 ', h('b', null, U.money(c.money))), c.debt ? h('div', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null, h('div', null, `本赛季收入 ${U.money(inc)} · 支出 ${U.money(exp)}`), h('div', null, `可签约周薪上限约 ${U.money(NX.Market.wageRoom(w, c))}`))); }
       if (id === 'staff') { for (const r of NX.Club.STAFF_ROLES) { const s = NX.Club.staffOf(w, c, r.id); scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, r.cn), ' ', s ? `${s.name} · 评分 ${s.rating}` : h('span', { class: 'bad' }, '空缺'))); } }
-      if (id === 'spon') { const sp = c.sponsor; scr.append(h('div', { class: 'panel' }, sp ? `${sp.name || '赞助商'} · 至 ${sp.until} 年 · 每周 ${U.money(sp.weekly || 0)}` : '暂无赞助商')); }
+      if (id === 'spon') {
+        const sp = c.sponsor;
+        scr.append(h('div', { class: 'panel' }, sp ? `${sp.name || '赞助商'} · 至 ${sp.until} 年 · 每周 ${U.money(sp.weekly || 0)}` : '暂无赞助商'));
+        for (const goal of NX.Club.sponsorGoals(w, c)) {
+          scr.append(h('div', { class: 'panel col' }, h('b', null, `联赛胜场 ${Math.min(goal.wins, goal.target)}/${goal.target}`),
+            h('div', { class: 'hint' }, `奖励 ${U.money(goal.reward)}`), h('button', { class: 'btn sm', disabled: goal.claimed || goal.wins < goal.target, onclick: () => {
+              if (NX.Club.claimSponsorGoal(w, c, goal.target)) toast('赞助奖励已入账', 'good');
+              show('spon');
+            } }, goal.claimed ? '已领取' : '领取奖励')));
+        }
+      }
     };
     const close = modal(h('div', { class: 'phone' }, h('div', { class: 'row between' }, h('b', null, 'NEXUS OS'), h('span', { class: 'dim' }, c.short || c.name)), scr), { title: '📱 俱乐部手机' });
     show(app || null);

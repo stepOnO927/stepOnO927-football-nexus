@@ -69,8 +69,8 @@
   function open(w, page, arg) {
     G().init(w);
     const root = h('div', { class: 'fl-app' });
-    const st = { page: page || 'home', arg, q: '', brand: '', sole: '', rar: '', focus: '', sort: 'pop', max: 0, photo: '' };
-    const nav = [['home', '首页'], ['brands', '品牌'], ['new', '新品'], ['limited', '限定'], ['sale', '折扣'], ['used', '二手'], ['odd', '奇葩'], ['search', '搜索'], ['favs', '收藏'], ['compare', '对比'], ['cart', '购物车'], ['orders', '订单'], ['wh', '装备仓库'], ['after', '售后'], ['collab', '赞助/联名'], ['museum', '博物馆']];
+    const st = { page: page || 'home', arg, player: null, surface: 'FG', q: '', brand: '', sole: '', rar: '', focus: '', sort: 'pop', max: 0, photo: '' };
+    const nav = [['home', '首页'], ['fit', '球员配鞋'], ['brands', '品牌'], ['new', '新品'], ['limited', '限定'], ['sale', '折扣'], ['used', '二手'], ['odd', '奇葩'], ['search', '搜索'], ['favs', '收藏'], ['compare', '对比'], ['cart', '购物车'], ['orders', '订单'], ['wh', '装备仓库'], ['after', '售后'], ['collab', '赞助/联名'], ['museum', '博物馆']];
     const go = (p, a) => { st.page = p; st.arg = a; render(); };
     const card = P => { const pr = G().priceOf(w, P.id), r = RAR[P.rarity] || RAR.common; return h('div', { class: 'fl-card', onclick: () => go('detail', P.id) },
       h('div', { class: 'fl-img', html: pic(P, 0, 'side', 200) }), h('div', { class: 'fl-brand' }, P.real ? P.brand : (BD().BRANDS.find(b => b.id === P.brand) || { name: P.series }).name, h('span', { class: 'fl-rar', style: { color: r[1] } }, r[0])),
@@ -103,14 +103,22 @@
     const squad = () => w.clubs[w.userClub].squad.map(id => w.players[id]).filter(Boolean);
     function detail(sku) {
       const P = G().prod(w, sku); if (!P) return h('div', null, '商品不存在');
-      const box = h('div', { class: 'fl-detail' }); let ci = 0, view = P.photo ? 'photo0' : 'side', sole = P.soles[0], pid = '';
+      const box = h('div', { class: 'fl-detail' }); let ci = 0, view = P.photo ? 'photo0' : 'side', sole = P.soles.includes(st.suggestedSole) ? st.suggestedSole : P.soles[0], pid = st.player || '';
       const img = h('div', { class: 'fl-hero' }); const cred = h('div', { class: 'hint fl-credit' });
       const drawImg = () => { if (view.startsWith('photo')) { const k = +view.slice(5); img.innerHTML = photoHTML(P, k, 420); cred.innerHTML = credit(P.photo[k]); } else { img.innerHTML = bootSVG(P, ci, view, 420); cred.innerHTML = P.real ? '示意图：程序化渲染，不含品牌标志，不是真实商品照片。' : '原创商品渲染图。'; } };
       drawImg();
       const pr = G().priceOf(w, sku);
       const rv = BD().reviewsOf(P, 6), us = BD().userScore(P);
       const spec = (l, v) => h('div', { class: 'row between fl-spec' }, h('span', { class: 'dim' }, l), h('span', null, v));
-      const forSel = h('select', { onchange: e => { pid = e.target.value; } }, [h('option', { value: '' }, '放入装备仓库（42 码）'), h('option', { value: 'team' }, `为全队批量采购（${squad().length} 双，自动匹配鞋码）`)].concat(squad().map(p => h('option', { value: p.id }, `为 ${p.short || p.name} 购买（${G().shoeSize(p)} 码）`))));
+      const fitNote = h('div', { class: 'hint' });
+      const updateFit = () => {
+        const p = w.players[pid];
+        const fit = BD().SOLE_FIT[sole]?.[st.surface] ?? 0.8;
+        const labels = p?.pos === 'GK' ? ['出击', null, '开球'] : G().MAINS.map(k => G().MAIN_CN[k]);
+        fitNote.textContent = `${BD().SOLES[st.surface]} · ${P.stats.map((v, i) => labels[i] && `${labels[i]} ${v >= 0 ? '+' : ''}${Math.round((v > 0 ? v * fit : v) * 10) / 10}`).filter(Boolean).join(' · ')}`;
+      };
+      const forSel = h('select', { onchange: e => { pid = e.target.value; updateFit(); } }, [h('option', { value: '' }, '放入装备仓库（42 码）'), h('option', { value: 'team' }, `为全队批量采购（${squad().length} 双，自动匹配鞋码）`)].concat(squad().map(p => h('option', { value: p.id }, `为 ${p.short || p.name} 购买（${G().shoeSize(p)} 码）`))));
+      forSel.value = pid; updateFit();
       box.append(h('div', { class: 'row', style: { gap: '18px', alignItems: 'flex-start' } },
         h('div', { class: 'col' }, img, h('div', { class: 'row' }, (P.photo || []).map((x, k) => ['photo' + k, '实物照片' + (P.photo.length > 1 ? k + 1 : '')]).concat([['side', '侧面示意'], ['top', '俯视示意'], ['sole', '鞋底示意']]).map(([v, l]) => h('button', { class: 'fl-chip', onclick: () => { view = v; drawImg(); } }, l))),
           h('div', { class: 'row' }, P.colors.map((c, i) => h('button', { class: 'fl-swatch', title: c[0], style: { background: `linear-gradient(90deg,${c[1]} 50%,${c[2]} 50%)` }, onclick: () => { ci = i; if (view.startsWith('photo')) view = 'side'; drawImg(); } }))),
@@ -121,8 +129,8 @@
           h('div', { class: 'hint' }, P.desc), P.special ? h('div', { class: 'fl-special' }, '特殊效果：' + BD().SPECIAL[P.special].n + ' — ' + BD().SPECIAL[P.special].d) : null,
           h('div', { class: 'row', style: { gap: '14px' } }, h('div', { html: gearRadar([P.stats], 220) }), h('div', { class: 'col', style: { minWidth: '220px' } },
             spec('商品 ID', P.id), spec('发布年份', P.year), spec('舒适度', P.comfort), spec('重量', P.weight + ' 克'), spec('耐久度', P.dur), spec('防滑性能', P.grip), spec('场地适应', P.soles.map(x => x + ' ' + BD().SOLES[x]).join('、')), spec('库存', G().stockOf(w, sku)), spec('配送', '标准 2 周 / 加急 1 周 / 同城闪送当周'))),
-          h('div', { class: 'row wrap' }, h('span', null, '鞋底：'), P.soles.map(x => h('button', { class: 'fl-chip', onclick: e => { sole = x; e.currentTarget.parentNode.querySelectorAll('.fl-chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, x))),
-          forSel,
+          h('div', { class: 'row wrap' }, h('span', null, '鞋底：'), P.soles.map(x => h('button', { class: 'fl-chip', onclick: e => { sole = x; updateFit(); e.currentTarget.parentNode.querySelectorAll('.fl-chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, x))),
+          forSel, fitNote,
           h('div', { class: 'row' }, h('button', { class: 'fl-btn', onclick: () => { const r = G().addToCart(w, { sku, sole, color: ci, pid: pid && pid !== 'team' ? pid : null, for: pid === 'team' ? 'team' : null }); toast(r.ok ? '已加入购物车' : r.why, r.ok ? 'good' : 'bad'); render(); } }, '加入购物车'),
             h('button', { class: 'fl-btn ghost', onclick: () => { const g = w.gear; if (!g.favs.includes(sku)) g.favs.push(sku); toast('已收藏'); } }, '♡ 收藏'),
             h('button', { class: 'fl-btn ghost', onclick: () => { const g = w.gear; if (!g.compare.includes(sku)) g.compare.push(sku); if (g.compare.length > 3) g.compare.shift(); toast('已加入对比（最多 3 款）'); } }, '⇄ 对比')),
@@ -202,13 +210,29 @@
         h('h3', null, `球鞋收藏图鉴：已收集 ${owned.size} / ${allSeries.length} 个真实系列`), h('div', { class: 'row wrap' }, allSeries.map(s => h('span', { class: 'fl-chip' + ([...owned].some(o => s.endsWith(o)) ? ' on' : '') }, s))),
         h('h3', null, '实物照片来源与许可'), h('div', { class: 'hint' }, '真实型号的实物照片全部来自 Wikimedia Commons 的自由许可图片，按许可证要求署名。'), h('div', { class: 'col', html: all().filter(P => P.photo).map(P => `<div class="hint fl-credit"><b>${esc(P.model)}</b>：${P.photo.map(credit).join('；')}</div>`).join('') }));
     }
+    function playerFit() {
+      const players = squad();
+      const player = players.find(p => p.id === st.player) || players[0];
+      if (!player) return h('div', { class: 'hint' }, '一线队没有可选球员');
+      st.player = player.id;
+      const recommendations = G().recommend(w, player, { surface: st.surface });
+      return h('div', { class: 'col' }, h('h3', null, '按球员和场地选鞋'),
+        h('div', { class: 'row wrap' },
+          NX.UI.sel(...players.map(p => [p.id, `${p.short || p.name} · ${M.POS_CN[p.pos]} · ${G().shoeSize(p)} 码`]))(player.id, id => { st.player = id; render(); }),
+          NX.UI.sel(...Object.entries(BD().SOLES).filter(([key]) => key !== 'MG'))(st.surface, surface => { st.surface = surface; render(); })),
+        h('div', { class: 'hint' }, player.pos === 'GK' ? '门将只获得出击和开球加成。' : '推荐按这个位置的属性权重和鞋底适配排列。'),
+        h('div', { class: 'fl-grid' }, recommendations.map(({ P, sole }) => h('div', { class: 'fl-card' },
+          h('div', { html: pic(P, 0, 'side', 220) }),
+          h('h3', null, P.model), h('div', { class: 'hint' }, `${sole} · ${money(G().priceOf(w, P.id))}`),
+          h('button', { class: 'fl-btn', onclick: () => { st.suggestedSole = sole; go('detail', P.id); } }, '查看该球员加成')))));
+    }
     function home() {
       const g = w.gear; const lim = g.extra.filter(P => P.limited).slice(-1)[0];
       const L = all();
       const box = h('div', { class: 'col' });
       if (lim) box.append(h('div', { class: 'fl-banner', onclick: () => go('detail', lim.id) }, h('div', { html: pic(lim, 0, 'side', 320) }), h('div', null, h('div', { class: 'fl-tag' }, 'LIMITED DROP'), h('h2', null, lim.model), h('div', null, `限量 ${lim.limited} 双 · 剩余 ${G().stockOf(w, lim.id)} · ${money(lim.price)}`))));
       const row = (t, list, p) => h('div', null, h('div', { class: 'row between' }, h('h3', null, t), p ? h('a', { href: '#', onclick: e => { e.preventDefault(); go(p); } }, '查看全部 →') : null), h('div', { class: 'fl-row' }, list.slice(0, 8).map(card)));
-      box.append(row('新品发布', L.filter(P => P.year >= 2024 && ['Elite', 'Ultimate'].some(t => P.tier === t || P.model.includes(t))).sort((a, b) => b.year - a.year), 'new'), row('奇葩好物', L.filter(P => P.odd), 'odd'), row('高性价比', L.slice().sort((a, b) => b.rating / Math.log(G().priceOf(w, b.id) + 3) - a.rating / Math.log(G().priceOf(w, a.id) + 3)), 'search'), row('复古经典', L.filter(P => P.retro), 'search'));
+      box.append(h('button', { class: 'fl-btn', onclick: () => go('fit') }, '给球员选鞋'), row('实物照片款', L.filter(P => P.photo)), row('新品发布', L.filter(P => P.year >= 2024 && ['Elite', 'Ultimate'].some(t => P.tier === t || P.model.includes(t))).sort((a, b) => b.year - a.year), 'new'), row('奇葩好物', L.filter(P => P.odd), 'odd'), row('高性价比', L.slice().sort((a, b) => b.rating / Math.log(G().priceOf(w, b.id) + 3) - a.rating / Math.log(G().priceOf(w, a.id) + 3)), 'search'), row('复古经典', L.filter(P => P.retro), 'search'));
       return box;
     }
     function brands() { return h('div', { class: 'col' }, h('h3', null, '真实品牌'), h('div', { class: 'row wrap' }, Array.from(new Set(all().filter(P => P.real).map(P => P.brand))).map(b => h('button', { class: 'fl-chip', onclick: () => { st.brand = b; go('search'); } }, b))), h('h3', null, '原创品牌（会随世界时间成长）'), h('div', { class: 'fl-grid' }, BD().BRANDS.map(B => { const lv = (w.gear.brands[B.id] || { lv: B.lv }).lv; return h('div', { class: 'fl-card', onclick: () => { st.brand = B.id; go('search'); } }, h('div', { style: { background: B.colors[0], color: B.colors[1], padding: '18px', fontWeight: 800, fontSize: '18px', borderRadius: '10px' } }, B.name), h('div', { class: 'hint' }, `${B.style} · 品牌等级 Lv${lv}${['便利店', '小作坊', '区域品牌', '全国品牌', '全球集团'][lv - 1] ? '（' + ['便利店', '小作坊', '区域品牌', '全国品牌', '全球集团'][lv - 1] + '）' : ''}`)); }))); }
@@ -220,6 +244,7 @@
       const L = all(); let body;
       switch (st.page) {
         case 'home': body = home(); break;
+        case 'fit': body = playerFit(); break;
         case 'brands': body = brands(); break;
         case 'new': body = grid(filtered(L.filter(P => P.year >= 2024))); break;
         case 'limited': body = grid(filtered(L.filter(P => P.limited || P.rarity === 'legend'))); break;

@@ -465,5 +465,152 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     { id: 'bcnback', name: '红蓝铁卫', members: ['Carles Puyol', 'Gerard Piqué'], effect: 'combo_iron' },
     { id: 'bvb', name: '意大利钢闸', members: ['Leonardo Bonucci', 'Giorgio Chiellini', 'Andrea Barzagli', 'Gianluigi Buffon'], effect: 'combo_iron' },
   ];
-  NX.REAL = { players, CLUBS, OTHER, NAT, BONDS, VERIFIED };
+  Object.assign(CLUBS, {
+    MCI: { name: '曼城', latin: 'Manchester City', era: 2023, country: 'ENG', city: 'Manchester', stadium: 'Etihad Stadium', colors: ['#6cabdd', '#fff'] },
+    ATM: { name: '马德里竞技', latin: 'Atlético de Madrid', era: 2014, country: 'ESP', city: 'Madrid', stadium: 'Vicente Calderón', colors: ['#cb3524', '#fff'] },
+    LEI: { name: '莱斯特城', latin: 'Leicester City', era: 2016, country: 'ENG', city: 'Leicester', stadium: 'King Power Stadium', colors: ['#164a9d', '#fff'] },
+  });
+  const metadata = {
+    'BAR:2006': ["Frank Rijkaard","里杰卡尔德","4-3-3","wings","欧战决赛逆转"],
+    'BAR:2015': ["Luis Enrique","路易斯·恩里克","4-3-3","vertical","冲击三冠王"],
+    'MCI:2023': ["Pep Guardiola","瓜迪奥拉","4-3-3","tikitaka","用控球打开进球空间"],
+    'LIV:2020': ["Jürgen Klopp","克洛普","4-3-3","highpress","用高压反抢冲击联赛"],
+    'ATM:2014': ["Diego Simeone","西蒙尼","4-4-2","lowblock","守住领先，打破豪门格局"],
+    'LEI:2016': ["Claudio Ranieri","拉涅利","4-4-2","counter","用反击创造冠军奇迹"],
+  };
+  const sourceIds = {"BAR:2006":131,"BAR:2015":131,"MCI:2023":281,"LIV:2020":31,"ATM:2014":13,"LEI:2016":1003};
+  const slugs = {"BAR":"fc-barcelona","MCI":"manchester-city","LIV":"liverpool-fc","ATM":"atletico-de-madrid","LEI":"leicester-city"};
+  const supplemental = {
+    'BAR:2006': `巴尔德斯|Víctor Valdés|ESP|1982|GK|84
+贝莱蒂|Juliano Belletti|BRA|1976|RB|80
+普约尔|Carles Puyol|ESP|1978|CB|90
+马克斯|Rafael Márquez|MEX|1979|CB/CDM|84
+范布隆克霍斯特|Giovanni van Bronckhorst|NED|1975|LB|82
+埃德米尔森|Edmílson|BRA|1976|CDM/CB|82
+德科|Deco|POR|1977|CM/CAM|88
+哈维|Xavi|ESP|1980|CM|86
+久利|Ludovic Giuly|FRA|1976|RW|84
+埃托奥|Samuel Eto'o|CMR|1981|ST|91
+罗纳尔迪尼奥|Ronaldinho|BRA|1980|LW/CAM|95
+约尔克拉|Albert Jorquera|ESP|1979|GK|73
+奥莱格|Oleguer|ESP|1980|CB/RB|77
+西尔维尼奥|Sylvinho|BRA|1974|LB|79
+伊涅斯塔|Andrés Iniesta|ESP|1984|CM/CAM|84
+范博梅尔|Mark van Bommel|NED|1977|CM/CDM|83
+拉尔森|Henrik Larsson|SWE|1971|ST|82
+梅西|Lionel Messi|ARG|1987|RW|83`,
+    'BAR:2015': `特尔施特根|Marc-André ter Stegen|GER|1992|GK|85
+达尼·阿尔维斯|Dani Alves|BRA|1983|RB|87
+皮克|Gerard Piqué|ESP|1987|CB|88
+马斯切拉诺|Javier Mascherano|ARG|1984|CB/CDM|88
+阿尔巴|Jordi Alba|ESP|1989|LB|86
+布斯克茨|Sergio Busquets|ESP|1988|CDM/CM|90
+拉基蒂奇|Ivan Rakitić|CRO|1988|CM|86
+伊涅斯塔|Andrés Iniesta|ESP|1984|CM/CAM|90
+梅西|Lionel Messi|ARG|1987|RW/CF|97
+苏亚雷斯|Luis Suárez|URU|1987|ST|93
+内马尔|Neymar|BRA|1992|LW|92
+布拉沃|Claudio Bravo|CHI|1983|GK|84
+马蒂厄|Jérémy Mathieu|FRA|1983|CB/LB|80
+巴尔特拉|Marc Bartra|ESP|1991|CB|79
+阿德里亚诺|Adriano|BRA|1984|LB/RB|80
+哈维|Xavi|ESP|1980|CM|87
+佩德罗|Pedro|ESP|1987|RW/LW|84
+拉菲尼亚|Rafinha|BRA|1993|CM/RW|78`,
+    'MCI:2023': `埃德森|Ederson|BRA|1993|GK|89
+沃克|Kyle Walker|ENG|1990|RB/CB|87
+迪亚斯|Rúben Dias|POR|1997|CB|89
+斯通斯|John Stones|ENG|1994|CB/CDM|87
+阿克|Nathan Aké|NED|1995|LB/CB|84
+罗德里|Rodri|ESP|1996|CDM/CM|92
+京多安|İlkay Gündoğan|GER|1990|CM|89
+德布劳内|Kevin De Bruyne|BEL|1991|CAM/CM|95
+贝尔纳多·席尔瓦|Bernardo Silva|POR|1994|RW/CM|90
+哈兰德|Erling Haaland|NOR|2000|ST|95
+格拉利什|Jack Grealish|ENG|1995|LW|86
+奥尔特加|Stefan Ortega|GER|1992|GK|80
+拉波尔特|Aymeric Laporte|ESP|1994|CB|85
+阿坎吉|Manuel Akanji|SUI|1995|CB/RB|85
+福登|Phil Foden|ENG|2000|LW/CAM|87
+马赫雷斯|Riyad Mahrez|ALG|1991|RW|88
+阿尔瓦雷斯|Julián Álvarez|ARG|2000|ST/CF|84
+刘易斯|Rico Lewis|ENG|2004|RB/CM|76`,
+    'LIV:2020': `阿利松|Alisson|BRA|1992|GK|91
+阿诺德|Trent Alexander-Arnold|ENG|1998|RB/CM|89
+范戴克|Virgil van Dijk|NED|1991|CB|94
+戈麦斯|Joe Gomez|ENG|1997|CB/RB|83
+罗伯逊|Andrew Robertson|SCO|1994|LB|89
+法比尼奥|Fabinho|BRA|1993|CDM/CB|88
+亨德森|Jordan Henderson|ENG|1990|CM/CDM|87
+维纳尔杜姆|Georginio Wijnaldum|NED|1990|CM|86
+萨拉赫|Mohamed Salah|EGY|1992|RW|93
+菲尔米诺|Roberto Firmino|BRA|1991|CF/ST|88
+马内|Sadio Mané|SEN|1992|LW|93
+阿德里安|Adrián|ESP|1987|GK|77
+马蒂普|Joël Matip|CMR|1991|CB|84
+洛夫伦|Dejan Lovren|CRO|1989|CB|82
+米尔纳|James Milner|ENG|1986|CM/LB|83
+凯塔|Naby Keïta|GUI|1995|CM|82
+奥里吉|Divock Origi|BEL|1995|ST/LW|81
+张伯伦|Alex Oxlade-Chamberlain|ENG|1993|CM/RW|82`,
+    'ATM:2014': `库尔图瓦|Thibaut Courtois|BEL|1992|GK|89
+胡安弗兰|Juanfran|ESP|1985|RB|84
+米兰达|Miranda|BRA|1984|CB|86
+戈丁|Diego Godín|URU|1986|CB|91
+菲利佩·路易斯|Filipe Luís|BRA|1985|LB|86
+加比|Gabi|ESP|1983|CM/CDM|87
+蒂亚戈|Tiago|POR|1981|CDM/CM|84
+科克|Koke|ESP|1992|LM/CM|88
+阿尔达·图兰|Arda Turan|TUR|1987|RM/LM|86
+大卫·比利亚|David Villa|ESP|1981|ST/LW|87
+迭戈·科斯塔|Diego Costa|ESP|1988|ST|91
+阿兰苏比亚|Dani Aranzubia|ESP|1979|GK|75
+阿尔德韦雷尔德|Toby Alderweireld|BEL|1989|CB/RB|81
+因苏亚|Emiliano Insúa|ARG|1989|LB|77
+马里奥·苏亚雷斯|Mario Suárez|ESP|1987|CDM|81
+劳尔·加西亚|Raúl García|ESP|1986|CAM/ST|84
+阿德里安·洛佩斯|Adrián López|ESP|1988|ST/RW|80
+克里斯蒂安·罗德里格斯|Cristian Rodríguez|URU|1985|LM|80`,
+    'LEI:2016': `舒梅切尔|Kasper Schmeichel|DEN|1986|GK|86
+丹尼·辛普森|Danny Simpson|ENG|1987|RB|79
+摩根|Wes Morgan|JAM|1984|CB|84
+胡特|Robert Huth|GER|1984|CB|84
+富克斯|Christian Fuchs|AUT|1986|LB|82
+德林克沃特|Danny Drinkwater|ENG|1990|CM|84
+坎特|N'Golo Kanté|FRA|1991|CDM/CM|89
+奥尔布赖顿|Marc Albrighton|ENG|1989|LM/RM|82
+马赫雷斯|Riyad Mahrez|ALG|1991|RM/RW|90
+冈崎慎司|Shinji Okazaki|JPN|1986|ST/CF|80
+瓦尔迪|Jamie Vardy|ENG|1987|ST|90
+施瓦泽|Mark Schwarzer|AUS|1972|GK|74
+瓦西莱夫斯基|Marcin Wasilewski|POL|1980|CB|75
+本·奇尔韦尔|Ben Chilwell|ENG|1996|LB|74
+安迪·金|Andy King|WAL|1988|CM|77
+施卢普|Jeffrey Schlupp|GHA|1992|LM/LB|79
+格雷|Demarai Gray|ENG|1996|LW/RW|77
+乌略亚|Leonardo Ulloa|ARG|1986|ST|80`,
+  };
+  const roleShape = { GK: [0, 1, -2, 0, -3, -2], CB: [-10, -26, -10, -16, 3, 2], LB: [4, -24, -4, -5, 0, -6], RB: [4, -24, -4, -5, 0, -6], CDM: [-9, -19, 2, -5, 2, 0], CM: [-9, -10, 4, 1, -10, -11], CAM: [-3, 0, 3, 5, -34, -13], LM: [4, -5, 1, 3, -19, -10], RM: [4, -5, 1, 3, -19, -10], LW: [4, 0, 0, 6, -42, -14], RW: [4, 0, 0, 6, -42, -14], CF: [-1, 2, 0, 3, -35, -5], ST: [1, 4, -7, 0, -46, -3] };
+  const eras = {};
+  for (const [club, base] of Object.entries(CLUBS)) eras[club + ':' + base.era] = { ...base, club };
+  for (const [id, rows] of Object.entries(supplemental)) {
+    const [club, yearText] = id.split(':'), year = Number(yearText);
+    const [coach, coachCn, formation, template, challenge] = metadata[id];
+    const base = CLUBS[club];
+    const source = `https://www.transfermarkt.com/${slugs[club]}/kader/verein/${sourceIds[id]}/saison_id/${year - 1}`;
+    const era = eras[id] = { ...base, club, era: year, coach, coachCn, formation, template, coachSkill: null, challenge, source };
+    if (base.era === year) Object.assign(base, era);
+    for (const [index, line] of rows.split('\n').entries()) {
+      const [cn, latin, nat, birth, positions, rating] = line.split('|');
+      const [pos, alt = null] = positions.split('/');
+      const normalize = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const previous = players.find(p => normalize(p.latin) === normalize(latin));
+      const current = players.find(p => p.club === club && p.year === year && normalize(p.latin) === normalize(latin));
+      if (current) { current.source = current.source || source; current.verified = true; continue; }
+      const attrs = roleShape[pos].map(offset => Math.max(20, Math.min(98, Number(rating) + offset)));
+      players.push({ key: `season-${club}-${year}-${index}`, person: previous?.person || latin, cn, latin, nat, birth: Number(birth), year, club, pos, alt, attrs, skill: previous?.skill || null, verified: true, source });
+    }
+  }
+  for (const [id, era] of Object.entries(eras)) if (!era.template) Object.assign(era, CLUBS[era.club]);
+  NX.REAL = { players, CLUBS, OTHER, NAT, BONDS, VERIFIED, eras };
 })(globalThis.NX = globalThis.NX || {});

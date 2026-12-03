@@ -386,6 +386,41 @@
   const carrierOf = S => I().carrier(S);
   function tackleP(S, m, c, bonus) { return clamp(sigmoid((I().tackleSkill(S, m) + bonus - (A(c, 'dri') * 0.4 + A(c, 'ctl') * 0.3 + A(c, 'str') * 0.3 + I().mod(S, c, 'evade'))) / 9 - 1.1), 0.05, 0.85); }
   const backToAttack = (S, r) => { S.phase = 'attack'; I().startAttack(S); return r; };
+  DEFENSE.standTackle = {
+    preview(S, a, m, out) {
+      const c = carrierOf(S);
+      out.ap = 1; out.sta = 3;
+      if (!c || m.ref.pos === 'GK' || m.beaten > S.turnIdx || Math.hypot(c.x - m.x, c.y - m.y) > 3.2) {
+        out.ok = false; out.warn.push('站立抢断需要未失位的外场球员贴近持球人（3.2 米）'); return;
+      }
+      const gap = Math.hypot(c.x - m.x, c.y - m.y);
+      const behind = isBehind(m, c);
+      out.p = tackleP(S, m, c, 13 - gap * 2 - (behind ? 8 : 0));
+      out.foulP = (behind ? 0.25 : 0.08) * (1 - out.p);
+      out.risk.push(`犯规风险约 ${Math.round(out.foulP * 100)}% · ${behind ? '身后伸脚风险较高' : '从正面或侧面争球'}`);
+    },
+    run(S, a, m, pv) {
+      const c = carrierOf(S), i = I();
+      i.drain(S, m, pv.sta);
+      if (S.rng.chance(pv.p)) {
+        const dx = m.x - c.x, dy = m.y - c.y, gap = Math.hypot(dx, dy) || 1;
+        i.setPos(S, m, c.x + dx / gap, c.y + dy / gap, 0, 0.35);
+        m.st.tackles++; m.st.rating += 0.15; c.st.losses++;
+        S.teams[m.team].stats.tackles++;
+        i.log(S, 'tackle', `${m.ref.short} 站立抢断夺回球权`, { team: m.team });
+        i.turnover(S, m);
+        S.turnIdx++;
+        return backToAttack(S, { won: true });
+      }
+      m.beaten = S.turnIdx + 1;
+      if (S.rng.chance(pv.foulP / (1 - pv.p))) {
+        const r = i.foul(S, m, c, { kind: 'tackle', severity: 0.28 });
+        if (r.foul || r.lost) return backToAttack(S, { foul: !!r.foul, won: !!r.lost });
+      }
+      i.log(S, 'press', `${m.ref.short} 没能碰到球，${c.ref.short} 继续持球`, { team: m.team });
+      return { ok: true, dt: 0.6 };
+    },
+  };
   DEFENSE.hpress = {
     preview(S, a, m, out) { const c = carrierOf(S); out.ap = 2; const pr = 7 + I().mod(S, m, 'press'); if (!c || Math.hypot(c.x - m.x, c.y - m.y) > pr) { out.ok = false; out.warn.push(`距离持球人过远（高强度逼抢范围 ${pr.toFixed(1)} 米）`); return; } out.p = tackleP(S, m, c, 5); out.sta = 6; out.risk.push(`犯规风险约 ${Math.round(28 * (1 - out.p))}% · 失败后该球员本回合被甩开`); },
     run(S, a, m, pv) { return pressLike(S, m, carrierOf(S), pv.p, 6, 0.28, 'press', '高强度逼抢'); },

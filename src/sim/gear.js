@@ -167,14 +167,29 @@
   }
   function gift(w, iid, pid) { const g = init(w); const it = g.inv[iid]; const p = w.players[pid]; if (!it || !p) return { ok: false, why: '参数错误' }; if (p.club === w.userClub) return equip(w, pid, iid); if (it.by) unequip(w, it.by); delete g.inv[iid]; p.morale = clamp((p.morale || 70) + 3, 0, 100); return { ok: true, note: `${p.name} 收到了礼物` }; }
   // ---------- 自动：一键最佳装备 / 员工自动补充 ----------
-  function score(P, p, ctx) { const fam = M.FAMILY[p.pos]; const w8 = fam === 'G' ? [1, 0, 0.5, 0, 0.5, 1] : M.W[p.pos] ? M.W[p.pos].map(x => x * 6) : [1, 1, 1, 1, 1, 1]; let s = P.stats.reduce((a, v, i) => a + v * w8[i], 0); const sf = (D().SOLE_FIT[ctx.sole] || {})[ctx.surface || 'FG'] || 0.8; return s * sf + P.comfort / 50; }
+  function score(P, p, ctx = {}) {
+    const roles = { GK: [0.9, 0, 1.1, 0, 0, 0], ST: [0.8, 2, 0.35, 0.45, 0, 0.7], CB: [0.4, 0, 0.5, 0.1, 2, 1.25], CDM: [0.4, 0.15, 1.4, 0.4, 1.4, 0.75], CM: [0.45, 0.5, 1.75, 0.65, 0.6, 0.35], CAM: [0.5, 0.9, 1.35, 1.6, 0, 0.2], LW: [1.8, 0.55, 0.8, 1.3, 0.1, 0.3], RW: [1.8, 0.55, 0.8, 1.3, 0.1, 0.3] };
+    const weights = roles[p.pos] || M.W[p.pos] || [1, 1, 1, 1, 1, 1];
+    const surface = ctx.weather === 'rain' && (!ctx.surface || ctx.surface === 'FG') ? 'SG' : ctx.surface || 'FG';
+    const fit = D().SOLE_FIT[ctx.sole]?.[surface] ?? 0.8;
+    const durability = ctx.dur == null || ctx.dur >= 30 ? 1 : ctx.dur > 0 ? 0.7 : 0;
+    return P.stats.reduce((sum, value, i) => sum + weights[i] * (value > 0 ? value * fit * durability : value), 0) + P.comfort / 90;
+  }
+  function bestSole(P, p, ctx) {
+    return P.soles.slice().sort((a, b) => score(P, p, { ...ctx, sole: b }) - score(P, p, { ...ctx, sole: a }))[0];
+  }
+  function recommend(w, p, ctx = {}, limit = 5) {
+    return Object.values(catalog(w)).filter(P => !P.odd && stockOf(w, P.id) > 0)
+      .map(P => { const sole = bestSole(P, p, ctx); return { P, sole, value: score(P, p, { ...ctx, sole }) }; })
+      .sort((a, b) => b.value - a.value || a.P.price - b.P.price).slice(0, limit);
+  }
   function autoBest(w, ctx = {}) {
     const g = init(w); const surf = ctx.surface || 'FG'; let n = 0;
     const free = Object.values(g.inv).filter(it => it.dur > 0 && !g.museum.includes(it.iid));
     for (const p of squadOf(w)) {
       const cands = free.filter(it => it.size === shoeSize(p) && (!it.by || it.by === p.id));
       let best = null, bv = -1e9;
-      for (const it of cands) { const P = prod(w, it.sku); const v = score(P, p, { sole: it.sole, surface: surf }) + (P.brand === brandPref(w, p) ? 1.5 : 0) + (p.bootDeal && P.brand !== p.bootDeal ? -50 : 0); if (v > bv) { bv = v; best = it; } }
+      for (const it of cands) { const P = prod(w, it.sku); if (!P) continue; const v = score(P, p, { ...ctx, sole: it.sole, surface: surf, dur: it.dur }) + (P.brand === brandPref(w, p) ? 1.5 : 0) + (p.bootDeal && P.brand !== p.bootDeal ? -50 : 0); if (v > bv) { bv = v; best = it; } }
       if (best && p.boot !== best.iid) { equip(w, p.id, best.iid); n++; }
     }
     return { ok: true, changed: n };
@@ -189,7 +204,7 @@
       const spare = Object.values(g.inv).find(x => !x.by && x.dur > 40 && x.size === shoeSize(p) && !g.museum.includes(x.iid));
       if (spare) { equip(w, p.id, spare.iid); out.push(`${p.name} 换上仓库备用鞋`); continue; }
       const brand = p.bootDeal || brandPref(w, p) || 'Nike';
-      const cands = Object.values(catalog(w)).filter(P => P.real && P.brand === brand && P.tier === 'Academy' && !P.limited).sort((a, b) => b.year - a.year);
+      const cands = Object.values(catalog(w)).filter(P => P.real && P.brand === brand && P.tier === 'Academy' && !P.limited).sort((a, b) => score(b, p, { sole: b.soles[0] }) - score(a, p, { sole: a.soles[0] }));
       const P = cands[0] || Object.values(catalog(w)).find(P => P.tier === 'Academy');
       if (!P || spent + priceOf(w, P.id) > 2000 || c.money < priceOf(w, P.id)) continue;
       const pr = priceOf(w, P.id); c.money -= pr; spent += pr; NX.Club.book(c, 'expense', 'equipment', pr);
@@ -205,8 +220,8 @@
     for (const p of squadOf(w)) {
       if (p.boot && g.inv[p.boot]) continue;
       const brand = brandPref(w, p) || 'Nike';
-      const P = Object.values(catalog(w)).filter(x => x.real && x.brand === brand && x.tier === 'Academy').sort((a, b) => b.year - a.year)[0] || Object.values(catalog(w)).find(x => x.tier === 'Academy');
-      const it = newItem(w, P.id, { size: shoeSize(p), price: 0 }); equip(w, p.id, it.iid); n++;
+      const P = Object.values(catalog(w)).filter(x => x.real && x.brand === brand && x.tier === 'Academy').sort((a, b) => score(b, p, { sole: b.soles[0] }) - score(a, p, { sole: a.soles[0] }))[0] || Object.values(catalog(w)).find(x => x.tier === 'Academy');
+      const it = newItem(w, P.id, { size: shoeSize(p), price: 0, sole: bestSole(P, p, {}) }); equip(w, p.id, it.iid); n++;
     }
     for (const p of Object.values(w.players)) if (p.club && p.club !== w.userClub && p.ovr >= 80) brandPref(w, p);
     return n;
@@ -296,5 +311,5 @@
     if (pid) equip(w, pid, it.iid);
     return { ok: true, item: it };
   }
-  NX.Gear = { MAINS, MAIN_CN, SHIP, catalog, prod, init, newItem, stockOf, priceOf, addToCart, cartTotal, checkout, deliver, tickOrders, equip, unequip, itemOf, bonus, geared, mainsWithGear, wear, repair, sell, sellValue, returnItem, gift, autoBest, autoReplenish, seedStarter, savePlan, applyPlan, release, sponsorOffers, signSponsor, sponsorWeek, designCustom, customSales, brandGrowth, weekly, buyUsed, shoeSize, brandPref, pitchOf, aiBoot };
+  NX.Gear = { recommend, MAINS, MAIN_CN, SHIP, catalog, prod, init, newItem, stockOf, priceOf, addToCart, cartTotal, checkout, deliver, tickOrders, equip, unequip, itemOf, bonus, geared, mainsWithGear, wear, repair, sell, sellValue, returnItem, gift, autoBest, autoReplenish, seedStarter, savePlan, applyPlan, release, sponsorOffers, signSponsor, sponsorWeek, designCustom, customSales, brandGrowth, weekly, buyUsed, shoeSize, brandPref, pitchOf, aiBoot };
 })(globalThis.NX = globalThis.NX || {});
