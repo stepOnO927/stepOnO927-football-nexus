@@ -56,6 +56,17 @@
   const _str = new Map();
   function strengthOf(w, c) { const k = c.id + ':' + w.year + ':' + w.week + ':' + c.squad.length; const v = _str.get(k); if (v != null) return v; if (_str.size > 400) _str.clear(); const s = NX.Club.strength(w, c); _str.set(k, s); return s; }
   // 评估球员是否接受报价（返回拒绝原因，原因均基于实际数值）
+  const PROUD = ['ambitious', 'lone'];
+  const isLegendVet = p => p.age >= 31 && (p.ovr >= 85 || (p.real && p.pot >= 90 && p.ovr >= 80));
+  function legendGate(w, p, buyer, wr) {
+    if (!isLegendVet(p) || NX.Club.tierOf(w, buyer) < 2) return null;
+    const why = [];
+    if (wr < 1.4) why.push('业余球队想签他，工资至少要给到期望的 1.4 倍');
+    if (p.ambition > 50) why.push(`野心太大（${p.ambition}），不愿去业余球队`);
+    if (PROUD.includes(p.personality)) why.push('性格骄傲，看不上低级别球队');
+    if (!(p.age >= 33 || (p.motives || []).includes('endCareer') && p.prefersSmall)) why.push('还没打算养老，想继续在高水平踢球');
+    return { ok: !why.length, why };
+  }
   function playerVerdict(w, p, buyer, offer) {
     const reasons = []; let score = 0;
     const need = demandWage(w, p, buyer);
@@ -108,8 +119,11 @@
     if (w.discipline && w.discipline.tapped[p.id] && buyer.id === w.userClub) score += 12; // 违规接触的效果
     if (buyer.id === w.userClub) score += NX.Discipline.fairBonus(w);
     if (buyer.id === w.userClub && NX.Diff) score += (1 - NX.Diff.get(w).transfer) * 20; // FUN FIRST：休闲/标准更容易
+    // 业余 / 低级别俱乐部（乙级、丙级）签传奇老将：必须同时满足 出钱多 + 野心不大 + 不骄傲 + 准备养老，否则无论其他条件都不来
+    const gate = legendGate(w, p, buyer, wr);
+    if (gate && !gate.ok) { score = Math.min(score, -10); reasons.unshift(...gate.why); }
     const ok = score >= -2;
-    return { ok, score: Math.round(score), reasons: ok ? [] : (reasons.length ? reasons : ['综合条件不够吸引']), need, pulls };
+    return { ok, score: Math.round(score), reasons: ok ? [] : (reasons.length ? reasons : ['综合条件不够吸引']), need, pulls, gate };
   }
   function clubVerdict(w, p, buyer, fee) {
     const c = clubOf(w, p); if (!c) return { ok: true };
@@ -416,5 +430,5 @@
     c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
     return { ok: true, comp };
   }
-  NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+  NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
 })(globalThis.NX = globalThis.NX || {});

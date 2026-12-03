@@ -335,7 +335,7 @@
       NX.News.add(w, 'transfer', `重磅：${w.clubs[p.club].name} 将 ${p.name} 挂牌出售`, `这名 ${p.ovr} 评分的 ${M.POS_CN[p.pos]} 不在新赛季计划内，要价约 ${NX.U.money(NX.Market.askingPrice(w, p, uc))}。`, { player: p.id });
       inbox(w, { type: 'info', title: `豪门挂牌：${p.name}（${p.ovr}）`, body: `${w.clubs[p.club].name} 接受报价。可在“豪门弃将”分类中查看。`, pids: [p.id] });
     } else if (pick === 'legendEnd') {
-      const p = rpick(rng, Object.values(w.players).filter(p => !p.retired && !p.youth && p.club !== w.userClub && p.age >= 33 && p.ovr >= 85 && !p.untouchable));
+      const p = rpick(rng, Object.values(w.players).filter(p => !p.retired && !p.youth && p.club !== w.userClub && p.age >= 33 && p.ovr >= 85 && !p.untouchable && p.ambition <= 50 && !['ambitious', 'lone'].includes(p.personality))); // 只有野心不大、不骄傲的老将才会想去小球队养老
       if (!p) return;
       setStatus(w, p, 'legend', 12); p.motives = Array.from(new Set(['endCareer', 'promotion'].concat(p.motives || []))); p.prefersSmall = true;
       NX.News.add(w, 'transfer', `${p.name} 希望在低级别俱乐部结束职业生涯`, `${p.age} 岁的 ${p.name}（${p.ovr}）表示，愿意帮助一支有雄心的球队升级。`, { player: p.id });

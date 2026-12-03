@@ -188,6 +188,17 @@ test('U15 关系网络、颁奖典礼、技能进化、特殊拍卖真实影响�
   const C = W2.initCollect(w); C.assets.jet = true; const f = NX.Life.upcomingAway(w)[0]; if (f) { NX.Life.apply(w, f); assert(w.travel[f.key].asset === '专用飞机', '飞机资产没有生效'); }
   return `好友默契进入比赛；“好友在这支球队”影响转会；金靴 ${boot ? boot.winner.label : '（样本不足）'}；${star.name} 进化为 ${ev.spec.name}；专用飞机生效`;
 });
+test('U16 业余俱乐部签传奇老将：必须出钱多 + 野心不大 + 不骄傲 + 准备养老', () => {
+  const w = world('lg'); const M = NX.Market; const buyer = Object.values(w.clubs).find(c => NX.Club.tierOf(w, c) === 3); w.userClub = buyer.id;
+  const vets = Object.values(w.players).filter(p => !p.retired && p.club !== buyer.id && M.isLegendVet(p));
+  let normal = 0, rich = 0, bad = 0;
+  for (const p of vets) { const need = M.demandWage(w, p, buyer), so = M.signOnNeed(w, p);
+    if (M.playerVerdict(w, p, buyer, { fee: 0, wage: need, years: 2, playtime: 'key', signOn: so }).ok) normal++;
+    const v = M.playerVerdict(w, p, buyer, { fee: 0, wage: need * 1.6, years: 2, playtime: 'key', signOn: so }); if (v.ok) { rich++; if (p.ambition > 50 || ['ambitious', 'lone'].includes(p.personality) || !(p.age >= 33 || p.prefersSmall)) bad++; } }
+  assert(normal === 0, `正常工资也签到了 ${normal} 名传奇老将`); assert(bad === 0, '不符合条件的老将也愿意来'); assert(rich > 0, '出高薪也一个都签不到');
+  const top = Object.values(w.clubs).find(c => NX.Club.tierOf(w, c) === 0); assert(vets.every(p => !M.legendGate(w, p, top, 1)), '顶级球队也被限制');
+  return `丙级球队面对 ${vets.length} 名传奇老将：正常工资 ${normal} 人愿意；1.6 倍工资 ${rich} 人愿意（全部是野心不大、不骄傲、准备养老的）`;
+});
 const pass = results.filter(x => x.ok).length;
 console.log(`\n${pass}/${results.length} 通过，总耗时 ${((Date.now() - T0) / 1000).toFixed(0)}s`);
 fs.writeFileSync(path.join(__dirname, 'universe_results.json'), JSON.stringify(results, null, 2));

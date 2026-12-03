@@ -1,7 +1,7 @@
 // FOOTLOOP 商品库：真实品牌的真实系列与型号（名称、年代为公开资料整理），以及大量原创品牌与奇葩商品。
 // 重要：所有价格、装备评分、属性加成、用户评价都是虚构的游戏数据，不代表真实商品的实际效果或官方评价。
 // 商品图片：真实品牌商品目前没有可合法使用且已核实型号对应关系的照片，统一使用程序化渲染的“示意图”（不含任何品牌标志），
-// 并在界面上明确标注；图片来源清单见 NX.BootImages（新增授权图片时登记来源、许可与核实状态）。
+// 真实型号：有自由许可实物照片（Wikimedia Commons，逐张核对型号）的显示照片并署名，其余使用示意图并标注。
 (function (NX) {
   'use strict';
   // 六维：速度 射门 传球 盘带 防守 身体（以 Elite 级别为基准，允许负数）
@@ -82,7 +82,19 @@ Lotto|Stadio|Stadio 100|2008|classic|FG/SG
 Under Armour|Magnetico|Magnetico Elite 3|2022|agile|FG/AG
 Kipsta|Viralto|Viralto IV|2023|allround|FG/AG/MG/TF
 Joma|Aguila|Aguila Gol|2021|defender|FG/AG/TF
-`.trim().split('\n').map(l => { const [brand, series, model, year, arch, soles] = l.split('|'); return { brand, series, model, year: +year, arch, soles: soles.split('/') }; });
+Nike|Mercurial Superfly|Superfly III|2011|speedLight|FG
+Nike|Tiempo|Tiempo Legend IV Elite|2012|touch|FG
+Nike|Tiempo|Tiempo Legend V|2014|touch|FG
+Adidas|Predator|Predator (初代 1994)|1994|striker|SG
+Adidas|Predator|Predator Touch|1996|striker|FG
+Adidas|Predator|Predator Pulse|2004|striker|FG
+Adidas|Predator|Predator PowerSwerve|2008|striker|FG
+Adidas|Predator|adiPower Predator|2011|striker|FG
+Adidas|Predator|Predator LZ|2012|striker|FG
+Adidas|Predator|Predator 18 博格巴球员版|2018|striker|FG|single
+Adidas|F50|F50.9 TUNiT|2009|speed|FG
+PUMA|evoSPEED|evoSPEED（2014 款）|2014|speedLight|FG
+`.trim().split('\n').map(l => { const [brand, series, model, year, arch, soles, flag] = l.split('|'); return { brand, series, model, year: +year, arch, soles: soles.split('/'), single: flag === 'single' }; });
   // 原创品牌（可随世界时间成长：lv 1 便利店 → lv 5 全球集团）
   const BRANDS = [
     { id: 'bro', name: '兄弟便利店', lv: 1, style: '本店老板亲自参与设计', colors: ['#ffcc00', '#222'] },
@@ -144,17 +156,18 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
   function build() {
     const out = {};
     for (const r of REAL) {
-      const A = ARCH[r.arch]; const retro = r.year < 2016;
-      const tiers = retro ? [['复刻版', 0.85, 0.75]] : TIERS;
+      const A = ARCH[r.arch]; const retro = r.year < 2016; const single = retro || r.single;
+      const tiers = single ? [[retro ? '复刻版' : '球员版', 0.85, 0.75]] : TIERS;
       for (const [tier, k, pk] of tiers) {
         const id = 'r_' + (r.model + '_' + tier).toLowerCase().replace(/[^a-z0-9]+/g, '_');
         const jitter = (hs(id) % 3) - 1;
         const s = A.s.map((v, i) => Math.round(v * k + (i === (hs(id) % 6) && tier === 'Elite' ? jitter : 0)));
         const elitePrice = 230 + (hs(r.model) % 7) * 10 + Math.max(0, r.year - 2020) * 6;
-        const name = tier === '复刻版' ? `${r.model} 复刻版` : (r.model.includes('Elite') || r.model.includes('Ultimate') || r.model.includes('+') || r.model.includes('Made in Japan') ? (tier === 'Elite' ? r.model : r.model.replace(/ Elite| Ultimate|\+| Made in Japan| Pro$/, '') + ' ' + tier) : `${r.model} ${tier}`);
-        out[id] = { id, real: true, brand: r.brand, series: r.series, model: name, year: tier === '复刻版' ? r.year : r.year, released: r.year, retro, arch: r.arch, tier, stats: s, rating: rating(s, tier), price: Math.round(elitePrice * pk), comfort: Math.round(A.comfort * (0.85 + 0.15 * k)), weight: Math.round(A.weight * (1.12 - 0.12 * k)), grip: Math.round(A.grip * (0.9 + 0.1 * k)), dur: Math.round(A.dur * (0.9 + 0.2 * (1 - k)) + 10), soles: tier === 'Club' ? Array.from(new Set(r.soles.concat(['MG', 'TF']))) : r.soles, colors: [0, 1, 2].map(i => COLORS[(hs(id) + i * 5) % COLORS.length]), rarity: retro ? 'retro' : tier === 'Elite' ? 'epic' : tier === 'Pro' ? 'rare' : 'common', special: null, desc: `${r.brand} ${r.series} 系列（${r.year}）${A.n}。` };
+        const name = tier === '复刻版' ? `${r.model} 复刻版` : tier === '球员版' ? r.model : (r.model.includes('Elite') || r.model.includes('Ultimate') || r.model.includes('+') || r.model.includes('Made in Japan') ? (tier === 'Elite' ? r.model : r.model.replace(/ Elite| Ultimate|\+| Made in Japan| Pro$/, '') + ' ' + tier) : `${r.model} ${tier}`);
+        out[id] = { id, real: true, fam: r.model, brand: r.brand, series: r.series, model: name, year: tier === '复刻版' ? r.year : r.year, released: r.year, retro, arch: r.arch, tier, stats: s, rating: rating(s, tier), price: Math.round(elitePrice * pk), comfort: Math.round(A.comfort * (0.85 + 0.15 * k)), weight: Math.round(A.weight * (1.12 - 0.12 * k)), grip: Math.round(A.grip * (0.9 + 0.1 * k)), dur: Math.round(A.dur * (0.9 + 0.2 * (1 - k)) + 10), soles: tier === 'Club' ? Array.from(new Set(r.soles.concat(['MG', 'TF']))) : r.soles, colors: [0, 1, 2].map(i => COLORS[(hs(id) + i * 5) % COLORS.length]), rarity: retro ? 'retro' : tier === 'Elite' ? 'epic' : tier === 'Pro' ? 'rare' : 'common', special: null, desc: `${r.brand} ${r.series} 系列（${r.year}）${A.n}。` };
       }
     }
+    for (const P of Object.values(out)) { const ph = photoFor(P); if (ph) P.photo = ph; }
     for (const o of ORIG) {
       const A = ARCH[o.arch] || ARCH.allround; const id = 'o_' + o.brand + '_' + hs(o.name).toString(36);
       const s = o.stats || A.s.map(v => Math.round(v * (o.rating / 90)));
@@ -183,7 +196,38 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
     return out;
   }
   function userScore(p) { const r = reviewsOf(p, 8); return Math.round(r.reduce((a, x) => a + x.stars, 0) / r.length * 10) / 10; }
-  // 图片来源清单：仅登记“允许使用 + 已核实型号对应”的真实商品照片。目前为空（无法在开发环境核实授权与型号），全部使用示意图。
-  NX.BootImages = { sources: [], note: '真实品牌商品暂无已核实授权的照片，统一使用程序化示意图（不含品牌标志）。新增照片需登记：url、作者、许可证、来源页、核实的型号与年份、verified:true。' };
+  // 真实商品照片：全部来自 Wikimedia Commons 的自由许可照片（CC BY / CC BY-SA / 公有领域）。
+  // 每一张都核对过文件标题与描述中的型号，并逐张看过图片；只挂在对应的型号（和对应档次）上。
+  // 没有可用照片的型号继续使用示意图并标注。按许可证要求，界面显示作者、许可证与来源链接。
+  const PH = (file, artist, lic, note) => ({ file, artist, lic, note: note || '', url: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file.replace(/ /g, '_')) + '?width=640', page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_')) });
+  const PHOTOS = {
+    'Mercurial Superfly (初代)': { any: [PH('Nike Mercurial Vapor Superfly I Black and Orange.jpg', 'Photo from CLF', 'CC BY 2.0', '照片为玩家定制配色，原版配色为 Black/Bolt')] },
+    'Superfly III': { any: [PH('Nike Superfly III.jpg', 'Erin Corey', 'CC BY-SA 3.0', 'Volt/Retro 配色')] },
+    'Phantom GX Elite': { Elite: [PH('Nike Phantom GX Elite Firm Ground (Andrew Robertson).jpg', 'Pangalau', 'CC BY-SA 4.0', '罗伯逊球员版，FG')] },
+    'Tiempo Legend IV Elite': { any: [PH('Nike Tiempo Legend IV Elite.jpg', 'Erin Corey', 'CC BY-SA 3.0', 'White/Gold/Volt 配色')] },
+    'Tiempo Legend V': { any: [PH('Nike tiempo legend v.jpg', 'Gaffy 3', 'CC BY-SA 4.0', '上脚实拍')] },
+    'Predator 24 Elite': { Elite: [PH('Predator Elite Firm Ground.jpg', 'Pangalau', 'CC BY-SA 4.0', 'Predator Elite FG（2024）门店实拍')], Pro: [PH('Predator 24 Pro Firm Ground.jpg', 'Pangalau', 'CC BY-SA 4.0', 'Predator 24 Pro FG 门店实拍')] },
+    'Predator 18 博格巴球员版': { any: [PH('Adidas Predator 18 Firm Ground (Paul Pogba) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '博格巴的 Predator 18 FG（展柜）'), PH('Adidas Predator 18 Firm Ground (Paul Pogba) 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
+    'Predator X': { any: [PH('Adidas Predator X.jpg', 'Riverarvi', 'CC BY-SA 3.0')] },
+    'Predator Absolute': { any: [PH('Adidas Predator Absolute Soft Ground (Kaká) 02.jpg', 'Pangalau', 'CC BY-SA 4.0', '卡卡的 Predator Absolute SG')] },
+    'Predator Mania': { any: [PH('Adidas Predator Mania Firm Ground (Zinedine Zidane) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '齐达内的 Predator Mania FG'), PH('Adidas Predator Mania Firm Ground (Zinedine Zidane) 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
+    'Predator Accelerator': { any: [PH('Adidas Predator Accelerator "Electricity" Firm Ground (Zinedine Zidane) 02.jpg', 'Pangalau', 'CC BY-SA 4.0', '齐达内的 “Electricity” 配色')] },
+    'Predator (初代 1994)': { any: [PH('Adidas Predator OG 1994 Soft Ground (John Collins) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '约翰·柯林斯的 1994 初代 SG'), PH('Adidas Predator OG 1994 Soft Ground (John Collins) 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
+    'Predator Touch': { any: [PH('Adidas Predator Touch 96 (David Beckham) 02.jpg', 'Pangalau', 'CC BY-SA 4.0', '贝克汉姆的 Predator Touch 96')] },
+    'Predator Pulse': { any: [PH('Adidas Predator Pulse Firm Ground (Zinedine Zidane) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '齐达内的 Predator Pulse FG'), PH('Adidas Predator Pulse Firm Ground (Zinedine Zidane) 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
+    'Predator PowerSwerve': { any: [PH('Adidas Predator PowerSwerve TRXFG.JPG', 'syazchill', 'Public domain', 'TRX FG')] },
+    'adiPower Predator': { any: [PH('Adidas adiPower Predator.jpg', 'Erin Corey', 'CC BY-SA 3.0', 'White/Lilac 配色'), PH('Adidas Predator AdiPower Firm Ground (Robin van Persie) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '范佩西球员版')] },
+    'Predator LZ': { any: [PH('Adidas Predator LZ (Edin Džeko) 01.jpg', 'Pangalau', 'CC BY-SA 4.0', '哲科的 Predator LZ')] },
+    'F50.9 TUNiT': { any: [PH('F50 2009 in yellow black.jpg', 'Designez', 'Public domain', '2009 黄/黑配色')] },
+    'Copa Mundial': { any: [PH('Adidas Copa Mundial.jpg', 'Niek Beck', 'CC BY 2.0')] },
+    'X Crazyfast Elite': { Elite: [PH('Adidas x CrazyFast Elite Firm Ground 01.jpg', 'Pangalau', 'CC BY-SA 4.0', 'X Crazyfast Elite FG 门店实拍'), PH('Adidas x CrazyFast Elite Firm Ground 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
+    'evoSPEED（2014 款）': { any: [PH('Puma Evospeed.JPG', '34 super héros', 'CC BY-SA 4.0', '2014 款')] },
+  };
+  // 型号 → 照片：只有完全对应的型号（和档次）才显示照片；Academy / Club 等低档次与原款外观不同，不借用 Elite 的照片
+  function photoFor(P) {
+    const e = P.fam && PHOTOS[P.fam]; if (!e) return null;
+    return e.any || e[P.tier] || null;
+  }
+  NX.BootImages = { PHOTOS, photoFor, sources: Object.values(PHOTOS).flatMap(e => Object.values(e).flat()), note: '真实照片来自 Wikimedia Commons（自由许可，逐张核对型号）；没有可用照片的型号使用示意图。旧说明：新增照片需登记：url、作者、许可证、来源页、核实的型号与年份、verified:true。' };
   NX.BootData = { ARCH, REAL, BRANDS, ORIG, SPECIAL, SOLES, SOLE_FIT, COLORS, build, reviewsOf, userScore };
 })(globalThis.NX = globalThis.NX || {});
