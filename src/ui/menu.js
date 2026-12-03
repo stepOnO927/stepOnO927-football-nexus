@@ -33,6 +33,7 @@
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
       ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['HISTORY · 历史球队生涯', '选择 1995 年以后的真实历史赛季版本：国家 → 联赛 → 俱乐部 → 年代', () => go('histnew')],
       ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 导入导出 · 删除', () => go('saves')],
@@ -49,7 +50,7 @@
     const ticker = h('div', { class: 'ticker' });
     NX.Save.list().then(list => {
       const last = list[0];
-      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.REAL.players.length)));
+      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.History ? NX.History.stats().playerVersions : NX.REAL.players.length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('技能机制', Object.keys(NX.Skills.DEFS).length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('存档', list.length)));
       if (last) ticker.appendChild(h('div', { class: 'panel', style: { minWidth: '260px' } }, h('div', { class: 'kpi-l' }, '最近的世界'), h('div', { style: { fontWeight: 700 } }, last.club), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${last.name} · ${last.year} 赛季第 ${last.week} 周`)));

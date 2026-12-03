@@ -17,6 +17,13 @@
 - run 5：俱乐部赛季扩到 376 个请求；history.mjs 增加 Wikidata 站点链接数（知名度）和国籍。
 - 早期 WIP：NEXUS OS 外壳、Air、Stay、Mail、Chat、媒体类 App 的初稿，旅行 / 银行流水 / 邮件 / 聊天模拟。
 
+## 进展（续）
+- run 5：215 张图片下载完成；俱乐部赛季 350 个找到。run 6（国旗、球鞋、球员头像 3988 张）已触发。
+- 新 App：commerce.js（FOOTLOOP/SUPPLY/ESTATE/SPONSOR）、people.js（MARKET/STAFF/通讯录）、web.js（浏览器/Tube/Reddit/Wiki/CareerLink/游戏/荣誉殿堂/设置/资源诊断）。
+- staffwork.js：员工任务 → 聊天汇报 → 真实效果（对手分析进入 club.js 拦截加成）。
+- 历史数据库：scripts/build_history.js → src/data/history_db.js；运行时 src/sim/history.js；选择界面 src/ui/history_select.js；国家队版本在 natnew。
+- 存档 v4（save.js MIGRATIONS[3]），版本 0.5.0。
+
 ## 待做（按规格开发顺序）
 1. 手机 UI 与每个 App 的视觉架构（逐个截图验收）。
 2. 图片接入：航空、酒店、球鞋、采购、房地产。

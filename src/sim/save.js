@@ -32,6 +32,24 @@
       w.awards = w.awards || {};
       w.saveVersion = 3; return w;
     },
+    // v3 → v4（0.5.0 AUTHENTICITY）：NEXUS OS 新 App 的状态按需创建；历史数据库里的知名球员年代版本以自由球员 / 传奇身份加入旧世界。
+    // 不改动已有球员、员工、合同、资产、成绩和聊天记录；同一人物已在世界中的不会再加入（保留旧存档里已有的身份与合同）。
+    3: w => {
+      const { r, save } = NX.World.rngOf(w);
+      w.os = w.os || {};
+      if (w.mode !== 'national' && NX.History && NX.HistoryDB) {
+        const DB = NX.HistoryDB; const seen = new Set(Object.values(w.players).filter(p => p.real).map(p => p.person));
+        const cands = [];
+        DB.seasons.forEach((s, si) => { for (const row of s.p) { const P = DB.people[row[0]]; if (P && P[4] >= 70 && !seen.has(P[2])) cands.push([si, row, P[4]]); } });
+        cands.sort((a, b) => b[2] - a[2]);
+        let added = 0; const ids = [];
+        for (const [si, row] of cands) { if (added >= 40) break; const e = NX.History.entryFromSeason(si, row); if (!e || seen.has(e.person)) continue; seen.add(e.person); w.realUsed[e.person] = e.key;
+          const p = NX.World.makeReal(w, r, e); p.club = null; p.contractEnd = null; p.mkt = { kind: 'legend', since: w.year * 100 + w.week, until: w.year * 100 + w.week + 40 }; if (!w.freeAgents.includes(p.id)) w.freeAgents.push(p.id); ids.push(p.id); added++; }
+        w.market = w.market || {}; w.market.migratedV4 = { added, at: w.year * 100 + w.week };
+        if (added && w.inbox) w.inbox.unshift({ id: 'v4hist', type: 'info', y: w.year, wk: w.week, title: `历史数据库更新：${added} 名真实球员年代版本进入自由市场`, body: '来自维基百科赛季名单的新年代版本已经以自由球员身份加入你的世界，可以在 NEXUS MARKET 的“传奇专区”和“自由球员”里找到。已在你世界里的球员身份与合同保持不变。' });
+      }
+      save(); w.saveVersion = 4; return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {
