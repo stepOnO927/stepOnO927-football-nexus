@@ -90,6 +90,22 @@
     if (sr(w, c, 'analyst') >= 60) m.intercept = (m.intercept || 0) + 2;
     return m;
   }
+  const SPONSOR_TARGETS = [3, 8, 15];
+  function sponsorGoals(w, c) {
+    if (!c.sponsor || c.sponsor.until < w.year) return [];
+    const wins = w.season.results.filter(f => f.comp === 'league' && (f.h === c.id && f.hs > f.as || f.a === c.id && f.as > f.hs)).length;
+    const claimed = c.sponsorGoals?.[w.year] || [];
+    return SPONSOR_TARGETS.map((target, i) => ({ target, wins, reward: c.sponsor.weekly * (i + 1), claimed: claimed.includes(target) }));
+  }
+  function claimSponsorGoal(w, c, target) {
+    if (c.id !== w.userClub) return false;
+    const goal = sponsorGoals(w, c).find(g => g.target === target);
+    if (!goal || goal.claimed || goal.wins < goal.target) return false;
+    c.sponsorGoals ||= {};
+    (c.sponsorGoals[w.year] ||= []).push(target);
+    c.money += goal.reward; book(c, 'income', 'sponsor', goal.reward);
+    return true;
+  }
   function teamSpec(w, c, ctrl, opts = {}) {
     validateLineup(w, c);
     const L = c.lineup;
@@ -271,5 +287,5 @@
     release(w, c, pid) { const i = c.youth.indexOf(pid); if (i < 0) return { ok: false }; c.youth.splice(i, 1); const p = w.players[pid]; p.club = null; p.youth = false; w.freeAgents.push(pid); p.contractEnd = null; return { ok: true }; },
   };
   NX.Youth = Youth;
-  NX.Club = { STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
+  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
 })(globalThis.NX = globalThis.NX || {});

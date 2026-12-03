@@ -202,12 +202,14 @@
       news: [], history: { seasons: [], records: { biggestWin: null, topScorerSeason: null, mostExpensive: null }, transfers: [], statues: [], retiredShirts: [], legends: [] },
       bonds: {}, fixtures: [], inbox: [], events: [], realUsed: {}, _names: new Set(), _clubNames: new Set() };
     // ---- 真实俱乐部 ----
-    const realOrder = Object.keys(NX.REAL.CLUBS);
+    const spanish = S.pyramid === 'spain';
+    const realOrder = Object.keys(NX.REAL.CLUBS).filter(key => !spanish || NX.REAL.CLUBS[key].country === 'ESP');
     let userRealKey = S.mode === 'real' ? S.realClub : null;
+    if (userRealKey && !realOrder.includes(userRealKey)) userRealKey = realOrder[0];
     if (userRealKey) { realOrder.splice(realOrder.indexOf(userRealKey), 1); realOrder.unshift(userRealKey); }
     const realClubs = [];
     for (const key of realOrder) {
-      const RC = NX.REAL.CLUBS[key];
+      const RC = key === userRealKey && NX.REAL.eras[key + ':' + S.realEra] || NX.REAL.CLUBS[key];
       const c = genClub(w, rng.fork('rc' + key), 0, { name: RC.name, short: key, region: RC.country in NX.REGIONS ? RC.country : 'ESP', city: RC.city, colors: RC.colors, stadium: RC.stadium, style: RC.template });
       c.real = true; c.realKey = key; c.era = RC.era; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
       c.flag = (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
@@ -225,7 +227,7 @@
     const tier1Orig = 14 - realClubs.length;
     realClubs.forEach(c => leagueClubs[0].push(c));
     const counts = [tier1Orig, 14, 14, 14];
-    for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t));
+    for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t, spanish ? { region: 'ESP' } : {}));
     // ---- 开局方式 ----
     let user = null;
     if (S.mode === 'real') user = realClubs[0];
@@ -234,7 +236,7 @@
       const victimIdx = leagueClubs[t].findIndex(c => !c.real);
       const old = leagueClubs[t][victimIdx]; delete w.clubs[old.id];
       const cu = S.custom || {};
-      user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
+      user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: spanish ? 'ESP' : cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
       if (cu.money) user.money = cu.money;
       leagueClubs[t][victimIdx] = user;
     } else if (S.mode === 'fallen') { user = leagueClubs[1][0]; user.reputation = 82; user.fans = 2.5e6; user.debt = 60e6; user.money = 3e6; user.ageBias = 5; user.capacity = 52000; user.facilities.stadium = 4; }
@@ -244,7 +246,8 @@
     else { const all = leagueClubs.flat(); user = all[rng.int(0, all.length - 1)]; }
     w.userClub = user.id;
     // ---- 额外传奇年代版本：分配给顶级原创俱乐部或进入自由市场 ----
-    const extras = NX.REAL.players.filter(e => !NX.REAL.CLUBS[e.club] || NX.REAL.CLUBS[e.club].era !== e.year);
+    const activeEras = Object.fromEntries(realClubs.map(c => [c.realKey, c.era]));
+    const extras = NX.REAL.players.filter(e => activeEras[e.club] !== e.year);
     if (S.era) extras.sort((a, b) => Math.abs(a.year - S.era) - Math.abs(b.year - S.era)); // 年代偏好：同一人物优先使用最接近该年代的版本
     const homes = leagueClubs[0].filter(c => !c.real).concat(leagueClubs[1].filter(c => !c.real).slice(0, 4));
     for (const e of extras) {
@@ -276,7 +279,7 @@
       const lvl = c.real ? 76 : TIERS[leagueClubs.findIndex(a => a.includes(c))].ovr;
       for (const r of ROLES) {
         let s;
-        if (r.id === 'head' && c.real) { const RC = NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
+        if (r.id === 'head' && c.real) { const RC = NX.REAL.eras[c.realKey + ':' + c.era] || NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
         else s = genStaff(w, rng, r.id, lvl);
         s.club = c.id; c.staff[r.id] = s.id;
       }
@@ -290,7 +293,8 @@
     }
     // ---- 联赛 ----
     leagueClubs.forEach((arr, t) => {
-      const L = { id: 'L' + t, tier: t, name: TIERS[t].name, short: TIERS[t].short, clubs: arr.map(c => c.id) };
+      const names = ['西甲 · NEXUS', '西乙 · NEXUS', '西班牙第三级', '西班牙第四级'];
+      const L = { id: 'L' + t, tier: t, name: spanish ? names[t] : TIERS[t].name, short: TIERS[t].short, clubs: arr.map(c => c.id) };
       arr.forEach(c => { c.league = L.id; });
       w.leagues.push(L);
     });

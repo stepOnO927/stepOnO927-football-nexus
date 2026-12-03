@@ -219,6 +219,7 @@
     // 2. 禁区包抄名额（边路传中机会）
     let boxSlots = 0;
     const decided = [];
+    const space = S.fast ? null : SP.build(S, t);
     for (const m of players) {
       if (m.plan && (m.plan.beh === 'cmd' || m.plan.order) && planValid(S, m)) continue; // 玩家指令优先
       if (m.plan && (m.plan.beh === 'receive' || m.plan.beh === 'giveAndGo') && planValid(S, m)) continue;
@@ -235,6 +236,13 @@
         boxAttack: finalThird && wide && fam(m) !== 'D' ? 1.3 * pr.boxAttack : finalThird ? 0.35 * pr.boxAttack : 0,
         edgeBox: finalThird && fam(m) === 'M' ? 0.75 * pr.edgeBox : 0,
       };
+      if (space && !rest.has(m.id)) for (const behavior of ['support', 'findSpace', 'runInBehind', 'overlap']) {
+        if (!ctx[behavior]) continue;
+        const target = behTarget(S, m, behavior, c);
+        if (!target) continue;
+        const control = SP.cellAt(space, target.x, target.y).control;
+        ctx[behavior] *= 0.8 + 0.4 * control;
+      }
       if (st.mode === 'possession') { ctx.support *= 1.3; ctx.dropDeep *= 1.2; ctx.runInBehind *= 0.7; }
       if (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'longBall') { ctx.runInBehind *= 1.35; ctx.support *= 0.85; }
       if (st.mode === 'wingPlay') { ctx.width *= 1.4; ctx.overlap *= 1.3; ctx.boxAttack *= 1.2; }

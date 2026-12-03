@@ -138,6 +138,24 @@ qlab|Q-Lab Prototype 0|speedLight|84|560||sprintSave|实验品，偶尔会发出
 qlab|Q-Lab Mirror|creator|85|610|||镜面鞋面，据说能让防守球员看到自己。
 goldenboot|金靴工坊 Striker One|striker|87|480||longShot|为门前终结者定制。
 goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：出击时更稳。
+aurora|Aurora Touchline|speedLight|84|195|6,0,1,4,-1,-1|sprintSave|为边路反复冲刺。
+swift|Swift Crosswind AG|speed|79|145|4,0,4,2,1,0||适合人造草上的边路传中。
+dune|Dune Quickstep TF|agile|61|52|3,0,1,3,0,0||碎钉场地的轻量选择。
+goldenboot|金靴工坊 禁区猎手|striker|89|310|1,6,0,2,-1,2||适合抢点和近门终结。
+volc|Volcano Long Range SG|striker|84|245|0,4,2,0,0,2|longShot|适合软草上的远射手。
+panda|熊猫 Finisher|striker|65|59|0,3,1,1,0,1||低预算前锋首选。
+sakura|Sakura Tempo|touch|86|235|0,1,6,3,1,0||适合控制节奏和组织出球。
+qlab|Q-Lab Switchboard|control|88|290|0,1,6,2,2,-1||适合转移与后场调度。
+panda|熊猫 Passmaster|control|69|70|0,0,4,1,1,0||给预算有限的组织核心。
+nexus|NEXUS Close Control|creator|89|340|2,1,2,6,-1,0|trickSave|给需要在密集区域盘带的十号位。
+sakura|Sakura First Touch IC|touch|72|112|0,1,3,4,0,0||室内脚下控制。
+swift|Swift Drizzle SG|agile|77|130|2,0,2,4,0,0|rainGrip|湿地盘带时保住触球节奏。
+anvil|Anvil Intercept|defender|86|220|1,-1,1,0,6,2|heavyDuty|适合正面抢断和拦截。
+anvil|Anvil Anchor SG|defender|82|175|-1,0,1,0,4,5|rainGrip|湿地站稳并完成身体对抗。
+jack|老杰克 铁头后卫|defender|67|82|0,0,0,0,3,4|heavyDuty|给经常争顶的中后卫。
+aurora|Aurora Sweeper|speed|87|218|6,0,3,0,0,0|rainGrip|门将出击与回追。
+anvil|Anvil Keeper Distribution|control|83|188|2,0,6,0,0,0|heavyDuty|门将开球和后场出球。
+panda|熊猫 Keeper Sprint|allround|66|64|4,0,2,0,0,0||低价门将出击款。
 `.trim().split('\n').map(l => { const [brand, name, arch, rating, price, stats, special, desc] = l.split('|'); return { brand, name, arch, rating: +rating, price: +price, stats: stats ? stats.split(',').map(Number) : null, special: special || null, desc: desc || '' }; });
   const SPECIAL = {
     rainGrip: { n: '雨战防滑', d: '雨雪天气下几乎不受湿滑影响（传球/盘带/带球的天气惩罚减少 80%）' },
