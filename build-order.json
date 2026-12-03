@@ -6,6 +6,7 @@
   "src/data/realdb.js",
   "src/data/boots.js",
   "src/data/pics.js",
+  "src/data/nations.js",
   "src/core/model.js",
   "src/core/skills.js",
   "src/core/avatar.js",

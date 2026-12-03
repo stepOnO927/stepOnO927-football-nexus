@@ -1480,7 +1480,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'c2d92f00ba';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '971e674f46';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -2405,6 +2405,8 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
     'X Crazyfast Elite': { Elite: [PH('Adidas x CrazyFast Elite Firm Ground 01.jpg', 'Pangalau', 'CC BY-SA 4.0', 'X Crazyfast Elite FG 门店实拍'), PH('Adidas x CrazyFast Elite Firm Ground 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
     'evoSPEED（2014 款）': { any: [PH('Puma Evospeed.JPG', '34 super héros', 'CC BY-SA 4.0', '2014 款')] },
   };
+  // 本地副本（assets/img/boots/<id>.jpg，由抓取流程下载）：有本地文件时优先用本地，不依赖外站
+  for (const [fam, e] of Object.entries(PHOTOS)) for (const [tier, arr] of Object.entries(e)) arr.forEach((ph, k) => { ph.lid = (fam + '_' + tier + '_' + k).toLowerCase().replace(/[^a-z0-9]+/g, '_'); });
   // 型号 → 照片：只有完全对应的型号（和档次）才显示照片；Academy / Club 等低档次与原款外观不同，不借用 Elite 的照片
   function photoFor(P) {
     const e = P.fam && PHOTOS[P.fam]; if (!e) return null;
@@ -2417,11 +2419,177 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
 /* ==== src/data/pics.js ==== */
 // 自动生成（scripts/build_pics.js），请勿手改。图片均为 Wikimedia Commons 自由许可图片，作者与许可证见 assets/img/credits.json。
 (function (NX) {
-  const IDX = {};
+  const IDX = {"ac_a319":["air/ac_a319_0.jpg","air/ac_a319_1.jpg","air/ac_a319_2.jpg"],"ac_a320":["air/ac_a320_0.jpg","air/ac_a320_1.jpg","air/ac_a320_2.jpg"],"ac_a321":["air/ac_a321_0.jpg","air/ac_a321_1.jpg","air/ac_a321_2.jpg"],"ac_a330":["air/ac_a330_0.jpg","air/ac_a330_1.jpg","air/ac_a330_2.jpg"],"ac_a340":["air/ac_a340_0.jpg","air/ac_a340_1.jpg","air/ac_a340_2.jpg"],"ac_a350":["air/ac_a350_0.jpg","air/ac_a350_1.jpg","air/ac_a350_2.jpg"],"ac_a380":["air/ac_a380_0.jpg","air/ac_a380_1.jpg","air/ac_a380_2.jpg"],"ac_atr72":["air/ac_atr72_0.jpg","air/ac_atr72_1.jpg"],"ac_b737":["air/ac_b737_0.jpg","air/ac_b737_1.jpg","air/ac_b737_2.jpg"],"ac_b747":["air/ac_b747_0.jpg","air/ac_b747_1.jpg","air/ac_b747_2.jpg"],"ac_b757":["air/ac_b757_0.jpg","air/ac_b757_1.jpg","air/ac_b757_2.jpg"],"ac_b767":["air/ac_b767_0.jpg","air/ac_b767_1.jpg","air/ac_b767_2.jpg"],"ac_b777":["air/ac_b777_0.jpg","air/ac_b777_1.jpg","air/ac_b777_2.jpg"],"ac_b787":["air/ac_b787_0.jpg","air/ac_b787_1.jpg","air/ac_b787_2.jpg"],"ac_citation":["air/ac_citation_0.jpg","air/ac_citation_1.jpg","air/ac_citation_2.jpg"],"ac_crj":["air/ac_crj_0.jpg","air/ac_crj_1.jpg","air/ac_crj_2.jpg"],"ac_e190":["air/ac_e190_0.jpg","air/ac_e190_1.jpg","air/ac_e190_2.jpg"],"ac_g650":["air/ac_g650_0.jpg","air/ac_g650_1.jpg","air/ac_g650_2.jpg"],"ac_global":["air/ac_global_0.jpg","air/ac_global_1.jpg","air/ac_global_2.jpg"],"ac_pc24":["air/ac_pc24_0.jpg","air/ac_pc24_1.jpg"],"cab_a380bar":["air/cab_a380bar_0.jpg"],"cab_biz":["air/cab_biz_0.jpg","air/cab_biz_1.jpg","air/cab_biz_2.jpg","air/cab_biz_3.jpg"],"cab_econ":["air/cab_econ_0.jpg","air/cab_econ_1.jpg","air/cab_econ_2.jpg","air/cab_econ_3.jpg"],"cab_first":["air/cab_first_0.jpg","air/cab_first_1.jpg","air/cab_first_2.jpg","air/cab_first_3.jpg"],"cab_jet":["air/cab_jet_0.jpg","air/cab_jet_1.jpg","air/cab_jet_2.jpg","air/cab_jet_3.jpg"],"cab_prem":["air/cab_prem_0.jpg","air/cab_prem_1.jpg","air/cab_prem_2.jpg","air/cab_prem_3.jpg"],"meal_biz":["air/meal_biz_0.jpg","air/meal_biz_1.jpg","air/meal_biz_2.jpg","air/meal_biz_3.jpg","air/meal_biz_4.jpg"],"meal_econ":["air/meal_econ_0.jpg","air/meal_econ_1.jpg","air/meal_econ_2.jpg","air/meal_econ_3.jpg"],"es_academy":["estate/es_academy_0.jpg","estate/es_academy_1.jpg","estate/es_academy_2.jpg"],"es_complex":["estate/es_complex_0.jpg","estate/es_complex_1.jpg","estate/es_complex_2.jpg"],"es_dressing":["estate/es_dressing_0.jpg","estate/es_dressing_1.jpg","estate/es_dressing_2.jpg"],"es_land":["estate/es_land_0.jpg","estate/es_land_1.jpg","estate/es_land_2.jpg"],"es_office":["estate/es_office_0.jpg","estate/es_office_1.jpg","estate/es_office_2.jpg"],"es_parking":["estate/es_parking_0.jpg","estate/es_parking_1.jpg","estate/es_parking_2.jpg"],"es_restaurant":["estate/es_restaurant_0.jpg","estate/es_restaurant_1.jpg","estate/es_restaurant_2.jpg"],"es_shop":["estate/es_shop_0.jpg","estate/es_shop_1.jpg","estate/es_shop_2.jpg"],"es_stadium_small":["estate/es_stadium_small_0.jpg","estate/es_stadium_small_1.jpg","estate/es_stadium_small_2.jpg"],"es_training":["estate/es_training_0.jpg","estate/es_training_1.jpg","estate/es_training_2.jpg","estate/es_training_3.jpg"],"news_fans":["news/news_fans_0.jpg","news/news_fans_1.jpg","news/news_fans_2.jpg","news/news_fans_3.jpg"],"news_training":["news/news_training_0.jpg","news/news_training_1.jpg"],"news_trophy":["news/news_trophy_0.jpg","news/news_trophy_1.jpg"],"wall_city":["os/wall_city_0.jpg","os/wall_city_1.jpg","os/wall_city_2.jpg","os/wall_city_3.jpg"],"wall_mountain":["os/wall_mountain_0.jpg","os/wall_mountain_1.jpg","os/wall_mountain_2.jpg"],"wall_ocean":["os/wall_ocean_0.jpg","os/wall_ocean_1.jpg","os/wall_ocean_2.jpg"],"wall_stadium":["os/wall_stadium_0.jpg"],"ht_biz":["stay/ht_biz_0.jpg","stay/ht_biz_1.jpg","stay/ht_biz_2.jpg"],"ht_breakfast":["stay/ht_breakfast_0.jpg","stay/ht_breakfast_1.jpg","stay/ht_breakfast_2.jpg","stay/ht_breakfast_3.jpg"],"ht_dorm":["stay/ht_dorm_0.jpg","stay/ht_dorm_1.jpg"],"ht_gym":["stay/ht_gym_0.jpg","stay/ht_gym_1.jpg","stay/ht_gym_2.jpg","stay/ht_gym_3.jpg"],"ht_hostel":["stay/ht_hostel_0.jpg","stay/ht_hostel_1.jpg","stay/ht_hostel_2.jpg","stay/ht_hostel_3.jpg"],"ht_lux":["stay/ht_lux_0.jpg","stay/ht_lux_1.jpg","stay/ht_lux_2.jpg","stay/ht_lux_3.jpg"],"ht_motel":["stay/ht_motel_0.jpg"],"ht_pool":["stay/ht_pool_0.jpg","stay/ht_pool_1.jpg","stay/ht_pool_2.jpg","stay/ht_pool_3.jpg"],"ht_resort":["stay/ht_resort_0.jpg","stay/ht_resort_1.jpg","stay/ht_resort_2.jpg","stay/ht_resort_3.jpg"],"ht_room_cheap":["stay/ht_room_cheap_0.jpg"],"ht_room_std":["stay/ht_room_std_0.jpg","stay/ht_room_std_1.jpg","stay/ht_room_std_2.jpg","stay/ht_room_std_3.jpg","stay/ht_room_std_4.jpg"],"ht_spa":["stay/ht_spa_0.jpg","stay/ht_spa_1.jpg"],"sp_arcade":["supply/sp_arcade_0.jpg","supply/sp_arcade_1.jpg"],"sp_ball":["supply/sp_ball_0.jpg","supply/sp_ball_1.jpg","supply/sp_ball_2.jpg","supply/sp_ball_3.jpg","supply/sp_ball_4.jpg"],"sp_bench":["supply/sp_bench_0.jpg","supply/sp_bench_1.jpg","supply/sp_bench_2.jpg"],"sp_bus":["supply/sp_bus_0.jpg","supply/sp_bus_1.jpg","supply/sp_bus_2.jpg","supply/sp_bus_3.jpg","supply/sp_bus_4.jpg"],"sp_camera":["supply/sp_camera_0.jpg"],"sp_floodlight":["supply/sp_floodlight_0.jpg","supply/sp_floodlight_1.jpg","supply/sp_floodlight_2.jpg","supply/sp_floodlight_3.jpg"],"sp_gkgloves":["supply/sp_gkgloves_0.jpg","supply/sp_gkgloves_1.jpg","supply/sp_gkgloves_2.jpg","supply/sp_gkgloves_3.jpg"],"sp_kitchen":["supply/sp_kitchen_0.jpg","supply/sp_kitchen_1.jpg"],"sp_laptop":["supply/sp_laptop_0.jpg","supply/sp_laptop_1.jpg","supply/sp_laptop_2.jpg"],"sp_massage":["supply/sp_massage_0.jpg","supply/sp_massage_1.jpg","supply/sp_massage_2.jpg"],"sp_mower":["supply/sp_mower_0.jpg"],"sp_seats":["supply/sp_seats_0.jpg","supply/sp_seats_1.jpg","supply/sp_seats_2.jpg"],"sp_van":["supply/sp_van_0.jpg","supply/sp_van_1.jpg","supply/sp_van_2.jpg"]};
   const PEOPLE = new Set([]);
   function pick(cat, k) { const L = IDX[cat]; if (!L || !L.length) return null; return L[Math.abs(k | 0) % L.length]; }
   const FLAGS = new Set([]); const BOOTS = new Set([]);
-  NX.Pics = { IDX, pick, flags: FLAGS, boots: BOOTS, count: 0, people: PEOPLE, hasPerson: id => PEOPLE.has(id), creditCount: 0 };
+  NX.Pics = { IDX, pick, flags: FLAGS, boots: BOOTS, count: 215, people: PEOPLE, hasPerson: id => PEOPLE.has(id), creditCount: 215 };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/data/nations.js ==== */
+// 国家 / 地区代码表：FIFA 三字母代码、英文名（与维基百科赛事名单一致）、中文名、Wikimedia Commons 国旗文件名。
+// 国旗图片为公有领域文件，由抓取流程下载到 assets/img/flags/<代码>.png。
+(function (NX) {
+  'use strict';
+  const RAW = `ESP|Spain|西班牙|Flag of Spain.svg
+FRA|France|法国|Flag of France.svg
+ENG|England|英格兰|Flag of England.svg
+GER|Germany|德国|Flag of Germany.svg
+ITA|Italy|意大利|Flag of Italy.svg
+POR|Portugal|葡萄牙|Flag of Portugal.svg
+NED|Netherlands|荷兰|Flag of the Netherlands.svg
+BEL|Belgium|比利时|Flag of Belgium (civil).svg
+CRO|Croatia|克罗地亚|Flag of Croatia.svg
+SRB|Serbia|塞尔维亚|Flag of Serbia.svg
+SCG|Serbia and Montenegro|塞尔维亚和黑山|Flag of Serbia and Montenegro.svg
+YUG|FR Yugoslavia|南斯拉夫联盟|Flag of Serbia and Montenegro.svg
+SUI|Switzerland|瑞士|Flag of Switzerland.svg
+DEN|Denmark|丹麦|Flag of Denmark.svg
+SWE|Sweden|瑞典|Flag of Sweden.svg
+NOR|Norway|挪威|Flag of Norway.svg
+AUT|Austria|奥地利|Flag of Austria.svg
+POL|Poland|波兰|Flag of Poland.svg
+TUR|Turkey|土耳其|Flag of Turkey.svg
+SCO|Scotland|苏格兰|Flag of Scotland.svg
+WAL|Wales|威尔士|Flag of Wales.svg
+NIR|Northern Ireland|北爱尔兰|Flag of Northern Ireland (1953–1972).svg
+IRL|Republic of Ireland|爱尔兰|Flag of Ireland.svg
+UKR|Ukraine|乌克兰|Flag of Ukraine.svg
+CZE|Czech Republic|捷克|Flag of the Czech Republic.svg
+SVK|Slovakia|斯洛伐克|Flag of Slovakia.svg
+ISL|Iceland|冰岛|Flag of Iceland.svg
+SMR|San Marino|圣马力诺|Flag of San Marino.svg
+AND|Andorra|安道尔|Flag of Andorra.svg
+LIE|Liechtenstein|列支敦士登|Flag of Liechtenstein.svg
+RUS|Russia|俄罗斯|Flag of Russia.svg
+GRE|Greece|希腊|Flag of Greece.svg
+BUL|Bulgaria|保加利亚|Flag of Bulgaria.svg
+ROU|Romania|罗马尼亚|Flag of Romania.svg
+HUN|Hungary|匈牙利|Flag of Hungary.svg
+SVN|Slovenia|斯洛文尼亚|Flag of Slovenia.svg
+BIH|Bosnia and Herzegovina|波黑|Flag of Bosnia and Herzegovina.svg
+MKD|North Macedonia|北马其顿|Flag of North Macedonia.svg
+ALB|Albania|阿尔巴尼亚|Flag of Albania.svg
+LVA|Latvia|拉脱维亚|Flag of Latvia.svg
+FIN|Finland|芬兰|Flag of Finland.svg
+GEO|Georgia|格鲁吉亚|Flag of Georgia.svg
+BLR|Belarus|白俄罗斯|Flag of Belarus.svg
+BRA|Brazil|巴西|Flag of Brazil.svg
+ARG|Argentina|阿根廷|Flag of Argentina.svg
+URU|Uruguay|乌拉圭|Flag of Uruguay.svg
+COL|Colombia|哥伦比亚|Flag of Colombia.svg
+CHI|Chile|智利|Flag of Chile.svg
+ECU|Ecuador|厄瓜多尔|Flag of Ecuador.svg
+PAR|Paraguay|巴拉圭|Flag of Paraguay.svg
+PER|Peru|秘鲁|Flag of Peru.svg
+BOL|Bolivia|玻利维亚|Flag of Bolivia.svg
+VEN|Venezuela|委内瑞拉|Flag of Venezuela.svg
+USA|United States|美国|Flag of the United States.svg
+MEX|Mexico|墨西哥|Flag of Mexico.svg
+CAN|Canada|加拿大|Flag of Canada.svg
+CRC|Costa Rica|哥斯达黎加|Flag of Costa Rica.svg
+JAM|Jamaica|牙买加|Flag of Jamaica.svg
+PAN|Panama|巴拿马|Flag of Panama.svg
+HON|Honduras|洪都拉斯|Flag of Honduras.svg
+SLV|El Salvador|萨尔瓦多|Flag of El Salvador.svg
+GUA|Guatemala|危地马拉|Flag of Guatemala.svg
+CUB|Cuba|古巴|Flag of Cuba.svg
+HAI|Haiti|海地|Flag of Haiti.svg
+TRI|Trinidad and Tobago|特立尼达和多巴哥|Flag of Trinidad and Tobago.svg
+NCA|Nicaragua|尼加拉瓜|Flag of Nicaragua.svg
+GRN|Grenada|格林纳达|Flag of Grenada.svg
+BLZ|Belize|伯利兹|Flag of Belize.svg
+CUW|Curaçao|库拉索|Flag of Curaçao.svg
+BER|Bermuda|百慕大|Flag of Bermuda.svg
+GUY|Guyana|圭亚那|Flag of Guyana.svg
+SUR|Suriname|苏里南|Flag of Suriname.svg
+SKN|Saint Kitts and Nevis|圣基茨和尼维斯|Flag of Saint Kitts and Nevis.svg
+MTQ|Martinique|马提尼克|
+GLP|Guadeloupe|瓜德罗普|
+GUF|French Guiana|法属圭亚那|
+JPN|Japan|日本|Flag of Japan.svg
+KOR|South Korea|韩国|Flag of South Korea.svg
+PRK|North Korea|朝鲜|Flag of North Korea.svg
+CHN|China PR|中国|Flag of the People's Republic of China.svg
+AUS|Australia|澳大利亚|Flag of Australia (converted).svg
+IRN|Iran|伊朗|Flag of Iran.svg
+KSA|Saudi Arabia|沙特阿拉伯|Flag of Saudi Arabia.svg
+QAT|Qatar|卡塔尔|Flag of Qatar.svg
+IRQ|Iraq|伊拉克|Flag of Iraq.svg
+LBN|Lebanon|黎巴嫩|Flag of Lebanon.svg
+THA|Thailand|泰国|Flag of Thailand.svg
+IDN|Indonesia|印度尼西亚|Flag of Indonesia.svg
+KUW|Kuwait|科威特|Flag of Kuwait.svg
+UZB|Uzbekistan|乌兹别克斯坦|Flag of Uzbekistan.svg
+BHR|Bahrain|巴林|Flag of Bahrain.svg
+JOR|Jordan|约旦|Flag of Jordan.svg
+UAE|United Arab Emirates|阿联酋|Flag of the United Arab Emirates.svg
+TKM|Turkmenistan|土库曼斯坦|Flag of Turkmenistan.svg
+OMA|Oman|阿曼|Flag of Oman.svg
+VIE|Vietnam|越南|Flag of Vietnam.svg
+MAS|Malaysia|马来西亚|Flag of Malaysia.svg
+SYR|Syria|叙利亚|Flag of Syria (2025–).svg
+IND|India|印度|Flag of India.svg
+PLE|Palestine|巴勒斯坦|Flag of Palestine.svg
+KGZ|Kyrgyzstan|吉尔吉斯斯坦|Flag of Kyrgyzstan.svg
+PHI|Philippines|菲律宾|Flag of the Philippines.svg
+YEM|Yemen|也门|Flag of Yemen.svg
+TJK|Tajikistan|塔吉克斯坦|Flag of Tajikistan.svg
+HKG|Hong Kong|中国香港|Flag of Hong Kong.svg
+NZL|New Zealand|新西兰|Flag of New Zealand.svg
+FIJ|Fiji|斐济|Flag of Fiji.svg
+TAH|Tahiti|塔希提|Flag of French Polynesia.svg
+SOL|Solomon Islands|所罗门群岛|Flag of the Solomon Islands.svg
+MAR|Morocco|摩洛哥|Flag of Morocco.svg
+SEN|Senegal|塞内加尔|Flag of Senegal.svg
+EGY|Egypt|埃及|Flag of Egypt.svg
+NGA|Nigeria|尼日利亚|Flag of Nigeria.svg
+GHA|Ghana|加纳|Flag of Ghana.svg
+CIV|Ivory Coast|科特迪瓦|Flag of Côte d'Ivoire.svg
+CMR|Cameroon|喀麦隆|Flag of Cameroon.svg
+ALG|Algeria|阿尔及利亚|Flag of Algeria.svg
+TUN|Tunisia|突尼斯|Flag of Tunisia.svg
+MLI|Mali|马里|Flag of Mali.svg
+RSA|South Africa|南非|Flag of South Africa.svg
+ANG|Angola|安哥拉|Flag of Angola.svg
+TOG|Togo|多哥|Flag of Togo.svg
+LBR|Liberia|利比里亚|Flag of Liberia.svg
+BFA|Burkina Faso|布基纳法索|Flag of Burkina Faso.svg
+COD|DR Congo|刚果（金）|Flag of the Democratic Republic of the Congo.svg
+ZAM|Zambia|赞比亚|Flag of Zambia.svg
+GUI|Guinea|几内亚|Flag of Guinea.svg
+RWA|Rwanda|卢旺达|Flag of Rwanda.svg
+KEN|Kenya|肯尼亚|Flag of Kenya.svg
+ZIM|Zimbabwe|津巴布韦|Flag of Zimbabwe.svg
+BEN|Benin|贝宁|Flag of Benin.svg
+LBY|Libya|利比亚|Flag of Libya.svg
+NAM|Namibia|纳米比亚|Flag of Namibia.svg
+SDN|Sudan|苏丹|Flag of Sudan.svg
+MWI|Malawi|马拉维|Flag of Malawi.svg
+MOZ|Mozambique|莫桑比克|Flag of Mozambique.svg
+GAB|Gabon|加蓬|Flag of Gabon.svg
+EQG|Equatorial Guinea|赤道几内亚|Flag of Equatorial Guinea.svg
+NIG|Niger|尼日尔|Flag of Niger.svg
+BOT|Botswana|博茨瓦纳|Flag of Botswana.svg
+CGO|Congo|刚果（布）|Flag of the Republic of the Congo.svg
+CPV|Cape Verde|佛得角|Flag of Cape Verde.svg
+GNB|Guinea-Bissau|几内亚比绍|Flag of Guinea-Bissau.svg
+UGA|Uganda|乌干达|Flag of Uganda.svg
+MAD|Madagascar|马达加斯加|Flag of Madagascar.svg
+BDI|Burundi|布隆迪|Flag of Burundi.svg
+TAN|Tanzania|坦桑尼亚|Flag of Tanzania.svg
+MTN|Mauritania|毛里塔尼亚|Flag of Mauritania.svg
+ETH|Ethiopia|埃塞俄比亚|Flag of Ethiopia.svg
+COM|Comoros|科摩罗|Flag of the Comoros.svg
+SLE|Sierra Leone|塞拉利昂|Flag of Sierra Leone.svg
+GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
+  const LIST = RAW.split('\n').map(l => { const [code, en, cn, flag] = l.split('|'); return { code, en, cn, flag: flag || null }; });
+  const BY = {}, BY_EN = {};
+  for (const n of LIST) { BY[n.code] = n; BY_EN[n.en] = n; }
+  // 别名：维基页面里出现的其他写法
+  Object.assign(BY_EN, { 'China': BY.CHN, 'Korea Republic': BY.KOR, 'USA': BY.USA, 'Côte d\'Ivoire': BY.CIV, 'Republic of Macedonia': BY.MKD, 'Macedonia': BY.MKD, 'Czechia': BY.CZE, 'Türkiye': BY.TUR, 'Ireland': BY.IRL, 'Congo DR': BY.COD, 'Iran IR': BY.IRN });
+  const cn = code => (BY[code] || {}).cn || code;
+  NX.Nations = { LIST, BY, BY_EN, cn };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/core/model.js ==== */
@@ -12918,7 +13086,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   // 真实照片（Wikimedia Commons 自由许可，型号已逐张核对）；加载失败（离线等）自动换回示意图
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function photoHTML(P, k, size) {
-    const ph = P.photo[k % P.photo.length];
+    const ph0 = P.photo[k % P.photo.length]; const ph = Object.assign({}, ph0, NX.Pics && NX.Pics.boots && NX.Pics.boots.has(ph0.lid) ? { url: 'assets/img/boots/' + ph0.lid + '.jpg' } : {});
     return `<div class="fl-photo" style="width:${size}px;max-width:100%"><img src="${esc(ph.url)}" alt="${esc(P.model)} 实物照片" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:${size > 300 ? '4/3' : '16/10'};object-fit:cover;border-radius:8px;background:#eee;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div style="display:none">${bootSVG(P, 0, 'side', size)}</div><div class="fl-photo-tag">实物照片</div></div>`;
   }
   // 卡片 / 列表：有照片显示照片（自定义配色等改变外观的情况除外），否则示意图
