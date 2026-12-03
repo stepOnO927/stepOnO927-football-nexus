@@ -18,9 +18,11 @@ async function get(u, bin) {
 const fp = (file, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}?width=${w}`;
 function toJpg(buf, out, w, q = 78) {
   const tmp = out + '.src'; fs.writeFileSync(tmp, buf);
+  try { return conv(); } finally { fs.rmSync(tmp, { force: true }); }
+  function conv() {
   try { execFileSync('convert', [tmp + '[0]', '-auto-orient', '-strip', '-resize', `${w}x${w}>`, '-quality', String(q), '-interlace', 'Plane', out]); return true; } catch (e0) { try { execFileSync('magick', [tmp + '[0]', '-auto-orient', '-strip', '-resize', `${w}x${w}>`, '-quality', String(q), out]); return true; } catch (e1) { console.error('convert failed', e0.message.slice(0, 200)); } }
-  try { }
-  catch (e) { return false; } finally { fs.rmSync(tmp, { force: true }); }
+  return false;
+  }
 }
 async function meta(files) {
   const out = {};
@@ -61,8 +63,9 @@ if (mode === 'download' || mode === 'people') {
   console.log(`下载 ${ok} / ${todo.length}`, bad.length ? '\n' + bad.join('\n') : '');
 }
 if (mode === 'candidates') {
-  const Q = JSON.parse(fs.readFileSync('scripts/fetch/queries.json', 'utf8'));
-  const index = {};
+  const RUN = JSON.parse(fs.readFileSync('scripts/fetch/run.json', 'utf8'));
+  const Q = JSON.parse(fs.readFileSync('scripts/fetch/queries.json', 'utf8')).filter(x => !RUN.candKeys || RUN.candKeys.includes(x.key));
+  const index = fs.existsSync('tmp/candidates/index.json') ? JSON.parse(fs.readFileSync('tmp/candidates/index.json', 'utf8')) : {};
   for (const { key, q, n } of Q) {
     const j = await get('https://commons.wikimedia.org/w/api.php?' + new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', list: 'search', srnamespace: '6', srlimit: String(n || 12), srsearch: q + ' filetype:bitmap' }));
     const files = ((j && j.query && j.query.search) || []).map(x => x.title.slice(5)).filter(f => /\.(jpe?g|png|webp)$/i.test(f));

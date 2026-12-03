@@ -1,1 +1,1 @@
-{"history": false, "candidates": true, "download": false, "people": false, "dump": true, "n": 4}
+{"history": true, "candidates": true, "download": true, "people": false, "dump": false, "n": 5, "candKeys": ["ht_inn", "ht_lobby", "ht_motel", "ht_room_lux", "sp_cones", "sp_dummy", "sp_ballmachine", "sp_hurdle", "sp_icebath", "sp_kit", "sp_medical", "sp_drone", "sp_goal", "es_stadium_big", "news_stadium", "ht_lobby2"]}

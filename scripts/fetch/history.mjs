@@ -148,11 +148,11 @@ async function resolvePeople(titles) {
   }
   const qs = [...new Set(Object.values(t2q))]; const ent = {};
   for (let i = 0; i < qs.length; i += 50) {
-    const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: qs.slice(i, i + 50).join('|'), props: 'claims|labels', languages: 'en|zh|zh-hans|zh-cn' });
+    const j = await api('www.wikidata.org', { action: 'wbgetentities', ids: qs.slice(i, i + 50).join('|'), props: 'claims|labels|sitelinks', languages: 'en|zh|zh-hans|zh-cn' });
     for (const [q, e] of Object.entries(j.entities || {})) {
       const c = e.claims || {}; const v = p => c[p] && c[p][0] && c[p][0].mainsnak.datavalue ? c[p][0].mainsnak.datavalue.value : null;
       const b = v('P569'); const L = e.labels || {};
-      ent[q] = { qid: q, en: L.en && L.en.value, zh: (L['zh-cn'] || L['zh-hans'] || L.zh || {}).value || null, birth: b ? b.time.slice(1, 11) : null, img: v('P18'), pos: (c.P413 || []).map(x => x.mainsnak.datavalue && x.mainsnak.datavalue.value.id).filter(Boolean).slice(0, 3), height: v('P2048') ? Math.round(+v('P2048').amount * (v('P2048').unit.endsWith('Q11573') ? 100 : 1)) : null, foot: v('P552') ? v('P552').id : null };
+      ent[q] = { qid: q, en: L.en && L.en.value, zh: (L['zh-cn'] || L['zh-hans'] || L.zh || {}).value || null, birth: b ? b.time.slice(1, 11) : null, img: v('P18'), pos: (c.P413 || []).map(x => x.mainsnak.datavalue && x.mainsnak.datavalue.value.id).filter(Boolean).slice(0, 3), height: v('P2048') ? Math.round(+v('P2048').amount * (v('P2048').unit.endsWith('Q11573') ? 100 : 1)) : null, foot: v('P552') ? v('P552').id : null, sl: Object.keys(e.sitelinks || {}).filter(k => k.endsWith('wiki') && !/commons|species|wikidata/.test(k)).length, nat: (c.P1532 || c.P27 || []).map(x => x.mainsnak.datavalue && x.mainsnak.datavalue.value.id).filter(Boolean)[0] || null };
     }
     await sleep(120);
   }
