@@ -12,7 +12,7 @@
   function create(spec) {
     const rng = new NX.RNG(spec.seed || 'match');
     const S = { L, W, rng, seedState: 0, teams: [], P: {}, ball: { x: L / 2, y: W / 2, owner: null }, poss: 0, phase: 'kickoff', minute: 0, sec: 0, half: 1,
-      add: { 1: 0, 2: 0, 3: 0, 4: 0 }, turnIdx: 0, passChain: 0, counterTurn: false, assistCand: null, events: [], anim: [], knockout: !!spec.knockout,
+      add: { 1: 0, 2: 0, 3: 0, 4: 0 }, turnIdx: 0, passChain: 0, counterTurn: false, assistCand: null, events: [], anim: [], knockout: !!spec.knockout, aggregate: spec.aggregate || null,
       noSkills: !!spec.noSkills, ended: false, shootout: null, refStrict: spec.refStrict || 55, refName: spec.refName || '主裁判', weather: spec.weather || pickWeather(rng),
       difficulty: spec.difficulty || 'normal', injuryK: spec.injuryK || 1, pairs: {}, refBias: spec.refBias || null, stallCount: [0, 0], lastProg: [0, 0], turnover: false, homeAdv: spec.neutral ? 0 : 2, kickoffTeam: 0, ctx: spec.ctx || null, maxEvents: 400 };
     [spec.home, spec.away].forEach((t, i) => {
@@ -204,8 +204,9 @@
   function endPeriod(S) {
     const t0 = S.teams[0], t1 = S.teams[1];
     if (S.half === 1 || S.half === 3) { log(S, 'whistle', S.half === 1 ? `半场结束 ${t0.score}-${t1.score}` : `加时上半场结束 ${t0.score}-${t1.score}`); S.half++; S.minute = { 2: 45, 4: 105 }[S.half]; S.sec = 0; S.phase = 'halftime'; anim(S, { t: 'banner', text: '中场休息' }); return; }
-    if (S.half === 2 && S.knockout && t0.score === t1.score) { log(S, 'whistle', `常规时间结束 ${t0.score}-${t1.score}，进入加时赛`); S.half = 3; S.minute = 90; S.sec = 0; S.phase = 'halftime'; return; }
-    if (S.half === 4 && t0.score === t1.score) { log(S, 'whistle', `加时赛结束 ${t0.score}-${t1.score}，进入点球大战`); S.phase = 'shootout'; S.shootout = { kicks: [[], []], turn: 0, order: [0, 0] }; return; }
+    const tied = t0.score + (S.aggregate?.[0] || 0) === t1.score + (S.aggregate?.[1] || 0);
+    if (S.half === 2 && S.knockout && tied) { log(S, 'whistle', `常规时间结束 ${t0.score}-${t1.score}，进入加时赛`); S.half = 3; S.minute = 90; S.sec = 0; S.phase = 'halftime'; return; }
+    if (S.half === 4 && tied) { log(S, 'whistle', `加时赛结束 ${t0.score}-${t1.score}，进入点球大战`); S.phase = 'shootout'; S.shootout = { kicks: [[], []], turn: 0, order: [0, 0] }; return; }
     finish(S);
   }
   function finish(S) {
@@ -224,7 +225,9 @@
       if (T.score > O.score) m.st.rating += 0.3;
       m.st.rating = clamp(Math.round(m.st.rating * 10) / 10, 3, 10);
     }
-    S.result = { home: a.score, away: b.score, pens: S.shootout ? [a.pens, b.pens] : null, winner: a.score > b.score ? 0 : b.score > a.score ? 1 : S.shootout ? (a.pens > b.pens ? 0 : 1) : -1 };
+    const totalA=a.score+(S.aggregate?.[0]||0), totalB=b.score+(S.aggregate?.[1]||0);
+    S.result = { home: a.score, away: b.score, pens: S.shootout ? [a.pens, b.pens] : null,
+      winner: totalA > totalB ? 0 : totalB > totalA ? 1 : S.shootout ? (a.pens > b.pens ? 0 : 1) : -1 };
   }
   function resetKickoff(S, team) {
     S.poss = team; S.passChain = 0; S.counterTurn = false; S.assistCand = null;

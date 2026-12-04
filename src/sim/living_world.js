@@ -3,7 +3,7 @@
   'use strict';
   const { clamp, money } = NX.U;
   const M = NX.M;
-  const stamp = w => w.year * (NX.Season.END_WEEK + 1) + w.week;
+  const stamp = w => NX.Classic.weekStamp(w);
   const seeded = (w, ...keys) => new NX.RNG([w.seed, ...keys].join(':'));
   const sr = (w, c, role) => NX.Club.sr(w, c, role);
   const roster = (w, c) => c.squad.map(id => w.players[id]).filter(p => p && !p.retired);
@@ -47,13 +47,13 @@
     const dir = NX.Club.staffOf(w, c, 'director');
     return { youth: youth + (dir?.preferences === '青年培养' ? 0.35 : 0), data, stars: stars + (dir?.preferences === '国际舞台' ? 0.25 : 0), fit, home, bargain: tier >= 2 ? 1.4 : 0.7 };
   }
-  function init(w) {
+  function init(w, refreshClubs = false) {
     if (w.mode === 'national') return null;
-    if (w.livingWorld) return w.livingWorld;
-    const world = w.livingWorld = { clubs: {}, offers: {}, liabilities: [], precontracts: {}, events: [], seq: 0 };
-    for (const s of Object.values(w.staff)) staffProfile(w, s);
+    if (w.livingWorld && !refreshClubs) return w.livingWorld;
+    if (!w.livingWorld) for (const s of Object.values(w.staff)) staffProfile(w, s);
+    const world = w.livingWorld ||= { clubs: {}, offers: {}, liabilities: [], precontracts: {}, events: [], seq: 0 };
     for (const c of Object.values(w.clubs)) {
-      if (c.id === w.userClub) continue;
+      if (c.id === w.userClub || world.clubs[c.id]) continue;
       for (const role of coreRoles) if (!NX.Club.staffOf(w, c, role)) newStaff(w, c, role);
       world.clubs[c.id] = { strategy: strategy(w, c), targets: {}, meetings: [], assignments: [], projects: [], needs: [] };
       if (c.reputation >= 68) {
@@ -74,6 +74,8 @@
     const players = roster(w, c);
     const positions = NX.Club.formationSlots(c).map(s => s[0]);
     const unique = [...new Set(positions)];
+    const europe = w.season?.europe;
+    const competing = europe?.schedule.some(f => f.week >= w.week && (f.home === c.id || f.away === c.id) && !europe.results[f.key]);
     return unique.map(pos => {
       const required = positions.filter(p => p === pos).length;
       const candidates = players.filter(p => p.pos === pos || p.alt === pos).sort((a, b) => M.ratingAt(b, pos) - M.ratingAt(a, pos));
@@ -81,7 +83,7 @@
       const best = candidates[0];
       const level = c.level || c.reputation || 60;
       const youth = c.youth.map(id => w.players[id]).find(p => p && !p.injury && p.age >= 16 && p.pos === pos && p.ovr >= level - 3);
-      const depth = Math.max(0, required + 1 - candidates.length);
+      const depth = Math.max(0, required + (competing ? 2 : 1) - candidates.length);
       const cover = Math.max(0, required - active.length);
       const weakness = Math.max(0, level - (active[required - 1] ? M.ratingAt(active[required - 1], pos) : level - 12));
       const succession = best && (best.age >= 33 || best.contractEnd <= w.year + (w.week >= 14 ? 1 : 0));
@@ -94,9 +96,11 @@
     d.strategy = strategy(w, c);
     const tier = NX.Club.tierOf(w, c), top = c.reputation >= 80;
     const pressure = Math.max(0, c.debt - c.money);
-    const spend = clamp(0.32 + sr(w, c, 'chair') / 400 - sr(w, c, 'finance') / 600 - (pressure ? 0.15 : 0), 0.12, 0.5);
+    const europe = w.season?.europe;
+    const competing = europe?.schedule.some(f => f.week >= w.week && (f.home === c.id || f.away === c.id) && !europe.results[f.key]);
+    const spend = clamp(0.32 + sr(w, c, 'chair') / 400 - sr(w, c, 'finance') / 600 - (pressure ? 0.15 : 0) + (competing ? 0.05 : 0), 0.12, 0.55);
     const first = d.needs[0];
-    d.plan = { year: w.year, season: pressure ? '改善现金流' : top ? '争夺联赛冠军' : tier >= 2 ? '保级并稳定工资' : '争取升级或洲际赛事资格',
+    d.plan = { year: w.year, season: pressure ? '改善现金流' : competing ? '兼顾联赛与欧冠' : top ? '争夺联赛冠军' : tier >= 2 ? '保级并稳定工资' : '争取升级或洲际赛事资格',
       threeYears: d.strategy.youth > 1 ? '培养年轻核心并提升青训' : d.strategy.stars > 1 ? '打造国际化一线队' : '改善阵容效率和财政',
       window: first?.pos, allocation: spend, at: stamp(w) };
     const proposals = [
@@ -476,6 +480,8 @@
       if (!c || c.id === w.userClub) continue;
       d.needs = assess(w, c);
       if (!d.plan || w.week === 0 || (stamp(w) + NX.hashStr(id) % 4) % 4 === 0 || d.needs[0]?.urgent && d.plan.window !== d.needs[0].pos) meeting(w, c, d, !!d.needs[0]?.urgent);
+      c.marketGoal = d.plan.season;
+      c.marketNeed = d.needs[0]?.fam || null;
       const needs = d.needs.filter(n => n.score >= 4).slice(0, 2);
       for (const need of needs) observe(w, c, d, need, pool);
       for (const t of Object.values(d.targets)) if (t.observed < stamp(w) - 16 || w.players[t.pid]?.club !== t.owner) delete d.targets[t.pid];
@@ -524,7 +530,7 @@
     if (!seller) return t.fee;
     const upfront = Math.round(t.fee * t.upfront);
     let remaining = t.fee - upfront;
-    const length = NX.Season.END_WEEK + 1;
+    const length = NX.Classic.seasonWeeks(w);
     for (let i = 1; i <= t.installments && remaining > 0; i++) {
       const amount = Math.round(remaining / (t.installments - i + 1));
       remaining -= amount;

@@ -3,7 +3,7 @@
   'use strict';
   const money = n => NX.U.money(n);
   const ledger = w => w.negotiations ||= { next: 0, offers: [] };
-  const stamp = w => w.year * (NX.Season.LEAGUE_WEEKS + 2) + w.week;
+  const stamp = w => NX.Classic.weekStamp(w);
   const open = new Set(['waiting', 'accepted', 'counter']);
   const budgets = { casual: 2, normal: 4, hard: 7, expert: 10 };
 
@@ -69,7 +69,7 @@
     const contract = kind === 'buy' && player.contractEnd <= w.year + 1 ? -.1 : 0;
     const factor = Math.max(.68, 1 + pressure + shortage + extra + fiscal + contract);
     const base = kind === 'loan' ? NX.Market.loanFee(w, player) : NX.Market.askingPrice(w, player, buyer);
-    const wageRelief = kind === 'loan' ? (1 - offer.share) * (player.wage || 0) * Math.max(0, NX.Season.LEAGUE_WEEKS - w.week) * .075 : 0;
+    const wageRelief = kind === 'loan' ? (1 - offer.share) * (player.wage || 0) * Math.max(0, NX.Classic.lastWeek(w) - w.week) * .075 : 0;
     const floor = Math.max(1000, Math.ceil((base * factor - wageRelief) / 1000) * 1000);
     const enough = role.length >= (family === 'G' ? 1 : 2) && seller.squad.length > 16;
     const clause = kind === 'buy' && player.releaseClause && offer.fee >= player.releaseClause;

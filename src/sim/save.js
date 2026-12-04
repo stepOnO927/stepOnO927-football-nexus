@@ -64,6 +64,7 @@
       NX.Boss.state(w);
       NX.LivingWorld.init(w);
     }
+    if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
     w.version = NX.VERSION;
     return { w, log };
   }

@@ -4,8 +4,8 @@
   const { list, byId, rights } = NX.SponsorCatalog;
   const { clamp, money } = NX.U;
   const round = n => Math.round(n / 1000) * 1000;
-  const seasonDays = () => (NX.Season.LEAGUE_WEEKS + 1) * 7;
-  const day = w => (w.year - 1995) * seasonDays() + w.week * 7;
+  const seasonDays = w => ((w ? NX.Classic.lastWeek(w) : NX.Season.LEAGUE_WEEKS) + 1) * 7;
+  const day = w => (w.year - 1995) * seasonDays(w) + w.week * 7 + (w.classic?.commercialOffset||0);
   const hash = (...parts) => NX.hashStr(parts.join(':'));
   const blank = () => ({ seq:0, deals:{}, contracts:{}, relations:{}, events:[], last:null });
   const state = w => w.sponsorship ||= blank();
@@ -42,7 +42,7 @@
       youth:f.youth*15+squad.filter(p=>p.age<22&&p.pot>=72).length*2,
       form:50+(c.formIdx||0)*45, local:Math.min(100,70+(3-tier)*4+Math.log10(Math.max(1000,fans))*2),
       stars:squad.filter(p=>p.ovr>=82).length*8, solvency:clamp(55+(cash-NX.Ownership.debt(c))/1e6,0,100),
-      international:rep*.62+(3-tier)*9+(c.continentalTitles||0)*5,
+      international:rep*.62+(3-tier)*9+(c.continentalTitles||0)*5+(w.season?.europe?.entrants.includes(c.id)?8:0),
       trust:clamp(58+history*2-failed*4-scandal*.4,0,100), history:clamp(50+history*4-failed*5,0,100),
       income:clamp(Math.log10(Math.max(10000,cash))*11,0,100), culture:clamp(35+f.stadium*6+(business.stats?.music||0)*7,0,100),
       reach:clamp(10+Math.log10(Math.max(100,fans))*10+(3-tier)*5,0,100), };
@@ -203,7 +203,7 @@
     if(key==='nativeYouth') return c.bossBusiness?.stats?.['youth-'+regions[p.country]]||0;
     return c.bossBusiness?.stats?.[key]||0;
   }
-  function missions(c,p,offer,at) {
+  function missions(w,c,p,offer,at) {
     const stages=['日常','月度','赛季','长期','隐藏','终极'];
     const flagship={
       NVIDIA:[['training',1],['analysis',20],['scouted',3]],
@@ -225,7 +225,7 @@
         return {key:k,baseline:base,target:Object.hasOwn(physical,k)?Math.min(5-base,n):n};
       }):[{key,baseline,target}];
       return {id:i,key,category,name:i===5?p.focus:category+' · '+metrics[key],baseline,target,
-        deadline:at+Math.min(offer.years*seasonDays(),[35,56,91,126,154,seasonDays()*2][i]),
+        deadline:at+Math.min(offer.years*seasonDays(w),[35,56,91,126,154,seasonDays(w)*2][i]),
         reward:criteria?Math.max(reward,Math.min(Math.round(offer.annual*.17),p.group==='NVIDIA'?15000000:p.group==='Spotify'?8000000:reward)):reward,
         objectives,
         special:i===5?p.focus:'合作好感上升',status:'open'};
@@ -241,9 +241,9 @@
     if (d.status!=='offer'||!o||at>=o.expires||termConflict(w,p,c,o,at)) return {why:'报价已过期或权益被占用'};
     const pool=capacity(w,p,d.id,at);
     if (!pool.places||pool.available<Math.ceil(o.annual*1.35)) return {why:'对方剩余预算不足'};
-    const id='c'+(++s.seq), weeks=o.years*(NX.Season.LEAGUE_WEEKS+1);
+    const id='c'+(++s.seq), weeks=o.years*(NX.Classic.lastWeek(w)+1);
     s.contracts[id]={id,sponsor:p.id,club:c.id,...o,starts:at,ends:at+weeks*7,weeks,paid:0,paidWeeks:0,
-      restricted:0,spent:0,status:'active',missions:missions(c,p,o,at)};
+      restricted:0,spent:0,status:'active',missions:missions(w,c,p,o,at)};
     d.status='signed';d.contract=id;
     rebuild(w,at);
     tell(w,d,`合同生效。从下一次财务结算分期发放 ${money(o.annual)}／季。${p.country?'35% 划入指定设施建设专项。':''}`,at);
@@ -335,8 +335,10 @@
   function matchResult(w,f,S) {
     const winner=S.result.winner, hs=S.teams[0].score,as=S.teams[1].score;
     for(const [side,cid] of [f.home,f.away].entries()) {
-      const c=w.clubs[cid], won=f.comp==='cup'||f.comp==='continental'&&f.round>=3?winner===side:side===0?hs>as:as>hs;
-      if(won){record(c,'wins');if(side===0)record(c,'homeWins');if(f.comp==='continental')record(c,'continental');}
+      const european=f.comp==='continental'||f.comp==='europe'&&f.stage!=='qualifier';
+      const knockout=f.comp==='cup'||f.comp==='continental'&&f.round>=3||f.knockout;
+      const c=w.clubs[cid], won=knockout?winner===side:side===0?hs>as:as>hs;
+      if(won){record(c,'wins');if(side===0&&!f.neutral)record(c,'homeWins');if(european)record(c,'continental');}
       const young=S.teams[side].startingPlayers||[];
       for (const entry of young) {
         const p=w.players[typeof entry==='string'?entry:entry.id];

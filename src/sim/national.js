@@ -89,7 +89,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     // 简化资格规则：已代表另一国家队出战过正式比赛的球员不能改投（沙盒规则可关闭）
     const caps = p.capsComp || {};
     const other = Object.keys(caps).find(k => k !== code && caps[k] > 0);
-    if (other && w.nation && w.nation.rules !== 'sandbox') return false;
+    if (other && (w.classic || w.nation) && w.nation?.rules !== 'sandbox') return false;
     return true;
   }
   function pool(w, code, opts = {}) {
@@ -105,7 +105,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     for (const p of Object.values(w.players)) if (!p.real && !p.nat2 && NX.hashStr(p.id + 'dual') % 100 < 6) { const n = RAW[NX.hashStr(p.id + 'n2') % RAW.length]; if (n.code !== p.nat) p.nat2 = n.code; }
     const me = BY[opt.code];
     const diffK = { casual: 1.6, standard: 1.25, challenge: 1, hardcore: 0.8, sandbox: 3 }[opt.diff || 'standard'] || 1.25;
-    w.mode = 'national';
+    if(!opt.combined)w.mode = 'national';
     w.nation = {
       v: 1, code: me.code, role: opt.role || 'full', rules: opt.rules || 'modern', diff: opt.diff || 'standard', diffK,
       staffAuto: { callup: opt.role === 'president', dev: opt.role === 'coach', finance: opt.role === 'coach' },
@@ -170,7 +170,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return out;
   }
   function aiSquad(w, code, n = 23) {
-    const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id]));
+    const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id])
+      && (!w.classic || (p.natChoice || Object.keys(p.capsComp || {})[0] || p.nat) === code));
     return pickBalanced(ps, p => p.ovr, n).map(p => p.id);
   }
   // 征召建议（数据分析项目越高越准确：低等级时会受“名气”干扰）
@@ -257,7 +258,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const nlGroup = nl ? rankList(w).filter(r => confOf(r.code) === 'UEFA' && r.code !== me).sort((a, b) => Math.abs(a.rank - rankOf(w, me)) - Math.abs(b.rank - rankOf(w, me))).slice(0, 3).map(r => r.code) : [];
     if (nl) N.comps.nl = { id: 'nl', teams: [me].concat(nlGroup), table: Object.fromEntries([me].concat(nlGroup).map(c => [c, { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }])) };
     let qi = 0, ni = 0;
-    for (const wkN of WINDOWS) for (let k = 0; k < 2; k++) {
+    for (const wkN of NX.Classic.nationalWeeks(w)) for (let k = 0; k < 2; k++) {
       let comp = 'friendly', opp = null;
       if (N.comps.wcq && qi < oppQ.length * 2 && (k === 0 || wkN !== 14)) { comp = 'wcq'; opp = oppQ[qi % oppQ.length]; qi++; }
       else if (nl && ni < nlGroup.length * 2) { comp = 'nl'; opp = nlGroup[ni % nlGroup.length]; ni++; }
@@ -265,7 +266,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       fx.push({ key: `NT${w.year}_${wkN}_${k}`, week: wkN, k, comp, home: (qi + ni + k) % 2 === 0 ? me : opp, away: (qi + ni + k) % 2 === 0 ? opp : me, done: false });
     }
     // NEXUS 国际邀请赛：每年第 13 周（4 队单场淘汰）
-    fx.push({ key: `INV${w.year}`, week: 13, comp: 'invit', home: me, away: rng.pick(RAW.filter(n => n.code !== me)).code, done: false, stage: '半决赛' });
+    if(!w.classic)fx.push({ key: `INV${w.year}`, week: 13, comp: 'invit', home: me, away: rng.pick(RAW.filter(n => n.code !== me)).code, done: false, stage: '半决赛' });
     N.fixtures = fx;
   }
   // 快速统计模拟（AI 之间）：泊松近似
@@ -285,8 +286,25 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   function teamClub(w, code, ids) {
     const n = BY[code];
     const c = { id: 'NAT_' + code, name: n.name + '国家队', short: code, colors: natColors(code), squad: ids.slice(), youth: [], staff: {}, formation: '4-3-3', tactics: NX.Tactics ? NX.Tactics.fromTemplate('balanced') : {}, reputation: n.rep, facilities: { stadium: 3, training: 3, youth: 3, medical: 3, commercial: 3 } };
-    NX.Club.autoLineup(w, c);
-    if (w.nation && code === w.nation.code && w.nation.captain && ids.includes(w.nation.captain)) c.lineup.captain = w.nation.captain;
+    const nation=w.nation?.code===code?w.nation:null;
+    if(nation?.formation)c.formation=nation.formation;
+    if(nation?.tactics)c.tactics=JSON.parse(JSON.stringify(nation.tactics));
+    NX.Club.autoLineup(w,c,true);
+    if(nation?.lineup){
+      const slots=c.lineup.slots.slice(), used=new Set();
+      for(const [i,id] of nation.lineup.slots.entries())if(ids.includes(id)&&!used.has(id)&&NX.Club.available(w,w.players[id])){used.add(id);slots[i]=id;}
+      const assigned=new Set();
+      const reserve=ids.filter(id=>!used.has(id)&&NX.Club.available(w,w.players[id]));
+      for(let i=0;i<slots.length;i++){
+        const id=slots[i];
+        if(nation.lineup.slots[i]!==id&&(used.has(id)||assigned.has(id)))slots[i]=reserve.find(id=>!assigned.has(id));
+        if(slots[i])assigned.add(slots[i]);
+      }
+      c.lineup.slots=slots;
+      c.lineup.bench=[...(nation.lineup.bench||[]),...ids].filter((id,i,a)=>ids.includes(id)&&!assigned.has(id)&&a.indexOf(id)===i&&NX.Club.available(w,w.players[id])).slice(0,9);
+      for(const role of ['pk','fk','ck'])if(assigned.has(nation.lineup[role]))c.lineup[role]=nation.lineup[role];
+    }
+    if(nation?.captain&&ids.includes(nation.captain))c.lineup.captain=nation.captain;
     return c;
   }
   function natColors(code) { const h = NX.hashStr(code); const pal = ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#ffffff', '#212121', '#ef6c00', '#6a1b9a', '#00838f']; return [pal[h % pal.length], pal[(h >> 4) % pal.length] === pal[h % pal.length] ? '#ffffff' : pal[(h >> 4) % pal.length]]; }
@@ -294,11 +312,15 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const N = w.nation; const me = N.code;
     const ids = c => (c === me ? N.squad : aiSquad(w, c, 23));
     const hc = teamClub(w, f.home, ids(f.home)), ac = teamClub(w, f.away, ids(f.away));
+    const own=f.home===me?hc:ac;
+    if(N.training==='technical')own.tactics.tempo=Math.max(1,own.tactics.tempo-1);
+    if(N.training==='recovery')own.tactics.press=Math.max(1,own.tactics.press-1);
     const st = N.proj.stadium.lv;
     return { home: NX.Club.teamSpec(w, hc, f.home === me ? ctrlMe : 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), away: NX.Club.teamSpec(w, ac, f.away === me ? ctrlMe : 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), seed: `${w.seed}:${f.key}`, knockout: !!f.ko, neutral: !!f.neutral, rules: N.rules === 'classic' ? 'classic' : 'modern', difficulty: N.diff === 'hardcore' ? 'expert' : N.diff === 'casual' ? 'casual' : 'normal' };
   }
   // 记录一场有玩家参与的比赛结果
   function recordUser(w, f, S, rng) {
+    if(f.done)return null;
     const N = w.nation; const me = N.code; const hs = S.teams[0].score, as = S.teams[1].score;
     f.done = true; f.score = [hs, as]; f.pens = S.result && S.result.pens;
     const myG = f.home === me ? hs : as, opG = f.home === me ? as : hs; const opp = f.home === me ? f.away : f.home;
@@ -307,13 +329,20 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     updElo(w, f.home, f.away, hs, as, f.comp);
     // 出场记录（正式比赛计入资格锁定）
     for (const ps of NX.Match.playerStats(S)) {
-      const p = w.players[ps.pid]; if (!p || ps.team !== (f.home === me ? 0 : 1) || !(ps.st.mins > 0)) continue;
+      const p = w.players[ps.pid], represented = ps.team === 0 ? f.home : f.away;
+      if (!p || (!w.classic && represented !== me) || !(ps.st.mins > 0)) continue;
       p.caps = (p.caps || 0) + 1; p.natGoals = (p.natGoals || 0) + ps.st.goals;
-      if (f.comp !== 'friendly') { p.capsComp = p.capsComp || {}; p.capsComp[me] = (p.capsComp[me] || 0) + 1; }
+      if (f.comp !== 'friendly') { p.capsComp = p.capsComp || {}; p.capsComp[represented] = (p.capsComp[represented] || 0) + 1; }
       p.fitness = clamp(Math.round(ps.stamina), 30, 100);
+      p.morale = clamp((p.morale||70)+(ps.st.rating-6.5)*2,10,100);
+      if(ps.st.rating>=8){p.internationalForm=Math.min(10,(p.internationalForm||0)+1);p.value=NX.M.value(p);}
       // 国家英雄：低评分球员在正式比赛中打进制胜球
-      if (ps.st.goals && p.ovr <= 55 && myG === opG + 1 && f.comp !== 'friendly') event(w, 'hero', { p });
-      if (ps.injured && !(p.injury > 0)) { const med = N.proj.medical.lv; p.injury = Math.max(1, rng.int(1, 5) - Math.floor(med / 2)); w.inbox.unshift({ id: 'ntinj' + f.key + p.id, type: 'info', y: w.year, wk: w.week, title: `${p.name} 在国家队比赛中受伤`, body: `预计缺席 ${p.injury} 周。所属俱乐部 ${w.clubs[p.club] ? w.clubs[p.club].name : ''} 对此表示关切。` }); }
+      if (represented === me && ps.st.goals && p.ovr <= 55 && myG === opG + 1 && f.comp !== 'friendly') event(w, 'hero', { p });
+      if (ps.injured && !(p.injury > 0)) {
+        const med = represented === me ? N.proj.medical.lv : 0;
+        p.injury = Math.max(1, rng.int(1, 5) - Math.floor(med / 2));
+        if (represented === me || p.club === w.userClub) w.inbox.unshift({ id: 'ntinj' + f.key + p.id, type: 'info', y: w.year, wk: w.week, title: `${p.name} 在国家队比赛中受伤`, body: `预计缺席 ${p.injury} 周。所属俱乐部 ${w.clubs[p.club] ? w.clubs[p.club].name : ''} 对此表示关切。` });
+      }
     }
     if (N.comps[f.comp] && N.comps[f.comp].table) tableAdd(N.comps[f.comp].table, f.home, f.away, hs, as);
     // 门票收入（主场）
@@ -512,9 +541,9 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     for (const [id, P] of Object.entries(N.proj)) if (P.building > 0) { P.building--; if (P.building === 0) { P.lv++; w.inbox.unshift({ id: 'ntproj' + id + P.lv, type: 'info', y: w.year, wk: w.week, title: `发展项目完成：${PROJECTS.find(x => x[0] === id)[1]} Lv${P.lv}`, body: PROJ_DESC[PROJECTS.find(x => x[0] === id)[2]] }); } }
     // 员工自动处理玩家不负责的部门
     if (N.staffAuto.dev) { const order = ['region', 'academy', 'school', 'coach', 'grass', 'data', 'medical', 'gk', 'league', 'exchange', 'pitches', 'abroad', 'referee', 'stadium']; for (const id of order) { if (N.money > projCost(id, N.proj[id].lv) * 2.5 && invest(w, id).ok) break; } }
-    if (N.staffAuto.callup && WINDOWS.includes(w.week + 1)) autoCallup(w);
+    if (N.staffAuto.callup && NX.Classic.nationalWeeks(w).includes(w.week + 1)) autoCallup(w);
     // 国际比赛日：集训与差旅支出
-    if (WINDOWS.includes(w.week)) { fin(w, 'expense', 'camp', 180000 + n.facilities * 10000); if (N.fixtures.some(f => f.week === w.week && f.away === N.code)) fin(w, 'expense', 'travel', 220000); }
+    if (NX.Classic.nationalWeeks(w).includes(w.week)) { fin(w, 'expense', 'camp', 180000 + n.facilities * 10000); if (N.fixtures.some(f => f.week === w.week && f.away === N.code)) fin(w, 'expense', 'travel', 220000); }
     devWeekly(w);
     // 退役/复出
     for (const id of N.squad) { const p = w.players[id]; if (p && p.age >= 34 && !N.retiredNT[id] && NX.hashStr(id + w.year + w.week) % 400 === 0) { N.retiredNT[id] = w.year; N.squad = N.squad.filter(x => x !== id); w.inbox.unshift({ id: 'ntret' + id, type: 'info', y: w.year, wk: w.week, title: `${p.name} 宣布退出国家队`, body: '可以在征召页面尝试劝说他复出。' }); } }

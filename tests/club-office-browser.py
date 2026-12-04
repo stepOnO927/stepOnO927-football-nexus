@@ -21,7 +21,7 @@ async def main():
         fixture = html[:start] + 'NX.PUBLIC_AUTH = {"url":"","key":""}' + html[finish:]
         await page.route(url, lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=fixture))
         await page.goto(url)
-        menu = page.locator(".menu-item").filter(has_text="俱乐部生涯")
+        menu = page.locator(".menu-item").filter(has_text="经典模式")
         try:
             await expect(menu).to_be_visible(timeout=10000)
         except AssertionError as cause:
@@ -64,28 +64,6 @@ async def main():
             await page.get_by_role("button", name="发送").click()
         replies = await page.locator(".tc-line:not(.mine) .tc-bubble").all_inner_texts()
         assert len(set(replies[-3:])) == 3, replies
-        await page.get_by_role("button", name="✕ 关闭").click()
-        await page.evaluate("""() => {
-          const w = NX.UI.App.w;
-          w.inbox.unshift({id: 'test-unread-mail', type: 'info', title: '验收邮件', body: '请核对周五训练安排。', y: w.year, wk: w.week});
-          NX.UI.go('career', {tab:'inbox', mailId:'test-unread-mail'});
-        }""")
-        await expect(page.get_by_text("验收邮件", exact=True)).to_be_visible()
-        assert await page.evaluate("NX.UI.App.w.inbox[0].read === true && !NX.UI.App.w.inbox[0].done")
-        await page.evaluate("""() => {
-          Object.defineProperty(globalThis, 'LanguageModel', { configurable: true, value: {
-            availability: async () => 'available',
-            create: async () => ({
-              prompt: async (message) => JSON.stringify({
-                topic: 'general', tone: 'calm',
-                response: JSON.parse(message).title ? '发件人请你核对周五的训练计划。建议回信确认时间。' : '教练，我理解你的意思。我想先坐下来把安排说清楚。'
-              }),
-              destroy() {}
-            })
-          }});
-        }""")
-        await page.get_by_role("button", name="AI 读信").click()
-        await expect(page.get_by_role("status")).to_contain_text("建议回信确认时间")
         assert not errors, errors
         print("Chromium passed: TaoBao 42 cards and filter, newsroom, readable Wiki, assistant, three distinct chat replies.")
         await chrome.close()

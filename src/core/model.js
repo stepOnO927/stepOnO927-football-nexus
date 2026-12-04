@@ -81,6 +81,7 @@
     if (age <= 21) v *= 1 + Math.max(0, (p.pot || p.ovr) - p.ovr) * 0.04;
     else if (age >= 31) v *= Math.max(0.15, 1 - (age - 30) * 0.15);
     if (p.real) v *= 1.25;
+    v *= 1 + Math.min(15,(p.euroForm||0)+(p.internationalForm||0))*.006;
     return Math.round(v / 1000) * 1000;
   }
   function wageFor(p) { return Math.max(500, Math.round(value(p) * 0.0015 / 100) * 100); }
