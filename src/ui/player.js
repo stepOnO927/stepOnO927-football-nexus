@@ -90,5 +90,5 @@
         h('table', { class: 't', style: { width: '320px' } }, h('thead', null, h('tr', null, h('th', null, '属性'), h('th', null, a.short), h('th', null, b.short))), h('tbody', null, rows, h('tr', null, h('td', null, '总评'), h('td', null, a.ovr), h('td', null, b.ovr)), h('tr', null, h('td', null, '年龄'), h('td', null, a.age), h('td', null, b.age)), h('tr', null, h('td', null, '身价'), h('td', null, U.money(a.value)), h('td', null, U.money(b.value)))))),
       playerCard(b, w, { mini: true })), { title: '球员对比' });
   }
-  NX.UI.showPlayer = showPlayer; NX.UI.compare = compare; NX.UI.offerModal = offerModal; NX.UI.radarEl = radarEl; NX.UI.field = field;
+  NX.UI.showPlayer = showPlayer; NX.UI.compare = compare; NX.UI.offerModal = (p, w) => NX.DealsUI.compose(w, p, 'buy'); NX.UI.radarEl = radarEl; NX.UI.field = field;
 })(globalThis.NX = globalThis.NX || {});
