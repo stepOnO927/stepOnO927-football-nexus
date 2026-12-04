@@ -51,7 +51,13 @@
     }
     if (NX.Talent) NX.Talent.rehydrate(w);
     if (NX.World2) NX.World2.rehydrateEvo(w);
-    if (w.mode !== 'national') NX.Boss.state(w);
+    if (w.mode !== 'national') {
+      // Earlier v3 saves may predate optional club business data.
+      if (!w.profile) NX.Empire.initProfile(w);
+      if (!w.group) NX.Empire.initGroup(w);
+      if (!w.collect) NX.World2.initCollect(w);
+      NX.Boss.state(w);
+    }
     w.version = NX.VERSION;
     return { w, log };
   }
