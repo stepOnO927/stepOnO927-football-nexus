@@ -1,0 +1,40 @@
+const assert = require('node:assert/strict');
+const NX = require('./load.js');
+const w = NX.World.create({ seed: 'fly3pro-chat' });
+const c = w.clubs[w.userClub], p = w.players[c.squad[0]];
+const contact = 'player:' + p.id;
+const boots = Object.values(NX.Gear.catalog(w)).filter(x => x.series === 'Fly3Pro');
+assert.equal(boots.length, 12);
+for (const [slug, stats] of Object.entries({ shortcut: [8, 1, 1, 2, 0, 0], fortress: [0, 0, 1, 1, 8, 3], 'western-front': [1, 8, 1, 1, 0, 1], balance: [3, 3, 3, 3, 3, 3] })) {
+  const boot = boots.find(x => x.id === 'f_nike_fly3pro_' + slug);
+  assert.deepEqual(boot.stats, stats);
+  assert.equal(boot.brand, 'Nike');
+  assert.equal(boot.real, false);
+  assert.ok(boot.fictional && boot.photo[0].note.includes('参考实鞋') && boot.photo[0].lic);
+}
+const last = () => NX.Theychat.threads(w).find(t => t.contact.id === contact).messages.at(-1);
+const wage = p.wage;
+w.inbox.unshift({ id: 'test-raise', type: 'event', def: 'raise', pid: p.id, title: '加薪要求', body: '想谈一谈周薪。', choices: ['接受', '拒绝'] });
+NX.Theychat.sync(w);
+assert.ok(NX.Theychat.send(w, contact, '这次加薪你怎么看？'));
+assert.equal(last().mailId, 'test-raise');
+assert.equal(p.wage, wage);
+assert.equal(w.inbox[0].done, undefined);
+assert.ok(NX.Season.Events.resolve(w, 'test-raise', 0));
+assert.equal(p.wage, Math.round(wage * 1.2));
+
+p.injury = 3;
+NX.Theychat.notifyInjury(w, p);
+assert.ok(last().text.includes('3 周'));
+assert.ok(NX.Theychat.send(w, contact, '你什么时候能复出？'));
+assert.ok(last().text.includes('3 周'));
+assert.equal(p.injury, 3);
+assert.ok(NX.Theychat.send(w, contact, '经理想问问为什么没上场'));
+assert.ok(last().text.includes('本赛季已出场'));
+assert.ok(NX.Theychat.send(w, contact, '把这事说开吧', { topic: 'injury', tone: 'calm' }));
+assert.ok(last().text.startsWith('我明白你的意思。'));
+const opponent = Object.values(w.clubs).find(club => club.id !== c.id);
+const owner = 'owner:' + opponent.id;
+assert.equal(NX.Theychat.replyPlan(w, owner, p.name + '的工资是多少？').player, null);
+assert.equal(NX.Theychat.send(w, contact, 'x'.repeat(281)), false);
+console.log('Fly3Pro 和 Theychat：四鞋属性和照片、实际加薪入口、伤病、出场与角色权限通过');
