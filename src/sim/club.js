@@ -138,7 +138,7 @@
       c.lastAttendance = att;
       book(c, 'income', 'tickets', att * c.ticketPrice);
     }
-    book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
+    book(c, 'income', 'tv', Math.round(TV[t] * (c.real ? 1.2 : 1) * (c.id === w.userClub && w.mode !== 'national' ? 1.08 : 1)));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
     book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0))));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
@@ -155,8 +155,10 @@
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
     // 难度：只作用于玩家俱乐部的收入/成本（AI 俱乐部按标准经济运行，避免扭曲世界平衡）
     if (NX.Diff && c.id === w.userClub) { const d = NX.Diff.get(w); for (const k in c.fin.cur.income) c.fin.cur.income[k] = Math.round(c.fin.cur.income[k] * d.income); for (const k in c.fin.cur.expense) if (k !== 'wages') c.fin.cur.expense[k] = Math.round(c.fin.cur.expense[k] * d.costs); if (d.infinite) c.money = Math.max(c.money, 9e11); }
-    const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0);
-    c.money += inc - exp;
+    const sum = entries => Object.values(entries).reduce((a, b) => a + b, 0);
+    c.money += sum(c.fin.cur.income) - sum(c.fin.cur.expense);
+    NX.Ownership.weekly(w, c);
+    const inc = sum(c.fin.cur.income), exp = sum(c.fin.cur.expense);
     c.fin.week.push({ y: w.year, wk: w.week, inc, exp });
     if (c.fin.week.length > 60) c.fin.week.shift();
     // 球迷自然增长

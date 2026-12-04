@@ -21,7 +21,7 @@
       h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { if (await saveNow(true)) { App.w = null; go('menu'); } } }, '⏏ 保存并返回主菜单'));
     const winOpen = NX.Season.inWindow(w);
     const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
-      h('div', { class: 'grow' }), h('span', null, '资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), c.debt ? h('span', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null,
+      h('div', { class: 'grow' }), h('span', null, '俱乐部资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), NX.Ownership.debt(c) ? h('span', { class: 'warn' }, '债务 ' + U.money(NX.Ownership.debt(c))) : null,
       h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', 'data-mail-count': '', style: { marginLeft: '4px' } }, inboxN) : null),
       h('button', { class: 'btn primary', onclick: e => advance(e.currentTarget) }, w.week > NX.Season.LEAGUE_WEEKS ? '结算赛季 ▶' : '推进一周 ▶'));
     const content = h('div', { class: 'content' });
@@ -237,7 +237,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
+  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -246,10 +246,10 @@
     const chart = h('div', { class: 'row', style: { alignItems: 'flex-end', gap: '3px', height: '140px', padding: '6px', borderBottom: '1px solid var(--line)' } }, wk.map(x => h('div', { title: `${x.y} 第${x.wk}周 收入 ${U.money(x.inc)} 支出 ${U.money(x.exp)}`, class: 'row', style: { alignItems: 'flex-end', gap: '1px', flex: 1, height: '100%' } }, h('div', { style: { flex: 1, height: (x.inc / max * 100) + '%', background: 'var(--good)', opacity: .8, borderRadius: '2px 2px 0 0' } }), h('div', { style: { flex: 1, height: (x.exp / max * 100) + '%', background: 'var(--bad)', opacity: .7, borderRadius: '2px 2px 0 0' } }))));
     const cur = c.fin.cur || { income: {}, expense: {} };
     return h('div', { class: 'col' }, h('h2', null, '财政报告'),
-      h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('债务', U.money(c.debt), c.debt ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
+      h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('总债务', U.money(NX.Ownership.debt(c)), NX.Ownership.debt(c) ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
       h('div', { class: 'panel' }, h('h3', null, '近 26 周收支（绿=收入 红=支出）'), chart),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, h('h3', null, '本季收入'), list(S.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '本季支出'), list(S.expense, 'bad')), h('div', { class: 'panel' }, h('h3', null, '上周收入'), list(cur.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '上周支出'), list(cur.expense, 'bad'))),
-      h('div', { class: 'panel' }, h('h3', null, '赞助与债务'), h('div', { class: 'hint' }, c.sponsor ? `主赞助商 ${c.sponsor.name}：每周 ${U.money(c.sponsor.weekly)}，合约至 ${c.sponsor.until}` : '暂无赞助商'), c.debt > 0 ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', disabled: c.money < 1e6, onclick: () => { const pay = Math.min(c.debt, Math.max(0, c.money - 5e5), 5e6); c.money -= pay; c.debt -= pay; toast(`偿还债务 ${U.money(pay)}`); refresh(); } }, '偿还债务（最多 €5M）')) : null));
+      h('div', { class: 'panel' }, h('h3', null, '赞助与债务'), h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'bank') }, 'York Bank'), h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'business') }, '商务拓展')), h('div', { class: 'hint' }, c.sponsor ? `主赞助商 ${c.sponsor.name}：每周 ${U.money(c.sponsor.weekly)}，合约至 ${c.sponsor.until}` : '暂无赞助商'), c.debt > 0 ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', disabled: c.money < 1e6, onclick: () => { const pay = Math.min(c.debt, Math.max(0, c.money - 5e5), 5e6); c.money -= pay; c.debt -= pay; toast(`偿还债务 ${U.money(pay)}`); refresh(); } }, '偿还原有债务（最多 €5M）')) : null));
   };
   // ---------- 联赛 ----------
   TABS_IMPL.league = (w, c) => {

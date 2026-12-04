@@ -7,17 +7,28 @@
   const wk = w => w.year * 100 + w.week;
   // ---------- 个人档案 ----------
   function initProfile(w, opt = {}) {
-    if (w.profile && w.profile.v) return w.profile;
-    w.profile = { v: 1, name: opt.name || '玩家经理', nat: opt.nat || 'ENG', age: opt.age || 38, avatar: 'mgr_' + (w.seed || 'x'), wealth: opt.wealth != null ? opt.wealth : 2e6, salary: 0, mgmt: 55, nego: 50, bizRep: 30, footRep: 40, history: [{ y: w.year, role: w.mode === 'national' ? '国家队管理者' : '俱乐部经理', where: w.mode === 'national' ? (w.nation && NX.Nation.BY[w.nation.code].name) : (w.clubs[w.userClub] || {}).name }], honours: [], partners: [], offers: [], titles: [] };
+    if (w.profile && w.profile.v) {
+      if (w.mode !== 'national' && !w.profile.ownerRole) {
+        if (w.profile.name === '玩家经理') w.profile.name = '俱乐部老板';
+        for (const entry of w.profile.history) if (entry.role === '俱乐部经理') entry.role = '俱乐部老板';
+        w.profile.ownerRole = true;
+      }
+      return w.profile;
+    }
+    w.profile = { v: 1, ownerRole: w.mode !== 'national', name: opt.name || (w.mode === 'national' ? '国家队管理者' : '俱乐部老板'), nat: opt.nat || 'ENG', age: opt.age || 38, avatar: 'mgr_' + (w.seed || 'x'), wealth: opt.wealth != null ? opt.wealth : 2e6, salary: 0, mgmt: 55, nego: 50, bizRep: 30, footRep: 40, history: [{ y: w.year, role: w.mode === 'national' ? '国家队管理者' : '俱乐部老板', where: w.mode === 'national' ? (w.nation && NX.Nation.BY[w.nation.code].name) : (w.clubs[w.userClub] || {}).name }], honours: [], partners: [], offers: [], titles: [] };
     w.profile.salary = w.mode === 'national' ? 18000 : Math.round(8000 + ((w.clubs[w.userClub] || {}).reputation || 40) * 400);
     return w.profile;
   }
   function weeklyProfile(w) {
     const P = initProfile(w);
-    P.wealth += P.salary; // 个人薪水进入个人账户（不进俱乐部账户）
+    P.wealth += weeklyIncome(w);
     const div = groupDividends(w); P.wealth += div;
     if (w.week === 1) P.age++;
     return div;
+  }
+  function weeklyIncome(w) {
+    const P = initProfile(w);
+    return w.mode === 'national' ? P.salary : P.salary + 12000 + (w.clubs[w.userClub]?.reputation || 0) * 250;
   }
   function seasonProfile(w, rng) {
     const P = initProfile(w); const c = w.clubs[w.userClub];
@@ -28,29 +39,16 @@
       if (pos === 1) P.honours.push({ y: w.year, t: `${L.name}冠军（${c.name}）` });
     }
     P.bizRep = clamp(P.bizRep + Object.keys((w.group || {}).holdings || {}).length, 0, 100);
-    // 其他俱乐部的聘请邀请（基于足球声望）
     P.offers = [];
-    if (w.mode !== 'national') {
-      const cands = Object.values(w.clubs).filter(x => x.id !== w.userClub && Math.abs(x.reputation - P.footRep - 20) < 18);
-      for (let i = 0; i < Math.min(3, cands.length); i++) { const x = rng.pick(cands); if (!P.offers.some(o => o.club === x.id)) P.offers.push({ club: x.id, salary: Math.round(8000 + x.reputation * 450), until: w.year + 1 }); }
-      if (P.offers.length) w.inbox.unshift({ id: 'job' + w.year, type: 'info', y: w.year, wk: w.week, title: `${P.offers.length} 家俱乐部希望聘请你`, body: P.offers.map(o => `${w.clubs[o.club].name}（周薪 ${NX.U.money(o.salary)}）`).join('；') + '。可在“个人生涯”中查看。' });
-    } else if (w.nation) {
+    if (w.mode === 'national' && w.nation) {
       const N = w.nation; const good = N.history.filter(h => h.y === w.year && /冠军|亚军|四强/.test(h.placing)).length;
       if (good || P.footRep > 60) { const opts = NX.Nation.RAW.filter(n => n.code !== N.code && n.rep > N.rep - 10 && n.rep < N.rep + 25); for (let i = 0; i < Math.min(2, opts.length); i++) { const n = rng.pick(opts); if (!P.offers.some(o => o.nation === n.code)) P.offers.push({ nation: n.code, salary: 20000 + n.rep * 300, until: w.year + 1 }); } }
     }
   }
-  // 辞职并接受其他俱乐部聘请：玩家离开，旧俱乐部交由 AI；装备仓库属于俱乐部，随俱乐部保留
   function acceptJob(w, idx) {
     const P = initProfile(w); const o = P.offers[idx]; if (!o) return { ok: false, why: '邀请已失效' };
+    if (w.mode !== 'national' || !o.nation) return { ok: false, why: '该聘请邀请已失效' };
     if (o.nation) { const N = w.nation; P.history.push({ y: w.year, role: '国家队管理者', where: NX.Nation.BY[N.code].name, left: true }); N.prevCodes = (N.prevCodes || []).concat(N.code); N.code = o.nation; N.squad = []; N.captain = null; N.rep = NX.Nation.BY[o.nation].rep; NX.Nation.autoCallup(w); const { r } = NX.World.rngOf(w); NX.Nation.newTasks(w, r); NX.Nation.scheduleSeason(w, r); P.salary = o.salary; P.offers = []; P.history.push({ y: w.year, role: '国家队管理者', where: NX.Nation.BY[o.nation].name }); return { ok: true }; }
-    const old = w.clubs[w.userClub], nc = w.clubs[o.club];
-    w.gearByClub = w.gearByClub || {}; if (w.gear) w.gearByClub[old.id] = w.gear; w.gear = w.gearByClub[nc.id] || null;
-    if (!w.gear && NX.Gear) { NX.Gear.init(w); w.userClub = nc.id; NX.Gear.seedStarter(w); }
-    P.history.push({ y: w.year, role: '俱乐部经理', where: old.name, left: true });
-    w.userClub = nc.id; P.salary = o.salary; P.offers = [];
-    P.history.push({ y: w.year, role: '俱乐部经理', where: nc.name });
-    NX.News.add(w, 'transfer', `${P.name} 接过 ${nc.name} 教鞭`, `此前执教 ${old.name}。`, {});
-    return { ok: true, club: nc };
   }
   // 竞选虚构的足球协会管理职位
   const POSTS = [['地区足协理事', 30, 2e5], ['全国足协副主席', 55, 6e5], ['NEXUS 足球联合会执委', 75, 1.5e6]];
@@ -67,13 +65,13 @@
   function initGroup(w) { if (!w.group) w.group = { v: 1, name: '', holdings: {}, satellites: [], log: [], divTotal: 0 }; return w.group; }
   function valuation(w, c) {
     const sq = c.squad.reduce((a, id) => a + ((w.players[id] || {}).value || 0), 0);
-    return Math.round(Math.max(2e6, c.reputation * c.reputation * 9000 + sq * 0.35 + Math.max(0, c.money) * 0.8 - (c.debt || 0) * 0.6));
+    return Math.round(Math.max(2e6, c.reputation * c.reputation * 9000 + sq * 0.35 + Math.max(0, c.money) * 0.8 - NX.Ownership.debt(c) * 0.6));
   }
   function sharePrice(w, c, pct) { return Math.round(valuation(w, c) * pct / 100 * (pct >= 50 ? 1.25 : 1.05)); } // 控股溢价
   function controlled(w, exceptId) { const g = initGroup(w); return Object.entries(g.holdings).filter(([id, h]) => h.pct > 50 && id !== exceptId).map(([id]) => id).concat(w.mode === 'national' ? [] : [w.userClub]); }
   function buyShares(w, clubId, pct) {
     const g = initGroup(w); const P = initProfile(w); const c = w.clubs[clubId];
-    if (!c || clubId === w.userClub) return { ok: false, why: '不能购买自己执教俱乐部的股份（避免利益冲突）' };
+    if (!c || clubId === w.userClub) return { ok: false, why: '你已经是当前俱乐部的老板' };
     const cur = (g.holdings[clubId] || { pct: 0 }).pct; pct = clamp(Math.round(pct), 1, 100 - cur);
     if (cur + pct > 50) { const sameLeague = controlled(w, clubId).find(id => w.clubs[id] && w.clubs[id].league === c.league); if (sameLeague) return { ok: false, why: `利益冲突：你已控股同一联赛的 ${w.clubs[sameLeague].name}（简化规则：同一赛事最多控股一家）` }; }
     const price = sharePrice(w, c, pct);
@@ -122,5 +120,5 @@
   function investFirm(w, i, amt) { const P = initProfile(w); const g = initGroup(w); if (P.wealth < amt) return { ok: false, why: '个人资金不足' }; P.wealth -= amt; g.firms = g.firms || {}; g.firms[i] = (g.firms[i] || 0) + amt; return { ok: true }; }
   function firmsWeekly(w, rng) { const g = w.group; if (!g || !g.firms) return; for (const [i, v] of Object.entries(g.firms)) { const [, mu, sd] = FIRMS[i]; g.firms[i] = Math.max(0, Math.round(v * (1 + (mu + (rng.next() - 0.5) * 2 * sd) / 52))); } }
   function weekly(w, rng) { if (!w.profile) initProfile(w); weeklyProfile(w); firmsWeekly(w, rng); }
-  NX.Empire = { initProfile, weekly, seasonProfile, acceptJob, POSTS, runElection, initGroup, valuation, sharePrice, buyShares, sellShares, setSatellite, satelliteLoan, youthNetwork, report, FIRMS, investFirm, groupDividends };
+  NX.Empire = { initProfile, weekly, weeklyIncome, seasonProfile, acceptJob, POSTS, runElection, initGroup, valuation, sharePrice, buyShares, sellShares, setSatellite, satelliteLoan, youthNetwork, report, FIRMS, investFirm, groupDividends };
 })(globalThis.NX = globalThis.NX || {});
