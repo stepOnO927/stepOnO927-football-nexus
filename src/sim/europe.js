@@ -201,13 +201,17 @@
     for(const [h,a,hs,as] of matches){change(rows[h],hs,as);change(rows[a],as,hs);}
     return Object.values(rows).sort(sortRows);
   }
-  function archive(w,summary) {
-    const e=w.season.europe;if(!e)return;
+  function bestXI(w,e) {
     const stars=Object.entries(e.stats).filter(([id,x])=>x.apps>=3&&w.players[id])
       .sort((a,b)=>(b[1].rating/b[1].apps)-(a[1].rating/a[1].apps));
-    const xi=['G','D','M','A'].flatMap((family,i)=>stars.filter(([id])=>NX.M.FAMILY[w.players[id].pos]===family).slice(0,[1,4,3,3][i]).map(([id])=>id));
+    return ['G','D','M','A'].flatMap((family,i)=>stars.filter(([id])=>NX.M.FAMILY[w.players[id].pos]===family).slice(0,[1,4,3,3][i]).map(([id])=>id));
+  }
+  function archive(w,summary) {
+    const e=w.season.europe;if(!e)return;
+    const xi=bestXI(w,e), final=e.rounds[3]?.[0];
     summary.europe={winner:e.winner,final:e.rounds[3]?.[0]||null,stats:e.stats,groups:e.groups,table:e.table,
-      xi,finalists:e.rounds[3]?.[0]?[e.rounds[3][0].home,e.rounds[3][0].away]:[]};
+      xi,finalists:final?[final.home,final.away]:[],finalResult:final?e.results[final.keys[0]]:null,
+      playerNames:Object.fromEntries(Object.keys(e.stats).filter(id=>w.players[id]).map(id=>[id,w.players[id].name]))};
     summary.continental=e.winner;
     w.classic.qualifiers=Object.fromEntries(w.leagues.map(l=>[l.id,NX.Season.table(w,l.id).map(t=>t.id)]));
   }
@@ -215,5 +219,5 @@
     const phase=f.stage==='qualifier'?'资格赛':f.stage==='group'?'小组赛第 '+(f.round+1)+' 轮':labels[f.round]+(f.round===3?'':f.leg?' · 次回合':' · 首回合');
     return '欧冠 '+phase;
   }
-  NX.Europe={init,qualifiers,table,aggregate,complete,preview,sync,liveTable,archive,fixtureName,labels,groupWeeks,knockoutWeeks};
+  NX.Europe={init,qualifiers,table,aggregate,complete,preview,sync,liveTable,archive,bestXI,fixtureName,labels,groupWeeks,knockoutWeeks};
 })(globalThis.NX = globalThis.NX || {});

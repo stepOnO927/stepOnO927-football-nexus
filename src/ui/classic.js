@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   const {h,go,toast,sel,face,badge}=NX.UI,E=NX.Europe,C=NX.Classic;
+  const finalBackground='radial-gradient(ellipse at 50% 0%,#3d598b,transparent 60%),radial-gradient(circle at 100% 0%,#7b6536,transparent 44%),#0d1934';
   const nav=(items,selected,cb)=>h('nav',{class:'row wrap classic-tabs'},items.map(([key,title])=>
     h('button',{class:'btn sm '+(key===selected?'primary':''),type:'button','aria-pressed':String(key===selected),onclick:()=>cb(key)},title)));
   const button=(label,fn,primary=true)=>h('button',{class:'btn sm '+(primary?'primary':''),type:'button',onclick:fn},label);
@@ -93,18 +94,22 @@
       const history=w.history.seasons.filter(s=>s.europe?.winner).slice().reverse();
       p.append(history.length?history.map(s=>{
         const star=Object.entries(s.europe.stats).sort((a,b)=>b[1].goals-a[1].goals)[0];
+        const final=s.europe.finalResult, name=id=>s.europe.playerNames?.[id]||w.players[id]?.name||'历史球员';
         return h('section',{class:'euro-card'},h('h3',null,s.year+' · 欧冠冠军'),club(w,s.europe.winner,30),
-          star?h('p',null,'金靴 '+(w.players[star[0]]?.name||'历史球员')+' · '+star[1].goals+' 球'):null,
-          s.europe.xi?.length?h('p',null,'赛季最佳阵容 '+s.europe.xi.map(id=>w.players[id]?.name||id).join('、')):null);
+          final?h('p',null,clubName(w,final.h)+' '+final.hs+'–'+final.as+' '+clubName(w,final.a)+(final.pens?' · 点球 '+final.pens.join('–'):'')):null,
+          star?h('p',null,'金靴 '+name(star[0])+' · '+star[1].goals+' 球'):null,
+          s.europe.xi?.length?h('p',null,'赛季最佳阵容 '+s.europe.xi.map(name).join('、')):null);
       }):h('div',{class:'euro-card'},'冠军将永久记录在赛季历史。'));
     }else {
       const final=e.rounds[3]?.[0];
       const next=e.schedule.find(f=>f.week>=w.week&&!e.results[f.key]);
-      p.append(h('section',{class:'euro-card'},h('h3',null,e.winner?'🏆 '+clubName(w,e.winner):final?'决赛 · 中立球场':'欧洲冠军联赛'),
+      p.append(h('section',{class:'euro-card',style:final?{background:finalBackground}:null},h('h3',null,e.winner?'🏆 '+clubName(w,e.winner):final?'决赛 · 中立球场':'欧洲冠军联赛'),
         final?h('div',{class:'row between wrap'},club(w,final.home,36),h('b',null,final.aggregate?.join('–')||'VS'),club(w,final.away,36)):null,
         h('p',null,next?'下一比赛日 '+date(w,next.week,'europe')+' · '+E.fixtureName(next):'本阶段赛果已全部确认。'),
         h('p',null,`联赛直通 ${e.domestic.length} 队 · 正赛名单 ${e.entrants.length||'待资格赛'}`),
         button('查看全部比赛日',()=>go('career',{tab:'europe',euro:'fixtures'}))));
+      if(e.winner)p.append(h('section',{class:'euro-card',style:{background:finalBackground}},h('h3',null,'赛季欧冠最佳阵容'),
+        h('ol',{style:{columns:'2',columnGap:'24px'}},E.bestXI(w,e).map(id=>h('li',null,w.players[id].name,' · ',w.players[id].pos)))));
       if(final)p.append(h('div',{class:'euro-groups'},[final.home,final.away].map(id=>{
         const results=Object.values(e.results).filter(r=>r.h===id||r.a===id);
         const star=Object.entries(e.stats).filter(([,x])=>x.club===id).sort((a,b)=>b[1].goals-a[1].goals||b[1].assists-a[1].assists)[0];
@@ -205,5 +210,5 @@
     }catch(e){toast('切换失败：'+e.message,'bad');}
     finally{NX.UI.busy(false);}
   }
-  NX.ClassicUI={calendar,euro,national,playNation,live,date,migrate};
+  NX.ClassicUI={calendar,euro,national,playNation,live,date,migrate,finalBackground};
 })(globalThis.NX = globalThis.NX || {});

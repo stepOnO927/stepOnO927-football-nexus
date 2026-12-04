@@ -227,6 +227,7 @@
     App.matchS = S; App.matchR = R;
     const stage = h('div', { class: 'match-stage' });
     if(params.fixture?.comp==='europe')stage.classList.add('euro-match-stage');
+    if(params.fixture?.comp==='europe'&&params.fixture.neutral)stage.style.background=NX.ClassicUI.finalBackground;
     const otherContent=params.otherMatches?.length?h('div',{class:'euro-live'}):null;
     const otherPanel=otherContent?h('details',{class:'euro-live-panel'},h('summary',null,'其他赛场'),otherContent):null;
     canvas.style.touchAction = 'none';
