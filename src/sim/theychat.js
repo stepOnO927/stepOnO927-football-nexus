@@ -109,6 +109,14 @@
       };
       append(w, staffContact(w, s.id), { text: updates[s.role] || (opponent ? `下一场对 ${opponent.name}。赛前有想讨论的阵容安排，可以发给我。` : '我在整理这段时间的球队情况，有想讨论的安排随时找我。') });
     }
+    if (w.week % 4 === 3) {
+      const starters = new Set(club.lineup?.slots || []);
+      const concerned = players.filter(p => !p.injury && !p.ban && !starters.has(p.id) && (p.morale ?? 70) < 55)
+        .sort((a, b) => a.morale - b.morale)[0];
+      if (concerned) append(w, playerContact(w, concerned.id), {
+        text: '教练，我想问一下我为什么没进首发。是训练表现有问题，还是你希望我换个位置？',
+      });
+    }
     if (w.week % 3 === 1 && players.length) {
       const p = players[NX.hashStr(w.seed + ':theychat:' + week) % players.length];
       append(w, playerContact(w, p.id), { text: p.injury > 0 ? '教练，我还在恢复。等队医那边确认以后，我想尽快回训练场。' : '教练，这周训练我想多练一下自己踢的位置。有什么要特别注意的吗？' });
@@ -144,15 +152,87 @@
     rep: '收到，谢谢联系。有正式报价或通知时，可以在收件箱查看。',
   };
 
-  function send(w, id, raw) {
+  const TOPICS = {
+    wage: /加薪|涨薪|薪水|薪资|工资|周薪|续约|合同|salary|wage|renew/i,
+    injury: /受伤|伤病|伤势|复出|恢复|康复|队医|能.{0,3}上场|injur|recover/i,
+    minutes: /为什么|凭什么|质问|首发|替补|上场|出场|轮换|板凳|minutes|lineup|bench/i,
+    scout: /球探|人选|球员推荐|补强|签谁|签下|scout|recruit/i,
+    transfer: /转会|租借|报价|买入|卖掉|transfer|loan|bid/i,
+  };
+  const STYLES = ['direct', 'calm', 'tense'];
+  const pendingRaise = (w, pid) => (w.inbox || []).find(m => m.type === 'event' && m.def === 'raise' && m.pid === pid && !m.done);
+  const lower = x => String(x || '').toLowerCase();
+
+  function context(w, contact, text) {
+    const club = w.clubs[w.userClub];
+    const ownPlayers = club.squad.map(id => w.players[id]).filter(Boolean);
+    const player = contact.group === 'player' ? w.players[contact.id.slice(7)] :
+      ownPlayers.find(p => [p.name, p.short, p.latin].some(name => name && lower(text).includes(lower(name))));
+    const sameClub = player?.club === club.id && contact.club === club.id &&
+      (contact.group === 'player' || contact.group === 'staff' || contact.group === 'scout');
+    const thread = state(w).threads[contact.id];
+    const recent = (thread?.messages || []).slice(-6).map(m => ({ speaker: m.mine ? '经理' : contact.name, text: (m.title || m.text).slice(0, 220) }));
+    const topic = Object.keys(TOPICS).find(key => TOPICS[key].test(text)) ||
+      (/呢|那就|可以吗|行吗|怎么样|怎么说/.test(text) ? Object.keys(TOPICS).find(key => TOPICS[key].test(recent.at(-1)?.text || '')) : null) || 'general';
+    return { club, ownPlayers, player, sameClub, recent, topic };
+  }
+
+  function replyPlan(w, id, text) {
+    const contact = contacts(w).find(p => p.id === id);
+    if (!contact) return null;
+    const { player, sameClub, recent, topic } = context(w, contact, text);
+    return { contact: contact.name, role: contact.role, recent, text, fallback: topic,
+      player: sameClub ? { name: player.name, injuredWeeks: player.injury || 0, morale: player.morale ?? 70,
+        appearances: player.stats?.apps ?? 0, wageDiscussion: !!pendingRaise(w, player.id) } : null };
+  }
+
+  function writeReply(w, contact, text, decision) {
+    const { club, ownPlayers, player: p, sameClub, topic } = context(w, contact, text);
+    const selected = topic === 'general' && Object.hasOwn(TOPICS, decision?.topic) ? decision.topic : topic;
+    const tone = STYLES.includes(decision?.tone) ? decision.tone : 'direct';
+    const isPlayer = contact.group === 'player';
+    const subject = isPlayer ? '我' : p?.name;
+    const mail = sameClub ? pendingRaise(w, p.id) : null;
+    let body;
+    if (selected === 'wage' && sameClub) {
+      body = `${subject}的周薪目前是 ${NX.U.money(p.wage || 0)}。${mail ? '加薪请求还在待处理，可以打开原邮件确认决定。' : '如果要谈新条件，可以在球员资料里发起续约。'}`;
+    } else if (selected === 'injury') {
+      if (sameClub) body = p.injury > 0 ? `${subject}还在恢复，预计缺阵 ${p.injury} 周。到时再确认能否出场。` : `${subject}目前在伤病名单之外。`;
+      else if (contact.club === club.id && (contact.group === 'staff' || contact.group === 'scout')) {
+        const injured = ownPlayers.filter(x => x.injury > 0);
+        body = injured.length ? '这周的伤病名单：' + injured.slice(0, 4).map(x => `${x.name}（${x.injury} 周）`).join('、') + '。' : '一线队目前没有伤员。';
+      }
+    } else if (selected === 'minutes' && sameClub) {
+      const starts = (club.lineup?.slots || []).includes(p.id);
+      body = `${subject}本赛季已出场 ${p.stats?.apps ?? 0} 次。${p.injury > 0 ? '现在先等伤病恢复。' : p.ban > 0 ? '现在有停赛，等处罚结束再谈出场。' : starts ? '目前在你的首发方案里。' : '目前没在首发里，我想谈谈接下来的出场安排。'}`;
+    } else if (selected === 'scout' && contact.group === 'scout') {
+      const shortList = (w.inbox || []).find(m => /球探周报/.test(m.title || ''));
+      return { text: shortList ? `现有推荐在最新的球探周报里：${shortList.title}。` : '你说一下优先补哪个位置，我给你留意。', mailId: shortList?.id };
+    } else if (selected === 'transfer') {
+      const proposal = (w.inbox || []).find(m => !m.done && (m.type === 'bid' || m.type === 'offer') &&
+        (m.club === contact.club || sameClub && m.pid === p.id));
+      if (proposal) return { text: `这笔交易还在等待处理：${proposal.title}。可以看原邮件里的条件。`, mailId: proposal.id };
+    }
+    if (!body) return { text: REPLIES[contact.group] };
+    const prefix = tone === 'calm' ? '我明白你的意思。' : tone === 'tense' && isPlayer ? '教练，我想把这件事说清楚。' : '';
+    return { text: prefix + body, mailId: selected === 'wage' ? mail?.id : undefined };
+  }
+
+  function notifyInjury(w, p) {
+    if (w.mode === 'national' || p.club !== w.userClub || !p.injury) return;
+    append(w, playerContact(w, p.id), { title: '赛后伤情', text: `教练，我刚收到队医的评估，预计要缺阵 ${p.injury} 周。我会按安排恢复。` });
+  }
+
+  function send(w, id, raw, decision) {
     const text = String(raw || '').trim();
     if (!text || text.length > 280) return false;
     const contact = contacts(w).find(p => p.id === id);
     if (!contact) return false;
+    const reply = writeReply(w, contact, text, decision);
     append(w, contact, { mine: true, text });
-    append(w, contact, { read: true, text: REPLIES[contact.group] });
+    append(w, contact, { read: true, ...reply });
     return true;
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury };
 })(globalThis.NX = globalThis.NX || {});

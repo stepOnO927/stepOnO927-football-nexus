@@ -162,6 +162,7 @@
         const med = club.facilities.medical * 0.1 + (NX.Club.sr(w, club, 'physio') - 50) / 200;
         p.injury = Math.max(1, Math.round(rng.int(1, 7) * (1 - clamp(med, 0, 0.6)) * (0.7 + p.injuryProne / 100)));
         if (club.id === w.userClub || p.ovr >= 78) NX.News.add(w, 'injury', `${p.name} 受伤`, `${club.name} 的 ${p.name} 在对阵中受伤，预计缺阵 ${p.injury} 周。`, { player: p.id, club: club.id });
+        if (club.id === w.userClub) NX.Theychat.notifyInjury(w, p);
       }
       if (ps.red) p.ban = (p.ban || 0) + (ps.yellow >= 2 ? 1 : 2);
       else if (ps.yellow) { p.stats.yel = (p.stats.yel || 0) + 1; if (p.stats.yel % 5 === 0) p.ban = (p.ban || 0) + 1; }

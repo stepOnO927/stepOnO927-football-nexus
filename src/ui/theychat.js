@@ -15,9 +15,30 @@
     }).catch(() => {});
   }
 
+  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'general'];
+  const tones = ['direct', 'calm', 'tense'];
+  const replySchema = { type: 'object', properties: { topic: { enum: topics }, tone: { enum: tones } },
+    required: ['topic', 'tone'], additionalProperties: false };
+
+  async function interpret(plan, request = globalThis.fetch) {
+    try {
+      const result = await request('http://127.0.0.1:11434/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ model: 'qwen3:4b', stream: false, think: false, format: replySchema,
+          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，general 是日常聊天。你无权执行操作。' },
+            { role: 'user', content: JSON.stringify(plan) }], options: { temperature: 0.1, num_predict: 80 } }),
+      });
+      if (!result.ok) return null;
+      const value = JSON.parse((await result.json()).message.content);
+      return topics.includes(value.topic) && tones.includes(value.tone) ? value : null;
+    } catch (e) { return null; }
+  }
+
   function open(w, mount, { home, openMail, id }) {
     const chat = NX.Theychat;
     let selected = id || null, mode = 'threads', group = 'all', query = '';
+    let modelState = '';
+    const pending = new Set();
     const shell = h('section', { class: 'tc-app', 'aria-label': 'Theychat' });
     mount.append(shell);
 
@@ -28,6 +49,7 @@
     }
 
     function openThread(contact) {
+      modelState = '';
       selected = contact.id;
       if (chat.read(w, selected)) persist(w);
       render();
@@ -46,7 +68,12 @@
       const total = threads.reduce((n, t) => n + t.unread, 0);
       shell.append(h('header', { class: 'tc-head' },
         h('button', { class: 'tc-back', type: 'button', onclick: home, 'aria-label': '返回手机主屏幕' }, '‹'),
-        h('div', null, h('strong', null, 'Theychat'), h('small', null, mode === 'threads' ? '俱乐部会话' : '通讯录'))));
+        h('div', null, h('strong', null, 'Theychat'), h('small', null, mode === 'threads' ? '俱乐部会话' : '通讯录')),
+        h('button', { class: 'tc-filter', type: 'button', 'aria-pressed': String(!!Settings.theychatAI), title: '使用本机 Ollama qwen3:4b', onclick: () => {
+          Settings.theychatAI = !Settings.theychatAI;
+          NX.UI.saveSettings(); render();
+        } }, '本地 AI')));
+      if (Settings.theychatAI) shell.append(h('small', { style: { padding: '4px 12px', color: '#a8c3c8' } }, 'Ollama · qwen3:4b · 连接失败时使用游戏内回复'));
       const search = h('input', { class: 'tc-search', type: 'search', placeholder: '搜索姓名、球队或消息', 'aria-label': '搜索 Theychat', value: query });
       const list = h('div', { class: 'tc-list' });
       const body = h('div', { class: 'tc-body' }, list);
@@ -78,9 +105,10 @@
     }
 
     function renderThread(contact, thread) {
+      const status = pending.has(contact.id) ? '正在理解消息…' : modelState;
       shell.append(h('header', { class: 'tc-head' },
         h('button', { class: 'tc-back', type: 'button', 'aria-label': '返回会话列表', onclick: () => { selected = null; render(); } }, '‹'),
-        avatar(contact, true), h('div', null, h('strong', null, contact.name), h('small', null, contact.role))));
+        avatar(contact, true), h('div', null, h('strong', null, contact.name), h('small', null, [contact.role, status].filter(Boolean).join(' · ')))));
       const history = h('div', { class: 'tc-body tc-history', role: 'log', 'aria-label': '聊天记录' });
       let last = '';
       for (const message of thread?.messages || []) {
@@ -95,15 +123,25 @@
             mail ? h('button', { class: 'tc-mail', type: 'button', onclick: () => openMail(mail.id) }, mail.done ? '查看已处理邮件 ›' : '打开原邮件 ›') : null)));
       }
       if (!thread?.messages.length) history.append(h('p', { class: 'tc-empty' }, '发条消息打个招呼。'));
-      const input = h('input', { type: 'text', maxlength: 280, class: 'tc-input', 'aria-label': '聊天消息', placeholder: '发消息给 ' + contact.name });
+      const input = h('input', { type: 'text', maxlength: 280, class: 'tc-input', 'aria-label': '聊天消息', disabled: pending.has(contact.id), placeholder: '发消息给 ' + contact.name });
       const button = h('button', { type: 'submit', class: 'tc-send', disabled: true }, '发送');
       input.addEventListener('input', () => { button.disabled = !input.value.trim(); });
-      shell.append(history, h('form', { class: 'tc-composer', onsubmit: event => {
+      shell.append(history, h('form', { class: 'tc-composer', onsubmit: async event => {
         event.preventDefault();
-        if (chat.send(w, contact.id, input.value)) {
-          persist(w);
+        const text = input.value.trim();
+        if (!text || text.length > 280 || pending.has(contact.id)) return;
+        let decision = null;
+        if (Settings.theychatAI) {
+          pending.add(contact.id);
           render();
-          shell.querySelector('.tc-input')?.focus();
+          decision = await interpret(chat.replyPlan(w, contact.id, text));
+          pending.delete(contact.id);
+          if (selected === contact.id) modelState = decision ? '本地 AI' : '游戏内回复';
+        }
+        if (chat.send(w, contact.id, text, decision)) persist(w);
+        if (shell.isConnected) {
+          render();
+          if (selected === contact.id) shell.querySelector('.tc-input')?.focus();
         }
       } }, input, button));
       history.scrollTop = history.scrollHeight;
@@ -113,5 +151,5 @@
     render();
   }
 
-  NX.TheychatUI = { open };
+  NX.TheychatUI = { open, interpret };
 })(globalThis.NX = globalThis.NX || {});

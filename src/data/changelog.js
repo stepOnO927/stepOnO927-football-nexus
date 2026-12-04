@@ -2,6 +2,10 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    { v: '0.5.3', date: '2026-12-03', title: 'Fly3Pro 与 Theychat 角色对话', save: 3, items: [
+      'Footloop 加入四款 Nike Fly3Pro 游戏虚构型号，配有真实 Nike 球鞋的署名参考照片。',
+      'Theychat 对话读取工资、伤病、首发和转会状态。可启用本机 Ollama qwen3:4b 理解对话意图与语气。',
+    ] },
     { v: '0.5.2', date: '2026-12-03', title: 'NEXUS OS · Theychat', save: 3, items: [
       '手机新增会话与通讯录。按员工、球探、球员、其他俱乐部老板和代表筛选联系人。',
       '生涯邮件按发件人进入会话。每周会收到与赛程、阵容和财务相关的消息。支持文字回复、未读提示、原邮件跳转，聊天随游戏存档保存。',
