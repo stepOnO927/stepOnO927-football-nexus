@@ -46,7 +46,7 @@
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['离线游玩', NX.Offline.badge(), NX.Offline.open],
-      ['退出登录', NX.Account.current().email, NX.AccountUI.logout],
+      NX.Account.current() ? ['退出登录', NX.Account.current().email, NX.AccountUI.logout] : null,
       ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
@@ -61,7 +61,7 @@
     }).catch(() => ticker.appendChild(h('div', { class: 'panel warn' }, '暂时无法读取存档')));
     return h('div', { class: 'screen menu' },
       h('div', { class: 'menu-left' }, h('div', { class: 'logo' }, 'FOOTBALL', h('br'), 'NEXUS'), h('div', { class: 'logo-sub' }, 'GENESIS UPDATE · v' + NX.VERSION),
-        items.map(([t, d, fn], i) => h('div', { class: 'menu-item', onclick: fn }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('div', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)))),
+        items.filter(Boolean).map(([t, d, fn], i) => h('div', { class: 'menu-item', onclick: fn }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('div', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)))),
         h('div', { class: 'grow' }), h('div', { class: 'hint' }, 'BUILD YOUR CLUB · COMMAND YOUR TEAM · CREATE YOUR LEGACY')),
       h('div', { class: 'menu-right' }, h('div', { class: 'holo' }), holoCanvas(), h('div', { style: { position: 'absolute', left: '60px', top: '56px' } }, h('div', { class: 'mono cyan', style: { letterSpacing: '.3em', fontSize: '11px' } }, 'NEXUS WORLD ENGINE'), h('h1', { style: { fontSize: '26px', marginTop: '6px' } }, 'Build. Command. Conquer.')), ticker));
   };

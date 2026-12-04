@@ -19,7 +19,7 @@
   const App = { w: null, saveId: null, screen: null, params: null, dirty: false };
   const Screens = {};
   function go(name, params) {
-    if (name !== 'account' && NX.Account && !NX.Account.current()) name = 'account';
+    if (name !== 'account' && NX.Account && NX.Account.configured && !NX.Account.current()) name = 'account'; // 未配置登录服务时可以直接本地游玩
     App.screen = name; App.params = params || {};
     const root = $('#app'); root.innerHTML = '';
     try { root.appendChild(Screens[name](App.params)); }

@@ -16,6 +16,7 @@
       '定位球：默认由最合适的球员主罚（或你在阵容里指定的角球 / 任意球 / 点球手），比赛中可以在踢出前更换主罚球员',
       '头球：传中和长传的落点附近有对手时会争顶（比头球、力量、平衡和预判），防守方赢了就头球解围；接到高空球的球员可以头球攻门，也可以“头球摆渡”给 20 米内的队友，AI 也会这样做',
       '与 0.5.x 的整合：Theychat、TaoBao 进入 NEXUS OS 手机（Theychat 放在 Dock 栏）；0.5.x 的 8 队洲际冠军联赛由 16 队欧冠联赛取代，旧存档里本赛季已经开始的洲际赛照常踢完；“西甲 / 西乙 · NEXUS”保留为经典金字塔的一个选项',
+      '没有配置登录服务的版本（本地文件、自行托管）可以直接进入游戏，存档保存在本机浏览器；配置了邮箱登录的网页版仍需登录并使用云存档',
       '修复：处理事情后界面不刷新——球员详情等弹窗里的按钮状态（例如挂牌 / 撤销挂牌）和打开着的手机 App 会立即刷新',
       'NEXUS OS 手机系统：锁屏、主屏多页、文件夹、小组件、灵动岛（比赛 / 航班 / 酒店 / 配送 / 邮件 / 突发新闻）、通知中心、应用切换器、深浅色；只有 App 内容区域滚动',
       '每个 App 有独立的品牌设计：NEXUS AIR、NEXUS STAY、FOOTLOOP、NEXUS SUPPLY、NEXUS ESTATE、NEXUS MARKET、NEXUS STAFF、NEXUS MAIL、NEXUS CHAT、NEXUS NEWS、NEXUS SOCIAL、NEXUS BANK、NEXUS SPONSOR、日历、地图、浏览器、NexusTube、FootReddit、TransferWiki、CareerLink、游戏中心、荣誉殿堂、设置、资源诊断',

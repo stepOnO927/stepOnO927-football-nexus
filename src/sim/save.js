@@ -129,11 +129,13 @@
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),
   };
   const worldOwners = new WeakMap();
-  const storage = () => NX.CloudSaves || IDB;
+  // 配置了登录服务：账号云存档（带本机缓存）；没有配置（本地文件 / 自行托管 / 测试）：只用本机 IndexedDB
+  const cloudOn = () => !!(NX.CloudSaves && NX.Account && NX.Account.configured);
+  const storage = () => cloudOn() ? NX.CloudSaves : IDB;
   const Save = {
     serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) {
-      if (NX.CloudSaves) {
+      if (cloudOn()) {
         const user = NX.Account.current()?.user;
         if (!user || (worldOwners.has(w) && worldOwners.get(w) !== user)) throw new Error('存档账号已变更');
         worldOwners.set(w, user);
