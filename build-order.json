@@ -50,6 +50,8 @@
   "src/sim/empire.js",
   "src/sim/world2.js",
   "src/sim/auction.js",
+  "src/core/account.js",
+  "src/sim/cloud-saves.js",
   "src/sim/save.js",
   "src/engine/scenarios.js"
  ],
@@ -83,6 +85,8 @@
   "src/ui/apps/theychat_os.js",
   "src/ui/phone.js",
   "src/ui/update.js",
+  "src/ui/offline.js",
+  "src/ui/account.js",
   "src/ui/main.js"
  ],
  "css": [
