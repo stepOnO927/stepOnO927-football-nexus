@@ -56,11 +56,43 @@
     return message;
   }
 
+  const mailRead = mail => !!(mail.read || mail.done);
+  const mailUnread = w => (w.inbox || []).filter(mail => !mailRead(mail)).length;
+
+  function markMail(w, id) {
+    const mail = (w.inbox || []).find(m => m.id === id);
+    if (!mail || mailRead(mail)) return false;
+    mail.read = true;
+    sync(w);
+    return true;
+  }
+
+  function markAllMail(w) {
+    let count = 0;
+    for (const mail of w.inbox || []) {
+      if (mailRead(mail)) continue;
+      mail.read = true;
+      count++;
+    }
+    if (count) sync(w);
+    return count;
+  }
+
   function sync(w) {
     const chat = state(w);
     const inbox = w.inbox || [];
-    const present = new Set(inbox.map(m => m.id));
-    for (const id of Object.keys(chat.seen)) if (!present.has(id)) delete chat.seen[id];
+    const indexed = new Map(inbox.map(m => [m.id, m]));
+    for (const id of Object.keys(chat.seen)) if (!indexed.has(id)) delete chat.seen[id];
+    for (const thread of Object.values(chat.threads)) {
+      if (!thread.unread) continue;
+      for (const msg of thread.messages) {
+        const mail = indexed.get(msg.mailId);
+        if (!msg.mine && !msg.read && mail && (msg.mirroredMail || msg.title) && mailRead(mail)) {
+          msg.read = true;
+          thread.unread--;
+        }
+      }
+    }
     const incoming = [];
     for (const mail of inbox.slice().reverse()) {
       if (!mail.id || Object.hasOwn(chat.seen, mail.id)) continue;
@@ -68,8 +100,8 @@
       if (!mail.title && !mail.body) continue;
       const contact = sender(w, mail);
       const message = append(w, contact, { mailId: mail.id, title: mail.title, text: mail.body || '',
-        year: mail.y ?? w.year, week: mail.wk ?? w.week, read: !!mail.done });
-      if (!mail.done) incoming.push({ contact, message });
+        year: mail.y ?? w.year, week: mail.wk ?? w.week, read: mailRead(mail), mirroredMail: true });
+      if (!mailRead(mail)) incoming.push({ contact, message });
     }
     return incoming;
   }
@@ -192,7 +224,13 @@
     const thread = state(w).threads[id];
     if (!thread || !thread.unread) return false;
     thread.unread = 0;
-    for (const m of thread.messages) if (!m.mine) m.read = true;
+    const inbox = new Map((w.inbox || []).map(m => [m.id, m]));
+    for (const m of thread.messages) {
+      if (m.mine) continue;
+      m.read = true;
+      const source = (m.mirroredMail || m.title) && inbox.get(m.mailId);
+      if (source) source.read = true;
+    }
     return true;
   }
 
@@ -224,7 +262,7 @@
   const pendingRaise = (w, pid) => (w.inbox || []).find(m => m.type === 'event' && m.def === 'raise' && m.pid === pid && !m.done);
   const lower = x => String(x || '').toLowerCase();
 
-  function context(w, contact, text) {
+  function context(w, contact, text, excludeId) {
     const club = w.clubs[w.userClub];
     const ownPlayers = club.squad.map(id => w.players[id]).filter(Boolean);
     const player = contact.group === 'player' ? w.players[contact.id.slice(7)] :
@@ -232,7 +270,7 @@
     const sameClub = player?.club === club.id && contact.club === club.id &&
       (contact.group === 'player' || contact.group === 'staff' || contact.group === 'scout');
     const thread = state(w).threads[contact.id];
-    const recent = (thread?.messages || []).slice(-6).map(m => ({ speaker: m.mine ? '经理' : contact.name, text: (m.title || m.text).slice(0, 220) }));
+    const recent = (thread?.messages || []).filter(m => m.id !== excludeId).slice(-10).map(m => ({ speaker: m.mine ? '经理' : contact.name, text: (m.title || m.text).slice(0, 220) }));
     const direct = Object.keys(TOPICS).find(key => TOPICS[key].test(text));
     const previous = recent.slice().reverse().filter(item => item.speaker === '经理')
       .map(item => Object.keys(TOPICS).find(key => TOPICS[key].test(item.text)))
@@ -245,14 +283,20 @@
   function replyPlan(w, id, text) {
     const contact = contacts(w).find(p => p.id === id);
     if (!contact) return null;
-    const { player, sameClub, recent, topic } = context(w, contact, text);
-    return { contact: contact.name, role: contact.role, recent, text, fallback: topic,
-      player: sameClub ? { name: player.name, injuredWeeks: player.injury || 0, morale: player.morale ?? 70,
-        appearances: player.stats?.apps ?? 0, ...playerMood(w, player), wageDiscussion: !!pendingRaise(w, player.id) } : null };
+    const { club, player, sameClub, recent } = context(w, contact, text);
+    const related = sameClub ? (w.inbox || []).find(m => m.pid === player.id && !m.done) : null;
+    const fixture = NX.Life.upcoming(w).find(f => f.week >= w.week);
+    return { contact: contact.name, role: contact.role, team: w.clubs[contact.club]?.name, managerTeam: club.name,
+      matchWeek: w.week, nextOpponent: fixture ? w.clubs[fixture.home === club.id ? fixture.away : fixture.home]?.name : null,
+      recent, text,
+      mail: related ? { subject: related.title, body: related.body?.slice(0, 450) } : null,
+      player: sameClub ? { name: player.name, position: NX.M.POS_CN[player.pos], injuredWeeks: player.injury || 0, suspension: player.ban || 0,
+        morale: player.morale ?? 70, appearances: player.stats?.apps ?? 0, startsNext: club.lineup?.slots?.includes(player.id) ?? false,
+        weeklyWage: player.wage, ...playerMood(w, player), wageDiscussion: !!pendingRaise(w, player.id) } : null };
   }
 
-  function writeReply(w, contact, text, decision) {
-    const { club, ownPlayers, player: p, sameClub, topic, repeated } = context(w, contact, text);
+  function writeReply(w, contact, text, decision, excludeId) {
+    const { club, ownPlayers, player: p, sameClub, topic, repeated } = context(w, contact, text, excludeId);
     const selected = topic === 'general' && Object.hasOwn(TOPICS, decision?.topic) ? decision.topic : topic;
     const mood = sameClub ? playerMood(w, p) : null;
     const tone = STYLES.includes(decision?.tone) ? decision.tone : mood?.style === 'friendly' ? 'calm' : mood?.style === 'direct' ? 'tense' : 'direct';
@@ -324,21 +368,31 @@
     append(w, playerContact(w, p.id), { title: '赛后伤情', text: `教练，我刚收到队医的评估，预计要缺阵 ${p.injury} 周。我会按安排恢复。` });
   }
 
-  function send(w, id, raw, decision) {
+  function recordSend(w, id, raw) {
     const text = String(raw || '').trim();
-    if (!text || text.length > 280) return false;
+    if (!text || text.length > 280) return null;
     const contact = contacts(w).find(p => p.id === id);
-    if (!contact) return false;
-    const reply = writeReply(w, contact, text, decision);
-    const { topic } = context(w, contact, text);
-    const informal = ['greeting', 'farewell', 'social', 'thanks', 'apology', 'general'];
+    if (!contact) return null;
+    return append(w, contact, { mine: true, text });
+  }
+
+  function completeReply(w, id, sent, decision, options = {}) {
+    const thread = state(w).threads[id];
+    if (!thread || !sent || !thread.messages.includes(sent) || sent.answered) return false;
+    const reply = writeReply(w, thread.contact, sent.text, decision, sent.id);
     const original = typeof decision?.response === 'string' ? decision.response.trim() : '';
-    if (!reply.mailId && informal.includes(topic) && informal.includes(decision?.topic) && original.length >= 4 && original.length <= 220 &&
-      !/[0-9€$]|已经.{0,8}(签|交易|续约|批准)|保证|承诺|医疗|操作已完成/.test(original)) reply.text = original;
-    append(w, contact, { mine: true, text });
-    append(w, contact, { read: true, ...reply });
+    if (original.length >= 4 && original.length <= 360 && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
+      reply.text = original;
+      reply.generated = true;
+    }
+    sent.answered = true;
+    append(w, thread.contact, { read: options.read !== false, ...reply });
     return true;
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAllPlayers, send, replyPlan, notifyInjury, recordMatch, playerMood };
+  function send(w, id, raw, decision) {
+    return completeReply(w, id, recordSend(w, id, raw), decision);
+  }
+
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAllPlayers, mailRead, mailUnread, markMail, markAllMail, recordSend, completeReply, send, replyPlan, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
