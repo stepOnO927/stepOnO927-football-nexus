@@ -23,6 +23,7 @@
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       t.players.slice(0, 11).forEach((p, si) => { const m = mkMP(S, p, i, si); T.on.push(m.id); });
+      T.startingPlayers = T.on.map(id => S.P[id].ref.id);
       (t.bench || []).forEach(p => { const m = mkMP(S, p, i, -1); T.bench.push(m.id); });
       const findMP = pid => { const id = T.on.find(x => S.P[x].ref.id === pid); return id || null; };
       T.captain = findMP(t.captain) || bestBy(S, T.on, m => m.ref.leadership || 50);

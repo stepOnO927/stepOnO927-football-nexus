@@ -247,3 +247,12 @@ body.lowfx *{animation:none!important;transition:none!important}
 .tc-input{flex:1}
 .tc-send{padding:6px 10px;border:0;border-radius:8px;background:#88e6cf;color:#0b2924!important;font-weight:700!important}
 .tc-send:disabled{opacity:.45;cursor:default}
+
+.phone .app i.tb-icon{background:#a94624;color:#fff6e7;font-weight:800}
+.tb-shop{display:grid;gap:8px;padding:8px 2px}
+.tb-head{padding:10px 11px;background:#382522;border:1px solid #79462e;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff2df}
+.tb-head h3{margin:0;font-size:18px}.tb-head small{color:#efc5af}.tb-head b,.tb-price{color:#ffad70}
+.tb-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tb-tabs button[aria-pressed=true]{border-color:#f4854c;color:#ffc699;background:#4b2d23}
+.tb-card{padding:9px 10px;border-radius:11px;border:1px solid #3d3740;background:#18202c;display:grid;gap:5px}
+.tb-tag{color:#ffba94}.tb-buy{justify-self:start}.tb-swatch{display:inline-block;width:18px;height:12px;border:2px solid;border-radius:3px;margin-left:5px}

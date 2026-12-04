@@ -4,7 +4,7 @@ const w = NX.World.create({ seed: 'fly3pro-chat' });
 const c = w.clubs[w.userClub], p = w.players[c.squad[0]];
 const contact = 'player:' + p.id;
 const boots = Object.values(NX.Gear.catalog(w)).filter(x => x.series === 'Fly3Pro');
-assert.equal(boots.length, 4);
+assert.equal(boots.length, 12);
 for (const [slug, stats] of Object.entries({ shortcut: [8, 1, 1, 2, 0, 0], fortress: [0, 0, 1, 1, 8, 3], 'western-front': [1, 8, 1, 1, 0, 1], balance: [3, 3, 3, 3, 3, 3] })) {
   const boot = boots.find(x => x.id === 'f_nike_fly3pro_' + slug);
   assert.deepEqual(boot.stats, stats);

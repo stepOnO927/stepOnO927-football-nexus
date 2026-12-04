@@ -26,6 +26,7 @@
   "src/sim/market.js",
   "src/sim/talent.js",
   "src/sim/life.js",
+  "src/sim/taobao.js",
   "src/sim/theychat.js",
   "src/sim/gear.js",
   "src/sim/national.js",
@@ -49,6 +50,7 @@
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",
+  "src/ui/taobao.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/main.js"

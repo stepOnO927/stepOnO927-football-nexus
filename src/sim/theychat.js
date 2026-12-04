@@ -87,6 +87,69 @@
     return [...book.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
   }
 
+  function playerMood(w, p) {
+    const relationship = NX.World2.edge(w, 'ME', p.id)?.v ?? 0;
+    const ambition = p.ambition ?? 50;
+    const starts = p.chatStarts?.club === p.club ? p.chatStarts.games : [];
+    let withoutStart = 0;
+    for (let i = starts.length - 1; i >= 0 && !starts[i]; i--) withoutStart++;
+    const style = relationship >= 55 ? 'friendly' : relationship <= -15 || ambition >= 78 ? 'direct' : 'respectful';
+    return { relationship, ambition, withoutStart, style, personality: p.personality || null };
+  }
+
+  function recordMatch(w, starters, weather) {
+    if (w.mode === 'national' || !Array.isArray(starters)) return;
+    const club = w.clubs[w.userClub], xi = new Set(starters);
+    if (weather?.id) state(w).lastWeather = { week: timestamp(w), id: weather.id };
+    for (const id of club.squad) {
+      const p = w.players[id];
+      if (!p || (!xi.has(id) && (p.injury > 0 || p.ban > 0))) continue;
+      if (p.chatStarts?.club !== club.id) p.chatStarts = { club: club.id, games: [] };
+      p.chatStarts.games.push(xi.has(id));
+      if (p.chatStarts.games.length > 8) p.chatStarts.games.shift();
+    }
+  }
+
+  function playerMessages(w, players) {
+    const week = timestamp(w), chat = state(w);
+    const cooling = p => w.year * 100 + w.week < (p.chatLastRequest || 0) + 4;
+    const candidates = players.filter(p => !p.injury && !p.ban && !cooling(p))
+      .map(p => ({ p, ...playerMood(w, p) })).filter(x => x.withoutStart >= 3)
+      .sort((a, b) => b.withoutStart * 10 + b.ambition - b.relationship / 2 - (a.withoutStart * 10 + a.ambition - a.relationship / 2));
+    const candidate = candidates.find(x => !x.p.listed && x.withoutStart >= 5 &&
+      (x.ambition >= 68 || x.relationship <= -20) &&
+      !w.inbox.some(m => m.def === 'transferRequest' && !m.done && m.pid === x.p.id));
+    if (candidate) {
+      const { p, style, withoutStart } = candidate;
+      const text = style === 'friendly' ? `老板，想跟你私下聊聊。我有 ${withoutStart} 场没首发了，要是这儿没位置，能帮我找下一站吗？` :
+        style === 'direct' ? `老板，我已经连续 ${withoutStart} 场没首发了。我现在需要比赛，请让我走吧。` :
+          `经理，我连续 ${withoutStart} 场没有首发。如果短期内很难安排出场，希望俱乐部考虑让我转会。`;
+      p.chatLastRequest = week;
+      w.inbox.unshift({ id: 'playtime:' + p.id + ':' + week, type: 'event', def: 'transferRequest', pid: p.id,
+        title: p.name + ' 请求转会', body: text, choices: ['同意挂牌', '暂时留队'], y: w.year, wk: w.week });
+      return;
+    }
+    const frustrated = candidates.find(x => (x.p.morale ?? 70) < 58 || x.ambition >= 75);
+    if (frustrated && w.week % 2 === 1) {
+      const { p, style, withoutStart } = frustrated;
+      p.chatLastRequest = week;
+      const text = style === 'direct' ? `教练，我都 ${withoutStart} 场没首发了。给我个准话，我到底哪里没达到要求？` :
+        style === 'friendly' ? `老板，能聊两句吗？我最近 ${withoutStart} 场没首发，想知道怎么把位置抢回来。` :
+          `教练，我想请教一下。我已经 ${withoutStart} 场没首发了，您希望我重点改进什么？`;
+      append(w, playerContact(w, p.id), { text });
+      return;
+    }
+    if (w.week % 3 !== 1 || !players.length) return;
+    const social = players.filter(p => !p.injury && playerMood(w, p).style === 'friendly');
+    const pool = social.length ? social : players;
+    const p = pool[NX.hashStr(w.seed + ':theychat:' + week) % pool.length];
+    const sunny = chat.lastWeather?.week === week && chat.lastWeather.id === 'clear';
+    const text = p.injury > 0 ? '教练，我还在恢复，队医说先别急着加量。' : social.length ?
+      (sunny ? '老头儿，今天天气真好，要不要出去走走？' : '老板，今天训练完有空吗？要不要出去走两圈？') :
+      (p.ambition >= 70 ? '教练，这周我想加练，有没有什么能让我离首发更近一点？' : '教练，我训练结束了。下次训练见！');
+    append(w, playerContact(w, p.id), { text });
+  }
+
   function weekly(w) {
     const chat = state(w), week = timestamp(w);
     sync(w);
@@ -109,18 +172,7 @@
       };
       append(w, staffContact(w, s.id), { text: updates[s.role] || (opponent ? `下一场对 ${opponent.name}。赛前有想讨论的阵容安排，可以发给我。` : '我在整理这段时间的球队情况，有想讨论的安排随时找我。') });
     }
-    if (w.week % 4 === 3) {
-      const starters = new Set(club.lineup?.slots || []);
-      const concerned = players.filter(p => !p.injury && !p.ban && !starters.has(p.id) && (p.morale ?? 70) < 55)
-        .sort((a, b) => a.morale - b.morale)[0];
-      if (concerned) append(w, playerContact(w, concerned.id), {
-        text: '教练，我想问一下我为什么没进首发。是训练表现有问题，还是你希望我换个位置？',
-      });
-    }
-    if (w.week % 3 === 1 && players.length) {
-      const p = players[NX.hashStr(w.seed + ':theychat:' + week) % players.length];
-      append(w, playerContact(w, p.id), { text: p.injury > 0 ? '教练，我还在恢复。等队医那边确认以后，我想尽快回训练场。' : '教练，这周训练我想多练一下自己踢的位置。有什么要特别注意的吗？' });
-    }
+    playerMessages(w, players);
     if (opponent && w.week % 3 === 2) {
       const owner = w.week % 2 === 0;
       append(w, clubContact(opponent, owner), { text: owner ? `你好，我看到两队即将交手。预祝 ${club.name} 和我们踢出一场好比赛。` : `你好，我负责 ${opponent.name} 的赛前联络。如果有比赛日安排的问题，可以在这里留言。` });
@@ -157,7 +209,8 @@
     injury: /受伤|伤病|伤势|复出|恢复|康复|队医|能.{0,3}上场|injur|recover/i,
     minutes: /为什么|凭什么|质问|首发|替补|上场|出场|轮换|板凳|minutes|lineup|bench/i,
     scout: /球探|人选|球员推荐|补强|签谁|签下|scout|recruit/i,
-    transfer: /转会|租借|报价|买入|卖掉|transfer|loan|bid/i,
+    transfer: /转会|租借|报价|买入|卖掉|挂牌|让我走|离队|transfer|loan|bid/i,
+    social: /走走|散步|走两圈|喝咖啡|吃饭|天气|出去|walk|coffee/i,
   };
   const STYLES = ['direct', 'calm', 'tense'];
   const pendingRaise = (w, pid) => (w.inbox || []).find(m => m.type === 'event' && m.def === 'raise' && m.pid === pid && !m.done);
@@ -183,13 +236,14 @@
     const { player, sameClub, recent, topic } = context(w, contact, text);
     return { contact: contact.name, role: contact.role, recent, text, fallback: topic,
       player: sameClub ? { name: player.name, injuredWeeks: player.injury || 0, morale: player.morale ?? 70,
-        appearances: player.stats?.apps ?? 0, wageDiscussion: !!pendingRaise(w, player.id) } : null };
+        appearances: player.stats?.apps ?? 0, ...playerMood(w, player), wageDiscussion: !!pendingRaise(w, player.id) } : null };
   }
 
   function writeReply(w, contact, text, decision) {
     const { club, ownPlayers, player: p, sameClub, topic } = context(w, contact, text);
     const selected = topic === 'general' && Object.hasOwn(TOPICS, decision?.topic) ? decision.topic : topic;
-    const tone = STYLES.includes(decision?.tone) ? decision.tone : 'direct';
+    const mood = sameClub ? playerMood(w, p) : null;
+    const tone = STYLES.includes(decision?.tone) ? decision.tone : mood?.style === 'friendly' ? 'calm' : mood?.style === 'direct' ? 'tense' : 'direct';
     const isPlayer = contact.group === 'player';
     const subject = isPlayer ? '我' : p?.name;
     const mail = sameClub ? pendingRaise(w, p.id) : null;
@@ -208,7 +262,11 @@
     } else if (selected === 'scout' && contact.group === 'scout') {
       const shortList = (w.inbox || []).find(m => /球探周报/.test(m.title || ''));
       return { text: shortList ? `现有推荐在最新的球探周报里：${shortList.title}。` : '你说一下优先补哪个位置，我给你留意。', mailId: shortList?.id };
+    } else if (selected === 'social' && sameClub && isPlayer) {
+      return { text: mood.style === 'friendly' ? '好啊老板，训练结束叫我，我先去换鞋。' : mood.style === 'direct' ? '我先把训练练完。真有空的话再约。' : '谢谢教练，等训练结束有空的话我们聊聊。' };
     } else if (selected === 'transfer') {
+      const request = sameClub && (w.inbox || []).find(m => !m.done && m.def === 'transferRequest' && m.pid === p.id);
+      if (request) return { text: mood.style === 'direct' ? '我的想法很明确，还是希望你考虑挂牌。' : '谢谢你愿意谈这件事，我的请求还在收件箱。', mailId: request.id };
       const proposal = (w.inbox || []).find(m => !m.done && (m.type === 'bid' || m.type === 'offer') &&
         (m.club === contact.club || sameClub && m.pid === p.id));
       if (proposal) return { text: `这笔交易还在等待处理：${proposal.title}。可以看原邮件里的条件。`, mailId: proposal.id };
@@ -234,5 +292,5 @@
     return true;
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});

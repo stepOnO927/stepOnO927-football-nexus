@@ -256,6 +256,15 @@ body.lowfx *{animation:none!important;transition:none!important}
 .tc-input{flex:1}
 .tc-send{padding:6px 10px;border:0;border-radius:8px;background:#88e6cf;color:#0b2924!important;font-weight:700!important}
 .tc-send:disabled{opacity:.45;cursor:default}
+
+.phone .app i.tb-icon{background:#a94624;color:#fff6e7;font-weight:800}
+.tb-shop{display:grid;gap:8px;padding:8px 2px}
+.tb-head{padding:10px 11px;background:#382522;border:1px solid #79462e;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff2df}
+.tb-head h3{margin:0;font-size:18px}.tb-head small{color:#efc5af}.tb-head b,.tb-price{color:#ffad70}
+.tb-tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tb-tabs button[aria-pressed=true]{border-color:#f4854c;color:#ffc699;background:#4b2d23}
+.tb-card{padding:9px 10px;border-radius:11px;border:1px solid #3d3740;background:#18202c;display:grid;gap:5px}
+.tb-tag{color:#ffba94}.tb-buy{justify-self:start}.tb-swatch{display:inline-block;width:18px;height:12px;border:2px solid;border-radius:3px;margin-left:5px}
 </style>
 </head>
 <body class="scan">
@@ -263,7 +272,7 @@ body.lowfx *{animation:none!important;transition:none!important}
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '288f8fea7d';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '616b25ac65';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -333,7 +342,7 @@ body.lowfx *{animation:none!important;transition:none!important}
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.5.3';          // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.VERSION = '0.5.4';          // 游戏版本（更新公告见 src/data/changelog.js）
   NX.SAVE_VERSION = 3;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
 })(globalThis.NX = globalThis.NX || {});
 
@@ -342,6 +351,11 @@ body.lowfx *{animation:none!important;transition:none!important}
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    { v: '0.5.4', date: '2026-12-03', title: 'TaoBao 俱乐部采购与球员私信', save: 3, items: [
+      'Fly3Pro 扩至 12 款游戏虚构鞋。新增调度台、丝绒、船锚、清道夫、雨线、接力、截击和全场。',
+      '游戏手机新增 TaoBao，支持 18 件俱乐部商品的采购、交付与启用，包含训练设备、三档分析助手、赞助商队服和球场。',
+      'Theychat 球员私信读取真实首发记录、野心、士气与经理关系，支持闲聊、质问出场和正式请求挂牌。',
+    ] },
     { v: '0.5.3', date: '2026-12-03', title: 'Fly3Pro 与 Theychat 角色对话', save: 3, items: [
       'Footloop 加入四款 Nike Fly3Pro 游戏虚构型号，配有真实 Nike 球鞋的署名参考照片。',
       'Theychat 对话读取工资、伤病、首发和转会状态。可启用本机 Ollama qwen3:4b 理解对话意图与语气。',
@@ -1339,6 +1353,14 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     { slug: 'fortress', name: 'Fortress（堡垒）', arch: 'defender', price: 2199, stats: [0, 0, 1, 1, 8, 3], special: 'heavyDuty', photo: 'Tiempo Legend IV Elite', actual: 'Nike Tiempo Legend IV Elite', color: 1, desc: '为站立抢断和身体对抗做的耐磨重型款。' },
     { slug: 'western-front', name: 'Western Front（西线）', arch: 'striker', price: 2299, stats: [1, 8, 1, 1, 0, 1], special: 'longShot', photo: 'Phantom GX Elite', actual: 'Nike Phantom GX Elite', color: 2, desc: '主打终结，附带远射加成，适合禁区前沿起脚。' },
     { slug: 'balance', name: 'Balance（平衡）', arch: 'allround', price: 1799, stats: [3, 3, 3, 3, 3, 3], special: null, photo: 'Mercurial Superfly (初代)', actual: 'Nike Mercurial Vapor Superfly I', color: 5, desc: '六维均衡，给需要跑动、出球和回防的球员。' },
+    {"slug":"switchboard","name":"Switchboard（调度台）","arch":"control","price":2099,"stats":[1,0,8,2,1,1],"special":null,"photo":"Phantom GX Elite","actual":"Nike Phantom GX Elite","color":0,"desc":"给出球中场的大幅传球加成。"},
+    {"slug":"velvet","name":"Velvet（丝绒）","arch":"creator","price":2399,"stats":[2,1,2,8,0,0],"special":"trickSave","photo":"Superfly III","actual":"Nike Superfly III","color":4,"desc":"主打小空间盘带与低体力消耗的花式动作。"},
+    {"slug":"anchor","name":"Anchor（船锚）","arch":"defender","price":2299,"stats":[0,0,1,0,3,8],"special":"heavyDuty","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":1,"desc":"加强身体与争顶，适合中卫对抗。"},
+    {"slug":"sweeper","name":"Sweeper（清道夫）","arch":"speed","price":2199,"stats":[6,0,5,0,0,0],"special":null,"photo":"Mercurial Superfly (初代)","actual":"Nike Mercurial Vapor Superfly I","color":5,"desc":"强化门将出击与开球，给高位防线做保险。"},
+    {"slug":"rainline","name":"Rainline（雨线）","arch":"agile","price":1999,"stats":[4,1,4,3,1,0],"special":"rainGrip","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":8,"desc":"湿地控球和边路接应，提供 SG 鞋底。","soles":["SG","FG","AG"]},
+    {"slug":"relay","name":"Relay（接力）","arch":"agile","price":1899,"stats":[5,1,4,4,0,1],"special":"sprintSave","photo":"Superfly III","actual":"Nike Superfly III","color":9,"desc":"比纯速度款多一些传球和盘带，适合套边。"},
+    {"slug":"interceptor","name":"Interceptor（截击）","arch":"defender","price":2499,"stats":[3,0,2,0,7,2],"special":"heavyDuty","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":7,"desc":"补回追速度和防守，适合前顶拦截。"},
+    {"slug":"box-to-box","name":"Box-to-Box（全场）","arch":"allround","price":2099,"stats":[3,2,4,2,3,4],"special":null,"photo":"Phantom GX Elite","actual":"Nike Phantom GX Elite","color":10,"desc":"中场兼顾出球、协防和身体对抗。"},
   ];
   function build() {
     const out = {};
@@ -1368,7 +1390,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
       const photo = (photos.any || photos.Elite).map(p => ({ ...p, note: '参考实鞋：' + F.actual + (p.note ? ' · ' + p.note : '') }));
       out[id] = { id, real: false, fictional: true, brand: 'Nike', series: 'Fly3Pro', model: 'Nike Fly3Pro ' + F.name, year: 2026,
         arch: F.arch, tier: 'Elite', stats: F.stats, rating: rating(F.stats, 'Elite'), price: F.price, comfort: a.comfort, weight: a.weight,
-        grip: a.grip, dur: a.dur, soles: ['FG', 'AG', 'MG'], colors: [COLORS[F.color], COLORS[7]], rarity: 'epic', special: F.special, desc: F.desc, photo };
+        grip: a.grip, dur: a.dur, soles: F.soles || ['FG', 'AG', 'MG'], colors: [COLORS[F.color], COLORS[7]], rarity: 'epic', special: F.special, desc: F.desc, photo };
     }
     return out;
   }
@@ -3030,6 +3052,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       t.players.slice(0, 11).forEach((p, si) => { const m = mkMP(S, p, i, si); T.on.push(m.id); });
+      T.startingPlayers = T.on.map(id => S.P[id].ref.id);
       (t.bench || []).forEach(p => { const m = mkMP(S, p, i, -1); T.bench.push(m.id); });
       const findMP = pid => { const id = T.on.find(x => S.P[x].ref.id === pid); return id || null; };
       T.captain = findMP(t.captain) || bestBy(S, T.on, m => m.ref.leadership || 50);
@@ -5345,7 +5368,8 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     const L = c.lineup;
     const slots = formationSlots(c);
     const gp = id => (NX.Gear && opts.gearCtx ? NX.Gear.geared(w, w.players[id], opts.gearCtx) : w.players[id]); // 装备加成只在比赛中临时叠加
-    return { id: c.id, name: c.name, short: c.short, colors: c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
+    const kit = NX.TaoBao.kit(w, c);
+    return { id: c.id, name: c.name, short: c.short, colors: kit ? (opts.away ? kit.away : kit.home) : c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
       formation: c.formation, slots, tactics: c.tactics, captain: L.captain, pk: L.pk, fk: L.fk, ck: L.ck, mgr: mgrMods(w, c), ctrl: ctrl || 'ai', reactPolicy: c.reactPolicy || 'balanced' };
   }
   function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
@@ -5373,7 +5397,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     }
     book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
-    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250)));
+    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0))));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
@@ -5381,6 +5405,8 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
     book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed));
+    const stadiumUpkeep = NX.TaoBao.upkeep(c);
+    if (stadiumUpkeep) book(c, 'expense', 'stadiumUpkeep', stadiumUpkeep);
     book(c, 'expense', 'youth', c.facilities.youth * 6000);
     book(c, 'expense', 'scouting', Math.round(4000 + sr(w, c, 'scout') * 60));
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
@@ -5477,6 +5503,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     let tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
     // 训练读取当前球鞋：舒适度高 +5%，舒适度很差 −5%
     if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
+    if (c) tk *= 1 + NX.TaoBao.training(c, game);
     const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
     for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));
@@ -5961,7 +5988,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx, away: true }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -5975,6 +6002,8 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
+    const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
+    if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
     if (w.season.results.length > 1200) w.season.results.shift();
     if (f.comp === 'continental') {
@@ -6113,6 +6142,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     w.week++;
+    if (w.mode !== 'national') for (const c of Object.values(w.clubs)) NX.TaoBao.tick(w, c);
     save();
   }
   function aiCoachChanges(w, rng) {
@@ -6287,6 +6317,10 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
   // ---------- 随机事件（提供有意义的选择） ----------
   const Events = {
     defs: [
+      { id: 'transferRequest', manual: true, choices: [
+        { label: '同意挂牌', fx: (w, c, p) => { p.listed = true; NX.World2.setEdge(w, 'ME', p.id, 'coach', (NX.World2.edge(w, 'ME', p.id)?.v || 0) + 4, '同意球员的挂牌请求'); } },
+        { label: '暂时留队', fx: (w, c, p) => { p.morale = Math.max(10, (p.morale ?? 70) - 5); NX.World2.setEdge(w, 'ME', p.id, 'coach', (NX.World2.edge(w, 'ME', p.id)?.v || 0) - 5, '暂缓球员的挂牌请求'); } },
+      ] },
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
           { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 25); p.loyalty = Math.max(1, p.loyalty - 10); if (p.ambition > 70) p.unhappy = true; } }] },
@@ -6305,15 +6339,17 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
         choices: [{ label: '参加', fx: (w, c) => { c.money += 6e5; NX.Club.book(c, 'income', 'friendly', 6e5); c.fans = Math.round(c.fans * 1.02); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 10); }); } }, { label: '拒绝', fx: () => {} }] },
     ],
     maybe(w, rng) {
-      if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && !m.done).length >= 2) return;
-      const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs);
+      if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && m.def !== 'transferRequest' && !m.done).length >= 2) return;
+      const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs.filter(event => !event.manual));
       const p = d.pickPlayer ? w.players[rng.pick(c.squad)] : null;
       w.inbox.unshift({ id: 'e' + w.year + '_' + w.week + '_' + d.id, type: 'event', def: d.id, pid: p ? p.id : null, title: d.title(p || {}, c), body: d.body(p || c, c), choices: d.choices.map(x => x.label), y: w.year, wk: w.week });
     },
     resolve(w, id, idx) {
       const m = w.inbox.find(x => x.id === id); if (!m || m.done) return false;
       const d = Events.defs.find(x => x.id === m.def); const c = w.clubs[w.userClub];
-      d.choices[idx].fx(w, c, m.pid ? w.players[m.pid] : null); m.done = true; m.choice = idx; return true;
+      const p = m.pid ? w.players[m.pid] : null;
+      if (!d?.choices[idx] || (m.pid && p?.club !== c.id)) return false;
+      d.choices[idx].fx(w, c, p); m.done = true; m.choice = idx; return true;
     },
   };
   NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
@@ -7362,6 +7398,120 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
   NX.Life = { upcoming, TRANSPORT, HOTEL, DIST, distance, quote, book, apply, upcomingAway };
 })(globalThis.NX = globalThis.NX || {});
 
+/* ==== src/sim/taobao.js ==== */
+// 俱乐部采购。扣款、订单和已安装物品都保存在所属俱乐部。
+(function (NX) {
+  'use strict';
+  const GROUPS = { launcher: '发球机', analyst: 'AI 判断助手', target: '训练靶', balls: '足球', kit: '赞助商队服', stadium: '球场' };
+  const TIERS = ['基础', '专业', '旗舰'];
+  const TRAINING = {
+    launcher: ['shoot', 'keeper', 'freekick'],
+    target: ['shoot', 'passnet', 'penalty', 'freekick'],
+    balls: ['shoot', 'passnet', 'keeper', 'dribble', 'penalty', 'freekick'],
+  };
+  const PRODUCTS = [
+    ['launcher', '定点训练发球机', 18000, 1, 0.02, '稳定重复送球，适合扑救、停球与射门训练。'],
+    ['launcher', '变速弧线发球机', 85000, 2, 0.05, '速度、送球间隔与弧线可调，支持高球和地滚球。'],
+    ['launcher', '全自动多点发球机', 260000, 3, 0.09, '可组合多种送球轨迹，适合门将和终结手专项。'],
+    ['analyst', '边线 AI 基础台', 45000, 1, null, '比赛中给持球人挑一条安全传球线路。'],
+    ['analyst', '战术 AI 双机位', 290000, 2, null, '额外比较推进路线和射门机会，显示预估成功率。'],
+    ['analyst', '全景 AI 指挥台', 1250000, 3, null, '进攻分析之外，防守回合可评估上抢人选。'],
+    ['target', '四角网袋靶', 2100, 1, 0.02, '为对角射门和短传精度练习提供固定落点。'],
+    ['target', '反弹墙与六区球门靶', 17000, 2, 0.04, '练习一脚传回和移动接应后瞄准。'],
+    ['target', '感应灯训练靶组', 75000, 2, 0.07, '交替亮起的靶区用于终结、定位球和快速决策。'],
+    ['balls', '5 号训练球箱', 1700, 1, 0.01, '日常训练批次，适合五人以上的重复触球练习。'],
+    ['balls', '热粘合比赛用球箱', 13500, 1, 0.03, '统一比赛球规格，方便专项训练和门前练习。'],
+    ['balls', '比赛球与高可视冬训球套装', 52000, 2, 0.05, '含普通场和低能见度训练用球。'],
+    ['kit', '赞助商常规队服套装', 35000, 1, 0.01, '按当前主赞助商的配色供应主客场队服。'],
+    ['kit', '赞助商比赛版队服', 140000, 2, 0.025, '比赛版球衣与配套周边，增加周边收入。'],
+    ['kit', '赞助商限量赛季套装', 480000, 2, 0.045, '主客场球衣与球迷限量套装，增加周边收入。'],
+    ['stadium', '银杉社区球场', 10500000, 4, { capacity: 22000, surface: 'AG', upkeep: 16000 }, '22,000 座人造草主场。'],
+    ['stadium', '港湾竞技场', 82000000, 7, { capacity: 54000, surface: 'FG', upkeep: 56000 }, '54,000 座天然草主场，增加可售门票。'],
+    ['stadium', '城市穹顶球场', 235000000, 10, { capacity: 94000, surface: 'FG', upkeep: 125000 }, '94,000 座旗舰天然草主场，维护开支最高。'],
+  ].map(([group, name, price, weeks, effect, desc], i) => {
+    const tier = (i % 3) + 1;
+    return { id: group + '-' + tier, group, name, price, weeks, effect, desc, tier };
+  });
+  const catalogue = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+  const date = w => w.year * 100 + w.week;
+  const inventory = c => c.taobao ||= { next: 0, orders: [], active: {} };
+
+  function sponsor(w, c) {
+    return c.sponsor && c.sponsor.until >= w.year ? c.sponsor.name : null;
+  }
+
+  function active(c, group) {
+    return c.taobao?.active[group] || null;
+  }
+
+  function quote(w, c, id) {
+    const product = Object.hasOwn(catalogue, id) ? catalogue[id] : null;
+    if (!product || c?.id !== w.userClub || w.mode === 'national') return { why: '商品或俱乐部不可用' };
+    const sponsorName = product.group === 'kit' ? sponsor(w, c) : null;
+    if (product.group === 'kit' && !sponsorName) return { why: '当前没有有效的主赞助商' };
+    if (c.taobao?.orders.some(o => o.status === 'shipping' && o.group === product.group)) return { why: '同类订单正在交付' };
+    const installed = active(c, product.group);
+    if (installed && installed.tier >= product.tier && (product.group !== 'kit' || installed.sponsor === sponsorName)) return { why: '已安装同级或更高档商品' };
+    if (product.group === 'stadium' && c.capacity >= product.effect.capacity) return { why: '当前主场容量已达到该球场规格' };
+    if (c.money < product.price) return { why: '俱乐部资金不足' };
+    return { product, sponsor: sponsorName, ok: true };
+  }
+
+  function buy(w, c, id) {
+    const q = quote(w, c, id);
+    if (!q.ok) return q;
+    const tb = inventory(c), p = q.product;
+    const order = { id: 'TB-' + (++tb.next), sku: p.id, group: p.group, paid: p.price,
+      left: p.weeks, step: date(w), status: 'shipping', sponsor: q.sponsor };
+    c.money -= order.paid;
+    NX.Club.book(c, 'expense', 'clubShop', order.paid);
+    tb.orders.unshift(order);
+    return { ok: true, order };
+  }
+
+  function tick(w, c) {
+    if (!c.taobao) return;
+    for (const order of c.taobao.orders) {
+      if (order.status !== 'shipping' || order.step >= date(w)) continue;
+      order.step = date(w);
+      if (--order.left > 0) continue;
+      const p = catalogue[order.sku];
+      if (p.group === 'kit' && order.sponsor !== sponsor(w, c) || p.group === 'stadium' && c.capacity >= p.effect.capacity) {
+        order.status = 'refunded';
+        c.money += order.paid;
+        NX.Club.book(c, 'income', 'clubShopRefund', order.paid);
+        continue;
+      }
+      c.taobao.active[p.group] = { sku: p.id, tier: p.tier, sponsor: order.sponsor };
+      if (p.group === 'stadium') {
+        c.stadium = p.name;
+        c.capacity = p.effect.capacity;
+        c.pitch = p.effect.surface;
+      }
+      order.status = 'delivered';
+      if (c.id === w.userClub) w.inbox.unshift({ id: 'taobao:' + c.id + ':' + order.id, type: 'info',
+        title: 'TaoBao 已交付：' + p.name, body: '已为俱乐部启用。可在手机 TaoBao 查看订单和设备。', y: w.year, wk: w.week });
+    }
+  }
+
+  function training(c, game) {
+    return Object.entries(TRAINING).reduce((sum, [group, list]) => sum + (list.includes(game) ? (catalogue[active(c, group)?.sku]?.effect || 0) : 0), 0);
+  }
+
+  function kit(w, c) {
+    const installed = active(c, 'kit');
+    if (!installed || installed.sponsor !== sponsor(w, c)) return null;
+    const colors = [['#102942', '#c6e2ff'], ['#7a2736', '#fff0d6'], ['#144737', '#bbf5d2'], ['#593174', '#eee1f8'], ['#a35818', '#fbe8ba']];
+    const home = colors[NX.hashStr(installed.sponsor) % colors.length];
+    return { sponsor: installed.sponsor, home, away: [home[1], home[0]], merch: catalogue[installed.sku].effect };
+  }
+
+  const upkeep = c => catalogue[active(c, 'stadium')?.sku]?.effect.upkeep || 0;
+  const analyst = c => active(c, 'analyst')?.tier || 0;
+
+  NX.TaoBao = { GROUPS, TIERS, PRODUCTS, catalogue, quote, buy, tick, active, training, kit, upkeep, analyst };
+})(globalThis.NX = globalThis.NX || {});
+
 /* ==== src/sim/theychat.js ==== */
 // Theychat 将职业生涯消息归入人物会话。收件箱仍负责交易与事件结算。
 (function (NX) {
@@ -7452,6 +7602,69 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     return [...book.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
   }
 
+  function playerMood(w, p) {
+    const relationship = NX.World2.edge(w, 'ME', p.id)?.v ?? 0;
+    const ambition = p.ambition ?? 50;
+    const starts = p.chatStarts?.club === p.club ? p.chatStarts.games : [];
+    let withoutStart = 0;
+    for (let i = starts.length - 1; i >= 0 && !starts[i]; i--) withoutStart++;
+    const style = relationship >= 55 ? 'friendly' : relationship <= -15 || ambition >= 78 ? 'direct' : 'respectful';
+    return { relationship, ambition, withoutStart, style, personality: p.personality || null };
+  }
+
+  function recordMatch(w, starters, weather) {
+    if (w.mode === 'national' || !Array.isArray(starters)) return;
+    const club = w.clubs[w.userClub], xi = new Set(starters);
+    if (weather?.id) state(w).lastWeather = { week: timestamp(w), id: weather.id };
+    for (const id of club.squad) {
+      const p = w.players[id];
+      if (!p || (!xi.has(id) && (p.injury > 0 || p.ban > 0))) continue;
+      if (p.chatStarts?.club !== club.id) p.chatStarts = { club: club.id, games: [] };
+      p.chatStarts.games.push(xi.has(id));
+      if (p.chatStarts.games.length > 8) p.chatStarts.games.shift();
+    }
+  }
+
+  function playerMessages(w, players) {
+    const week = timestamp(w), chat = state(w);
+    const cooling = p => w.year * 100 + w.week < (p.chatLastRequest || 0) + 4;
+    const candidates = players.filter(p => !p.injury && !p.ban && !cooling(p))
+      .map(p => ({ p, ...playerMood(w, p) })).filter(x => x.withoutStart >= 3)
+      .sort((a, b) => b.withoutStart * 10 + b.ambition - b.relationship / 2 - (a.withoutStart * 10 + a.ambition - a.relationship / 2));
+    const candidate = candidates.find(x => !x.p.listed && x.withoutStart >= 5 &&
+      (x.ambition >= 68 || x.relationship <= -20) &&
+      !w.inbox.some(m => m.def === 'transferRequest' && !m.done && m.pid === x.p.id));
+    if (candidate) {
+      const { p, style, withoutStart } = candidate;
+      const text = style === 'friendly' ? `老板，想跟你私下聊聊。我有 ${withoutStart} 场没首发了，要是这儿没位置，能帮我找下一站吗？` :
+        style === 'direct' ? `老板，我已经连续 ${withoutStart} 场没首发了。我现在需要比赛，请让我走吧。` :
+          `经理，我连续 ${withoutStart} 场没有首发。如果短期内很难安排出场，希望俱乐部考虑让我转会。`;
+      p.chatLastRequest = week;
+      w.inbox.unshift({ id: 'playtime:' + p.id + ':' + week, type: 'event', def: 'transferRequest', pid: p.id,
+        title: p.name + ' 请求转会', body: text, choices: ['同意挂牌', '暂时留队'], y: w.year, wk: w.week });
+      return;
+    }
+    const frustrated = candidates.find(x => (x.p.morale ?? 70) < 58 || x.ambition >= 75);
+    if (frustrated && w.week % 2 === 1) {
+      const { p, style, withoutStart } = frustrated;
+      p.chatLastRequest = week;
+      const text = style === 'direct' ? `教练，我都 ${withoutStart} 场没首发了。给我个准话，我到底哪里没达到要求？` :
+        style === 'friendly' ? `老板，能聊两句吗？我最近 ${withoutStart} 场没首发，想知道怎么把位置抢回来。` :
+          `教练，我想请教一下。我已经 ${withoutStart} 场没首发了，您希望我重点改进什么？`;
+      append(w, playerContact(w, p.id), { text });
+      return;
+    }
+    if (w.week % 3 !== 1 || !players.length) return;
+    const social = players.filter(p => !p.injury && playerMood(w, p).style === 'friendly');
+    const pool = social.length ? social : players;
+    const p = pool[NX.hashStr(w.seed + ':theychat:' + week) % pool.length];
+    const sunny = chat.lastWeather?.week === week && chat.lastWeather.id === 'clear';
+    const text = p.injury > 0 ? '教练，我还在恢复，队医说先别急着加量。' : social.length ?
+      (sunny ? '老头儿，今天天气真好，要不要出去走走？' : '老板，今天训练完有空吗？要不要出去走两圈？') :
+      (p.ambition >= 70 ? '教练，这周我想加练，有没有什么能让我离首发更近一点？' : '教练，我训练结束了。下次训练见！');
+    append(w, playerContact(w, p.id), { text });
+  }
+
   function weekly(w) {
     const chat = state(w), week = timestamp(w);
     sync(w);
@@ -7474,18 +7687,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
       };
       append(w, staffContact(w, s.id), { text: updates[s.role] || (opponent ? `下一场对 ${opponent.name}。赛前有想讨论的阵容安排，可以发给我。` : '我在整理这段时间的球队情况，有想讨论的安排随时找我。') });
     }
-    if (w.week % 4 === 3) {
-      const starters = new Set(club.lineup?.slots || []);
-      const concerned = players.filter(p => !p.injury && !p.ban && !starters.has(p.id) && (p.morale ?? 70) < 55)
-        .sort((a, b) => a.morale - b.morale)[0];
-      if (concerned) append(w, playerContact(w, concerned.id), {
-        text: '教练，我想问一下我为什么没进首发。是训练表现有问题，还是你希望我换个位置？',
-      });
-    }
-    if (w.week % 3 === 1 && players.length) {
-      const p = players[NX.hashStr(w.seed + ':theychat:' + week) % players.length];
-      append(w, playerContact(w, p.id), { text: p.injury > 0 ? '教练，我还在恢复。等队医那边确认以后，我想尽快回训练场。' : '教练，这周训练我想多练一下自己踢的位置。有什么要特别注意的吗？' });
-    }
+    playerMessages(w, players);
     if (opponent && w.week % 3 === 2) {
       const owner = w.week % 2 === 0;
       append(w, clubContact(opponent, owner), { text: owner ? `你好，我看到两队即将交手。预祝 ${club.name} 和我们踢出一场好比赛。` : `你好，我负责 ${opponent.name} 的赛前联络。如果有比赛日安排的问题，可以在这里留言。` });
@@ -7522,7 +7724,8 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     injury: /受伤|伤病|伤势|复出|恢复|康复|队医|能.{0,3}上场|injur|recover/i,
     minutes: /为什么|凭什么|质问|首发|替补|上场|出场|轮换|板凳|minutes|lineup|bench/i,
     scout: /球探|人选|球员推荐|补强|签谁|签下|scout|recruit/i,
-    transfer: /转会|租借|报价|买入|卖掉|transfer|loan|bid/i,
+    transfer: /转会|租借|报价|买入|卖掉|挂牌|让我走|离队|transfer|loan|bid/i,
+    social: /走走|散步|走两圈|喝咖啡|吃饭|天气|出去|walk|coffee/i,
   };
   const STYLES = ['direct', 'calm', 'tense'];
   const pendingRaise = (w, pid) => (w.inbox || []).find(m => m.type === 'event' && m.def === 'raise' && m.pid === pid && !m.done);
@@ -7548,13 +7751,14 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     const { player, sameClub, recent, topic } = context(w, contact, text);
     return { contact: contact.name, role: contact.role, recent, text, fallback: topic,
       player: sameClub ? { name: player.name, injuredWeeks: player.injury || 0, morale: player.morale ?? 70,
-        appearances: player.stats?.apps ?? 0, wageDiscussion: !!pendingRaise(w, player.id) } : null };
+        appearances: player.stats?.apps ?? 0, ...playerMood(w, player), wageDiscussion: !!pendingRaise(w, player.id) } : null };
   }
 
   function writeReply(w, contact, text, decision) {
     const { club, ownPlayers, player: p, sameClub, topic } = context(w, contact, text);
     const selected = topic === 'general' && Object.hasOwn(TOPICS, decision?.topic) ? decision.topic : topic;
-    const tone = STYLES.includes(decision?.tone) ? decision.tone : 'direct';
+    const mood = sameClub ? playerMood(w, p) : null;
+    const tone = STYLES.includes(decision?.tone) ? decision.tone : mood?.style === 'friendly' ? 'calm' : mood?.style === 'direct' ? 'tense' : 'direct';
     const isPlayer = contact.group === 'player';
     const subject = isPlayer ? '我' : p?.name;
     const mail = sameClub ? pendingRaise(w, p.id) : null;
@@ -7573,7 +7777,11 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     } else if (selected === 'scout' && contact.group === 'scout') {
       const shortList = (w.inbox || []).find(m => /球探周报/.test(m.title || ''));
       return { text: shortList ? `现有推荐在最新的球探周报里：${shortList.title}。` : '你说一下优先补哪个位置，我给你留意。', mailId: shortList?.id };
+    } else if (selected === 'social' && sameClub && isPlayer) {
+      return { text: mood.style === 'friendly' ? '好啊老板，训练结束叫我，我先去换鞋。' : mood.style === 'direct' ? '我先把训练练完。真有空的话再约。' : '谢谢教练，等训练结束有空的话我们聊聊。' };
     } else if (selected === 'transfer') {
+      const request = sameClub && (w.inbox || []).find(m => !m.done && m.def === 'transferRequest' && m.pid === p.id);
+      if (request) return { text: mood.style === 'direct' ? '我的想法很明确，还是希望你考虑挂牌。' : '谢谢你愿意谈这件事，我的请求还在收件箱。', mailId: request.id };
       const proposal = (w.inbox || []).find(m => !m.done && (m.type === 'bid' || m.type === 'offer') &&
         (m.club === contact.club || sameClub && m.pid === p.id));
       if (proposal) return { text: `这笔交易还在等待处理：${proposal.title}。可以看原邮件里的条件。`, mailId: proposal.id };
@@ -7599,7 +7807,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     return true;
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/gear.js ==== */
@@ -10171,7 +10379,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', release: '解约补偿' };
+  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -10237,7 +10445,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const list = focused ? [focused] : w.inbox.slice(0, 60);
     return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : null, list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
       m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
-        m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { NX.Season.Events.resolve(w, m.id, i); toast('已决定：' + ch); refresh(); } }, ch))) :
+        m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
             m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
@@ -10756,6 +10964,43 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         return h('button', { class: 'btn sm', onmouseenter: () => showPv(action, [m.x, m.y, option.point.x, option.point.y]), onclick: () => run(() => Mt.act(S, action)) }, `${label} · ${option.p.ref.short}`);
       })) : null;
     }
+    function analystButton(team, defender) {
+      const c = params.world?.clubs?.[team.id];
+      if (!c || team.id !== params.world.userClub) return null;
+      const tier = NX.TaoBao.analyst(c);
+      if (!tier || (defender && tier < 3)) return null;
+      return h('button', { class: 'btn sm', onclick: () => {
+        if (R.busy || !humanActs()) return;
+        const ball = Mt.carrier(S);
+        if (!ball) return;
+        let summary;
+        if (defender) {
+          const options = MG.onPitch(S, team.idx).filter(p => p.ref.pos !== 'GK').flatMap(p => ['press', 'standTackle'].map(type => {
+            const plan = Mt.defPreview(S, { type, id: p.id });
+            return { p, type, plan };
+          })).filter(x => x.plan.ok).sort((a, b) => b.plan.p - a.plan.p);
+          const best = options[0];
+          summary = best ? `${best.p.ref.short} · ${best.type === 'press' ? '逼抢' : '站立抢断'}，预估 ${Math.round(best.plan.p * 100)}%` : '目前没有合适的抢断，考虑回收站位。';
+        } else {
+          const options = MG.onPitch(S, team.idx).filter(p => p.id !== ball.id).map(p => {
+            const plan = Mt.preview(S, { type: 'pass', from: ball.id, to: p.id });
+            return { p, chance: Math.min(plan.p, plan.pReact ?? plan.p), ok: plan.ok };
+          }).filter(x => x.ok && x.chance > 0);
+          options.sort((a, b) => b.chance - a.chance);
+          const best = options[0];
+          const notes = [best ? `安全传球给 ${best.p.ref.short}（${Math.round(best.chance * 100)}%）` : '没有明显安全的传球点'];
+          if (tier >= 2) {
+            const forward = options.filter(x => MG.prog(team.idx, x.p.x) - MG.prog(team.idx, ball.x) > 5)
+              .sort((a, b) => b.chance - a.chance)[0];
+            if (forward && forward !== best) notes.push(`向前找 ${forward.p.ref.short}（${Math.round(forward.chance * 100)}%）`);
+            const shot = Mt.preview(S, { type: 'shot', from: ball.id });
+            if (shot.ok) notes.push(`直接射门（${Math.round(shot.p * 100)}%）`);
+          }
+          summary = notes.join(' · ');
+        }
+        pvBox.textContent = 'TaoBao AI 判断助手 · ' + summary;
+      } }, 'AI 判断助手');
+    }
     function renderActs() {
       actBox.innerHTML = '';
       if (S.ended) return;
@@ -10769,6 +11014,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const m = selPlayer();
       if (S.phase === 'attack') {
         if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
+        const advice = analystButton(T, false);
+        if (advice) actBox.append(advice);
         if (!m || m.team !== S.poss) { actBox.appendChild(h('div', { class: 'hint' }, '点击己方球员以选择')); }
         else if (S.ball.owner === m.id) {
           const btn = (k, label, ap, extra) => h('button', { class: 'btn' + (st.mode === k ? ' sel' : ''), disabled: T.ap < ap || (extra && extra.disabled), onclick: () => { if (k === 'shot' || k === 'header') { run(() => Mt.act(S, { type: k, from: m.id })); } else setMode(k); }, onmouseenter: () => { if (k === 'shot' || k === 'header') showPv({ type: k, from: m.id }, [m.x, m.y, MG.goalX(m.team), W / 2]); } }, label, h('small', null, ap + ' AP'));
@@ -10788,6 +11035,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         }
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.act(S, { type: 'end' })) }, `结束回合（剩余 ${T.ap} AP）`)));
       } else if (S.phase === 'defense') {
+        const advice = analystButton(T, true);
+        if (advice) actBox.append(advice);
         if (!m || m.team === S.poss) actBox.appendChild(h('div', { class: 'hint' }, '点击己方防守球员以选择'));
         else {
           const pv = Mt.defPreview(S, { type: 'press', id: m.id });
@@ -12260,7 +12509,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     }).catch(() => {});
   }
 
-  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'general'];
+  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'social', 'general'];
   const tones = ['direct', 'calm', 'tense'];
   const replySchema = { type: 'object', properties: { topic: { enum: topics }, tone: { enum: tones } },
     required: ['topic', 'tone'], additionalProperties: false };
@@ -12270,7 +12519,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const result = await request('http://127.0.0.1:11434/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
         body: JSON.stringify({ model: 'qwen3:4b', stream: false, think: false, format: replySchema,
-          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，general 是日常聊天。你无权执行操作。' },
+          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，social 是散步、吃饭或天气闲聊。根据球员野心、关系和性格判断语气，general 是日常聊天。你无权执行操作。' },
             { role: 'user', content: JSON.stringify(plan) }], options: { temperature: 0.1, num_predict: 80 } }),
       });
       if (!result.ok) return null;
@@ -12399,6 +12648,63 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   NX.TheychatUI = { open, interpret };
 })(globalThis.NX = globalThis.NX || {});
 
+/* ==== src/ui/taobao.js ==== */
+// 游戏内采购商城。
+(function (NX) {
+  'use strict';
+  const { h, confirm, toast, App, Settings } = NX.UI;
+  const icon = { launcher: '◉', analyst: '⌁', target: '◎', balls: '⚽', kit: '◈', stadium: '▤' };
+
+  function open(w, root) {
+    const c = w.clubs[w.userClub], shop = NX.TaoBao;
+    const money = NX.U.money;
+    const box = h('section', { class: 'tb-shop', 'aria-label': 'TaoBao' });
+    root.append(box);
+    let page = 'all';
+
+    function card(p) {
+      const q = shop.quote(w, c, p.id);
+      const installed = shop.active(c, p.group);
+      const kit = shop.kit(w, c);
+      return h('article', { class: 'tb-card' },
+        h('div', { class: 'tb-tag' }, icon[p.group] + ' ', shop.GROUPS[p.group], ' · ', shop.TIERS[p.tier - 1]),
+        h('b', null, p.name), h('div', { class: 'hint' }, p.desc),
+        p.group === 'kit' ? h('div', { class: 'hint' }, c.sponsor?.until >= w.year ? '供应商 · ' + c.sponsor.name : '暂无有效主赞助商',
+          kit ? h('span', { class: 'tb-swatch', style: { background: kit.home[0], borderColor: kit.home[1] } }) : null) : null,
+        typeof p.effect === 'number' && p.group !== 'kit' ? h('div', { class: 'hint' }, `对应训练经验 +${Math.round(p.effect * 100)}%`) : null,
+        p.group === 'kit' ? h('div', { class: 'hint' }, `周边收入 +${(p.effect * 100).toLocaleString()}%`) : null,
+        p.group === 'stadium' ? h('div', { class: 'hint' }, '每周维护 ' + money(p.effect.upkeep)) : null,
+        installed?.sku === p.id && (p.group !== 'kit' || kit) ? h('div', { class: 'good' }, '已启用') : null,
+        h('div', { class: 'row between wrap' }, h('strong', { class: 'tb-price' }, money(p.price)), h('small', null, p.weeks + ' 周交付')),
+        h('button', { class: 'btn sm tb-buy', type: 'button', disabled: !q.ok, onclick: async () => {
+          const yes = await confirm(`用俱乐部资金 ${money(p.price)} 订购「${p.name}」？预计 ${p.weeks} 周交付。`, '确认下单');
+          if (!yes) return;
+          const result = shop.buy(w, c, p.id);
+          toast(result.ok ? '已下单 · ' + result.order.id : result.why, result.ok ? 'good' : 'bad');
+          if (result.ok && App.w === w && Settings.autosave) await NX.UI.saveNow?.(true);
+          render();
+        } }, q.ok ? '下单' : q.why));
+    }
+
+    function render() {
+      box.innerHTML = '';
+      box.append(h('header', { class: 'tb-head' }, h('div', null, h('h3', null, 'TaoBao'), h('small', null, '俱乐部采购')), h('b', null, money(c.money))));
+      const tabs = [['all', '全部'], ...Object.entries(shop.GROUPS), ['orders', '订单']];
+      box.append(h('nav', { class: 'tb-tabs', 'aria-label': '商品分类' }, tabs.map(([key, title]) =>
+        h('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(page === key), onclick: () => { page = key; render(); } }, title))));
+      if (page === 'orders') {
+        const orders = c.taobao?.orders || [];
+        const labels = { shipping: o => `交付中 · 剩 ${o.left} 周`, delivered: () => '已交付', refunded: () => '订单已退款' };
+        box.append(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
+          h('div', { class: 'row between' }, h('b', null, shop.catalogue[o.sku].name), h('small', null, o.id)),
+          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。'));
+      } else box.append(shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
+    }
+    render();
+  }
+  NX.TaoBaoUI = { open };
+})(globalThis.NX = globalThis.NX || {});
+
 /* ==== src/ui/phone.js ==== */
 // NEXUS 手机：俱乐部操作系统（邮件 / 新闻 / 市场通知 / 日程 / 出行 / 财务 / 员工 / 赞助）与“灵动岛”通知。
 // 所有 App 读取的都是真实的游戏数据；出行与酒店为游戏内虚构服务，不连接任何真实订票或支付系统。
@@ -12437,13 +12743,14 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const mk = w.inbox.filter(m => !m.done && (m.type === 'offer' || MARKET_RE.test(m.title || ''))).length;
     const APPS = () => [
       ['theychat', '◫', 'Theychat', NX.Theychat.unread(w)],
+      ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
       ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
       ['footloop', 'f.', 'FOOTLOOP', 0], ['web', '🌐', '浏览器', 0], ['me', '👤', '个人生涯', (w.profile && w.profile.offers.length) || 0], ['auction', '🏺', '特殊拍卖', 0], ['rel', '🕸️', '关系网', 0], ['games', '🎮', '游戏', 0], ['awards', '🏆', '颁奖典礼', 0], ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
     ];
     const show = id => {
       scr.innerHTML = '';
       const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
-      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
+      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : k === 'taobao' ? 'tb-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
       if (id === 'theychat') {
         NX.TheychatUI.open(w, scr, { id: threadId, home: () => { threadId = null; show(null); }, openMail: mailId => {
           close(); NX.UI.go('career', { tab: 'inbox', mailId });
@@ -12459,6 +12766,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (id === 'games') { close(); NX.Games.open(w); return; }
       if (id === 'awards') { const ys = Object.keys(w.awards || {}).sort().reverse(); scr.innerHTML = ''; scr.append(h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕'), ys.length ? ys.map(y => h('button', { class: 'btn', style: { display: 'block', margin: '6px 0' }, onclick: () => { close(); U2.ceremony(w, +y); } }, `${y} 年度颁奖典礼`)) : h('div', { class: 'hint' }, '每个赛季结束时举行颁奖典礼')); return; }
       scr.append(back);
+      if (id === 'taobao') { NX.TaoBaoUI.open(w, scr); return; }
       if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox', mailId: m.id }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
       if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
       if (id === 'market') {

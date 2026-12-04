@@ -208,6 +208,14 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     { slug: 'fortress', name: 'Fortress（堡垒）', arch: 'defender', price: 2199, stats: [0, 0, 1, 1, 8, 3], special: 'heavyDuty', photo: 'Tiempo Legend IV Elite', actual: 'Nike Tiempo Legend IV Elite', color: 1, desc: '为站立抢断和身体对抗做的耐磨重型款。' },
     { slug: 'western-front', name: 'Western Front（西线）', arch: 'striker', price: 2299, stats: [1, 8, 1, 1, 0, 1], special: 'longShot', photo: 'Phantom GX Elite', actual: 'Nike Phantom GX Elite', color: 2, desc: '主打终结，附带远射加成，适合禁区前沿起脚。' },
     { slug: 'balance', name: 'Balance（平衡）', arch: 'allround', price: 1799, stats: [3, 3, 3, 3, 3, 3], special: null, photo: 'Mercurial Superfly (初代)', actual: 'Nike Mercurial Vapor Superfly I', color: 5, desc: '六维均衡，给需要跑动、出球和回防的球员。' },
+    {"slug":"switchboard","name":"Switchboard（调度台）","arch":"control","price":2099,"stats":[1,0,8,2,1,1],"special":null,"photo":"Phantom GX Elite","actual":"Nike Phantom GX Elite","color":0,"desc":"给出球中场的大幅传球加成。"},
+    {"slug":"velvet","name":"Velvet（丝绒）","arch":"creator","price":2399,"stats":[2,1,2,8,0,0],"special":"trickSave","photo":"Superfly III","actual":"Nike Superfly III","color":4,"desc":"主打小空间盘带与低体力消耗的花式动作。"},
+    {"slug":"anchor","name":"Anchor（船锚）","arch":"defender","price":2299,"stats":[0,0,1,0,3,8],"special":"heavyDuty","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":1,"desc":"加强身体与争顶，适合中卫对抗。"},
+    {"slug":"sweeper","name":"Sweeper（清道夫）","arch":"speed","price":2199,"stats":[6,0,5,0,0,0],"special":null,"photo":"Mercurial Superfly (初代)","actual":"Nike Mercurial Vapor Superfly I","color":5,"desc":"强化门将出击与开球，给高位防线做保险。"},
+    {"slug":"rainline","name":"Rainline（雨线）","arch":"agile","price":1999,"stats":[4,1,4,3,1,0],"special":"rainGrip","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":8,"desc":"湿地控球和边路接应，提供 SG 鞋底。","soles":["SG","FG","AG"]},
+    {"slug":"relay","name":"Relay（接力）","arch":"agile","price":1899,"stats":[5,1,4,4,0,1],"special":"sprintSave","photo":"Superfly III","actual":"Nike Superfly III","color":9,"desc":"比纯速度款多一些传球和盘带，适合套边。"},
+    {"slug":"interceptor","name":"Interceptor（截击）","arch":"defender","price":2499,"stats":[3,0,2,0,7,2],"special":"heavyDuty","photo":"Tiempo Legend IV Elite","actual":"Nike Tiempo Legend IV Elite","color":7,"desc":"补回追速度和防守，适合前顶拦截。"},
+    {"slug":"box-to-box","name":"Box-to-Box（全场）","arch":"allround","price":2099,"stats":[3,2,4,2,3,4],"special":null,"photo":"Phantom GX Elite","actual":"Nike Phantom GX Elite","color":10,"desc":"中场兼顾出球、协防和身体对抗。"},
   ];
   function build() {
     const out = {};
@@ -237,7 +245,7 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
       const photo = (photos.any || photos.Elite).map(p => ({ ...p, note: '参考实鞋：' + F.actual + (p.note ? ' · ' + p.note : '') }));
       out[id] = { id, real: false, fictional: true, brand: 'Nike', series: 'Fly3Pro', model: 'Nike Fly3Pro ' + F.name, year: 2026,
         arch: F.arch, tier: 'Elite', stats: F.stats, rating: rating(F.stats, 'Elite'), price: F.price, comfort: a.comfort, weight: a.weight,
-        grip: a.grip, dur: a.dur, soles: ['FG', 'AG', 'MG'], colors: [COLORS[F.color], COLORS[7]], rarity: 'epic', special: F.special, desc: F.desc, photo };
+        grip: a.grip, dur: a.dur, soles: F.soles || ['FG', 'AG', 'MG'], colors: [COLORS[F.color], COLORS[7]], rarity: 'epic', special: F.special, desc: F.desc, photo };
     }
     return out;
   }

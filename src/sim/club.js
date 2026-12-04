@@ -111,7 +111,8 @@
     const L = c.lineup;
     const slots = formationSlots(c);
     const gp = id => (NX.Gear && opts.gearCtx ? NX.Gear.geared(w, w.players[id], opts.gearCtx) : w.players[id]); // 装备加成只在比赛中临时叠加
-    return { id: c.id, name: c.name, short: c.short, colors: c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
+    const kit = NX.TaoBao.kit(w, c);
+    return { id: c.id, name: c.name, short: c.short, colors: kit ? (opts.away ? kit.away : kit.home) : c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
       formation: c.formation, slots, tactics: c.tactics, captain: L.captain, pk: L.pk, fk: L.fk, ck: L.ck, mgr: mgrMods(w, c), ctrl: ctrl || 'ai', reactPolicy: c.reactPolicy || 'balanced' };
   }
   function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
@@ -139,7 +140,7 @@
     }
     book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
-    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250)));
+    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0))));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
@@ -147,6 +148,8 @@
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
     book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed));
+    const stadiumUpkeep = NX.TaoBao.upkeep(c);
+    if (stadiumUpkeep) book(c, 'expense', 'stadiumUpkeep', stadiumUpkeep);
     book(c, 'expense', 'youth', c.facilities.youth * 6000);
     book(c, 'expense', 'scouting', Math.round(4000 + sr(w, c, 'scout') * 60));
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
@@ -243,6 +246,7 @@
     let tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
     // 训练读取当前球鞋：舒适度高 +5%，舒适度很差 −5%
     if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
+    if (c) tk *= 1 + NX.TaoBao.training(c, game);
     const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
     for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));

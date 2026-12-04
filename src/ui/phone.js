@@ -35,13 +35,14 @@
     const mk = w.inbox.filter(m => !m.done && (m.type === 'offer' || MARKET_RE.test(m.title || ''))).length;
     const APPS = () => [
       ['theychat', '◫', 'Theychat', NX.Theychat.unread(w)],
+      ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
       ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
       ['footloop', 'f.', 'FOOTLOOP', 0], ['web', '🌐', '浏览器', 0], ['me', '👤', '个人生涯', (w.profile && w.profile.offers.length) || 0], ['auction', '🏺', '特殊拍卖', 0], ['rel', '🕸️', '关系网', 0], ['games', '🎮', '游戏', 0], ['awards', '🏆', '颁奖典礼', 0], ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
     ];
     const show = id => {
       scr.innerHTML = '';
       const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
-      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
+      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : k === 'taobao' ? 'tb-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
       if (id === 'theychat') {
         NX.TheychatUI.open(w, scr, { id: threadId, home: () => { threadId = null; show(null); }, openMail: mailId => {
           close(); NX.UI.go('career', { tab: 'inbox', mailId });
@@ -57,6 +58,7 @@
       if (id === 'games') { close(); NX.Games.open(w); return; }
       if (id === 'awards') { const ys = Object.keys(w.awards || {}).sort().reverse(); scr.innerHTML = ''; scr.append(h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕'), ys.length ? ys.map(y => h('button', { class: 'btn', style: { display: 'block', margin: '6px 0' }, onclick: () => { close(); U2.ceremony(w, +y); } }, `${y} 年度颁奖典礼`)) : h('div', { class: 'hint' }, '每个赛季结束时举行颁奖典礼')); return; }
       scr.append(back);
+      if (id === 'taobao') { NX.TaoBaoUI.open(w, scr); return; }
       if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox', mailId: m.id }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
       if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
       if (id === 'market') {

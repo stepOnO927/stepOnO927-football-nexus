@@ -15,7 +15,7 @@
     }).catch(() => {});
   }
 
-  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'general'];
+  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'social', 'general'];
   const tones = ['direct', 'calm', 'tense'];
   const replySchema = { type: 'object', properties: { topic: { enum: topics }, tone: { enum: tones } },
     required: ['topic', 'tone'], additionalProperties: false };
@@ -25,7 +25,7 @@
       const result = await request('http://127.0.0.1:11434/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
         body: JSON.stringify({ model: 'qwen3:4b', stream: false, think: false, format: replySchema,
-          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，general 是日常聊天。你无权执行操作。' },
+          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，social 是散步、吃饭或天气闲聊。根据球员野心、关系和性格判断语气，general 是日常聊天。你无权执行操作。' },
             { role: 'user', content: JSON.stringify(plan) }], options: { temperature: 0.1, num_predict: 80 } }),
       });
       if (!result.ok) return null;

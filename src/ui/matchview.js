@@ -368,6 +368,43 @@
         return h('button', { class: 'btn sm', onmouseenter: () => showPv(action, [m.x, m.y, option.point.x, option.point.y]), onclick: () => run(() => Mt.act(S, action)) }, `${label} · ${option.p.ref.short}`);
       })) : null;
     }
+    function analystButton(team, defender) {
+      const c = params.world?.clubs?.[team.id];
+      if (!c || team.id !== params.world.userClub) return null;
+      const tier = NX.TaoBao.analyst(c);
+      if (!tier || (defender && tier < 3)) return null;
+      return h('button', { class: 'btn sm', onclick: () => {
+        if (R.busy || !humanActs()) return;
+        const ball = Mt.carrier(S);
+        if (!ball) return;
+        let summary;
+        if (defender) {
+          const options = MG.onPitch(S, team.idx).filter(p => p.ref.pos !== 'GK').flatMap(p => ['press', 'standTackle'].map(type => {
+            const plan = Mt.defPreview(S, { type, id: p.id });
+            return { p, type, plan };
+          })).filter(x => x.plan.ok).sort((a, b) => b.plan.p - a.plan.p);
+          const best = options[0];
+          summary = best ? `${best.p.ref.short} · ${best.type === 'press' ? '逼抢' : '站立抢断'}，预估 ${Math.round(best.plan.p * 100)}%` : '目前没有合适的抢断，考虑回收站位。';
+        } else {
+          const options = MG.onPitch(S, team.idx).filter(p => p.id !== ball.id).map(p => {
+            const plan = Mt.preview(S, { type: 'pass', from: ball.id, to: p.id });
+            return { p, chance: Math.min(plan.p, plan.pReact ?? plan.p), ok: plan.ok };
+          }).filter(x => x.ok && x.chance > 0);
+          options.sort((a, b) => b.chance - a.chance);
+          const best = options[0];
+          const notes = [best ? `安全传球给 ${best.p.ref.short}（${Math.round(best.chance * 100)}%）` : '没有明显安全的传球点'];
+          if (tier >= 2) {
+            const forward = options.filter(x => MG.prog(team.idx, x.p.x) - MG.prog(team.idx, ball.x) > 5)
+              .sort((a, b) => b.chance - a.chance)[0];
+            if (forward && forward !== best) notes.push(`向前找 ${forward.p.ref.short}（${Math.round(forward.chance * 100)}%）`);
+            const shot = Mt.preview(S, { type: 'shot', from: ball.id });
+            if (shot.ok) notes.push(`直接射门（${Math.round(shot.p * 100)}%）`);
+          }
+          summary = notes.join(' · ');
+        }
+        pvBox.textContent = 'TaoBao AI 判断助手 · ' + summary;
+      } }, 'AI 判断助手');
+    }
     function renderActs() {
       actBox.innerHTML = '';
       if (S.ended) return;
@@ -381,6 +418,8 @@
       const m = selPlayer();
       if (S.phase === 'attack') {
         if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
+        const advice = analystButton(T, false);
+        if (advice) actBox.append(advice);
         if (!m || m.team !== S.poss) { actBox.appendChild(h('div', { class: 'hint' }, '点击己方球员以选择')); }
         else if (S.ball.owner === m.id) {
           const btn = (k, label, ap, extra) => h('button', { class: 'btn' + (st.mode === k ? ' sel' : ''), disabled: T.ap < ap || (extra && extra.disabled), onclick: () => { if (k === 'shot' || k === 'header') { run(() => Mt.act(S, { type: k, from: m.id })); } else setMode(k); }, onmouseenter: () => { if (k === 'shot' || k === 'header') showPv({ type: k, from: m.id }, [m.x, m.y, MG.goalX(m.team), W / 2]); } }, label, h('small', null, ap + ' AP'));
@@ -400,6 +439,8 @@
         }
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.act(S, { type: 'end' })) }, `结束回合（剩余 ${T.ap} AP）`)));
       } else if (S.phase === 'defense') {
+        const advice = analystButton(T, true);
+        if (advice) actBox.append(advice);
         if (!m || m.team === S.poss) actBox.appendChild(h('div', { class: 'hint' }, '点击己方防守球员以选择'));
         else {
           const pv = Mt.defPreview(S, { type: 'press', id: m.id });

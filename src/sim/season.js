@@ -110,7 +110,7 @@
     const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx, away: true }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -124,6 +124,8 @@
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
+    const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
+    if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
     if (w.season.results.length > 1200) w.season.results.shift();
     if (f.comp === 'continental') {
@@ -262,6 +264,7 @@
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     w.week++;
+    if (w.mode !== 'national') for (const c of Object.values(w.clubs)) NX.TaoBao.tick(w, c);
     save();
   }
   function aiCoachChanges(w, rng) {
@@ -436,6 +439,10 @@
   // ---------- 随机事件（提供有意义的选择） ----------
   const Events = {
     defs: [
+      { id: 'transferRequest', manual: true, choices: [
+        { label: '同意挂牌', fx: (w, c, p) => { p.listed = true; NX.World2.setEdge(w, 'ME', p.id, 'coach', (NX.World2.edge(w, 'ME', p.id)?.v || 0) + 4, '同意球员的挂牌请求'); } },
+        { label: '暂时留队', fx: (w, c, p) => { p.morale = Math.max(10, (p.morale ?? 70) - 5); NX.World2.setEdge(w, 'ME', p.id, 'coach', (NX.World2.edge(w, 'ME', p.id)?.v || 0) - 5, '暂缓球员的挂牌请求'); } },
+      ] },
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
           { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 25); p.loyalty = Math.max(1, p.loyalty - 10); if (p.ambition > 70) p.unhappy = true; } }] },
@@ -454,15 +461,17 @@
         choices: [{ label: '参加', fx: (w, c) => { c.money += 6e5; NX.Club.book(c, 'income', 'friendly', 6e5); c.fans = Math.round(c.fans * 1.02); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 10); }); } }, { label: '拒绝', fx: () => {} }] },
     ],
     maybe(w, rng) {
-      if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && !m.done).length >= 2) return;
-      const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs);
+      if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && m.def !== 'transferRequest' && !m.done).length >= 2) return;
+      const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs.filter(event => !event.manual));
       const p = d.pickPlayer ? w.players[rng.pick(c.squad)] : null;
       w.inbox.unshift({ id: 'e' + w.year + '_' + w.week + '_' + d.id, type: 'event', def: d.id, pid: p ? p.id : null, title: d.title(p || {}, c), body: d.body(p || c, c), choices: d.choices.map(x => x.label), y: w.year, wk: w.week });
     },
     resolve(w, id, idx) {
       const m = w.inbox.find(x => x.id === id); if (!m || m.done) return false;
       const d = Events.defs.find(x => x.id === m.def); const c = w.clubs[w.userClub];
-      d.choices[idx].fx(w, c, m.pid ? w.players[m.pid] : null); m.done = true; m.choice = idx; return true;
+      const p = m.pid ? w.players[m.pid] : null;
+      if (!d?.choices[idx] || (m.pid && p?.club !== c.id)) return false;
+      d.choices[idx].fx(w, c, p); m.done = true; m.choice = idx; return true;
     },
   };
   NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
