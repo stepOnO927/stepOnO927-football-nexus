@@ -213,7 +213,7 @@
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
   function advanceWeek(w, userMatches = {}) {
-    if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); save(); return { ended: true }; }
+    if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
     for (const f of fx) playFixture(w, f, userMatches[f.key]);
@@ -253,6 +253,7 @@
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
+    else NX.Deals.planClubs(w);
     NX.Market.aiSquadCare(w, rng);
     if (w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
     Events.maybe(w, rng);
@@ -264,6 +265,8 @@
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     w.week++;
+    NX.Deals.tick(w);
+    NX.News.issue(w);
     if (w.mode !== 'national') for (const c of Object.values(w.clubs)) NX.TaoBao.tick(w, c);
     save();
   }

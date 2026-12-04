@@ -379,12 +379,19 @@
         if (!ball) return;
         let summary;
         if (defender) {
-          const options = MG.onPitch(S, team.idx).filter(p => p.ref.pos !== 'GK').flatMap(p => ['press', 'standTackle'].map(type => {
+          const actions = ['press', 'standTackle'];
+          const options = MG.onPitch(S, team.idx).filter(p => p.ref.pos !== 'GK').flatMap(p => actions.map(type => {
             const plan = Mt.defPreview(S, { type, id: p.id });
             return { p, type, plan };
           })).filter(x => x.plan.ok).sort((a, b) => b.plan.p - a.plan.p);
           const best = options[0];
           summary = best ? `${best.p.ref.short} · ${best.type === 'press' ? '逼抢' : '站立抢断'}，预估 ${Math.round(best.plan.p * 100)}%` : '目前没有合适的抢断，考虑回收站位。';
+          if (tier >= 4 && best) {
+            const alternatives = options.filter(x => x.p.id !== best.p.id).slice(0, tier >= 6 ? 2 : 1);
+            if (alternatives.length) summary += ' · 后备人选 ' + alternatives.map(x => x.p.ref.short + ' ' + Math.round(x.plan.p * 100) + '%').join(' / ');
+          }
+          if (tier >= 5 && best) summary += ' · 此动作消耗 ' + best.plan.ap + ' 防守行动点';
+          if (tier >= 7 && best) summary += ' · 用两名球员分开封住回传与中路，再决定是否上抢。';
         } else {
           const options = MG.onPitch(S, team.idx).filter(p => p.id !== ball.id).map(p => {
             const plan = Mt.preview(S, { type: 'pass', from: ball.id, to: p.id });
@@ -400,6 +407,9 @@
             const shot = Mt.preview(S, { type: 'shot', from: ball.id });
             if (shot.ok) notes.push(`直接射门（${Math.round(shot.p * 100)}%）`);
           }
+          if (tier >= 4 && options.length > 1) notes.push('后备出球 ' + options.slice(1, tier >= 6 ? 4 : 2).map(x => x.p.ref.short + ' ' + Math.round(x.chance * 100) + '%').join(' / '));
+          if (tier >= 5 && best && best.chance < .6) notes.push('安全选项偏少，先调整接应站位');
+          if (tier >= 7 && best) notes.push(best.chance >= .8 ? '优先保留可回传的后场接应点' : '避免在中路强行传球');
           summary = notes.join(' · ');
         }
         pvBox.textContent = 'TaoBao AI 判断助手 · ' + summary;

@@ -8,7 +8,7 @@
   const pname = (w, id) => (w.players[id] || {}).name || '—';
   async function saveNow(silent) {
     const w = App.w;
-    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent || rec.syncPending) toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已保存到云端', 'good'); return true; } catch (e) { toast('保存失败：' + e.message, 'bad'); return false; }
+    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent || rec.syncPending) toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : (NX.Account.configured ? '已保存到云端' : '已保存到当前浏览器'), 'good'); return true; } catch (e) { toast('保存失败：' + e.message, 'bad'); return false; }
   }
   async function autosave() { if (!Settings.autosave) return; try { await NX.Save.autosave(App.w); } catch (e) { /* 自动存档失败不打断游戏 */ } }
   Screens.career = (params) => {
@@ -106,16 +106,16 @@
     go('match', { spec, world: w, fixture: f, title: NX.Season.fixtureName(f, w.week), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
   }
   TABS_IMPL.squad = (w, c) => {
-    const rows = c.squad.map(id => w.players[id]);
+    const rows = c.squad.map(id => w.players[id]).filter(Boolean);
     return h('div', { class: 'col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, `一线队（${rows.length}人）`), h('button', { class: 'btn', onclick: () => go('career', { tab: 'lineup' }) }, '编辑阵容与战术')),
       dataTable({ rows, per: 35, sort: 'ovr', text: p => p.name + p.pos, onRow: p => NX.UI.showPlayer(p, w), rowClass: p => (p.injury > 0 || p.ban > 0 ? 'dim' : ''),
-        columns: [{ key: 'face', label: '', nosort: true, render: p => face(p, 30, w) }, { key: 'name', label: '球员', render: p => h('span', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, p.listed ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, '挂牌') : null, p.loan ? h('span', { class: 'tag', style: { marginLeft: '4px' } }, '租借') : null) },
+        columns: [{ key: 'face', label: '', nosort: true, render: p => face(p, 30, w) }, { key: 'name', label: '球员', render: p => h('span', null, p.flag + ' ', h('b', null, p.name), c.recruits?.includes(p.id) ? h('span', { class: 'tag' }, '新援') : null, p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, p.listed ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, '挂牌') : null, p.loan ? h('span', { class: 'tag', style: { marginLeft: '4px' } }, '租借') : null) },
           { key: 'pos', label: '位置', render: p => p.pos + (p.alt ? '/' + p.alt : '') }, { key: 'ovr', label: '评分', render: p => ovrBadge(p.ovr) }, { key: 'age', label: '年龄' }, { key: 'fitness', label: '体能', render: p => h('span', { class: p.fitness < 60 ? 'warn' : '' }, Math.round(p.fitness)) }, { key: 'morale', label: '士气', render: p => Math.round(p.morale) },
           { key: 'st', label: '状态', val: p => (p.injury || 0) * 10 + (p.ban || 0), render: p => p.injury > 0 ? h('span', { class: 'bad' }, `伤 ${p.injury}周`) : p.ban > 0 ? h('span', { class: 'warn' }, `停赛 ${p.ban}`) : h('span', { class: 'good' }, '可出场') },
           { key: 'apps', label: '出场', val: p => p.stats.apps, render: p => p.stats.apps }, { key: 'goals', label: '进球', val: p => p.stats.goals, render: p => p.stats.goals }, { key: 'avg', label: '均分', val: p => (p.stats.apps ? p.stats.rsum / p.stats.apps : 0), render: p => (p.stats.apps ? (p.stats.rsum / p.stats.apps).toFixed(2) : '—') },
           { key: 'wage', label: '周薪', render: p => U.money(p.wage) }, { key: 'contractEnd', label: '合同', render: p => h('span', { class: p.contractEnd <= w.year ? 'bad' : '' }, p.contractEnd) }, { key: 'value', label: '身价', render: p => U.money(p.value) }, { key: 'sk', label: '技能', nosort: true, render: p => h('span', { class: 'row', style: { gap: '3px' } }, p.skills.slice(0, 2).map(skillChip)) }] }));
   };
-  TABS_IMPL.lineup = (w, c) => NX.UI.lineupEditor(w, c);
+  TABS_IMPL.lineup = (w, c, params) => NX.UI.lineupEditor(w, c, params.recruit);
   // ---------- 球员市场（分页查询） ----------
   TABS_IMPL.market = (w, c, params) => {
     const T = NX.Talent;
@@ -180,7 +180,7 @@
     render();
     const d = T.distribution(w);
     return h('div', { class: 'col' }, h('h2', null, '全球球员市场'),
-      h('div', { class: 'hint' }, (NX.Season.inWindow(w) ? '转会窗口开启中：可以报价、租借。' : '转会窗口关闭：仍可签约自由球员；主动联系你的报价方案不受窗口限制。夏窗为第 0-4 周，冬窗为第 13-15 周。') + ` 可签约工资上限约 ${U.money(NX.Market.wageRoom(w, c))}/周。`),
+      h('div', { class: 'hint' }, (NX.Season.inWindow(w) ? '转会窗口开启中，可以确认转会与租借成交。' : '转会窗口关闭：仍可发邮件谈条款，已同意的转会与租借可等下个窗口确认。夏窗为第 0-4 周，冬窗为第 13-15 周。') + ` 可签约工资上限约 ${U.money(NX.Market.wageRoom(w, c))}/周。`),
       h('div', { class: 'hint' }, `可接触人才池 ${d.total} 人：` + Object.entries(d.bands).map(([k, v]) => `${k} ${v}`).join(' · ') + ` ｜ 80+ 按位置：门将 ${d.fam.G || 0} · 后卫 ${d.fam.D || 0} · 中场 ${d.fam.M || 0} · 前锋 ${d.fam.A || 0}`), out);
   };
   // ---------- 管理层 ----------
@@ -289,20 +289,17 @@
     return h('div', { class: 'col' }, h('h2', null, '联赛与杯赛'), top, body);
   };
   // ---------- 新闻 ----------
-  TABS_IMPL.news = (w) => {
-    const ty = App.newsType || '';
-    const types = [...new Set(w.news.map(n => n.type))];
-    const rows = w.news.filter(n => !ty || n.type === ty);
-    return h('div', { class: 'col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'NEXUS NEWS 全球足球新闻中心'), sel(['', '全部类型'], ...types.map(t => [t, NX.News.TYPE_CN[t] || t]))(ty, v => { App.newsType = v; refresh(); })),
-      h('div', { class: 'hint' }, '所有新闻均由本存档内实际发生的事件生成。'),
-      dataTable({ rows, per: 20, search: true, text: n => n.title + n.body, columns: [{ key: 'wk', label: '时间', val: n => n.y * 100 + n.wk, render: n => `${n.y}·W${n.wk}` }, { key: 'type', label: '类型', render: n => h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type) }, { key: 'title', label: '标题', render: n => h('b', null, n.title) }, { key: 'body', label: '内容', render: n => h('span', { class: 'hint', style: { whiteSpace: 'normal' } }, n.body) }, { key: 'outlet', label: '媒体' }] }));
+  TABS_IMPL.news = w => {
+    const body = h('div', { class: 'web' });
+    NX.NewsDesk.render(w, body);
+    return body;
   };
   // ---------- 收件箱 ----------
   TABS_IMPL.inbox = (w, c, params = {}) => {
     const focused = params.mailId && w.inbox.find(m => m.id === params.mailId);
     const list = focused ? [focused] : w.inbox.slice(0, 60);
-    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : null, list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
-      m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
+    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+      m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
@@ -350,7 +347,7 @@
   };
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
     h('div', { class: 'panel col' }, h('div', { class: 'hint' }, `世界：${w.name} · 种子 ${w.seed} · 游戏版本 ${NX.VERSION} · 存档格式 v${NX.SAVE_VERSION}`), h('div', { class: 'hint' }, `数据规模：${Object.keys(w.players).length} 名球员（含退役档案）· ${Object.keys(w.clubs).length} 家俱乐部 · ${Object.keys(w.staff).length} 名管理人员 · ${Object.keys(w.referees).length} 名裁判`),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已另存到云端', 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : (NX.Account.configured ? '已另存到云端' : '已另存到当前浏览器'), 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
     diffPanel(w));
   function diffPanel(w) {
     const D = NX.Diff, d = D.get(w);

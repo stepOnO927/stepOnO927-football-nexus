@@ -2,7 +2,9 @@
 (function (NX) {
   'use strict';
   const GROUPS = { launcher: '发球机', analyst: 'AI 判断助手', target: '训练靶', balls: '足球', kit: '赞助商队服', stadium: '球场' };
-  const TIERS = ['基础', '专业', '旗舰'];
+  const TIERS = ['入门', '进阶', '专业', '精英', '顶级', '世界级', '典藏'];
+  const STORES = ['街角体育', '周末球场', '训练工场', '竞技设备局', '冠军供应站', '洲际球场公司', '巅峰运动集团']
+    .map((name, index) => ({ name, tier: index + 1 }));
   const TRAINING = {
     launcher: ['shoot', 'keeper', 'freekick'],
     target: ['shoot', 'passnet', 'penalty', 'freekick'],
@@ -30,6 +32,19 @@
   ].map(([group, name, price, weeks, effect, desc], i) => {
     const tier = (i % 3) + 1;
     return { id: group + '-' + tier, group, name, price, weeks, effect, desc, tier };
+  });
+  const upgrades = {
+    launcher: [['追踪发球工作站', 480000, 4, .13], ['高压射门模拟器', 850000, 5, .18], ['多点围攻模拟系统', 1600000, 6, .24], ['全场自适应发球阵列', 3200000, 8, .32]],
+    analyst: [['对手分析台', 2400000, 4, null], ['比赛数据实验室', 5400000, 5, null], ['洲际实时分析台', 12000000, 6, null], ['巅峰场边决策中心', 29500000, 7, null]],
+    target: [['十二区反馈靶', 140000, 3, .10], ['自适应射门靶墙', 300000, 4, .14], ['动态盲区靶网', 660000, 5, .19], ['球门全景反应靶', 1400000, 7, .25]],
+    balls: [['全季联赛用球包', 89000, 2, .07], ['高灵敏触球训练包', 180000, 3, .10], ['气候适应比赛球组', 355000, 4, .14], ['巅峰比赛球与反馈球组', 750000, 5, .19]],
+    kit: [['赞助商特别客场套装', 830000, 3, .065], ['赞助商冠军纪念套装', 1650000, 4, .09], ['赞助商洲际套装', 3600000, 5, .125], ['赞助商典藏球衣项目', 8000000, 6, .17]],
+    stadium: [['北岸超级体育场', 365000000, 12, { capacity: 108000, surface: 'FG', upkeep: 180000 }], ['群岛国家体育场', 570000000, 15, { capacity: 124000, surface: 'FG', upkeep: 255000 }], ['日冕洲际球场', 890000000, 18, { capacity: 143000, surface: 'FG', upkeep: 380000 }], ['地平线足球城', 1450000000, 22, { capacity: 168000, surface: 'FG', upkeep: 550000 }]],
+  };
+  const descriptions = { launcher: '多轨迹训练设备，提升射门、定位球与门将专项收益。', analyst: '比较更多传球和防守方案，并给出场边分析。', target: '用于短传、终结和定位球的多区域反应训练。', balls: '涵盖比赛、恶劣天气与专项练习的俱乐部球组。', kit: '根据现任主赞助商定制主客场队服及球迷周边。', stadium: '扩大主场座位与票务容量，需要更高周维护费。' };
+  for (const [group, list] of Object.entries(upgrades)) list.forEach(([name, price, weeks, effect], i) => {
+    const tier = i + 4;
+    PRODUCTS.push({ id: group + '-' + tier, group, name, price, weeks, effect, desc: descriptions[group], tier });
   });
   const catalogue = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const date = w => w.year * 100 + w.week;
@@ -108,5 +123,5 @@
   const upkeep = c => catalogue[active(c, 'stadium')?.sku]?.effect.upkeep || 0;
   const analyst = c => active(c, 'analyst')?.tier || 0;
 
-  NX.TaoBao = { GROUPS, TIERS, PRODUCTS, catalogue, quote, buy, tick, active, training, kit, upkeep, analyst };
+  NX.TaoBao = { GROUPS, TIERS, STORES, PRODUCTS, catalogue, quote, buy, tick, active, training, kit, upkeep, analyst };
 })(globalThis.NX = globalThis.NX || {});
