@@ -323,3 +323,5 @@ body.lowfx *{animation:none!important;transition:none!important}
 .nxn-art,.tb-product-art{position:relative;overflow:hidden}
 .nx-reference-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nxn-credits{padding:8px;text-align:right}.nxn-credits a,.tb-credit a{color:inherit;text-decoration:underline}
+
+.tc-relationship{padding:5px 12px;color:#b7d6d9;background:#173139;font-size:.77rem}

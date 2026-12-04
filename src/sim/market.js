@@ -29,6 +29,7 @@
     if (p.mkt && p.mkt.wantsUser && buyer && buyer.id === w.userClub) mul(0.85, '球员希望加盟你');
     if (buyer && buyer.id === w.userClub) mul(1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12), '体育总监谈判');
     if (buyer && NX.Diff && buyer.id === w.userClub) mul(NX.Diff.get(w).transfer, '难度：转会要价');
+    if (buyer && NX.Social) mul(NX.Social.terms(w, c, buyer).multiplier, '俱乐部外交信任');
     for (const [, k] of F) v *= k;
     if (p.releaseClause && v > p.releaseClause) { v = p.releaseClause; F.push(['解约金封顶', 1]); }
     return { fee: Math.max(50000, Math.round(v / 10000) * 10000), base: p.value || M.value(p), factors: F };

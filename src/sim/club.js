@@ -26,7 +26,7 @@
   const ATTR_CN = { pro: '专业能力', mgmt: '管理能力', comm: '沟通能力', judge: '判断能力', exp: '经验', ethic: '职业素养' };
   function staffRating(s) { const w = (ROLE[s.role] || STAFF_ROLES[0]).w; return Math.round(ATTR_KEYS.reduce((a, k, i) => a + s.attrs[k] * w[i], 0)); }
   function staffOf(w, c, role) { const id = c.staff && c.staff[role]; return id ? w.staff[id] : null; }
-  function sr(w, c, role, dflt = 40) { const s = staffOf(w, c, role); return s ? s.rating : dflt; }
+  function sr(w, c, role, dflt = 40) { const s = staffOf(w, c, role); return s ? Math.max(0, s.rating - (NX.Social?.staffFriction(w, c, s) || 0)) : dflt; }
   const FAC = {
     stadium: { cn: '主球场', base: 6e6, desc: lvl => `容量 +${lvl * 6000}，门票收入提升` },
     training: { cn: '训练基地', base: 4e6, desc: lvl => `全队每周成长 +${lvl * 8}%` },

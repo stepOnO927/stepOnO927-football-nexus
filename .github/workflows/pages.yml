@@ -32,6 +32,8 @@ jobs:
           node tests/taobao-players.js
           node tests/fly3pro-chat.js
           node tests/theychat.js
+          node tests/social-career.js
+          node tests/theychat-model.js
       - name: Club phone browser smoke test
         run: |
           python3 -m venv "$RUNNER_TEMP/nexus-browser"

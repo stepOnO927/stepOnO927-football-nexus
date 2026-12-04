@@ -1,0 +1,28 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+require('./load.js');
+NX.UI = { Settings: { theychatAI: true } };
+(0, eval)(fs.readFileSync('src/ui/theychat.js', 'utf8'));
+
+async function test() {
+  const input = '还愿意和我们谈半年租借吗？';
+  const plan = { text: input, contact: '对方代表', role: '俱乐部代表', identity: { type: 'rep' }, previousReplies: [], recent: [] };
+  const example = NX.ChatCoaching.roles.rep.lesson[0][1];
+  for (const bad of [input, example, 'I do not know.']) {
+    const requests = [];
+    const fetch = async (_, init) => {
+      requests.push(JSON.parse(init.body));
+      const content = requests.length === 1 ? JSON.stringify({ topic: 'transfer', tone: 'direct', response: bad }) : '半年可以进入评估，先确认主队是否需要提前召回。';
+      return { ok: true, json: async () => ({ message: { content } }) };
+    };
+    const result = await NX.TheychatUI.interpret(plan, fetch);
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].messages.at(-1).content, input);
+    assert.ok(requests[0].messages[0].content.includes('多轮示范'));
+    assert.equal(requests[1].format, undefined);
+    assert.equal(result.engine, 'Ollama');
+    assert.match(result.response, /提前召回/);
+  }
+  console.log('Theychat rejects echo, copied rehearsal and untranslated responses, then retries the latest turn.');
+}
+test().catch(error => { console.error(error); process.exitCode = 1; });
