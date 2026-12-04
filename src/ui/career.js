@@ -40,6 +40,8 @@
     }
     const mine = NX.Season.userFixtures(w);
     if (mine.length) { if (!await confirm(`本周还有 ${mine.length} 场你的比赛未进行。是否由系统快速模拟？`, '快速模拟')) return; }
+    NX.Theychat.sync(w);
+    const chatBefore = w.theychat.seq;
     const ev = w.inbox.filter(m => m.type === 'event' && !m.done); const inbox0 = new Set(w.inbox.map(m => m.id));
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
@@ -53,7 +55,7 @@
     busy(false);
     await autosave();
     go('career', { tab: App.params.tab || 'home' });
-    if (NX.Phone) NX.Phone.afterWeek(w, inbox0);
+    if (NX.Phone) NX.Phone.afterWeek(w, inbox0, chatBefore);
     if (w.awards && w.awards[w.year - 1] && !w.awards[w.year - 1]._shown && w.week <= 1 && NX.Universe) { w.awards[w.year - 1]._shown = true; NX.Universe.ceremony(w, w.year - 1); } // 赛季颁奖典礼（可跳过）
   }
   function seasonSummary(s) {
@@ -119,15 +121,36 @@
   TABS_IMPL.market = (w, c, params) => {
     const T = NX.Talent;
     const gaps0 = T.gaps(w, c).filter(g => g.urgent);
-    const f = Object.assign({ scope: gaps0.length ? 'emergency' : 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
+    const f = Object.assign({ scope: 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
     const out = h('div', { class: 'col' });
-    const scopes = [['picks', '今日推荐'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
+    const scopes = [['picks', '补强首发'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
     const statusTag = p => { if (p.untouchable) return h('span', { class: 'tag bad' }, '非卖品'); if (!p.club) return h('span', { class: 'tag good' }, p.mkt && p.mkt.kind === 'legend' ? '传奇谢幕·自由身' : '自由身'); const k = p.mkt && T.active(w, p) ? T.KIND[p.mkt.kind] : p.listed ? '挂牌' : null; return k ? h('span', { class: 'tag warn' }, k) : null; };
     const priceCell = p => { if (!p.club) { const so = NX.Market.signOnNeed(w, p); return so ? h('span', { title: '自由球员：无转会费，但需要签约奖金' }, '奖金 ' + U.money(so)) : '—'; } if (p.mkt && p.mkt.kind === 'loan' && T.active(w, p)) return h('span', { title: `租借：原俱乐部承担 ${Math.round((p.mkt.share || 0) * 100)}% 工资` }, '租 ' + U.money(NX.Market.loanFee(w, p))); const pi = NX.Market.priceInfo(w, p, c); return h('span', { title: `身价 ${U.money(pi.base)}\n` + pi.factors.map(([l, k]) => `${l} ×${k.toFixed(2)}`).join('\n') }, U.money(pi.fee), pi.fee < pi.base * 0.75 ? h('span', { class: 'good' }, ' ↓') : null); };
     const willCell = v => v.ok ? h('span', { class: 'good', title: (v.pulls || []).join('、') || '条件可以接受' }, '✓ 愿意', v.pulls && v.pulls.length ? h('small', { class: 'dim' }, ' ' + v.pulls[0]) : null) : h('span', { class: 'bad', title: v.why }, '✗ ', h('small', null, (v.why || '').slice(0, 14)));
     const row = p => { const v = T.viable(w, p, c); return h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, face(p, 28, w)), h('td', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, ' ', statusTag(p)), h('td', null, p.pos), h('td', null, ovrBadge(p.ovr)),
       h('td', null, p.age >= 24 || p.real ? p.pot : `${Math.max(p.ovr, p.pot - 4)}-${Math.min(99, p.pot + 4)}`), h('td', null, p.age), h('td', null, p.club ? w.clubs[p.club].name : '—'), h('td', null, priceCell(p)), h('td', null, U.money(NX.Market.demandWage(w, p, c))), h('td', null, p.contractEnd || '—'), h('td', null, willCell(v)), h('td', null, (x => h('span', { class: x > 0 ? 'good' : 'dim' }, (x > 0 ? '+' : '') + x))(T.squadFit(w, c, p))), h('td', null, p.skills.slice(0, 1).map(skillChip))); };
     const table = items => h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球员', '位置', '评分', '潜力', '年龄', '俱乐部', '要价 / 签约奖金', '期望周薪', '合同', '加盟意愿', '阵容适配', '技能'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, items.map(row)));
+    const recommendationCards = () => {
+      const families = [['G', '门将'], ['D', '后卫'], ['M', '中场'], ['A', '前锋']];
+      const pool = T.pool(w).filter(p => !p.retired && p.club !== c.id && (!p.youth || p.youthForSale));
+      return h('div', { class: 'grid g2' }, families.map(([family, label]) => {
+        const list = pool.filter(p => M.FAMILY[p.pos] === family).map(p => ({ p, v: T.viable(w, p, c), fit: T.squadFit(w, c, p) })).filter(x => x.v.ok);
+        const upfront = x => x.v.fee + x.v.wage * 20;
+        const starters = list.filter(x => x.fit > 0);
+        const best = starters.slice().sort((x, y) => y.fit - x.fit || upfront(x) - upfront(y))[0];
+        const loan = list.filter(x => x.v.loan).sort((x, y) => upfront(x) - upfront(y) || y.fit - x.fit)[0];
+        const youth = list.filter(x => x.p.age <= 22 && x.p.pot >= x.p.ovr + 7).sort((x, y) => y.p.pot - x.p.pot || upfront(x) - upfront(y))[0];
+        const categories = [['即战力', best], ['低成本租借', loan], ['高潜替补', youth]];
+        return h('div', { class: 'panel col' }, h('h3', null, label), categories.map(([tag, item]) => {
+          if (!item) return h('div', { class: 'hint' }, tag + ' · 当前没有符合预算和意愿的球员');
+          const { p, v, fit } = item;
+          const wage = v.loan ? Math.round(v.wage * (1 - (p.mkt?.share || 0))) : v.wage;
+          return h('div', { class: 'row wrap' }, h('span', { class: 'tag' }, tag),
+            h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(p, w) }, p.name),
+            h('span', { class: 'hint' }, `首付约 ${U.money(v.fee)} · ${U.money(wage)}/周 · 同组首发评分差 ${fit > 0 ? '+' : ''}${fit} · 愿意谈判`));
+        }));
+      }));
+    };
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
@@ -142,11 +165,12 @@
       if (f.scope === 'picks') {
         out.appendChild(h('div', { class: 'hint' }, `球探与体育总监根据阵容缺口、预算与球员意愿推荐（每周更新）。${gaps0.length ? '你的阵容有紧急缺口，见“紧急引援”。' : ''}`));
       }
+      if (f.scope === 'picks' && !f.pos && !f.text && !f.minOvr && !f.minPot && !f.maxAge && !f.nat && !f.skill) out.append(recommendationCards());
       const r = NX.Market.query(w, f);
       const posSel = sel(['', '全部位置'], ...M.POS.map(p => [p, M.POS_CN[p]]))(f.pos || '', v => { f.pos = v || null; f.page = 0; render(); });
       const natSel = sel(['', '全部国籍'], ...Object.entries(NX.REGIONS).map(([k, x]) => [k, x.flag + x.name]))(f.nat || '', v => { f.nat = v || null; f.page = 0; render(); });
       const num = (k, ph) => h('input', { type: 'number', placeholder: ph, value: f[k] || '', style: { width: '90px' }, onchange: e => { f[k] = +e.target.value || null; f.page = 0; render(); } });
-      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, num('minOvr', '最低评分'), num('maxAge', '最大年龄'),
+      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, num('minOvr', '最低评分'), num('minPot', '最低潜力'), num('maxAge', '最大年龄'),
         h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: f.skill ? true : null, onchange: e => { f.skill = e.target.checked; f.page = 0; render(); } }), '有独家技能'),
         h('label', { class: 'row', title: '要价不超过现有资金、工资可负担、球员愿意加盟' }, h('input', { type: 'checkbox', checked: f.viable ? true : null, onchange: e => { f.viable = e.target.checked; f.page = 0; render(); } }), h('b', null, '只显示预算以内且有加盟意愿')),
         sel(['ovr', '按总评分'], ['price', '按价格'], ['ratio', '按性价比'], ['pot', '按潜力'], ['age', '按年龄'], ['pos', '按位置'], ['skills', '按独家技能'], ['willing', '按加盟意愿'], ['wage', '按工资要求'], ['contract', '按合同到期'], ['bondFit', '按羁绊适配'], ['squadFit', '按阵容适配'])(f.sort, v => { f.sort = v; f.dir = ['price', 'age', 'wage', 'contract', 'pos'].includes(v) ? 'asc' : 'desc'; render(); }),
@@ -214,7 +238,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', release: '解约补偿' };
+  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -238,7 +262,7 @@
     const myCtry = ctryOf(w.leagues.find(l => l.id === c.league) || {}); const selCtry = ctryOf(L || {});
     const ctrys = [...new Set(w.leagues.map(ctryOf))];
     const ctryRow = ctrys.length > 1 ? h('div', { class: 'row wrap' }, ctrys.map(k => { const D = NX.LeagueDef && NX.LeagueDef.byCode(k); return h('button', { class: 'btn sm ' + (k === selCtry ? 'primary' : ''), onclick: () => { App.leagueSel = (w.leagues.filter(l => ctryOf(l) === k).sort((a, b) => a.tier - b.tier)[0] || {}).id; refresh(); } }, D ? `${D.flag} ${D.cn}${k === myCtry ? '（你）' : ''}` : 'NEXUS'); })) : null;
-    const top = h('div', { class: 'col', style: { gap: '6px' } }, ctryRow, h('div', { class: 'row wrap' }, w.leagues.filter(l => ctryOf(l) === selCtry).sort((a, b) => a.tier - b.tier).map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name + (l.clubs.includes(c.id) ? ' ★' : ''))), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', '国内杯赛'], ['cl', (NX.LeagueDef ? NX.LeagueDef.CL.short : '欧冠')], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l))));
+    const top = h('div', { class: 'col', style: { gap: '6px' } }, ctryRow, h('div', { class: 'row wrap' }, w.leagues.filter(l => ctryOf(l) === selCtry).sort((a, b) => a.tier - b.tier).map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name + (l.clubs.includes(c.id) ? ' ★' : ''))), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', '国内杯赛'], ['cl', (NX.LeagueDef ? NX.LeagueDef.CL.short : '欧冠')]].concat(w.season.continental ? [['continental', '洲际冠军联赛（旧）']] : [], [['stats', '数据榜']]).map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l))));
     let body;
     if (view === 'table') { const tb = NX.Season.table(w, lid); const same = w.leagues.filter(l => ctryOf(l) === ctryOf(L)); const hasUp = same.some(l => l.tier === L.tier - 1), hasDown = same.some(l => l.tier === L.tier + 1);
       const zone = i => i < 2 && hasUp ? 'up' : i >= tb.length - 2 && hasDown ? 'down' : null;
@@ -247,6 +271,22 @@
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
       body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${ri + 1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
+    } else if (view === 'continental') {
+      const cup = w.season.continental;
+      body = !cup ? h('div', { class: 'hint' }, '这份存档将在下个赛季加入洲际冠军联赛。') : h('div', { class: 'col' },
+        h('div', { class: 'hint' }, '简化欧战赛制 · 8 队分两组 · 胜 3 分、平 1 分 · 各组前两名晋级'),
+        cup.winner ? h('h3', { class: 'good' }, '冠军 · ' + w.clubs[cup.winner].name) : null,
+        h('div', { class: 'grid g2' }, cup.groups.map((_, i) => h('div', { class: 'panel' }, h('h3', null, ['A 组', 'B 组'][i]),
+          h('table', { class: 't' }, h('thead', null, h('tr', null, ['球队', '已赛', '胜', '平', '负', '净胜球', '积分'].map(t => h('th', null, t)))),
+            h('tbody', null, NX.Season.continentalTable(cup, i).map(t => h('tr', { class: t.id === c.id ? 'cyan' : '' },
+              [w.clubs[t.id].name, t.p, t.w, t.d, t.l, t.gf - t.ga, t.pts].map(v => h('td', null, v))))))))),
+        h('div', { class: 'grid g2' }, cup.rounds.map((pairs, round) => h('div', { class: 'panel' },
+          h('h3', null, NX.Season.CONTINENTAL_ROUNDS[round] + ` · 第 ${NX.Season.CONTINENTAL_WEEKS[round]} 周`),
+          pairs.map(([a, b]) => {
+            const result = cup.results.find(x => x.round === round && x.h === a && x.a === b);
+            const score = result ? `${result.hs}–${result.as}${result.pens ? `（点球 ${result.pens.join('–')}）` : ''}` : 'vs';
+            return h('div', { class: [a, b].includes(c.id) ? 'cyan' : 'hint' }, `${w.clubs[a].name} ${score} ${w.clubs[b].name}`);
+          })))));
     } else if (view === 'cup') {
       const cups = NX.Comps ? NX.Comps.allCups(w) : [w.season.cup];
       const pick = cups.find(x => x.id === App.cupSel) || (NX.Comps && NX.Comps.userCup(w)) || cups[0];
@@ -286,13 +326,14 @@
       dataTable({ rows, per: 20, search: true, text: n => n.title + n.body, columns: [{ key: 'wk', label: '时间', val: n => n.y * 100 + n.wk, render: n => `${n.y}·W${n.wk}` }, { key: 'type', label: '类型', render: n => h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type) }, { key: 'title', label: '标题', render: n => h('b', null, n.title) }, { key: 'body', label: '内容', render: n => h('span', { class: 'hint', style: { whiteSpace: 'normal' } }, n.body) }, { key: 'outlet', label: '媒体' }] }));
   };
   // ---------- 收件箱 ----------
-  TABS_IMPL.inbox = (w, c) => {
-    const list = w.inbox.slice(0, 60);
-    return h('div', { class: 'col' }, h('h2', null, '收件箱'), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+  TABS_IMPL.inbox = (w, c, params = {}) => {
+    const focused = params.mailId && w.inbox.find(m => m.id === params.mailId);
+    const list = focused ? [focused] : w.inbox.slice(0, 60);
+    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : null, list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
       m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
-        m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { NX.Season.Events.resolve(w, m.id, i); toast('已决定：' + ch); refresh(); } }, ch))) :
+        m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
-            m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员') : null) :
+            m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
             m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------

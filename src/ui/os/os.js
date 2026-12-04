@@ -110,10 +110,10 @@
   const LAYOUT = {
     pages: [
       ['@widgets', 'air', 'stay', 'footloop', 'supply', 'estate', 'market', 'staff', 'sponsor', 'bank', 'calendar', 'maps', 'social'],
-      ['browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
+      ['taobao', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
     ],
     folders: { '生活': ['air', 'stay', 'maps', 'calendar'], '系统': ['settings', 'assets'] },
-    dock: ['mail', 'chat', 'news', 'phonebook'],
+    dock: ['mail', 'theychat', 'chat', 'news'],
   };
   function iconEl(id, small) {
     const a = APPS[id]; if (!a) return null;

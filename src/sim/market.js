@@ -55,8 +55,8 @@
   }
   // 自由球员的签约奖金要求（年轻的顶级自由球员很贵，老将很便宜）
   function signOnNeed(w, p) { if (p.club) return 0; const k = p.age >= 33 ? 0.03 : p.age >= 30 ? 0.08 : 0.15; return Math.round((p.value || M.value(p)) * k / 10000) * 10000; }
-  const _str = new Map();
-  function strengthOf(w, c) { const k = c.id + ':' + w.year + ':' + w.week + ':' + c.squad.length; const v = _str.get(k); if (v != null) return v; if (_str.size > 400) _str.clear(); const s = NX.Club.strength(w, c); _str.set(k, s); return s; }
+  const _str = new WeakMap();
+  function strengthOf(w, c) { const key = w.year + ':' + w.week + ':' + c.squad.join(','); const entry = _str.get(c); if (entry?.key === key) return entry.value; const value = NX.Club.strength(w, c); _str.set(c, { key, value }); return value; }
   // 评估球员是否接受报价（返回拒绝原因，原因均基于实际数值）
   const PROUD = ['ambitious', 'lone'];
   const isLegendVet = p => p.age >= 31 && (p.ovr >= 85 || (p.real && p.pot >= 90 && p.ovr >= 80));
@@ -244,14 +244,13 @@
   function query(w, f = {}) {
     let ids; w0 = w;
     const uc = w.clubs[w.userClub];
-    if (f.scope === 'picks') { const recs = NX.Talent.recommend(w, uc, 24); return pageOf(recs.map(r => r.p), f); }
-    if (f.scope === 'emergency') { const em = NX.Talent.emergency(w, uc); return pageOf(em.flatMap(g => g.options.map(o => o.p)), f); }
-    if (SCOPES[f.scope]) ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return p && !p.retired && (!p.youth || p.youthForSale) && SCOPES[f.scope](p) && (f.scope === 'legends' || f.scope === 'stars' || f.scope === 'skills' || f.scope === 'veteran' || NX.Talent.inPool(w, p) || f.scope === 'gems'); });
-    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && (!p.youth || p.youthForSale) && p.age <= 21 && p.pot >= 85; });
+    if (f.scope === 'picks') { const recs = NX.Talent.recommend(w, uc, 40); ids = recs.map(r => r.p.id); }
+    else if (f.scope === 'emergency') { const em = NX.Talent.emergency(w, uc); return pageOf(em.flatMap(g => g.options.map(o => o.p)), f); }
+    else if (SCOPES[f.scope]) ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return p && !p.retired && (!p.youth || p.youthForSale) && SCOPES[f.scope](p) && (f.scope === 'legends' || f.scope === 'stars' || f.scope === 'skills' || f.scope === 'veteran' || NX.Talent.inPool(w, p) || f.scope === 'gems'); });
+    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && (!p.youth || p.youthForSale) && p.age <= 21 && p.pot >= (f.minPot || 85); });
     else if (f.scope === 'free') ids = w.freeAgents.slice();
     else if (f.scope === 'listed') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => w.players[id].listed));
     else if (f.scope === 'expiring') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => (w.players[id].contractEnd || 9999) <= w.year));
-    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && !p.youth && p.age <= 21 && p.pot >= 80; });
     else if (f.scope === 'real') ids = Object.keys(w.players).filter(id => w.players[id].real && !w.players[id].retired);
     else if (f.scope === 'mine') ids = w.clubs[w.userClub].squad.slice();
     else ids = Object.keys(w.players).filter(id => !w.players[id].retired && !w.players[id].youth);
@@ -260,6 +259,7 @@
     if (f.pos) arr = arr.filter(p => p.pos === f.pos || p.alt === f.pos);
     if (f.nat) arr = arr.filter(p => p.nat === f.nat);
     if (f.minOvr) arr = arr.filter(p => p.ovr >= f.minOvr);
+    if (f.minPot) arr = arr.filter(p => p.pot >= f.minPot);
     if (f.maxAge) arr = arr.filter(p => p.age <= f.maxAge);
     if (f.minAge) arr = arr.filter(p => p.age >= f.minAge);
     if (f.maxPrice) arr = arr.filter(p => (p.club ? askingPrice(w, p) : 0) <= f.maxPrice);

@@ -43,6 +43,8 @@
   "src/sim/history.js",
   "src/sim/staffwork.js",
   "src/sim/os_weekly.js",
+  "src/sim/taobao.js",
+  "src/sim/theychat.js",
   "src/sim/gear.js",
   "src/sim/national.js",
   "src/sim/empire.js",
@@ -76,6 +78,9 @@
   "src/ui/apps/commerce.js",
   "src/ui/apps/people.js",
   "src/ui/apps/web.js",
+  "src/ui/theychat.js",
+  "src/ui/taobao.js",
+  "src/ui/apps/theychat_os.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/main.js"

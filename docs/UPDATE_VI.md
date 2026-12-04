@@ -1,4 +1,4 @@
-# UPDATE VI · AUTHENTICITY：验收报告（0.5.0，存档 v4）
+# UPDATE VI · AUTHENTICITY：验收报告（随 0.6.0 发布，存档 v5）
 
 本文件记录每一项实际做了什么、有多少，以及哪些没有做完。截图全部来自当前构建（`tests/vi_visual.py` 自动截取，位于 `docs/shots/update_vi/`）。
 

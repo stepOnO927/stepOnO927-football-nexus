@@ -182,6 +182,7 @@
 
   // ---------- 显示用 ----------
   function fixtureTitle(w, f) {
+    if (f.comp === 'continental') return NX.Season.fixtureName(f, w.week);
     if (f.comp === 'cup') { const c = cupById(w, f.cup || 'NX') || allCups(w)[0]; return c ? `${c.name} ${cupRoundName(c, f.round)}` : '杯赛'; }
     if (f.comp === 'cl') return f.stage === 'group' ? `${NX.LeagueDef.CL.name} 小组赛第 ${f.md + 1} 轮` : `${NX.LeagueDef.CL.name} ${NX.LeagueDef.CL.koNames[f.round]}`;
     const L = w.leagues.find(l => l.id === f.lid); return `${L ? L.name : '联赛'} 第 ${f.round || w.week} 轮`;

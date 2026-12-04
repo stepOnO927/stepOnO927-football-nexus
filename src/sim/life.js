@@ -8,21 +8,24 @@
     bus: { name: '球队大巴', cost: [18e3, 35e3, null], fit: [-4, -8, null], morale: 0 },
     economy: { name: '经济舱航班', cost: [45e3, 70e3, 110e3], fit: [-3, -4, -6], morale: 0 },
     business: { name: '商务舱航班', cost: [120e3, 180e3, 260e3], fit: [-1, -2, -3], morale: 1 },
+    a380: { name: 'A380 头等舱', cost: [null, 250e3, 370e3], fit: [null, 1, 0], morale: 3 },
     charter: { name: '包机', cost: [260e3, 380e3, 520e3], fit: [0, 0, -1], morale: 3 },
   };
   const HOTEL = {
+    brothers: { name: '兄弟旅馆', cost: 6e3, fit: -4, morale: -2 },
     basic: { name: '普通商务酒店', cost: 15e3, fit: -2, morale: -1 },
     good: { name: '高级酒店', cost: 55e3, fit: 0, morale: 0 },
+    intercontinental: { name: '洲际酒店 · 球队套房', cost: 95e3, fit: 1, morale: 1 },
     luxury: { name: '顶级度假酒店（含康复中心）', cost: 140e3, fit: 1, morale: 2 },
   };
   function distance(w, f) { const a = w.clubs[f.home], b = w.clubs[f.away]; if (!a || !b) return 1; if (a.city && a.city === b.city) return 0; return NX.hashStr([a.id, b.id].sort().join('|')) % 3; }
   function quote(w, f, t, hId) { const d = distance(w, f), T = TRANSPORT[t], H = HOTEL[hId]; if (!T || !H || T.cost[d] == null) return null; return { d, dist: DIST[d], cost: T.cost[d] + H.cost, fit: T.fit[d] + H.fit, morale: T.morale + H.morale, t: T.name, h: H.name }; }
   function upcoming(w, weeks = 8) { const out = []; for (let k = Math.max(1, w.week); k <= w.week + weeks; k++) for (const f of NX.Season.weekFixtures(w, k)) if ((f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]) out.push(Object.assign({ week: k }, f)); return out; }
-  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub); }
+  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub && !w.travel?.[f.key]?.applied); }
   function book(w, key, t, hId) {
-    const f = upcoming(w, 12).find(x => x.key === key);
+    const f = upcoming(w, 12).find(x => x.key === key && x.away === w.userClub);
     if (!f) return { ok: false, why: '找不到这场客场比赛' };
-    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '该距离无法乘坐大巴' };
+    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '这个交通选项不适合该行程' };
     w.travel = w.travel || {};
     const old = w.travel[key]; const c = w.clubs[w.userClub];
     if (old && old.applied) return { ok: false, why: '球队已经出发' };
