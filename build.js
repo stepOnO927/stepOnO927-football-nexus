@@ -6,8 +6,9 @@ const js = order.logic.concat(order.ui).map(f => `/* ==== ${f} ==== */\n` + fs.r
 for (const f of order.logic.concat(order.ui)) { try { new Function(fs.readFileSync(f, 'utf8')); } catch (e) { console.error('语法错误', f, e.message); process.exit(1); } }
 const tpl = fs.readFileSync('src/index.template.html', 'utf8');
 const crypto = require('crypto');
-const cloudUrl = process.env.NEXUS_SUPABASE_URL || '';
-const cloudKey = process.env.NEXUS_SUPABASE_PUBLISHABLE_KEY || '';
+const cloudEnabled = process.env.NEXUS_REQUIRE_AUTH !== '0';
+const cloudUrl = cloudEnabled ? process.env.NEXUS_SUPABASE_URL || '' : '';
+const cloudKey = cloudEnabled ? process.env.NEXUS_SUPABASE_PUBLISHABLE_KEY || '' : '';
 if (cloudUrl || cloudKey || process.env.NEXUS_REQUIRE_AUTH === '1') {
   const url = URL.canParse(cloudUrl) ? new URL(cloudUrl) : null;
   if (url?.protocol !== 'https:' || url.origin !== cloudUrl || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(cloudKey)) {

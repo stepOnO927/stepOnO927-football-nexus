@@ -21,7 +21,12 @@ async def main():
         fixture = html[:start] + 'NX.PUBLIC_AUTH = {"url":"","key":""}' + html[finish:]
         await page.route(url, lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=fixture))
         await page.goto(url)
-        await page.locator(".menu-item").filter(has_text="俱乐部生涯").click()
+        menu = page.locator(".menu-item").filter(has_text="俱乐部生涯")
+        try:
+            await expect(menu).to_be_visible(timeout=10000)
+        except AssertionError as cause:
+            raise AssertionError((await page.locator("body").inner_text(), errors)) from cause
+        await menu.click()
         await page.get_by_role("button", name="生成世界 ▶").click()
         await expect(page.locator(".career")).to_be_visible(timeout=60000)
 
