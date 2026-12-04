@@ -23,7 +23,7 @@
 
   function genPlayer(w, rng, o) {
     const pos = o.pos;
-    const region = o.region || NX.pickRegion(rng);
+    const region = Object.hasOwn(NX.REGIONS,o.region) ? o.region : NX.pickRegion(rng);
     const R = NX.REGIONS[region];
     let nm, guard = 0;
     do { nm = NX.makeName(rng, region); guard++; } while ((w._names || (w._names = new Set())).has(nm.full + region) && guard < 20);
@@ -313,10 +313,11 @@
     for (const c of Object.values(w.clubs)) { NX.Club.autoLineup(w, c); NX.Club.assignSponsor(w, c, rng); }
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;
+    if(S.classic && S.mode!=='sandbox') NX.Classic.install(w);
     NX.Season.init(w);
     NX.News.add(w, 'world', `新的足球世界诞生：${w.name}`, `随机种子 ${seed}。${w.leagues.length} 个联赛、${Object.keys(w.clubs).length} 家俱乐部已开始运转。你执掌 ${user.name}。`);
     return w;
   }
   function rngOf(w) { const r = new NX.RNG(1); r.s = w.rngState >>> 0; return { r, save: () => { w.rngState = r.s; } }; }
-  NX.World = { create, genPlayer, makeReal, genStaff, genClub, genYouth, signPlayer, TIERS, SQUAD_TEMPLATE, AGENTS, CULTURES, rngOf, nid };
+  NX.World = { create, genPlayer, makeReal, genStaff, genClub, genYouth, fillSquad, signPlayer, TIERS, SQUAD_TEMPLATE, AGENTS, CULTURES, rngOf, nid };
 })(globalThis.NX = globalThis.NX || {});

@@ -46,11 +46,13 @@
   const TABS = [['home', '总览'], ['squad', '国家队征召'], ['youth', '青年国家队'], ['fixtures', '赛程与赛事'], ['rank', '世界排名'], ['dev', '发展科技树'], ['fin', '协会财政与支持机构'], ['staff', '职责与员工'], ['inbox', '邮件与事件']];
   // 本周需要处理的玩家比赛（国际比赛日或正赛）
   function pending(w) {
+    if(w.classic)return NX.Classic.nationalFixture(w)==='ai'?'tour-ai':NX.Classic.nationalFixture(w);
     const N = w.nation;
     if (N.tournament && !N.tournament.done) return Nn().tourNextUserMatch(w) || 'tour-ai';
     return N.fixtures.find(f => f.week === w.week && !f.done) || null;
   }
   function playMatch(w, f, watch) {
+    if(w.classic)return NX.ClassicUI.playNation(w,f,watch);
     const N = w.nation; const { r, save } = NX.World.rngOf(w);
     const after = S => {
       const res = Nn().recordUser(w, f, S, r);
@@ -89,6 +91,7 @@
   }
   Screens.national = (params) => {
     const w = App.w; if (!w || !w.nation) return go('menu');
+    if(w.classic)return Screens.career({tab:'national',nt:params.tab||'home'});
     const N = w.nation; const me = Nn().BY[N.code]; const tab = params.tab || 'home';
     const shell = h('div', { class: 'career' });
     const side = h('div', { class: 'side' }, h('div', { style: { fontSize: '28px', textAlign: 'center' } }, me.flag), h('div', { style: { textAlign: 'center', fontWeight: 800 } }, me.name), h('div', { class: 'hint', style: { textAlign: 'center' } }, Nn().ROLES[N.role]),
@@ -102,6 +105,8 @@
     shell.append(side, main);
     return shell;
   };
+  NX.UI.nationalContent=(w,tab)=>(TABS_IMPL[tab]||TABS_IMPL.home)(w,w.nation);
+  NX.UI.nationalTabs=TABS;
   const pl = (w, id) => w.players[id];
   const row = (w, p, extra) => h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, p.flag + ' ', h('b', null, p.name), p.nat2 ? h('span', { class: 'tag', title: '双重国籍' }, '双籍 ' + p.nat + '/' + p.nat2) : null), h('td', null, p.pos), h('td', null, NX.UI.ovrBadge ? NX.UI.ovrBadge(p.ovr) : p.ovr), h('td', null, p.age), h('td', null, p.club && w.clubs[p.club] ? w.clubs[p.club].name : '自由球员'), h('td', null, p.caps || 0), h('td', null, p.injury > 0 ? h('span', { class: 'bad' }, `伤 ${p.injury} 周`) : '健康'), extra || null);
   const TABS_IMPL = {

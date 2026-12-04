@@ -226,6 +226,9 @@
     const R = Renderer(canvas, S);
     App.matchS = S; App.matchR = R;
     const stage = h('div', { class: 'match-stage' });
+    if(params.fixture?.comp==='europe')stage.classList.add('euro-match-stage');
+    const otherContent=params.otherMatches?.length?h('div',{class:'euro-live'}):null;
+    const otherPanel=otherContent?h('details',{class:'euro-live-panel'},h('summary',null,'其他赛场'),otherContent):null;
     canvas.style.touchAction = 'none';
     const st = { mode: null, pending: null, auto: false, paused: false, speedSkip: false, aiTimer: null, replay: null, ended: false };
     const humanCtrl = t => S.teams[t].ctrl === 'human' || S.teams[t].ctrl === 'key';
@@ -513,7 +516,7 @@
       } else inspBox.append(h('div', { class: 'hint', style: { marginTop: '4px' } }, '点击任意球员（含对方/门将）查看其行为计划、原因与决策评分。'));
     }
     if (!R._inspTimer) R._inspTimer = setInterval(() => { if (!canvas.isConnected) { clearInterval(R._inspTimer); return; } if (R.insp.on) renderInsp(); }, 700);
-    function updateAll() { renderSB(); renderPhase(); renderSel(); renderActs(); renderLog(); renderTools(); renderInsp(); }
+    function updateAll() { renderSB(); renderPhase(); renderSel(); renderActs(); renderLog(); renderTools(); renderInsp(); if(otherContent)NX.ClassicUI.live(w,params.fixture,params.otherMatches,S,otherContent); }
     // ---- 执行与推进 ----
     function autoSelect() {
       if (!humanActs()) { R.sel = null; return; }
@@ -590,6 +593,7 @@
       if (st.ended) { return; }
       st.ended = true; updateAll();
       if (params.onEnd) { try { params.onEnd(S); } catch (e) { console.error(e); toast('结果写入失败：' + e.message, 'bad'); } }
+      if(params.fixture?.comp==='europe'&&params.fixture.neutral&&S.result.winner>=0) R.banner('🏆 '+S.teams[S.result.winner].name+' · 欧冠冠军','#f4d781');
       sfx('whistle');
       setTimeout(() => resultModal(), 600);
     }
@@ -753,7 +757,7 @@
       if (e.key === ' ' && humanActs() && !R.busy) { e.preventDefault(); if (S.phase === 'attack') run(() => Mt.act(S, { type: 'end' })); else if (S.phase === 'defense') run(() => Mt.defAct(S, { type: 'dend' })); }
     });
     addEventListener('resize', () => R.layout());
-    stage.append(sb, canvas, w && params.fixture ? NX.BossUI.provisions(w,params.fixture.home,['led','screen','stadium']) : null,
+    stage.append(sb, canvas, otherPanel, w && params.fixture ? NX.BossUI.provisions(w,params.fixture.home,['led','screen','stadium']) : null,
       h('div', { class: 'hint', style: { padding: '4px 2px' } }, '点击己方球员选择 · 选择行动后悬停目标查看成功率 · 空格=结束回合 · Esc=取消 · 黄色虚线=越位线'));
     const view = h('div', { class: 'screen match' }, stage, h('div', { class: 'match-side' }, phaseBox, selBox, actBox, pvBox, h('div', { class: 'row between', style: { padding: '6px 12px 0' } }, h('b', null, '比赛事件'), h('span', { class: 'dim' }, params.title || '')), logBox, toolBox, inspBox));
     if (params.lab) { R.insp.on = true; st.auto = true; }

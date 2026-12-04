@@ -366,3 +366,26 @@ body.lowfx *{animation:none!important;transition:none!important}
 .boss-kit-shape{width:88px;height:80px;display:grid;place-items:center;clip-path:polygon(20% 0,34% 0,50% 12%,66% 0,80% 0,100% 25%,86% 45%,76% 37%,76% 100%,24% 100%,24% 37%,14% 45%,0 25%)}
 .boss-kit-shape.sleeve .boss-mark{margin-right:38px;margin-bottom:23px;transform:scale(.5)}
 .boss-kit-shape.shorts{height:48px;clip-path:polygon(17% 0,83% 0,93% 100%,58% 100%,50% 75%,42% 100%,7% 100%)}
+.classic-tabs{margin:8px 0}.classical-national{min-width:0}
+.classic-calendar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:9px}
+.classic-event{padding:5px 7px;border-left:3px solid #91a3b6;background:#142332;font-size:12px}
+.classic-event[data-kind=league]{border-color:#55b881}.classic-event[data-kind=europe]{border-color:#648aff}
+.classic-event[data-kind=national]{border-color:#edc36b}.classic-event[data-kind=cup]{border-color:#ec9861}.classic-event[data-kind=transfer]{border-color:#ad80ec}
+.euro-shell{background:#0c1530;color:#eef5ff;border:1px solid #344772;border-radius:14px;overflow:hidden;min-width:0}
+.euro-banner{padding:28px;background:radial-gradient(circle at 81% 12%,#4f68a9 0%,transparent 34%),radial-gradient(circle at 73% 62%,#172e65,transparent 55%),#101d43;border-bottom:1px solid #657db4}
+.euro-banner h2{font-size:clamp(24px,4vw,50px);margin:4px 0}.euro-banner p{margin:0;color:#d7e1fa}
+.euro-shell>.classic-tabs{padding:0 10px}.euro-content{display:grid;gap:10px;padding:10px}
+.euro-card{border:1px solid #3a4c74;border-radius:10px;background:#152544;padding:9px;min-width:0}
+.euro-card h3,.euro-column h3{margin:2px 0 7px}.euro-card p{margin:6px 0}
+.euro-groups,.euro-fixtures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.euro-table{border-collapse:collapse;width:100%;font-size:12px}.euro-table td,.euro-table th{text-align:left;padding:5px 3px;border-bottom:1px solid #344870}
+.euro-table .qualified td:first-child{box-shadow:inset 3px 0 #5bbda4;padding-left:7px}
+.euro-team{display:inline-flex;align-items:center;gap:5px;max-width:100%;vertical-align:middle}.euro-team>span{flex:none}
+.euro-shell .mine{background:#253e66}
+.euro-bracket{display:grid;grid-template-columns:repeat(4,minmax(184px,1fr));gap:21px;overflow:auto;padding-bottom:8px;align-items:stretch}
+.euro-column{display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;min-width:0}
+.euro-tie{display:grid;gap:5px;position:relative}.euro-column:not(:last-child) .euro-tie:after{content:"";position:absolute;right:-21px;width:20px;height:1px;background:#668ccb;top:50%}
+.euro-tie small{font-size:11px;color:#b5c7e9;overflow-wrap:anywhere}
+.euro-match-stage{background:radial-gradient(circle at 75% 14%,#284577,transparent 52%),#0d1934}
+.euro-live-panel{padding:7px;background:#142749;border:1px solid #375884;border-radius:7px;max-width:100%}
+.euro-live{display:grid;gap:3px}.euro-live-rank{display:flex;gap:7px;flex-wrap:wrap}
