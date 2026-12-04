@@ -49,6 +49,7 @@
   // 真实照片（Wikimedia Commons 自由许可，型号已逐张核对）；加载失败（离线等）自动换回示意图
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function photoHTML(P, k, size) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return bootSVG(P, 0, 'side', size);
     const ph = P.photo[k % P.photo.length];
     return `<div class="fl-photo" style="width:${size}px;max-width:100%"><img src="${esc(ph.url)}" alt="${esc(P.fictional ? ph.note : P.model + ' 实物照片')}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:${size > 300 ? '4/3' : '16/10'};object-fit:cover;border-radius:8px;background:#eee;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block';this.parentNode.querySelector('.fl-photo-tag').textContent='示意图'"><div style="display:none">${bootSVG(P, 0, 'side', size)}</div><div class="fl-photo-tag">${P.fictional ? '参考实拍' : '实物照片'}</div></div>`;
   }

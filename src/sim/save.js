@@ -86,46 +86,50 @@
     del: id => tx('readwrite', st => st.delete(id)),
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),
   };
+  const worldOwners = new WeakMap();
+  const storage = () => NX.CloudSaves || IDB;
   const Save = {
     serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
-    async save(w, id, name, kind) { const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind); await IDB.put(rec); return rec; },
+    async save(w, id, name, kind) {
+      if (NX.CloudSaves) {
+        const user = NX.Account.current()?.user;
+        if (!user || (worldOwners.has(w) && worldOwners.get(w) !== user)) throw new Error('存档账号已变更');
+        worldOwners.set(w, user);
+      }
+      const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind);
+      return await storage().put(rec) || rec;
+    },
     async autosave(w) { return Save.save(w, 'auto_' + w.seed, (w.name || '') + '（自动存档）', 'auto'); },
     // 读档：旧版本存档先自动备份原始记录（原样保留，不修改、不删除），再迁移；迁移失败时原始存档保持不变
     async load(id) {
-      const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在');
+      const user = NX.Account?.current()?.user;
+      const rec = await storage().get(id); if (!rec) throw new Error('存档不存在');
       let bak = null;
       if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
-      try { const r = restore(rec); r.backupId = bak && bak.id; return r; }
+      try { const r = restore(rec); if (user) worldOwners.set(r.w, user); r.backupId = bak && bak.id; return r; }
       catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
     },
     async backup(rec, why) {
       const id = 'bak_' + rec.id + '_v' + (rec.saveVersion || 0) + '_' + Date.now().toString(36);
       const b = Object.assign({}, rec, { id, kind: 'backup', backupOf: rec.id, backupWhy: why || 'manual', backupAt: Date.now(), name: `${rec.name}（备份 · ${rec.version || '旧版本'} · 存档 v${rec.saveVersion || 0}）` });
-      await IDB.put(b);
+      await storage().put(b);
       // 每个存档最多保留 5 份更新备份（只清理同一存档最旧的备份，不碰正式存档）
-      const all = (await IDB.list()).filter(x => x.kind === 'backup' && x.backupOf === rec.id).sort((a, c) => c.backupAt - a.backupAt);
-      for (const old of all.slice(5)) await IDB.del(old.id);
+      const all = (await storage().list()).filter(x => x.kind === 'backup' && x.backupOf === rec.id).sort((a, c) => c.backupAt - a.backupAt);
+      for (const old of all.slice(5)) await storage().del(old.id);
       return b;
     },
     // 从备份恢复：创建一份新的存档（不覆盖任何现有存档）
     async restoreBackup(bakId) {
-      const rec = await IDB.get(bakId); if (!rec) throw new Error('备份不存在');
+      const rec = await storage().get(bakId); if (!rec) throw new Error('备份不存在');
       const c = Object.assign({}, rec, { id: 'rst_' + (rec.backupOf || rec.id) + '_' + Date.now().toString(36), kind: 'manual', name: rec.name.replace(/（备份.*）/, '') + '（从备份恢复）', updated: Date.now() });
       delete c.backupOf; delete c.backupWhy; delete c.backupAt;
-      await IDB.put(c); return c;
+      return await storage().put(c) || c;
     },
-    list: () => IDB.list(),
-    async remove(id) { await IDB.del(id); },
-    async rename(id, name) { const rec = await IDB.get(id); rec.name = name; rec.updated = Date.now(); await IDB.put(rec); },
-    async copy(id) { const rec = await IDB.get(id); const c = Object.assign({}, rec, { id: rec.id + '_copy' + Date.now().toString(36), name: rec.name + '（副本）', kind: 'manual', updated: Date.now() }); await IDB.put(c); return c; },
-    async exportJSON(id) { const rec = await IDB.get(id); return JSON.stringify({ format: 'football-nexus-save', rec }); },
-    async importJSON(text) {
-      let obj; try { obj = JSON.parse(text); } catch (e) { throw new Error('文件不是有效的 JSON'); }
-      if (!obj || obj.format !== 'football-nexus-save' || !obj.rec) throw new Error('不是 FOOTBALL NEXUS 存档文件');
-      const { w, log } = restore(obj.rec);
-      const rec = makeRecord(w, 'imp_' + Date.now().toString(36), obj.rec.name + '（导入）', 'manual');
-      await IDB.put(rec); return { rec, migrated: log };
-    },
+    list: () => storage().list(),
+    async remove(id) { await storage().del(id); },
+    async rename(id, name) { const rec = await storage().get(id); rec.name = name; rec.updated = Date.now(); await storage().put(rec); },
+    async copy(id) { const rec = await storage().get(id); const c = Object.assign({}, rec, { id: rec.id + '_copy' + Date.now().toString(36), name: rec.name + '（副本）', kind: 'manual', updated: Date.now() }); await storage().put(c); return c; },
+
   };
   NX.Save = Save;
 })(globalThis.NX = globalThis.NX || {});

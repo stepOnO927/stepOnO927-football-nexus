@@ -5,7 +5,10 @@
   const CHECK_MS = 5 * 60 * 1000;
   let shownFor = null, laterUntil = 0, latest = null;
   async function check(manual) {
-    if (typeof fetch === 'undefined' || location.protocol === 'file:') return null;
+    if (typeof fetch === 'undefined' || location.protocol === 'file:' || navigator.onLine === false) {
+      if (manual) toast('联网打开网页后可检查更新');
+      return null;
+    }
     try {
       const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return null;
