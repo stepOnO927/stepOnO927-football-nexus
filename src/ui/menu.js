@@ -32,7 +32,7 @@
   Screens.menu = () => {
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
-      ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['CLUB EMPIRE · 俱乐部生涯', '以老板身份经营俱乐部：白手起家、豪门接管或创建原创球队。', () => go('newworld')],
       ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 管理备份', () => go('saves')],

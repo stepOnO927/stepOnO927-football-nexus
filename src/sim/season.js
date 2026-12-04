@@ -126,6 +126,11 @@
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
     if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
+    if (userSide >= 0 && w.mode !== 'national') {
+      const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3;
+      const won = knockout ? S.result.winner === userSide : userSide === 0 ? hs > as : as > hs;
+      NX.Ownership.matchBonus(w, w.clubs[w.userClub], f.comp, won, !knockout && hs === as);
+    }
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
     if (w.season.results.length > 1200) w.season.results.shift();
     if (f.comp === 'continental') {
