@@ -139,11 +139,12 @@
   function transfer(w, p, buyer, offer, opts = {}) {
     if (opts.txid && w.txDone && w.txDone[opts.txid]) return { ok: false, why: '该交易已完成' };
     if (!p || p.retired || p.loan) return { ok: false, why: '球员不可转会' };
+    const ban = buyer.id === w.userClub && NX.Discipline.transferBanMessage(w);
+    if (ban) return { ok: false, why: ban };
     const seller = clubOf(w, p);
     const fee = Math.max(0, Math.round(offer.fee || 0)), sign = Math.max(0, Math.round(offer.signOn || 0));
     if (!(offer.wage > 0) || !(offer.years >= 1)) return { ok: false, why: '合同条款无效' };
     if (fee + sign > buyer.money) return { ok: false, why: '资金不足' };
-    if (buyer.id === w.userClub && NX.Discipline.transferBanned(w)) return { ok: false, why: '俱乐部正处于转会禁令期间' };
     if (buyer.squad.length >= 34) return { ok: false, why: '阵容人数已满' };
     if (seller && seller.id === buyer.id) return { ok: false, why: '已是本队球员' };
     if (w.settings.transferLimit && !NX.Season.inWindow(w) && seller) return { ok: false, why: '转会窗口未开启（自由球员不受限制）' };

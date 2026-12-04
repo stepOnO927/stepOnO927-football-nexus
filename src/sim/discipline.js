@@ -65,10 +65,16 @@
     d.cases.push({ id: 'case' + T(w) + d.cases.length, opened: T(w), y: w.year, wk: w.week, cause, sev, title, due: w.week + 3, closed: false });
     NX.News.add(w, 'discipline', `纪律委员会对 ${w.clubs[w.userClub].name} 展开调查`, `${title}。调查预计持续数周。`, { club: w.userClub });
   }
+  const transferBan = '转会禁令';
+  const banDeadline = until => `${Math.floor(until / 100)} 年第 ${until % 100} 周`;
   const PEN = [
     [3, '警告', (w) => { w.clubs[w.userClub].reputation = clamp(w.clubs[w.userClub].reputation - 1, 1, 99); }],
     [6, '罚款', (w, s) => { const c = w.clubs[w.userClub]; const f = Math.round(Math.max(3e5, Math.max(0, c.money) * 0.03) * Math.min(2, s / 6)); c.money -= f; NX.Club.book(c, 'expense', 'fine', f); return NX.U.money(f); }],
-    [9, '转会禁令', (w) => { D(w).banUntil = (w.year + 1) * 100 + Math.min(27, w.week); return '至 ' + (w.year + 1) + ' 年同期'; }],
+    [9, transferBan, (w) => {
+      const d = D(w);
+      d.banUntil = (w.year + 1) * 100 + Math.min(27, w.week);
+      return banDeadline(d.banUntil) + '解除';
+    }],
     [12, '扣除积分', (w, s) => { const pts = Math.min(15, Math.round(s)); const c = w.clubs[w.userClub]; const row = w.season.tables[c.league] && w.season.tables[c.league][c.id]; if (row) row.pts -= pts; return pts + ' 分'; }],
     [15, '管理人员禁赛', (w) => { D(w).coachBanWeeks = 8; return '主教练禁赛 8 周（主教练加成失效）'; }],
     [20, '赞助商解约', (w) => { const c = w.clubs[w.userClub]; const n = c.sponsor ? c.sponsor.name : ''; c.sponsor = null; return n; }],
@@ -85,7 +91,7 @@
     applied.push(`声誉 -${Math.round(total / 3)}`);
     cs.closed = true; cs.result = applied;
     d.history.push({ y: w.year, wk: w.week, title: cs.title, sev: Math.round(total), result: applied });
-    NX.News.add(w, 'discipline', `纪律委员会裁定：${c.name} 违规成立`, `处罚：${applied.join('；')}。`, { club: c.id });
+    NX.News.add(w, 'discipline', `纪律委员会裁定：${c.name} 违规成立`, `${cs.title}。处罚：${applied.join('；')}。`, { club: c.id });
     return applied;
   }
   function weekly(w, rng) {
@@ -125,6 +131,14 @@
     d.seasonDirty = false; d.bribes = {}; d.tapped = {}; d.contacts = {};
   }
   const transferBanned = w => !!w.discipline && w.discipline.banUntil > T(w);
+  function transferBanMessage(w) {
+    if (!transferBanned(w)) return null;
+    const d = w.discipline;
+    const hasBan = record => record.result?.some(result => result === transferBan || result.startsWith(transferBan + '：'));
+    const ruling = (d.history || []).findLast(hasBan) || (d.cases || []).findLast(hasBan);
+    const reason = ruling?.title || '存档未记录具体原因';
+    return `${transferBan}生效中（${banDeadline(d.banUntil)}解除）。原因：${reason}`;
+  }
   const fairBonus = w => (w.discipline ? Math.min(6, w.discipline.cleanSeasons * 2) : 0);
-  NX.Discipline = { ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, fairBonus, state: D, PEN };
+  NX.Discipline = { ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
 })(globalThis.NX = globalThis.NX || {});

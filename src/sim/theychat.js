@@ -67,6 +67,14 @@
     return true;
   }
 
+  function acknowledgeMail(w, id) {
+    const mail = (w.inbox || []).find(m => m.id === id);
+    if (mail?.type !== 'info' || mail.done) return false;
+    markMail(w, id);
+    mail.done = true;
+    return true;
+  }
+
   function markAllMail(w) {
     let count = 0;
     for (const mail of w.inbox || []) {
@@ -234,10 +242,10 @@
     return true;
   }
 
-  function readAllPlayers(w) {
+  function readAll(w) {
     let count = 0;
     for (const thread of threads(w)) {
-      if (thread.contact.group !== 'player' || !thread.unread) continue;
+      if (!thread.unread) continue;
       count += thread.unread;
       read(w, thread.contact.id);
     }
@@ -425,5 +433,5 @@
     return completeReply(w, id, recordSend(w, id, raw), decision);
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAllPlayers, mailRead, mailUnread, markMail, markAllMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
