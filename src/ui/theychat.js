@@ -161,16 +161,15 @@
       search.addEventListener('input', e => { query = e.target.value; fill(); });
       shell.append(search);
       if (mode === 'threads') {
-        const hasUnreadPlayers = threads.some(t => t.contact.group === 'player' && t.unread > 0);
         shell.append(h('div', { class: 'tc-filters' },
-          h('button', { class: 'tc-filter', type: 'button', disabled: !hasUnreadPlayers, onclick: () => {
-            const count = chat.readAllPlayers(w);
+          h('button', { class: 'tc-filter', type: 'button', disabled: !total, onclick: () => {
+            const count = chat.readAll(w);
             if (count) {
               persist(w);
-              NX.UI.toast(`已将 ${count} 条球员消息标为已读`);
+              NX.UI.toast(`已将 ${count} 条消息标为已读`);
             }
             render();
-          } }, '球员消息全部已读')));
+          } }, '全部标为已读')));
       }
       if (mode === 'contacts') shell.append(h('div', { class: 'tc-filters', 'aria-label': '联系人分组' },
         groups.map(([key, label]) => h('button', { type: 'button', class: 'tc-filter', 'aria-pressed': String(group === key), onclick: () => { group = key; render(); } }, label))));
