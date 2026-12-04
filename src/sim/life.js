@@ -29,6 +29,7 @@
     w.travel = w.travel || {};
     const old = w.travel[key]; const c = w.clubs[w.userClub];
     if (old && old.applied) return { ok: false, why: '球队已经出发' };
+    if (old?.src === 'apps') return { ok: false, why: '请先在 NEXUS AIR / STAY 管理已预订的行程' };
     const refund = old ? old.cost : 0;
     if (c.money + refund < q.cost) return { ok: false, why: '资金不足' };
     c.money += refund - q.cost; NX.Club.book(c, 'expense', 'travel', q.cost - refund);
@@ -38,11 +39,12 @@
   // 比赛开始前调用（Season.matchSpec）：应用出行影响（只对玩家的客场比赛，且只应用一次）
   function apply(w, f) {
     if (f.away !== w.userClub || w.season.played[f.key]) return;
+    if (NX.Travel) NX.Travel.preMatch(w, f); // NEXUS AIR / STAY 的预订（含航班延误结算）
     w.travel = w.travel || {};
     let b = w.travel[f.key];
     const A = (w.collect && w.collect.assets) || {};
     if (!b && A.jet) { b = w.travel[f.key] = { t: 'charter', h: 'good', cost: 0, fit: 0, morale: 3, auto: true, asset: '专用飞机' }; } // 拍得的专用飞机：免费包机
-    else if (!b && A.bus && distance(w, f) < 2) { b = w.travel[f.key] = { t: 'bus', h: 'good', cost: 0, fit: -2, morale: 1, auto: true, asset: '豪华球队大巴' }; }
+    else if (!b && (A.bus || (NX.Supply && w.supply && NX.Supply.effect(w, 'transport') >= 1)) && distance(w, f) < 2) { b = w.travel[f.key] = { t: 'bus', h: 'good', cost: 0, fit: -2, morale: 1, auto: true, asset: '豪华球队大巴' }; }
     if (!b) { const r = book(w, f.key, distance(w, f) === 0 ? 'bus' : 'economy', 'basic'); b = r.ok ? w.travel[f.key] : null; if (b) b.auto = true; }
     if (!b || b.applied) return;
     b.applied = true;

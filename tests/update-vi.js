@@ -91,4 +91,39 @@ const money = club.money;
 assert.ok(NX.Club.claimSponsorGoal(world, club, 3));
 assert.equal(NX.Club.claimSponsorGoal(world, club, 3), false);
 assert.equal(club.money - money, club.sponsor.weekly);
-console.log('UPDATE VI: 画线传球、站立抢断、点球、年代阵容、分位置球鞋、洲际赛事、赞助奖励通过');
+
+// PR #7 shipped as 0.5.0 with schema v3. Exercise the upgrade with
+// an active competition, a booked away trip and an already claimed bonus.
+const { readFileSync } = require('node:fs');
+const legacy = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : (() => {
+  const w = NX.Save.restore(NX.Save.makeRecord(world, 'update-vi')).w;
+  w.saveVersion = 3;
+  w.version = '0.5.0';
+  delete w.os;
+  return { ...NX.Save.makeRecord(w, 'update-vi'), saveVersion: 3 };
+})();
+const original = JSON.parse(legacy.data);
+const upgraded = NX.Save.restore(legacy);
+const migrated = upgraded.w;
+assert.equal(original.version, '0.5.0');
+assert.equal(original.saveVersion, 3);
+assert.deepEqual(upgraded.log, ['v3→v4']);
+assert.equal(migrated.saveVersion, 4);
+assert.deepEqual(migrated.leagues, original.leagues);
+assert.deepEqual(migrated.season, original.season);
+assert.deepEqual(migrated.travel, original.travel);
+assert.deepEqual(migrated.gear, original.gear);
+assert.deepEqual(migrated.history, original.history);
+assert.deepEqual(migrated.clubs[migrated.userClub], original.clubs[original.userClub]);
+assert.equal(NX.Club.claimSponsorGoal(migrated, migrated.clubs[migrated.userClub], 3), false);
+const booked = Object.entries(migrated.travel)[0];
+const balance = migrated.clubs[migrated.userClub].money;
+assert.equal(NX.Travel.bookFlight(migrated, null, null, null, { fixture: booked[0] }).ok, false);
+assert.equal(NX.Travel.bookHotel(migrated, null, null, null, null, null, { fixture: booked[0] }).ok, false);
+assert.equal(migrated.clubs[migrated.userClub].money, balance);
+assert.deepEqual(migrated.travel[booked[0]], booked[1]);
+const current = NX.Save.restore(NX.Save.makeRecord(migrated, 'update-vi-v4'));
+assert.deepEqual(current.log, []);
+assert.deepEqual(current.w.season, original.season);
+assert.deepEqual(current.w.freeAgents, migrated.freeAgents);
+console.log('UPDATE VI: 画线传球、站立抢断、点球、年代阵容、分位置球鞋、洲际赛事、赞助奖励与 0.5.0 存档迁移通过');

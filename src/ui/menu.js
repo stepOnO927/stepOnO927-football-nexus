@@ -33,6 +33,7 @@
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
       ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['HISTORY · 历史球队生涯', '选择 1995 年以后的真实历史赛季版本：国家 → 联赛 → 俱乐部 → 年代', () => go('histnew')],
       ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 导入导出 · 删除', () => go('saves')],
@@ -50,7 +51,7 @@
     const ticker = h('div', { class: 'ticker' });
     NX.Save.list().then(list => {
       const last = list[0];
-      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.REAL.players.length)));
+      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.History ? NX.History.stats().playerVersions : NX.REAL.players.length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('技能机制', Object.keys(NX.Skills.DEFS).length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('存档', list.length)));
       if (last) ticker.appendChild(h('div', { class: 'panel', style: { minWidth: '260px' } }, h('div', { class: 'kpi-l' }, '最近的世界'), h('div', { style: { fontWeight: 700 } }, last.club), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${last.name} · ${last.year} 赛季第 ${last.week} 周`)));
@@ -64,15 +65,18 @@
   async function continueCareer() {
     try {
       const list = await NX.Save.list();
-      if (!list.length) return toast('还没有存档，请先新建足球世界', 'bad');
-      await loadSave(list[0].id);
+      const playable = list.filter(save => save.kind !== 'backup' && (save.saveVersion || 0) <= NX.SAVE_VERSION);
+      const currentWorlds = new Set(playable.filter(save => save.saveVersion === NX.SAVE_VERSION).map(save => save.worldId));
+      const latest = playable.find(save => save.saveVersion === NX.SAVE_VERSION || !currentWorlds.has(save.worldId));
+      if (!latest) return toast('还没有存档，请先新建足球世界', 'bad');
+      await loadSave(latest.id);
     } catch (e) { toast('读取失败：' + e.message, 'bad'); }
   }
   async function loadSave(id) {
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
       const { w, log, backupId } = await NX.Save.load(id);
-      App.w = w; App.saveId = id.startsWith('auto_') ? null : id;
+      App.w = w; App.saveId = log.length || id.startsWith('auto_') || id.startsWith('bak_') ? null : id;
       go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' });
       if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
     } catch (e) {

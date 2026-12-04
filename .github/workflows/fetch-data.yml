@@ -1,0 +1,52 @@
+name: Fetch history data & image assets
+# 开发环境无法访问维基百科 / Wikimedia Commons，由 Actions 抓取后提交回同一分支。
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/fetch/run.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fetch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read job switches
+        id: jobs
+        run: |
+          for k in history candidates download people dump; do
+            echo "$k=$(node -e "const j=require('./scripts/fetch/run.json');process.stdout.write(String(!!j['$k']))")" >> "$GITHUB_OUTPUT"
+          done
+      - name: Image tools
+        run: sudo apt-get install -y -qq imagemagick >/dev/null && convert -version | head -1
+      - name: Debug dumps
+        if: steps.jobs.outputs.dump == 'true'
+        run: node scripts/fetch/dump.mjs
+      - name: History squads (Wikipedia + Wikidata)
+        if: steps.jobs.outputs.history == 'true'
+        run: node scripts/fetch/history.mjs
+      - name: Image candidates
+        if: steps.jobs.outputs.candidates == 'true'
+        run: MODE=candidates node scripts/fetch/images.mjs
+      - name: Download curated images
+        if: steps.jobs.outputs.download == 'true'
+        run: MODE=download node scripts/fetch/images.mjs
+      - name: Download people photos
+        if: steps.jobs.outputs.people == 'true'
+        run: MODE=people node scripts/fetch/images.mjs
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in data/history assets/img tmp/candidates tmp/debug; do [ -e "$d" ] && git add -A "$d"; done; true
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Fetched data/assets (run ${{ github.run_number }})"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

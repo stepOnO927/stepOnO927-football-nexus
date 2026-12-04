@@ -1,6 +1,7 @@
 // 版本检测与更新：发现新版本时提示“保存并立即更新 / 稍后更新”；更新时带版本参数重新加载，避免浏览器继续使用旧缓存
 (function (NX) {
   'use strict';
+  const release = NX.VERSION + '/' + NX.SAVE_VERSION;
   const { h, modal, toast, App } = NX.UI;
   const CHECK_MS = 5 * 60 * 1000;
   let shownFor = null, laterUntil = 0, latest = null;
@@ -35,17 +36,21 @@
         } }, inCareer ? '保存并立即更新' : '立即更新'))), { title: '🆕 发现新版本' });
   }
   function changelogModal() {
-    const seen = (() => { try { return localStorage.getItem('nx_seen_version'); } catch (e) { return null; } })();
+    const seen = (() => { try { return localStorage.getItem('nx_seen_release'); } catch (e) { return null; } })();
     modal(h('div', { class: 'col', style: { width: '560px', maxHeight: '72vh', overflow: 'auto' } },
       h('div', { class: 'row between' }, h('span', { class: 'hint' }, `当前版本 ${NX.VERSION} · 构建 ${NX.BUILD || '本地'} · 存档格式 v${NX.SAVE_VERSION}`), h('button', { class: 'btn sm', onclick: () => check(true) }, '检查更新')),
       latest && latest.build !== NX.BUILD ? h('div', { class: 'warn' }, `有新版本 ${latest.version} 可用`, ' ', h('button', { class: 'btn sm primary', onclick: () => prompt(latest) }, '查看')) : null,
       (NX.CHANGELOG || []).map(e => h('div', { class: 'panel' }, h('div', { class: 'row between' }, h('b', null, `${e.v} · ${e.title}`), h('span', { class: 'dim' }, e.date + (e.v === NX.VERSION ? ' · 当前' : ''))), h('div', { class: 'hint' }, `存档格式 v${e.save}`), h('ul', { style: { margin: '4px 0 0 18px' } }, e.items.map(x => h('li', { class: 'hint' }, x)))))), { title: '更新公告与版本历史' });
-    try { localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    try { localStorage.setItem('nx_seen_release', release); } catch (e) { /* 忽略 */ }
     void seen;
   }
   function start() {
     // 首次运行新版本：自动展示更新公告
-    try { const seen = localStorage.getItem('nx_seen_version'); if (seen && seen !== NX.VERSION) setTimeout(changelogModal, 600); else if (!seen) localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    try {
+      const seen = localStorage.getItem('nx_seen_release') || localStorage.getItem('nx_seen_version');
+      if (seen && seen !== release) setTimeout(changelogModal, 600);
+      else if (!seen) localStorage.setItem('nx_seen_release', release);
+    } catch (e) { /* 忽略 */ }
     setTimeout(() => check(false), 3000);
     setInterval(() => check(false), CHECK_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });

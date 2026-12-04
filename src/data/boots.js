@@ -273,6 +273,8 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
     'X Crazyfast Elite': { Elite: [PH('Adidas x CrazyFast Elite Firm Ground 01.jpg', 'Pangalau', 'CC BY-SA 4.0', 'X Crazyfast Elite FG 门店实拍'), PH('Adidas x CrazyFast Elite Firm Ground 02.jpg', 'Pangalau', 'CC BY-SA 4.0')] },
     'evoSPEED（2014 款）': { any: [PH('Puma Evospeed.JPG', '34 super héros', 'CC BY-SA 4.0', '2014 款')] },
   };
+  // 本地副本（assets/img/boots/<id>.jpg，由抓取流程下载）：有本地文件时优先用本地，不依赖外站
+  for (const [fam, e] of Object.entries(PHOTOS)) for (const [tier, arr] of Object.entries(e)) arr.forEach((ph, k) => { ph.lid = (fam + '_' + tier + '_' + k).toLowerCase().replace(/[^a-z0-9]+/g, '_'); });
   // 型号 → 照片：只有完全对应的型号（和档次）才显示照片；Academy / Club 等低档次与原款外观不同，不借用 Elite 的照片
   function photoFor(P) {
     const e = P.fam && PHOTOS[P.fam]; if (!e) return null;

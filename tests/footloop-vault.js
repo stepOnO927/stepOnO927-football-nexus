@@ -41,6 +41,11 @@ assert.ok(gear.sellValue(w, item) < item.price);
 const reloaded = NX.Save.restore(NX.Save.makeRecord(w, 'footloop-vault', 'Footloop Vault')).w;
 assert.equal(gear.stockOf(reloaded, collector.id), 0);
 assert.equal(reloaded.gear.inv[item.iid].sku, collector.id);
+const v3 = NX.Save.makeRecord({ ...w, version: '0.5.1', saveVersion: 3 }, 'footloop-vault-v3');
+const upgraded = NX.Save.restore({ ...v3, version: '0.5.1', saveVersion: 3 });
+assert.deepEqual(upgraded.log, ['v3→v4']);
+assert.deepEqual(upgraded.w.gear, JSON.parse(NX.Save.serialize(reloaded).data).gear);
+assert.equal(gear.stockOf(upgraded.w, collector.id), 0);
 assert.equal(gear.returnItem(w, item.iid).ok, true);
 assert.equal(gear.stockOf(w, collector.id), 1);
 

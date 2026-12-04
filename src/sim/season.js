@@ -210,6 +210,7 @@
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
   function advanceWeek(w, userMatches = {}) {
+    NX.Club._w = w; // 让 Club.book 能为玩家俱乐部写银行流水
     if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
@@ -246,6 +247,7 @@
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
     if (NX.Empire) NX.Empire.weekly(w, rng); // 个人薪水、集团分红、企业投资
     if (NX.World2) NX.World2.weekly(w, rng); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
+    if (NX.Life2) NX.Life2.weekly(w, rng); // NEXUS OS：邮件回复、聊天、新闻正文、社交动态、采购配送、赞助任务、地产
     if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
