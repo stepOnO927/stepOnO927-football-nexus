@@ -33,6 +33,7 @@
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
       ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['HISTORY · 历史球队生涯', '选择 1995 年以后的真实历史赛季版本：国家 → 联赛 → 俱乐部 → 年代', () => go('histnew')],
       ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 管理备份', () => go('saves')],
@@ -45,7 +46,7 @@
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['离线游玩', NX.Offline.badge(), NX.Offline.open],
-      ['退出登录', NX.Account.current().email, NX.AccountUI.logout],
+      NX.Account.current() ? ['退出登录', NX.Account.current().email, NX.AccountUI.logout] : null,
       ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
@@ -53,14 +54,14 @@
     NX.Save.list().then(list => {
       list = list.filter(save => save.kind !== 'backup');
       const last = list[0];
-      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.REAL.players.length)));
+      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.History ? NX.History.stats().playerVersions : NX.REAL.players.length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('技能机制', Object.keys(NX.Skills.DEFS).length)));
       ticker.appendChild(h('div', { class: 'panel' }, stat('存档', list.length)));
       if (last) ticker.appendChild(h('div', { class: 'panel', style: { minWidth: '260px' } }, h('div', { class: 'kpi-l' }, '最近的世界'), h('div', { style: { fontWeight: 700 } }, last.club), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${last.name} · ${last.year} 赛季第 ${last.week} 周`)));
     }).catch(() => ticker.appendChild(h('div', { class: 'panel warn' }, '暂时无法读取存档')));
     return h('div', { class: 'screen menu' },
       h('div', { class: 'menu-left' }, h('div', { class: 'logo' }, 'FOOTBALL', h('br'), 'NEXUS'), h('div', { class: 'logo-sub' }, 'GENESIS UPDATE · v' + NX.VERSION),
-        items.map(([t, d, fn], i) => h('div', { class: 'menu-item', onclick: fn }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('div', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)))),
+        items.filter(Boolean).map(([t, d, fn], i) => h('div', { class: 'menu-item', onclick: fn }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('div', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)))),
         h('div', { class: 'grow' }), h('div', { class: 'hint' }, 'BUILD YOUR CLUB · COMMAND YOUR TEAM · CREATE YOUR LEGACY')),
       h('div', { class: 'menu-right' }, h('div', { class: 'holo' }), holoCanvas(), h('div', { style: { position: 'absolute', left: '60px', top: '56px' } }, h('div', { class: 'mono cyan', style: { letterSpacing: '.3em', fontSize: '11px' } }, 'NEXUS WORLD ENGINE'), h('h1', { style: { fontSize: '26px', marginTop: '6px' } }, 'Build. Command. Conquer.')), ticker));
   };
@@ -107,8 +108,10 @@
       const common = h('div', { class: 'grid g3' }, NX.UI.field('世界名称', h('input', { type: 'text', value: st.name, placeholder: '留空自动命名', oninput: e => st.name = e.target.value })), NX.UI.field('随机种子', h('input', { type: 'text', value: st.seed, oninput: e => st.seed = e.target.value }), '相同种子 + 相同版本 = 相同的初始世界'),
         NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
         NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
-      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common,
-        NX.UI.field('联赛体系', sel(['nexus', 'NEXUS 全球联赛'], ['spain', '西甲 / 西乙 · NEXUS'])(st.pyramid || 'nexus', v => { st.pyramid = v; st.realClub = 'BAR'; st.realEra = null; opt(); }), '西班牙模式采用 14 队双循环，历史西班牙球队与原创俱乐部同场，四级联赛升降级。')));
+      const structVal = st.pyramid === 'spain' ? 'spain' : String(st.structure || 2);
+      common.appendChild(NX.UI.field('联赛结构', sel(['2', '真实国家联赛（推荐）：英 / 西 / 意 / 德 / 法 + 国际联赛'], ['1', 'NEXUS 经典四级金字塔'], ['spain', '西甲 / 西乙 · NEXUS（经典金字塔的西班牙版）'])(structVal, v => { if (v === 'spain') { st.pyramid = 'spain'; st.structure = 1; st.realClub = 'BAR'; st.realEra = null; } else { st.pyramid = 'nexus'; st.structure = +v; } opt(); }),
+        structVal === '2' ? '各国独立升降级与国内杯赛，前几名参加欧冠联赛；顶级联赛由真实俱乐部组成' : structVal === 'spain' ? '14 队双循环，历史西班牙球队与原创俱乐部同场，四级联赛升降级；同样有欧冠联赛' : '一个虚构的四级联赛体系（旧版玩法），同样有升降级和欧冠联赛'));
+      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
         for (const k in NX.REAL.CLUBS) { const C = NX.REAL.CLUBS[k]; if (st.pyramid === 'spain' && C.country !== 'ESP') continue; const n = NX.REAL.players.filter(p => p.club === k && p.year === C.era).length; grid.appendChild(h('div', { class: 'facility', style: { cursor: 'pointer', borderColor: st.realClub === k ? 'var(--cyan)' : '' }, onclick: () => { st.realClub = k; st.realEra = null; opt(); } }, h('div', { class: 'row' }, badge({ id: k, name: C.name, colors: C.colors, short: k }, 34), h('div', null, h('b', null, C.name), h('div', { class: 'dim' }, `${C.era} 年代版 · ${C.coachCn}`))), h('div', { class: 'hint' }, `${n} 名真实球员 · ${C.formation} · ${NX.Tactics.TEMPLATES[C.template].name}`))); }
@@ -129,7 +132,7 @@
           NX.UI.field('初始资金', sel(['5000000', '€5M（硬核）'], ['15000000', '€15M（标准）'], ['40000000', '€40M（宽裕）'])(String(cu.money), v => cu.money = +v)),
           NX.UI.field('俱乐部文化', sel(...NX.World.CULTURES)(cu.culture, v => cu.culture = v)),
           NX.UI.field('战术倾向', sel(...Object.entries(NX.Tactics.TEMPLATES).map(([k, t]) => [k, t.name]))(cu.style, v => cu.style = v)),
-          NX.UI.field('初始联赛等级', sel(['3', '丙级（推荐）'], ['2', '乙级'], ['1', '甲级'], ['0', '超级联赛'])(String(st.startTier), v => st.startTier = +v)))));
+          NX.UI.field('初始联赛等级', ((st.structure || 2) === 2 ? (() => { const D = NX.LeagueDef.byCode(cu.region); const t = D ? D.tiers : NX.LeagueDef.COUNTRIES[0].tiers; return sel(['3', t[3] + '（第四级，推荐）'], ['2', t[2] + '（第三级）'], ['1', t[1] + '（第二级）'], ['0', t[0] + '（顶级）']); })() : sel(['3', '丙级（推荐）'], ['2', '乙级'], ['1', '甲级'], ['0', '超级联赛']))(String(st.startTier), v => st.startTier = +v), (st.structure || 2) === 2 && !NX.LeagueDef.byCode(cu.region) ? '这个国家/地区没有独立联赛体系，俱乐部会加入英格兰联赛' : ''))));
       }
       if (st.mode === 'sandbox') {
         body.appendChild(h('div', { class: 'panel' }, h('h3', null, '沙盒规则'), h('div', { class: 'grid g3' },
@@ -146,7 +149,7 @@
       const user = NX.Account.current()?.user;
       busy(true, '正在生成足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
+        const settings = { structure: st.pyramid === 'spain' ? 1 : (st.structure || 2), mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         const w = NX.World.create({ seed: st.seed, name: st.name || undefined, settings, now: Date.now() });
         busy(true, '写入存档…', 0.8); await nextFrame();
@@ -269,7 +272,7 @@
     const rec = w.history.records;
     return h('div', { class: 'col' },
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('已完成赛季', seasons.length)), h('div', { class: 'panel' }, stat('最大比分', rec.biggestWin ? rec.biggestWin.txt : '—')), h('div', { class: 'panel' }, stat('单季进球纪录', rec.topScorerSeason ? `${rec.topScorerSeason.name} ${rec.topScorerSeason.goals}球` : '—')), h('div', { class: 'panel' }, stat('最贵转会', rec.mostExpensive ? `${rec.mostExpensive.name} ${U.money(rec.mostExpensive.fee)}` : '—'))),
-      h('div', { class: 'panel' }, h('h3', null, '历届冠军与奖项'), seasons.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['赛季', '超级联赛', '甲级', 'NEXUS 杯', '最佳球员', '金靴', '最佳年轻球员', '最佳教练'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, seasons.map(s => h('tr', null, h('td', null, s.year), h('td', null, nm(s.champions.L0)), h('td', null, nm(s.champions.L1)), h('td', null, nm(s.cup)), h('td', null, pn(s.awards.best)), h('td', null, pn(s.awards.boot)), h('td', null, pn(s.awards.young)), h('td', null, s.awards.coach ? s.awards.coach.name : '—'))))) : h('div', { class: 'dim' }, '完成第一个赛季后，这里将记录由模拟产生的真实历史。')),
+      h('div', { class: 'panel' }, h('h3', null, '历届冠军与奖项'), seasons.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['赛季', '顶级联赛冠军', '次级联赛冠军', '国内杯赛', '欧冠', '最佳球员', '金靴', '最佳年轻球员', '最佳教练'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, seasons.map(s => h('tr', null, h('td', null, s.year), h('td', null, nm(s.champions[s.topLeague || 'L0'])), h('td', null, nm(s.champions[s.topLeague ? s.topLeague.replace(/1$/, '2') : 'L1'])), h('td', null, nm(s.cup)), h('td', null, nm(s.cl)), h('td', null, pn(s.awards.best)), h('td', null, pn(s.awards.boot)), h('td', null, pn(s.awards.young)), h('td', null, s.awards.coach ? s.awards.coach.name : '—'))))) : h('div', { class: 'dim' }, '完成第一个赛季后，这里将记录由模拟产生的真实历史。')),
       h('div', { class: 'grid g2' }, h('div', { class: 'panel' }, h('h3', null, '传奇球员'), w.history.legends.length ? w.history.legends.slice().reverse().map(l => h('div', { class: 'hint' }, `${l.y} 退役 · ${l.name} · ${l.apps}场 ${l.goals}球 · ${l.honors}项荣誉`)) : h('div', { class: 'dim' }, '暂无')),
         h('div', { class: 'panel' }, h('h3', null, '雕像 · 退役球衣 · 纪念卡'), (w.history.statues.length + w.history.retiredShirts.length) ? [...w.history.statues.map(s => h('div', { class: 'hint' }, `🗿 ${s.y} ${s.club} 为 ${s.name} 竖立雕像`)), ...w.history.retiredShirts.map(s => h('div', { class: 'hint' }, `👕 ${s.y} ${s.club} 退役 ${s.no} 号球衣（${s.name}）`))] : h('div', { class: 'dim' }, '在生涯模式“历史”页面为功勋球员建立雕像或退役球衣。'))));
   }

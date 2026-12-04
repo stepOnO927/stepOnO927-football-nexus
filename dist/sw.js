@@ -1,7 +1,7 @@
 // Generated as dist/sw.js by build.js.
 'use strict';
 
-const BUILD = '4f4c94f63f';
+const BUILD = 'e1837111b4';
 const home = new URL('./', self.registration.scope);
 const entry = new URL('index.html', home);
 const prefix = 'football-nexus-shell:' + home.pathname + ':';

@@ -49,8 +49,9 @@
   // 真实照片（Wikimedia Commons 自由许可，型号已逐张核对）；加载失败（离线等）自动换回示意图
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function photoHTML(P, k, size) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return bootSVG(P, 0, 'side', size);
-    const ph = P.photo[k % P.photo.length];
+    const ph0 = P.photo[k % P.photo.length], local = NX.Pics && NX.Pics.boots && NX.Pics.boots.has(ph0.lid);
+    if (!local && typeof navigator !== 'undefined' && navigator.onLine === false) return bootSVG(P, 0, 'side', size);
+    const ph = Object.assign({}, ph0, local ? { url: 'assets/img/boots/' + ph0.lid + '.jpg' } : {});
     return `<div class="fl-photo" style="width:${size}px;max-width:100%"><img src="${esc(ph.url)}" alt="${esc(P.fictional ? ph.note : P.model + ' 实物照片')}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:${size > 300 ? '4/3' : '16/10'};object-fit:cover;border-radius:8px;background:#eee;display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='block';this.parentNode.querySelector('.fl-photo-tag').textContent='示意图'"><div style="display:none">${bootSVG(P, 0, 'side', size)}</div><div class="fl-photo-tag">${P.fictional ? '参考实拍' : '实物照片'}</div></div>`;
   }
   // 卡片 / 列表：有照片显示照片（自定义配色等改变外观的情况除外），否则示意图
@@ -272,5 +273,5 @@
     render();
     modal(root, { title: 'FOOTLOOP', wide: true });
   }
-  NX.Footloop = { open, bootSVG, gearRadar };
+  NX.Footloop = { open, bootSVG, gearRadar, pic, credit };
 })(globalThis.NX = globalThis.NX || {});

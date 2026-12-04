@@ -19,22 +19,29 @@
   const App = { w: null, saveId: null, screen: null, params: null, dirty: false };
   const Screens = {};
   function go(name, params) {
-    if (name !== 'account' && NX.Account && !NX.Account.current()) name = 'account';
+    if (name !== 'account' && NX.Account && NX.Account.configured && !NX.Account.current()) name = 'account'; // 未配置登录服务时可以直接本地游玩
     App.screen = name; App.params = params || {};
     const root = $('#app'); root.innerHTML = '';
     try { root.appendChild(Screens[name](App.params)); }
     catch (e) { console.error(e); root.appendChild(h('div', { class: 'panel', style: { margin: '40px' } }, h('h3', null, '界面错误'), String(e && e.stack || e), h('div', null, h('button', { class: 'btn', onclick: () => go('menu') }, '返回主菜单')))); }
     sfx('nav');
   }
-  function refresh() { const st = $('.content') ? $('.content').scrollTop : 0; go(App.screen, App.params); if ($('.content')) $('.content').scrollTop = st; }
+  // 处理完一件事后刷新：当前页面 + 仍然打开着的详情弹窗（例如球员详情里的“挂牌 / 撤销挂牌”按钮状态）
+  function refresh() {
+    const st = $('.content') ? $('.content').scrollTop : 0; go(App.screen, App.params); if ($('.content')) $('.content').scrollTop = st;
+    document.querySelectorAll('.modal-bg').forEach(bg => { if (bg._reopen) { const m = bg.querySelector('.modal'); const y = m ? m.scrollTop : 0; const nx = bg.nextSibling; bg._reopen(); const m2 = nx && nx.previousSibling && nx.previousSibling.querySelector ? nx.previousSibling.querySelector('.modal') : document.querySelector('.modal-bg:last-of-type .modal'); if (m2) m2.scrollTop = y; } });
+    if (NX.OS && NX.OS.refreshCurrent) try { NX.OS.refreshCurrent(); } catch (e) { /* 手机未打开 */ }
+  }
   function toast(msg, kind = '') { const t = h('div', { class: 'toast ' + kind }, msg); $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'bad' ? 4200 : 2800); if (kind === 'bad') sfx('err'); }
+  let modalAnchor = null;
   function modal(content, opts = {}) {
     const close = () => { bg.remove(); if (opts.onClose) opts.onClose(); };
     const bg = h('div', { class: 'modal-bg', onmousedown: e => { if (e.target === bg && !opts.locked) close(); } },
       h('div', { class: 'modal' + (opts.wide ? ' modal-wide' : ''), style: { width: opts.width || (opts.wide ? 'min(1280px, 96vw)' : 'auto') } },
         h('div', { class: 'modal-h' }, h('h2', { style: { fontSize: '18px' } }, opts.title || ''), opts.locked ? null : h('button', { class: 'btn ghost sm', onclick: close }, '✕ 关闭')),
         content));
-    document.body.appendChild(bg); return close;
+    if (opts.reopen) bg._reopen = () => { const next = bg.nextSibling; bg.remove(); modalAnchor = next; try { opts.reopen(); } finally { modalAnchor = null; } };
+    document.body.insertBefore(bg, modalAnchor && modalAnchor.parentNode === document.body ? modalAnchor : null); return close;
   }
   function confirm(text, okLabel = '确认', danger) {
     return new Promise(res => { let done = false; const close = modal(h('div', { class: 'col', style: { minWidth: '360px' } }, h('div', null, text), h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(false); } }, '取消'), h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { done = true; close(); res(true); } }, okLabel))), { title: '确认操作', onClose: () => { if (!done) res(false); } }); });

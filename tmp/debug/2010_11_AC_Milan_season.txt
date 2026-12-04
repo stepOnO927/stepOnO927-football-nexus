@@ -1,0 +1,109 @@
+==Pre-season and friendlies==
+==Serie A==
+===League table===
+===Results summary===
+===Results by round===
+===Matches===
+==Coppa Italia==
+===Matches===
+==UEFA Champions League==
+===Group stage===
+===Knockout phase===
+==== Round of 16 ====
+==Squad statistics==
+==Transfers==
+===In===
+===Out===
+===Out on loan===
+==References==
+
+=====
+==Squad statistics==
+''As of 22 May 2011''.<ref>{{cite web |title=AC Milan squad statistics |url=http://soccernet.espn.go.com/team/squad/_/id/103/league/all/ac-milan?cc=5739 |work=[[ESPNsoccernet]] |publisher=[[ESPN]] |access-date=23 May 2011 |archive-date=24 October 2012 |archive-url=https://web.archive.org/web/20121024013429/http://soccernet.espn.go.com/team/squad/_/id/103/league/all/ac-milan?cc=5739 |url-status=dead }}</ref>
+{| class="wikitable sortable" style="text-align:center"
+|-
+!width="24"|{{Tooltip|No.|Jersey number}}
+!width="24"|{{Tooltip|Pos.|Position}}
+!Player
+!width="36"|{{Tooltip|LA|League appearances}}
+!width="36"|{{Tooltip|LG|League goals}}
+!width="36"|{{Tooltip|CA|Cup appearances}}
+!width="36"|{{Tooltip|CG|Cup goals}}
+!width="36"|{{Tooltip|EA|Europe appearances}}
+!width="36"|{{Tooltip|EG|Europe goals}}
+!width="36"|{{Tooltip|TA|Total appearances}}
+!width="36"|{{Tooltip|TG|Total goals}}
+!width="36"|{{Tooltip|[[Image:Yellow card.svg|13px]]|Yellow cards}}
+!width="36"|{{Tooltip|[[Image:Red card.svg|13px]]|Red cards}}
+|-
+|align="right"|{{nts|1}}||{{sortname||GK|Goalkeeper (association football)|a}}||align="left"|{{flagicon|ITA}} {{sortname|Marco|Amelia}}
+|{{nts|4}}||{{nts|0}}||{{nts|1}}||{{nts|0}}||{{nts|3}}||{{nts|0}}||{{nts|8}}||{{nts|0}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|4}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|NED}} {{sortname|Mark|van Bommel}}<sup>2</sup>
+|{{nts|14}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|15}}||{{nts|0}}||{{nts|5}}||{{nts|2}}
+|-
+|align="right"|{{nts|5}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|USA}} {{sortname|Oguchi|Onyewu}}<sup>1</sup>
+|{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|7}}||{{sortname||FW|Forward (association football)|d}}||align="left"|{{flagicon|BRA}} {{sortname|Alexandre|Pato}}
+|{{nts|25}}||{{nts|14}}||{{nts|3}}||{{nts|2}}||{{nts|5}}||{{nts|0}}||{{nts|33}}||{{nts|16}}||{{nts|4}}||{{nts|0}}
+|-
+|align="right"|{{nts|8}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|ITA}} {{sortname|Gennaro|Gattuso}}
+|{{nts|31}}||{{nts|2}}||{{nts|2}}||{{nts|0}}||{{nts|5}}||{{nts|0}}||{{nts|38}}||{{nts|2}}||{{nts|12}}||{{nts|0}}
+|-
+|align="right"|{{nts|9}}||{{sortname||FW|Forward (association football)|d}}||align="left"|{{flagicon|ITA}} {{sortname|Filippo|Inzaghi}}
+|{{nts|6}}||{{nts|2}}||{{nts|0}}||{{nts|0}}||{{nts|3}}||{{nts|2}}||{{nts|9}}||{{nts|4}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|10}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|NED}} {{sortname|Clarence|Seedorf}}
+|{{nts|30}}||{{nts|4}}||{{nts|2}}||{{nts|0}}||{{nts|8}}||{{nts|0}}||{{nts|40}}||{{nts|4}}||{{nts|2}}||{{nts|0}}
+|-
+|align="right"|{{nts|11}}||{{sortname||FW|Forward (association football)|d}}||align="left"|{{flagicon|SWE}} {{sortname|Zlatan|Ibrahimović}}
+|{{nts|29}}||{{nts|14}}||{{nts|4}}||{{nts|3}}||{{nts|8}}||{{nts|4}}||{{nts|41}}||{{nts|21}}||{{nts|10}}||{{nts|2}}
+|-
+|align="right"|{{nts|13}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|ITA}} {{sortname|Alessandro|Nesta}}
+|{{nts|26}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|7}}||{{nts|0}}||{{nts|35}}||{{nts|0}}||{{nts|4}}||{{nts|0}}
+|-
+|align="right"|{{nts|14}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|SLE}} {{sortname|Rodney|Strasser}}
+|{{nts|3}}||{{nts|1}}||{{nts|0}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|5}}||{{nts|1}}||{{nts|1}}||{{nts|0}}
+|-
+|align="right"|{{nts|15}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|GRE}} {{sortname|Sokratis|Papastathopoulos}}
+|{{nts|5}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|7}}||{{nts|0}}||{{nts|2}}||{{nts|0}}
+|-
+|align="right"|{{nts|16}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|FRA}} {{sortname|Mathieu|Flamini}}
+|{{nts|22}}||{{nts|2}}||{{nts|2}}||{{nts|0}}||{{nts|5}}||{{nts|0}}||{{nts|29}}||{{nts|2}}||{{nts|6}}||{{nts|0}}
+|-
+|align="right"|{{nts|17}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|ITA}} {{sortname|Massimo|Oddo}}
+|{{nts|7}}||{{nts|0}}||{{nts|3}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|10}}||{{nts|0}}||{{nts|2}}||{{nts|0}}
+|-
+|align="right"|{{nts|18}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|CZE}} {{sortname|Marek|Jankulovski}}
+|{{nts|5}}||{{nts|0}}||{{nts|1}}||{{nts|0}}||{{nts|1}}||{{nts|0}}||{{nts|7}}||{{nts|0}}||{{nts|1}}||{{nts|0}}
+|-
+|align="right"|{{nts|19}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|ITA}} {{sortname|Gianluca|Zambrotta}}
+|{{nts|15}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|5}}||{{nts|0}}||{{nts|20}}||{{nts|0}}||{{nts|3}}||{{nts|0}}
+|-
+|align="right"|{{nts|20}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|ITA}} {{sortname|Ignazio|Abate}}
+|{{nts|29}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|6}}||{{nts|0}}||{{nts|37}}||{{nts|0}}||{{nts|2}}||{{nts|1}}
+|-
+|align="right"|{{nts|21}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|ITA}} {{sortname|Andrea|Pirlo}}
+|{{nts|17}}||{{nts|1}}||{{nts|3}}||{{nts|0}}||{{nts|5}}||{{nts|0}}||{{nts|25}}||{{nts|1}}||{{nts|3}}||{{nts|0}}
+|-
+|align="right"|{{nts|22}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|URU}} {{sortname|Bruno|Montelongo}}<sup>1</sup>
+|{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|22}}||{{sortname||FW|Forward (association football)|d}}||align="left"|{{flagicon|ITA}} {{sortname|Marco|Borriello}}<sup>1</sup>
+|{{nts|1}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|1}}||{{nts|0}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|23}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|ITA}} {{sortname|Massimo|Ambrosini}} ([[Captain (association football)|c]])
+|{{nts|18}}||{{nts|1}}||{{nts|1}}||{{nts|0}}||{{nts|4}}||{{nts|0}}||{{nts|23}}||{{nts|1}}||{{nts|6}}||{{nts|0}}
+|-
+|align="right"|{{nts|25}}||{{sortname||DF|Defender (association football)|b}}||align="left"|{{flagicon|ITA}} {{sortname|Daniele|Bonera}}
+|{{nts|16}}||{{nts|0}}||{{nts|1}}||{{nts|0}}||{{nts|3}}||{{nts|0}}||{{nts|20}}||{{nts|0}}||{{nts|4}}||{{nts|0}}
+|-
+|align="right"|{{nts|27}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|GHA}} {{sortname|Kevin-Prince|Boateng}}
+|{{nts|26}}||{{nts|3}}||{{nts|1}}||{{nts|0}}||{{nts|7}}||{{nts|0}}||{{nts|34}}||{{nts|3}}||{{nts|11}}||{{nts|0}}
+|-
+|align="right"|{{nts|28}}||{{sortname||MF|Midfielder|c}}||align="left"|{{flagicon|NED}} {{sortname|Urby|Emanuelson}}<sup>2</sup>
+|{{nts|9}}||{{nts|0}}||{{nts|2}}||{{nts|1}}||{{nts|0}}||{{nts|0}}||{{nts|11}}||{{nts|1}}||{{nts|0}}||{{nts|0}}
+|-
+|align="right"|{{nts|30}}||{{sortname||GK|Goalkeeper (association football)|a}}||align="left"|{{flagicon|ITA}} {{sortname|Flavio|Roma}}
+|{{nts|1}}||{{nts|0}}||{{nts|2}}||{{nts|0}}||{{nts|0}}||{{nts|0}}||{{nts|3}}||{{nts|0}}||{{nt

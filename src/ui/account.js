@@ -11,7 +11,8 @@
     for (const modal of document.querySelectorAll('.modal-bg')) modal.remove();
     NX.UI.busy(false);
     activeUser = A.current()?.user;
-    go(activeUser ? 'menu' : 'account');
+    // 没有配置登录服务的构建（本地文件、自行托管、测试）直接进入游戏，存档只保存在本机浏览器
+    go(activeUser || !A.configured ? 'menu' : 'account');
   }
 
   Screens.account = () => {

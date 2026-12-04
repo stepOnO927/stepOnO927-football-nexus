@@ -6,7 +6,7 @@
   const L = 105, W = 68;
   NX.TUNE = Object.assign({ pG0: -0.15, pOT0: 2.3, shotW: 3.5, react: 1, reactK: 0.5, formSd: 5.5, lowBlock: 8, crowd: 2.5, vShot: 0.8, lookK: 0.3, ap: 6, autoTk: 0.4, gk0: 0.3, dispK: 0.45, ctlK: 0.006 }, NX.TUNE || {});
   const BASE_AP = 6, BASE_DP = 3, BASE_REACT = 1;
-  const AP = { move: 1, run: 1, carry: 1, pass: 1, long: 2, through: 2, cross: 2, dribble: 2, shot: 2, header: 2, onetwo: 2 }; // v2：射门 2 AP（连续移动的防守让进攻回合更短）
+  const AP = { headPass: 1, move: 1, run: 1, carry: 1, pass: 1, long: 2, through: 2, cross: 2, dribble: 2, shot: 2, header: 2, onetwo: 2 }; // v2：射门 2 AP（连续移动的防守让进攻回合更短）
 
   // ---------- 创建 ----------
   function create(spec) {
@@ -321,7 +321,8 @@
   }
   function passSkill(S, a, kind) {
     let s;
-    if (kind === 'pass') s = A(a, 'spa') * .6 + A(a, 'vis') * .2 + A(a, 'cmp') * .2 + mod(S, a, 'pass') + weatherMod(S, 'pass', a);
+    if (S._headPass) s = A(a, 'hea') * .6 + A(a, 'spa') * .2 + A(a, 'cmp') * .2 - 9 + mod(S, a, 'header'); // 头球摆渡 / 头球传球
+    else if (kind === 'pass') s = A(a, 'spa') * .6 + A(a, 'vis') * .2 + A(a, 'cmp') * .2 + mod(S, a, 'pass') + weatherMod(S, 'pass', a);
     else if (kind === 'long') s = A(a, 'lpa') * .6 + A(a, 'vis') * .3 + A(a, 'cmp') * .1 + mod(S, a, 'longPass') + weatherMod(S, 'long', a);
     else if (kind === 'through') s = A(a, 'vis') * .5 + A(a, 'lpa') * .3 + A(a, 'spa') * .2 + mod(S, a, 'through');
     else s = A(a, 'crs') * .7 + A(a, 'lpa') * .3 + mod(S, a, 'cross') + weatherMod(S, 'cross', a);
@@ -367,6 +368,8 @@
       let reach = Math.min(5.5, 0.9 + A(o, 'int') * 0.008 + mod(S, o, 'intercept') * 0.06 + Math.max(0, ti - 0.35) * NX.Space.speed(o) * (NX.TUNE.intK || 0.3) * (0.8 + 0.2 * (o.prof ? o.prof.laneRead : 1)));
       let bonus = 0;
       if (o.id === reactDef) { reach += 2.5 * NX.TUNE.reactK; bonus = 10 * NX.TUNE.reactK; }
+      // 玩家下达的“断球 / 封堵传球线路”指令：对指定接球人的传球有很强的预判（其他线路也略有加成）
+      if (o.laneBlock && o.laneBlock.until >= S.turnIdx) { if (rec && o.laneBlock.target === rec.id) { reach += 2.2; bonus += 20; } else { reach += 0.6; bonus += 5; } }
       if (o.ref.pos === 'GK') { reach = 1.2 + mod(S, o, 'sweep') * 0.12; if (!MG.inOwnBox(o.team, sd.t * tx + (1 - sd.t) * a.x, ty)) continue; }
       if (sd.d >= reach) continue;
       const air = kind !== 'pass' && sd.t > 0.2 && sd.t < 0.8 ? 0.35 : 1;
@@ -527,8 +530,16 @@
         if (react) { const b = best(id => calcCarry(S, a, act.x, act.y, id).p, near(a, 12)); out.pReact = b.bp; }
         break;
       }
+      case 'headPass': {
+        const rec = S.P[act.to]; out.ap = AP.headPass;
+        if (!a.fromCross) { out.ok = false; out.warn.push('只有接高空球（传中 / 长传）时才能头球摆渡'); break; }
+        if (!rec || rec.team !== a.team) { out.ok = false; out.warn.push('请选择队友'); break; }
+        if (Math.hypot(rec.x - a.x, rec.y - a.y) > 20) { out.ok = false; out.warn.push('头球摆渡最远约 20 米'); }
+        const c = calcHeadPass(S, a, rec); out.p = c.p; out.kind = 'pass'; out.lead = c.lp; out.risk.push(`头球能力 ${Math.round(A(a, 'hea'))}`);
+        break;
+      }
       case 'shot': case 'header': {
-        if (act.type === 'header' && !a.fromCross) { out.ok = false; out.warn.push('需先接到传中球'); }
+        if (act.type === 'header' && !a.fromCross) { out.ok = false; out.warn.push('需先接到高空球（传中 / 长传）');}
         const c = calcShot(S, a, act.type === 'header', null); out.p = c.p; out.xg = c.xg; out.pOT = c.pOT;
         c.blocks.forEach(b => out.risk.push(`${b.o.ref.short} 封堵 ${(b.pb * 100) | 0}%`));
         out.risk.push(`门将 ${c.g ? c.g.ref.short : '无'} 扑救能力 ${Math.round(c.gs)}`);
@@ -607,7 +618,7 @@
     const pv = preview(S, action);
     if (!pv.ok) return { ok: false, why: pv.warn.join('；') };
     const isCarrier = S.ball.owner === a.id;
-    if (['pass', 'cross', 'through', 'aimPass', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
+    if (['pass', 'cross', 'through', 'aimPass', 'dribble', 'carry', 'shot', 'header', 'onetwo', 'headPass'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
     const XA = NX.Control && NX.Control.ATTACK[action.type];
     if (XA && XA.needBall && !isCarrier) return { ok: false, why: '该球员没有持球' };
     S.anim.length = 0; S.aclock = 0; S._touched = new Set([a.id]);
@@ -624,6 +635,7 @@
       case 'carry': res = doCarry(S, a, action.x, action.y); break;
       case 'shot': res = doShot(S, a, false); break;
       case 'header': res = doShot(S, a, true); break;
+      case 'headPass': res = doHeadPass(S, a, S.P[action.to]); break;
       case 'onetwo': res = doOneTwo(S, a, S.P[action.to], action.x, action.y); break;
       default: if (XA) { res = XA.run(S, action, a, pv); break; } res = { ok: false }; break;
       case 'skill': { T.ap += pv.ap; const d = Sk.use(S, a, action.skill); anim(S, { t: 'skill', id: a.id, name: d.name }); log(S, 'skill', `★ ${a.ref.short} 发动「${d.name}」：${d.desc}`, { team: a.team }); res = { ok: true }; break; }
@@ -644,7 +656,7 @@
     switch (action.type) {
       case 'move': case 'run': return 2.2;
       case 'carry': return 2.4; case 'dribble': return 2.8;
-      case 'pass': case 'cross': case 'aimPass': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
+      case 'pass': case 'cross': case 'aimPass': case 'through': case 'headPass': return Math.max(0.8, (S.aclock || 1) + 0.5);
       case 'shot': case 'header': return 1.4; case 'onetwo': return Math.max(2.5, (S.aclock || 2) + 0.5);
       case 'skill': return 0.3;
     }
@@ -732,6 +744,19 @@
         }
       }
     }
+    // 争顶：传中 / 长传落点附近有对方球员时，双方比头球能力（头球、力量、平衡、意识）。防守方赢了就头球解围
+    if (rec && (kind === 'cross' || kind === 'long')) {
+      const duel = aerialDuel(S, rec, tx, ty);
+      if (duel && !duel.won) {
+        const d = duel.def, dir = d.team === 0 ? 1 : -1;
+        anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: true, dur: c.tf });
+        setPos(S, d, tx, ty, 0, c.tf || 0.6);
+        d.st.aerials = (d.st.aerials || 0) + 1; d.st.rating += 0.1; rec.st.rating -= 0.03;
+        log(S, 'int', `${d.ref.short} 头球争顶赢了 ${rec.ref.short}，${MG.inOwnBox(d.team, tx, ty) ? '把球顶出危险区' : '把球顶回'}`, { team: d.team });
+        return looseBall(S, tx + dir * r.float(10, 20), ty + r.float(-9, 9), d);
+      }
+      if (duel && duel.won) { rec.st.aerials = (rec.st.aerials || 0) + 1; rec.st.rating += 0.05; log(S, 'pass', `${rec.ref.short} 争顶成功！`, { team: rec.team, minor: true }); }
+    }
     if (rec && !r.chance(c.pCtl)) {
       anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: kind !== 'pass' });
       log(S, 'pass', `${rec.ref.short} 停球失误`, { team: a.team });
@@ -744,12 +769,30 @@
     if (MG.inBox(a.team, tx, ty)) { a.st.key++; a.st.rating += 0.12; }
     S.passChain++; S.assistCand = a.id;
     if (rec) {
-      giveBall(S, rec); rec.fromCross = kind === 'cross';
+      giveBall(S, rec); rec.fromCross = kind === 'cross' || kind === 'long'; // 高空来球：可以头球攻门 / 头球摆渡
       const key = [a.ref.id, rec.ref.id].sort().join('|'); S.pairs[key] = (S.pairs[key] || 0) + 1;
     }
     const kcn = { pass: '短传', long: '长传', through: '直塞', cross: '传中' }[kind];
     log(S, 'pass', `${a.ref.short} ${kcn}给 ${rec ? rec.ref.short : '空当'}`, { team: a.team, minor: true });
     return { ok: true, success: true };
+  }
+  // 头球能力：头球为主，力量、平衡、防守意识（预判落点）为辅
+  function aerialRating(S, m) { return A(m, 'hea') * 0.6 + A(m, 'str') * 0.2 + A(m, 'bal') * 0.1 + A(m, 'awr') * 0.1 + mod(S, m, 'header'); }
+  function aerialDuel(S, rec, tx, ty) {
+    const def = MG.opps(S, rec).filter(o => o.ref.pos !== 'GK' && Math.hypot(o.x - tx, o.y - ty) < 3.5).sort((a, b) => Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty))[0];
+    if (!def) return null;
+    const diff = aerialRating(S, rec) - aerialRating(S, def) - (Math.hypot(def.x - tx, def.y - ty) < 1.2 ? 4 : 0);
+    const pWin = clamp(sigmoid(diff / 9 + 0.35), 0.12, 0.9); // 进攻方先启动，略占优势
+    return { def, pWin, won: S.rng.chance(pWin) };
+  }
+  function calcHeadPass(S, a, rec) { S._headPass = true; try { const lp = { x: rec.x, y: rec.y }; return Object.assign(calcPass(S, a, lp.x, lp.y, 'pass', rec, null), { lp }); } finally { S._headPass = false; } }
+  function doHeadPass(S, a, rec) {
+    if (!a.fromCross) return { ok: false, why: '只有接高空球（传中 / 长传）时才能头球摆渡' };
+    if (!rec || rec.team !== a.team || rec === a) return { ok: false, why: '请选择队友' };
+    if (Math.hypot(rec.x - a.x, rec.y - a.y) > 20) return { ok: false, why: '头球摆渡最远约 20 米' };
+    S._headPass = true;
+    try { a.st.headPass = (a.st.headPass || 0) + 1; log(S, 'pass', `${a.ref.short} 头球摆渡给 ${rec.ref.short}`, { team: a.team }); return doPass(S, a, rec, false); }
+    finally { S._headPass = false; }
   }
   function doThrough(S, a, rec, tx, ty, ground = false) {
     noteTend(S, a.team, 'through');
@@ -814,7 +857,8 @@
   function tackleOutcome(S, def, att) {
     const r = S.rng;
     drain(S, def, 3);
-    const foulP = clamp(0.17 + (100 - A(def, 'awr')) / 700 + (S.teams[def.team].tactics.press - 3) * 0.02 + mod(S, att, 'foulDraw') / 100, 0.03, 0.4);
+    // 犯规概率（0.6 起下调）：防守意识越高越少犯规；干净的抢断是常态
+    const foulP = clamp(0.13 + (100 - A(def, 'awr')) / 900 + (S.teams[def.team].tactics.press - 3) * 0.015 + mod(S, att, 'foulDraw') / 100, 0.03, 0.28);
     // 裁判判罚倾向（仅由虚构存档内的幕后交易产生，效果有限，不保证结果）
     const bias = S.refBias ? (S.refBias.team === att.team ? S.refBias.k : S.refBias.team === def.team ? -S.refBias.k : 0) : 0;
     if (r.chance(clamp(foulP * (MG.inBox(att.team, att.x, att.y) ? 0.3 : 1) * (1 + bias * 0.6), 0, 0.6))) return foul(S, def, att, { kind: 'tackle', severity: 0.3 + r.next() * 0.5 });
@@ -1051,7 +1095,7 @@
   }
   function setPiece(S, team, type, x, y, taker) {
     S.poss = team; S.passChain = 0; S.assistCand = null; S.turnover = true;
-    if (!taker || taker.off) taker = nearestOf(S, team, x, y, type !== 'goalkick');
+    if (!taker || taker.off) taker = pickTaker(S, team, type, x, y);
     setPos(S, taker, x, y); giveBall(S, taker);
     S.setPiece = { type, team, taker: taker.id };
     const goalX = MG.goalX(team);
@@ -1064,6 +1108,28 @@
     const cn = { freekick: '任意球', corner: '角球', penalty: '点球', throwin: '界外球', goalkick: '球门球' }[type];
     anim(S, { t: 'banner', text: cn });
     S.teams[opp(team)].ap = 0;
+  }
+  // 定位球主罚：先看球队指定的主罚球员（阵容界面设置），否则选场上最合适的人；界外球 / 球门球 / 远距离任意球由最近的人发
+  const TAKER_SCORE = { corner: m => A(m, 'crs') * 0.7 + A(m, 'lpa') * 0.3, freekick: m => A(m, 'lsh') * 0.35 + A(m, 'crs') * 0.3 + A(m, 'fin') * 0.2 + A(m, 'pow') * 0.15, penalty: m => A(m, 'pen') * 0.7 + A(m, 'cmp') * 0.3 };
+  function takerKind(S, team, type, x, y) { return type === 'freekick' && MG.goalDist(team, x, y) >= 32 ? null : TAKER_SCORE[type] ? type : null; }
+  function pickTaker(S, team, type, x, y) {
+    const kind = takerKind(S, team, type, x, y);
+    if (!kind) return nearestOf(S, team, x, y, type !== 'goalkick');
+    const T = S.teams[team], fid = kind === 'penalty' ? T.pk : kind === 'freekick' ? T.fk : T.ck, fixed = fid ? S.P[fid] : null;
+    if (fixed && !fixed.off && T.on.includes(fixed.id)) return fixed;
+    const cands = onPitch(S, team).filter(m => m.ref.pos !== 'GK');
+    return cands.sort((a, b) => TAKER_SCORE[kind](b) - TAKER_SCORE[kind](a))[0] || nearestOf(S, team, x, y, true);
+  }
+  // 比赛中更换定位球主罚球员（只能在定位球还没有踢出之前）
+  function changeTaker(S, id) {
+    const sp = S.setPiece; if (!sp) return { ok: false, why: '现在不是定位球' };
+    const cur = S.P[sp.taker], nx = S.P[id];
+    if (!nx || nx.team !== sp.team || nx.off || !S.teams[sp.team].on.includes(nx.id)) return { ok: false, why: '请选择本队场上球员' };
+    if (nx === cur) return { ok: true };
+    if (nx.ref.pos === 'GK' && sp.type !== 'goalkick' && sp.type !== 'freekick') return { ok: false, why: '门将不能主罚这个定位球' };
+    const bx = cur.x, by = cur.y; setPos(S, cur, nx.x, nx.y); setPos(S, nx, bx, by); giveBall(S, nx); sp.taker = nx.id;
+    log(S, 'info', `${nx.ref.short} 接替 ${cur.ref.short} 主罚${{ freekick: '任意球', corner: '角球', penalty: '点球', throwin: '界外球', goalkick: '球门球' }[sp.type]}`, { team: sp.team });
+    return { ok: true };
   }
   // 点球（方向心理战：0左 1中 2右）
   function penaltyKick(S, dir) {
@@ -1142,7 +1208,7 @@
         const r = tackleOutcome(S, m, c);
         if (r.lost) { S.phase = 'attack'; S.turnIdx++; startAttack(S); return { ok: true, won: true }; }
         if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; }
-      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(0.22)) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
+      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(clamp(0.1 + (100 - A(m, 'awr')) / 700, 0.07, 0.18))) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
     }
     if (a.type !== 'dskill' && !S.setPiece) { S.tickAt = 0; NX.Brain.tick(S, 1.2, S._touched); }
     S._touched = null;
@@ -1224,9 +1290,9 @@
   // 所有对外接口在调用时绑定当前比赛（引擎是单线程同步执行）
   const bind = f => function (S, ...a) { const prev = CUR; CUR = S; try { return f(S, ...a); } finally { CUR = prev; } };
   // 供 control.js（玩家控制层）使用的引擎内部函数：所有扩展动作仍走同一套判定
-  const _i = { A, mod, log, anim, setPos, giveBall, drain, carrier, onPitch, gkOf, opp, looseBall, turnover, foul, giveCard, setPiece, goal, offside, isOffside, calcPass, calcThrough, calcDribble, calcCarry, calcShot, dribbleSkill, tackleSkill, passSkill, shotSkill, resolvePass, doPass, doShot, doDribble, doCarry, doThrough, leadPoint, flightTime, passKind, tackleOutcome, cmdPlan, startAttack, moveRange, carryRange, injuryCheck, nearestOf };
+  const _i = { aerialDuel, aerialRating, calcHeadPass, A, mod, log, anim, setPos, giveBall, drain, carrier, onPitch, gkOf, opp, looseBall, turnover, foul, giveCard, setPiece, goal, offside, isOffside, calcPass, calcThrough, calcDribble, calcCarry, calcShot, dribbleSkill, tackleSkill, passSkill, shotSkill, resolvePass, doPass, doShot, doDribble, doCarry, doThrough, leadPoint, flightTime, passKind, tackleOutcome, cmdPlan, startAttack, moveRange, carryRange, injuryCheck, nearestOf };
   const startSetPiece = (S, team, type, x, y) => { setPiece(S, team, type, x, y, null); S.phase = 'attack'; S.teams[team].ap = S.teams[team].apMax || NX.TUNE.ap; S.turnover = false; return carrier(S); };
-  const B = { startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
+  const B = { changeTaker, startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { _i, create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});

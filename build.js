@@ -1,7 +1,11 @@
 // 构建：将模块化源码打包为单文件 dist/index.html（无需任何外部依赖）
 const fs = require('fs'), path = require('path');
 const order = require('./build-order.json');
-const css = fs.readFileSync('src/ui/style.css', 'utf8');
+// 样式：主样式 + NEXUS OS 与各 App 自己的样式（每个 App 独立的品牌设计）
+const cssFiles = ['src/ui/style.css'].concat(order.css || []);
+const css = cssFiles.map(f => fs.readFileSync(f, 'utf8')).join('\n');
+// 图片索引：扫描 assets/img/，生成 src/data/pics.js（每个类别有哪些图片），游戏据此挑图
+require('./scripts/build_pics.js');
 const js = order.logic.concat(order.ui).map(f => `/* ==== ${f} ==== */\n` + fs.readFileSync(f, 'utf8')).join('\n');
 for (const f of order.logic.concat(order.ui)) { try { new Function(fs.readFileSync(f, 'utf8')); } catch (e) { console.error('语法错误', f, e.message); process.exit(1); } }
 const tpl = fs.readFileSync('src/index.template.html', 'utf8');
@@ -21,6 +25,8 @@ const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}'; NX.PUBL
 const out = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => jsB.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', out);
+// 图片资源随游戏发布（不热链外站）：复制 assets/ 到 dist/assets/
+if (fs.existsSync('assets')) { fs.rmSync('dist/assets', { recursive: true, force: true }); fs.cpSync('assets', 'dist/assets', { recursive: true }); }
 fs.writeFileSync('dist/sw.js', worker.replace('__NEXUS_OFFLINE_BUILD__', BUILD));
 // 版本清单：线上页面定期读取它来发现新版本
 const ver = (fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.VERSION = '([^']+)'/) || [])[1];

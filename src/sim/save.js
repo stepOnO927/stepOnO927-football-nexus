@@ -32,6 +32,48 @@
       w.awards = w.awards || {};
       w.saveVersion = 3; return w;
     },
+    // v3 → v4（0.5.0 AUTHENTICITY）：NEXUS OS 新 App 的状态按需创建；历史数据库里的知名球员年代版本以自由球员 / 传奇身份加入旧世界。
+    // 不改动已有球员、员工、合同、资产、成绩和聊天记录；同一人物已在世界中的不会再加入（保留旧存档里已有的身份与合同）。
+    3: w => {
+      const { r, save } = NX.World.rngOf(w);
+      w.os = w.os || {};
+      if (w.mode !== 'national' && NX.History && NX.HistoryDB) {
+        const DB = NX.HistoryDB; const seen = new Set(Object.values(w.players).filter(p => p.real).map(p => p.person));
+        const cands = [];
+        DB.seasons.forEach((s, si) => { for (const row of s.p) { const P = DB.people[row[0]]; if (P && P[4] >= 70 && !seen.has(P[2])) cands.push([si, row, P[4]]); } });
+        cands.sort((a, b) => b[2] - a[2]);
+        let added = 0; const ids = [];
+        for (const [si, row] of cands) { if (added >= 40) break; const e = NX.History.entryFromSeason(si, row); if (!e || seen.has(e.person)) continue; seen.add(e.person); w.realUsed[e.person] = e.key;
+          const p = NX.World.makeReal(w, r, e); p.club = null; p.contractEnd = null; p.mkt = { kind: 'legend', since: w.year * 100 + w.week, until: w.year * 100 + w.week + 40 }; if (!w.freeAgents.includes(p.id)) w.freeAgents.push(p.id); ids.push(p.id); added++; }
+        w.market = w.market || {}; w.market.migratedV4 = { added, at: w.year * 100 + w.week };
+        if (added && w.inbox) w.inbox.unshift({ id: 'v4hist', type: 'info', y: w.year, wk: w.week, title: `历史数据库更新：${added} 名真实球员年代版本进入自由市场`, body: '来自维基百科赛季名单的新年代版本已经以自由球员身份加入你的世界，可以在 NEXUS MARKET 的“传奇专区”和“自由球员”里找到。已在你世界里的球员身份与合同保持不变。' });
+      }
+      save(); w.saveVersion = 4; return w;
+    },
+    // v4 → v5（0.6.0）：联赛结构标记、欧冠联赛与真实俱乐部扩充（只改 AI 原创俱乐部，不动玩家俱乐部和玩家持股的俱乐部）
+    4: w => {
+      if (!w.structure) w.structure = 1; // 旧存档继续使用 NEXUS 四级联赛金字塔（升降级照旧）；欧冠联赛从下个赛季开始
+      const { r, save } = NX.World.rngOf(w);
+      w.market = w.market || {};
+      if (!w.market.migratedV5 && NX.History) {
+        const held = new Set(Object.keys((w.group && w.group.holdings) || {}));
+        const present = new Set(Object.values(w.clubs).map(c => c.realKey).filter(Boolean));
+        const pool = NX.History.clubs().filter(hc => !present.has(hc.key) && !NX.REAL.CLUBS[hc.key]).sort((a, b) => b.seasons.length - a.seasons.length);
+        const tierLeague = t => w.leagues.find(L => L.tier === t);
+        const victims = [];
+        for (const t of [0, 1]) { const L = tierLeague(t); if (!L) continue; for (const id of L.clubs) { const c = w.clubs[id]; if (c && !c.real && id !== w.userClub && !held.has(id)) victims.push(c); } }
+        const converted = [];
+        for (const c of victims.slice(0, 10)) {
+          const hc = pool.shift(); if (!hc) break;
+          const ys = hc.seasons.map(x => x.y).filter(y => y <= w.year); const y = ys.length ? Math.max(...ys) : hc.seasons[hc.seasons.length - 1].y;
+          const was = c.name; const res = NX.History.convertClub(w, c, hc.key, y, r, { mode: 'cross' });
+          if (res && res.ok) { converted.push(`${was} → ${c.name}（${c.historical.season}）`); try { NX.Club.autoLineup(w, c); } catch (e) { } }
+        }
+        w.market.migratedV5 = { n: converted.length, at: w.year * 100 + w.week };
+        if (w.inbox) w.inbox.unshift({ id: 'v5', type: 'info', y: w.year, wk: w.week, title: `0.6.0 更新：${converted.length} 家真实俱乐部加入你的世界，欧冠联赛下赛季开打`, body: `${converted.join('；')}。原俱乐部的球员已成为自由球员（你的俱乐部、阵容、资金和资产都没有变化）。下个赛季起：顶级联赛前 12 名和次级联赛前 4 名参加欧冠联赛（小组赛 + 淘汰赛）。` });
+      }
+      save(); w.saveVersion = 5; return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {
@@ -87,11 +129,13 @@
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),
   };
   const worldOwners = new WeakMap();
-  const storage = () => NX.CloudSaves || IDB;
+  // 配置了登录服务：账号云存档（带本机缓存）；没有配置（本地文件 / 自行托管 / 测试）：只用本机 IndexedDB
+  const cloudOn = () => !!(NX.CloudSaves && NX.Account && NX.Account.configured);
+  const storage = () => cloudOn() ? NX.CloudSaves : IDB;
   const Save = {
     serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) {
-      if (NX.CloudSaves) {
+      if (cloudOn()) {
         const user = NX.Account.current()?.user;
         if (!user || (worldOwners.has(w) && worldOwners.get(w) !== user)) throw new Error('存档账号已变更');
         worldOwners.set(w, user);

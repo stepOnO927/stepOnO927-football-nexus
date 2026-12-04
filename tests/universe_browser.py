@@ -35,7 +35,9 @@ async def main():
         ok(f'FOOTLOOP {len(pages)} 个页面均可打开', len(pages) >= 15 and not errs, '; '.join(errs[:2]))
         # 实物照片：有照片的商品显示 <img>，加载失败时自动换回示意图（沙盒没有外网，正好检验回退）
         await pg.click('.fl-nav span:text-is("首页")'); await pg.wait_for_timeout(150)
-        await pg.select_option('select:has(option[value="1"]:text("只看有实物照片"))', '1'); await pg.wait_for_timeout(2500)
+        await pg.select_option('select:has(option[value="1"]:text("只看有实物照片"))', '1'); await pg.wait_for_timeout(800)
+        # 图片是懒加载：逐张滚动到可见位置，让每张卡片都真正加载一次
+        await pg.evaluate("(async()=>{for(const c of document.querySelectorAll('.fl-card .fl-photo')){c.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,60));}})()"); await pg.wait_for_timeout(1500)
         ph = await pg.evaluate("(()=>{const c=[...document.querySelectorAll('.fl-card')];const p=c.filter(x=>x.querySelector('.fl-photo'));const ok=p.filter(x=>{const i=x.querySelector('.fl-photo img');return (i.complete&&i.naturalWidth>0)||x.querySelector('.fl-photo svg').parentElement.style.display==='block'});return [c.length,p.length,ok.length]})()")
         await pg.screenshot(path=f'{SHOT}/02b_footloop_photos.png')
         ok('“只看有实物照片”筛选：每张卡片都是照片或回退示意图', ph[0] >= 20 and ph[0] == ph[1] == ph[2], f'{ph[0]} 款，照片 {ph[1]}，显示正常 {ph[2]}')

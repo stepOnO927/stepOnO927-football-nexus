@@ -88,6 +88,8 @@
     if (h && h.skill === 'mgr_press') { m.press = (m.press || 0) + 1; m.react = (m.react || 0) + 1; }
     if (sr(w, c, 'assistant') >= 75) m.react = (m.react || 0) + 1;
     if (sr(w, c, 'analyst') >= 60) m.intercept = (m.intercept || 0) + 2;
+    // 员工任务“分析下一个对手”：报告有效期内，全队拦截额外加成（NEXUS STAFF）
+    if (c.id === w.userClub && w.oppReport && w.oppReport.until >= w.week) m.intercept = (m.intercept || 0) + (w.oppReport.bonus || 1);
     return m;
   }
   const SPONSOR_TARGETS = [3, 8, 15];
@@ -118,10 +120,12 @@
   function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
 
   // ---------- 财政 ----------
-  function book(c, kind, key, amt) {
+  function book(c, kind, key, amt, memo) {
     const S = c.fin.season[kind]; S[key] = (S[key] || 0) + amt;
     const wk = c.fin.cur || (c.fin.cur = { income: {}, expense: {} });
     wk[kind][key] = (wk[kind][key] || 0) + amt;
+    // NEXUS BANK 流水：只为玩家俱乐部记录每一笔（来源、用途、时间、金额、备注）
+    const w = (NX.UI && NX.UI.App && NX.UI.App.w) || NX.Club._w; if (w && w.userClub === c.id && amt) { const L = w.ledger || (w.ledger = []); L.unshift({ id: 'tx' + (w.txSeq = (w.txSeq || 0) + 1), y: w.year, wk: w.week, kind, cat: key, amt: kind === 'income' ? amt : -amt, memo: memo || null, bal: c.money }); if (L.length > 1500) L.length = 1500; }
   }
   function assignSponsor(w, c, rng) {
     const names = ['Helix Dynamics', 'NovaTel', 'Quantum Air', 'Aegis Bank', 'Orbit Motors', 'Cyan Energy', 'Vector Labs', 'Zenith Mobile', 'Polaris Foods', 'Ion Sportswear'];
@@ -246,6 +250,7 @@
     let tk = (NX.Diff && c && c.id === w.userClub ? NX.Diff.get(w).train : 1) * (p._autoK || 1);
     // 训练读取当前球鞋：舒适度高 +5%，舒适度很差 −5%
     if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
+    if (c && c.id === w.userClub && NX.Supply && w.supply) tk *= 1 + NX.Supply.effect(w, 'train') * 0.02 + NX.Supply.effect(w, 'office') * 0.005; if (c && c.id === w.userClub && c.estateBoost) tk *= 1 + c.estateBoost.train; // NEXUS SUPPLY 采购的训练器材（递减叠加，最多 +12%）
     if (c) tk *= 1 + NX.TaoBao.training(c, game);
     const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
     for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }

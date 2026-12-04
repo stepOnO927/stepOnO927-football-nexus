@@ -29,13 +29,13 @@ async def main():
             await pg.click(f'.panel:has-text("{rec["name"]}") button:has-text("读取")'); await pg.wait_for_timeout(2500)
             mig = await pg.locator('.modal:has-text("存档已从旧版本迁移")').count()
             await pg.screenshot(path='docs/shots/11_migration_notice.png')
-            st = await pg.evaluate("(()=>{const w=NX.UI.App.w;const c=w.clubs[w.userClub];return {money:c.money,squad:c.squad.slice().sort(),sv:w.saveVersion,year:w.year,week:w.week}})()")
-            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == 3 and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
+            st = await pg.evaluate("(()=>{const w=NX.UI.App.w;const c=w.clubs[w.userClub];return {money:c.money,squad:c.squad.slice().sort(),sv:w.saveVersion,cur:NX.SAVE_VERSION,year:w.year,week:w.week}})()")
+            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == st.get('cur', 5) and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
             await pg.click('.modal button:has-text("✕ 关闭")')
             # 2) 转会市场
             await pg.click('.navi:has-text("球员市场")'); await pg.wait_for_timeout(800)
             tabs = await pg.locator('.tabs .tb').all_inner_texts()
-            need = ['今日推荐', '紧急引援', '全球球星', '传奇殿堂', '自由球员', '豪门弃将', '隐藏宝藏', '青年天才', '租借专区', '低价清仓', '退休边缘', '技能专家']
+            need = ['补强首发', '紧急引援', '全球球星', '传奇殿堂', '自由球员', '豪门弃将', '隐藏宝藏', '青年天才', '租借专区', '低价清仓', '退休边缘', '技能专家']
             ok('转会市场 12 个独立分类', all(any(n in t for t in tabs) for n in need), ' '.join(tabs))
             await pg.screenshot(path='docs/shots/12_market_picks.png')
             await pg.click('.tabs .tb:has-text("自由球员")'); await pg.wait_for_timeout(400)
@@ -55,25 +55,23 @@ async def main():
             await pg.click('.modal button:has-text("提交报价")'); await pg.wait_for_timeout(1500)
             signed = await pg.evaluate("(()=>{const w=NX.UI.App.w;return w.clubs[w.userClub].squad.length})()")
             ok('通过界面实际签下一名自由球员', signed == len(squad0) + 1, f'{name[:20]}；{factors[:80]!r}')
-            # 3) 手机 / 出行 / 灵动岛
-            await pg.click('#phone-btn'); await pg.wait_for_timeout(400)
+            # 3) 手机（0.5.0 起为 NEXUS OS）/ 出行 / 灵动岛
+            await pg.click('#phone-btn'); await pg.wait_for_timeout(700)
+            await pg.evaluate("document.querySelector('.os-lock') && document.querySelector('.os-lock').click()"); await pg.wait_for_timeout(600)
             await pg.screenshot(path='docs/shots/15_phone_home.png')
-            apps = await pg.locator('.phone .app').count()
-            await pg.click('.phone .app:has-text("出行")'); await pg.wait_for_timeout(300)
-            btn = pg.locator('.phone button:has-text("包机")').first
-            booked = None
-            if await btn.count():
-                await btn.click(); await pg.wait_for_timeout(300)
-                booked = await pg.evaluate("Object.values(NX.UI.App.w.travel||{}).length")
+            apps = await pg.locator('.os-phone .os-ico').count()
+            await pg.evaluate("NX.OS.openApp('air')"); await pg.wait_for_timeout(900)
             await pg.screenshot(path='docs/shots/16_phone_travel.png')
-            ok('俱乐部手机 App（0.4.0 起 15 个），可预订客场出行（写入世界状态并扣费）', apps >= 15 and booked, f'App {apps} 个，预订 {booked}')
-            await pg.click('.modal button:has-text("✕ 关闭")')
+            booked = await pg.evaluate("""(()=>{const w=NX.UI.App.w,T=NX.Travel,c=w.clubs[w.userClub];const cities=T.cities(w);const to=cities.map(x=>x.city).find(x=>x!==c.city);
+              const fl=T.flights(w,c.city,to,w.week+1,1);const f=fl&&fl[0];if(!f)return 0;const m0=c.money;const r=T.bookFlight(w,f,f.cabins[0].cabin,1,{});return r&&r.ok&&c.money<m0?Object.keys(T.trips(w)).length:0})()""")
+            ok('NEXUS OS 手机（0.5.0 起 20+ 个 App），可预订航班（写入世界状态并扣费）', apps >= 20 and booked, f'App {apps} 个，预订 {booked}')
+            await pg.evaluate("NX.OS.close(true)"); await pg.wait_for_timeout(300)
             for _ in range(4):
                 await pg.click('button:has-text("推进一周")'); await pg.wait_for_timeout(300)
                 if await pg.locator('.modal button:has-text("快速模拟")').count(): await pg.click('.modal button:has-text("快速模拟")')
                 await pg.wait_for_timeout(5000)
-                if await pg.locator('#dyn-island:not(.hide)').count(): break
-            isl = await pg.locator('#dyn-island').inner_text() if await pg.locator('#dyn-island').count() else ''
+                if await pg.locator('.os-island.has:not(.in-phone)').count(): break
+            isl = await pg.locator('.os-island.has:not(.in-phone)').first.inner_text() if await pg.locator('.os-island.has:not(.in-phone)').count() else ''
             await pg.screenshot(path='docs/shots/17_dynamic_island.png')
             ok('周推进后灵动岛推送新消息/转会机会', len(isl) > 0, isl[:60])
             # 4) 新版本提示：线上 version.json 换成新构建
@@ -103,7 +101,7 @@ async def main():
             await pg.click('.menu-item:has-text("更新公告")'); await pg.wait_for_timeout(400)
             cl = await pg.locator('.modal').inner_text()
             await pg.screenshot(path='docs/shots/20_changelog.png')
-            ok('更新公告与版本历史', '0.3.0' in cl and '0.2.0' in cl and '存档格式' in cl)
+            ok('更新公告与版本历史', '0.5.0' in cl and '0.3.0' in cl and '0.2.0' in cl and '存档格式' in cl)
             ok('全程无 JavaScript 运行错误', not errs, '; '.join(errs[:4]))
             await b.close()
     finally:
