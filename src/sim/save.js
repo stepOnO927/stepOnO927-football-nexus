@@ -1,4 +1,4 @@
-// 存档系统：IndexedDB 存储、校验和（损坏检测）、版本迁移、导入导出、复制/重命名/删除
+// 存档系统：IndexedDB 存储、校验和（损坏检测）、版本迁移、复制/重命名/删除
 (function (NX) {
   'use strict';
   const DB = 'football-nexus', STORE = 'saves';
@@ -81,7 +81,7 @@
   }
   function tx(mode, fn) { return db().then(d => new Promise((res, rej) => { const t = d.transaction(STORE, mode); const st = t.objectStore(STORE); const out = fn(st); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); })); }
   const IDB = {
-    put: rec => tx('readwrite', st => st.put(rec)),
+    async put(rec) { await tx('readwrite', st => st.put(rec)); return rec; },
     get: id => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).get(id); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })),
     del: id => tx('readwrite', st => st.delete(id)),
     list: () => db().then(d => new Promise((res, rej) => { const r = d.transaction(STORE).objectStore(STORE).getAll(); r.onsuccess = () => res(r.result.map(x => { const { data, ...meta } = x; return meta; }).sort((a, b) => b.updated - a.updated)); r.onerror = () => rej(r.error); })),

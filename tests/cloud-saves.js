@@ -146,4 +146,45 @@ async function run() {
   assert.equal((await CloudSaves.list()).length, 2);
   console.log('Account API, account-scoped cache, refresh, offline writes and conflict copies passed (mock network and IndexedDB)');
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
+async function testLocalSaves() {
+  const entries = new Map();
+  const indexedDB = {
+    open() {
+      const req = {};
+      queueMicrotask(() => {
+        req.result = {
+          transaction() {
+            const tx = { objectStore: () => ({
+              put(rec) { entries.set(rec.id, structuredClone(rec)); return result(rec.id); },
+              get(id) { return result(entries.get(id)); },
+              getAll() { return result([...entries.values()]); },
+            }) };
+            function result(value) {
+              const request = { result: structuredClone(value) };
+              queueMicrotask(() => { request.onsuccess?.(); tx.oncomplete?.(); });
+              return request;
+            }
+            return tx;
+          },
+        };
+        req.onsuccess();
+      });
+      return req;
+    },
+  };
+  const localContext = { indexedDB };
+  for (const path of ['src/core/rng.js', 'src/sim/save.js']) runInNewContext(readFileSync(path, 'utf8'), localContext);
+  const { Save, SAVE_VERSION } = localContext.NX;
+  const w = { saveVersion: SAVE_VERSION, seed: 12, name: 'Browser career', userClub: 'a', clubs: { a: { name: 'Club A' } }, players: {}, leagues: {}, year: 2, week: 5 };
+  const rec = await Save.save(w, null, w.name);
+  assert.equal(typeof rec.id, 'string');
+  assert.equal((await Save.load(rec.id)).w.week, 5);
+  const backup = await Save.backup(rec, 'compat');
+  const restored = await Save.restoreBackup(backup.id);
+  assert.equal(typeof restored.id, 'string');
+  assert.notEqual(restored.id, rec.id);
+  assert.equal((await Save.load(restored.id)).w.userClub, 'a');
+  console.log('Browser-only IndexedDB create, reopen and backup restore passed (mock IndexedDB)');
+}
+
+run().then(testLocalSaves).catch(error => { console.error(error); process.exitCode = 1; });
