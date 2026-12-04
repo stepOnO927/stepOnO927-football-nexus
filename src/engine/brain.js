@@ -138,6 +138,7 @@
       if (tac.counter && fam(m) === 'A') px = Math.max(px, 45);                                       // 反击：前锋留在前场
       const comp = 0.5 + tac.defWidth * 0.06;
       py = W / 2 + (fy - 0.5) * W * comp + (by - W / 2) * 0.35;
+      if (tac.coverFlank && fx < 0.54) py += (tac.coverFlank === 'right' ? 1 : -1) * (t === 0 ? 1 : -1) * 4;
     }
     const x = t === 0 ? clamp(px, 2, L - 2) : L - clamp(px, 2, L - 2);
     return { x, y: clamp(py, 2, W - 2) };

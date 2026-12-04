@@ -5,6 +5,11 @@
   const M = NX.M;
   // 每个职位都接入了真实的游戏效果（见 effect 字段与引用位置）
   const STAFF_ROLES = [
+    { id: 'chair', cn: '俱乐部主席', w: [.1, .4, .15, .15, .1, .1], effect: '决定赛季目标和拨款幅度' },
+    { id: 'ceo', cn: '首席执行官', w: [.2, .35, .2, .1, .1, .05], effect: '协调赞助合作与商业决策' },
+    { id: 'technical', cn: '技术总监', w: [.45, .1, .1, .2, .1, .05], effect: '协助设计技术体系并研究对手阵型' },
+    { id: 'fieldScout', cn: '球探', w: [.2, .05, .1, .5, .1, .05], effect: '完成现场观察和球员报告' },
+    { id: 'legal', cn: '法律顾问', w: [.3, .15, .12, .13, .1, .2], effect: '协助结构化交易的付款与条款评估' },
     { id: 'head', cn: '主教练', w: [.25, .2, .15, .25, .1, .05], effect: '比赛中全队短传/抢断加成；管理技能生效' },
     { id: 'assistant', cn: '助理教练', w: [.3, .1, .2, .3, .05, .05], effect: '赛前提供对手分析与战术建议；评分≥75时全队防守反应点+1' },
     { id: 'director', cn: '体育总监', w: [.15, .25, .2, .3, .05, .05], effect: '转会谈判时对方要价降低（最多-12%）；可授权自动续约' },
@@ -43,7 +48,7 @@
   function upgradeFacility(w, c, key) {
     const cost = facilityCost(c, key);
     if (cost == null) return { ok: false, why: '已达最高等级' };
-    if (c.money + NX.Boss.funds(w,c,key) < cost) return { ok: false, why: '资金不足' };
+    if (c.money - (NX.LivingWorld?.reserve(w, c.id).cash || 0) + NX.Boss.funds(w,c,key) < cost) return { ok: false, why: '可用资金不足' };
     const contribution = NX.Boss.restricted(w,c,key,cost);
     c.money -= cost-contribution; c.facilities[key]++;
     if (key === 'stadium') c.capacity += 6000;
@@ -151,7 +156,7 @@
     if (NX.Boss.benefit(c,'media')) book(c,'income','bossMedia',Math.round(c.fin.cur.income.tv*NX.Boss.benefit(c,'media')));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
-    const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
+    const staffW = Object.values(c.staff).concat(c.scoutTeam || []).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
@@ -298,6 +303,7 @@
       const p = w.players[pid]; if (!p || !p.youth || p.club !== c.id) return { ok: false, why: '无效青训球员' };
       if (c.squad.length >= 32) return { ok: false, why: '一线队人数已满（32人）' };
       c.youth.splice(c.youth.indexOf(pid), 1); c.squad.push(pid);
+      if (/毕尔巴鄂竞技|Athletic (?:Club|Bilbao)/i.test(c.name)) p.basqueEligible = true;
       p.youth = false; p.level = null; p.wage = Math.max(1000, M.wageFor(p)); p.contractEnd = w.year + 3;
       if (c.id === w.userClub || p.pot >= 85) NX.News.add(w, 'youth', `${c.name} 提拔青训球员 ${p.name}`, `${p.age} 岁的 ${M.POS_CN[p.pos]} 正式升入一线队。`, { club: c.id, player: p.id });
       return { ok: true };
