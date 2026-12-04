@@ -753,7 +753,8 @@
       if (e.key === ' ' && humanActs() && !R.busy) { e.preventDefault(); if (S.phase === 'attack') run(() => Mt.act(S, { type: 'end' })); else if (S.phase === 'defense') run(() => Mt.defAct(S, { type: 'dend' })); }
     });
     addEventListener('resize', () => R.layout());
-    stage.append(sb, canvas, h('div', { class: 'hint', style: { padding: '4px 2px' } }, '点击己方球员选择 · 选择行动后悬停目标查看成功率 · 空格=结束回合 · Esc=取消 · 黄色虚线=越位线'));
+    stage.append(sb, canvas, w && params.fixture ? NX.BossUI.provisions(w,params.fixture.home,['led','screen','stadium']) : null,
+      h('div', { class: 'hint', style: { padding: '4px 2px' } }, '点击己方球员选择 · 选择行动后悬停目标查看成功率 · 空格=结束回合 · Esc=取消 · 黄色虚线=越位线'));
     const view = h('div', { class: 'screen match' }, stage, h('div', { class: 'match-side' }, phaseBox, selBox, actBox, pvBox, h('div', { class: 'row between', style: { padding: '6px 12px 0' } }, h('b', null, '比赛事件'), h('span', { class: 'dim' }, params.title || '')), logBox, toolBox, inspBox));
     if (params.lab) { R.insp.on = true; st.auto = true; }
     setTimeout(() => { R.start(); startRecording(); R.consume(S.anim.splice(0), true); if (params.lab) { updateAll(); } step(); }, 30);

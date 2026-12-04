@@ -307,7 +307,8 @@
     // 每周小规模更新（世界状态驱动） + 每 4 周大型人才补充与推荐
     if (w.week % 4 === 0) {
       const r = ensureSupply(w, rng, { max: 30 });
-      const recs = recommend(w, uc, 5);
+      const recs = recommend(w, uc, 5+Math.round(NX.Boss.benefit(uc,'scout')*20));
+      if(w.mode!=='national') NX.Boss.scout(w,uc,recs.map(x=>x.p.id));
       if (recs.length) inbox(w, { type: 'info', title: `球探周报：${recs.length} 名推荐人选`, body: recs.map(x => `${x.p.name}（${M.POS_CN[x.p.pos]} ${x.p.ovr}${x.p.age <= 21 ? `/潜力 ${x.p.pot}` : ''}，${x.v.fee ? NX.U.money(x.v.fee) : '自由身'}，适配 +${x.fit}）`).join('；'), pids: recs.map(x => x.p.id) });
       w.market.lastBig = wk(w); w.market.lastMade = r.made;
     }

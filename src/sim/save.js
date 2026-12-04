@@ -51,6 +51,7 @@
     }
     if (NX.Talent) NX.Talent.rehydrate(w);
     if (NX.World2) NX.World2.rehydrateEvo(w);
+    if (w.mode !== 'national') NX.Boss.state(w);
     w.version = NX.VERSION;
     return { w, log };
   }

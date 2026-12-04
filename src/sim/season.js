@@ -125,6 +125,7 @@
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
+    if (w.mode !== 'national') NX.Boss.matchResult(w, f, S);
     if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
     if (userSide >= 0 && w.mode !== 'national') {
       const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3;
@@ -269,6 +270,7 @@
       if (exp.length) w.inbox.unshift({ id: 'exp' + w.year, type: 'info', title: `${exp.length} 名球员合同将在赛季末到期`, body: `${exp.map(p => p.name).join('、')}。${(uc.delegate || {}).renew !== false ? '已授权体育总监按需自动续约（可在管理层页面关闭）。' : '请及时续约，否则他们将以自由身离队。'}`, y: w.year, wk: w.week });
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
+    NX.Boss.tick(w);
     w.week++;
     NX.Deals.tick(w);
     NX.News.issue(w);
@@ -335,7 +337,7 @@
       const dz = w.discipline; if (dz && dz.forceRelegate && w.leagues[t].clubs.includes(w.userClub) && !down.includes(w.userClub)) { down = [down[0], w.userClub]; dz.forceRelegate = false; NX.News.add(w, 'discipline', `${w.clubs[w.userClub].name} 被强制降级`, '纪律委员会的处罚生效。'); }
       const A = w.leagues[t], B = w.leagues[t + 1];
       A.clubs = A.clubs.filter(id => !down.includes(id)).concat(up); B.clubs = B.clubs.filter(id => !up.includes(id)).concat(down);
-      up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
+      up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.Boss.record(w.clubs[id], 'promotion'); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
       down.forEach(id => { w.clubs[id].league = B.id; summary.relegated.push(id); NX.News.add(w, 'club', `${w.clubs[id].name} 降入 ${B.name}`, '俱乐部将面临收入下降与阵容调整。', { club: id }); });
     }
     w.history.seasons.push(summary);

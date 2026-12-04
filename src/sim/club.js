@@ -34,14 +34,20 @@
     medical: { cn: '医疗研究中心', base: 2.5e6, desc: lvl => `伤病时间 -${lvl * 10}%` },
     commercial: { cn: '商业中心', base: 3.5e6, desc: lvl => `商品与球迷商店收入 +${lvl * 15}%` },
   };
-  function facilityCost(c, key) { const lvl = c.facilities[key]; return lvl >= 5 ? null : Math.round(FAC[key].base * Math.pow(lvl + 1, 2) / 2); }
+  function facilityCost(c, key) {
+    const lvl = c.facilities[key];
+    const discount = Math.max(NX.Boss.benefit(c,'build'), key==='youth'?NX.Boss.benefit(c,'academy'):0,
+      key==='medical'?NX.Boss.benefit(c,'medical'):0, key==='training'?NX.Boss.benefit(c,'scout'):0);
+    return lvl >= 5 ? null : Math.round(FAC[key].base * Math.pow(lvl + 1, 2) / 2 * (1-discount));
+  }
   function upgradeFacility(w, c, key) {
     const cost = facilityCost(c, key);
     if (cost == null) return { ok: false, why: '已达最高等级' };
-    if (c.money < cost) return { ok: false, why: '资金不足' };
-    c.money -= cost; c.facilities[key]++;
+    if (c.money + NX.Boss.funds(w,c,key) < cost) return { ok: false, why: '资金不足' };
+    const contribution = NX.Boss.restricted(w,c,key,cost);
+    c.money -= cost-contribution; c.facilities[key]++;
     if (key === 'stadium') c.capacity += 6000;
-    book(c, 'expense', 'facility', cost);
+    book(c, 'expense', 'facility', cost-contribution);
     NX.News.add(w, 'club', `${c.name} 升级${FAC[key].cn}`, `${FAC[key].cn}提升至 ${c.facilities[key]} 级，投入 ${NX.U.money(cost)}。`, { club: c.id });
     return { ok: true };
   }
@@ -136,18 +142,20 @@
       const demand = clamp(c.fans / (c.capacity * 12) + c.reputation / 160 + (c.formIdx || 0) * 0.05, 0.15, 1);
       const att = Math.round(c.capacity * demand);
       c.lastAttendance = att;
+      if(w.mode!=='national') NX.Boss.record(c,'attendance',att);
       book(c, 'income', 'tickets', att * c.ticketPrice);
     }
     book(c, 'income', 'tv', Math.round(TV[t] * (c.real ? 1.2 : 1) * (c.id === w.userClub && w.mode !== 'national' ? 1.08 : 1)));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
-    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0))));
+    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0) + NX.Boss.benefit(c,'merch') + NX.Boss.benefit(c,'market'))));
+    if (NX.Boss.benefit(c,'media')) book(c,'income','bossMedia',Math.round(c.fin.cur.income.tv*NX.Boss.benefit(c,'media')));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
-    book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed));
+    book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed * (1-NX.Boss.benefit(c,'operations'))));
     const stadiumUpkeep = NX.TaoBao.upkeep(c);
     if (stadiumUpkeep) book(c, 'expense', 'stadiumUpkeep', stadiumUpkeep);
     book(c, 'expense', 'youth', c.facilities.youth * 6000);
@@ -157,6 +165,10 @@
     if (NX.Diff && c.id === w.userClub) { const d = NX.Diff.get(w); for (const k in c.fin.cur.income) c.fin.cur.income[k] = Math.round(c.fin.cur.income[k] * d.income); for (const k in c.fin.cur.expense) if (k !== 'wages') c.fin.cur.expense[k] = Math.round(c.fin.cur.expense[k] * d.costs); if (d.infinite) c.money = Math.max(c.money, 9e11); }
     const sum = entries => Object.values(entries).reduce((a, b) => a + b, 0);
     c.money += sum(c.fin.cur.income) - sum(c.fin.cur.expense);
+    if(w.mode!=='national') {
+      NX.Boss.record(c,'sales',c.fin.cur.income.merch);
+      NX.Boss.finance(w,c);
+    }
     NX.Ownership.weekly(w, c);
     const inc = sum(c.fin.cur.income), exp = sum(c.fin.cur.expense);
     c.fin.week.push({ y: w.year, wk: w.week, inc, exp });

@@ -88,7 +88,7 @@
     const recent = w.season.results.filter(r => r.h === c.id || r.a === c.id).slice(-5).reverse();
     return h('div', { class: 'col' },
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('联赛排名', pos ? `第 ${pos} 名` : '—')), h('div', { class: 'panel' }, stat('一线队实力', NX.Club.strength(w, c))), h('div', { class: 'panel' }, stat('声望 / 球迷', `${c.reputation} / ${(c.fans / 1000).toFixed(0)}K`)), h('div', { class: 'panel' }, stat('上周净收支', c.fin.week.length ? U.money(c.fin.week[c.fin.week.length - 1].inc - c.fin.week[c.fin.week.length - 1].exp) : '—'))),
-      h('div', { class: 'grid g2' }, nextBox,
+      NX.BossUI.kit(w,c), NX.BossUI.provisions(w,c.id,['academy','training']), h('div', { class: 'grid g2' }, nextBox,
         h('div', { class: 'col' }, h('div', { class: 'panel' }, h('h3', null, L.name + ' 积分榜（前8）'), miniTable(w, tb.slice(0, 8), c.id)),
           h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
       h('div', { class: 'panel' }, h('h3', null, 'NEXUS NEWS 最新'), w.news.slice(0, 6).map(n => h('div', { class: 'hint', style: { padding: '4px 0' } }, h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type), ' ', h('b', null, n.title), ' — ', n.body))),
@@ -228,7 +228,7 @@
   // ---------- 设施 ----------
   TABS_IMPL.facilities = (w, c) => h('div', { class: 'col' }, h('h2', null, '俱乐部园区'),
     h('div', { class: 'hint' }, '每座建筑的等级都会实际影响收入、成长、伤病或青训。下一阶段将开放科技树、酒店、博物馆等可重复建设的商业设施（架构已预留 facilities 接口）。'),
-    h('div', { class: 'grid g3' }, Object.entries(NX.Club.FAC).map(([k, F]) => { const lvl = c.facilities[k]; const cost = NX.Club.facilityCost(c, k); return h('div', { class: 'facility' }, h('div', { class: 'row between' }, h('b', null, F.cn), h('div', { class: 'lvl' }, [1, 2, 3, 4, 5].map(i => h('i', { class: i <= lvl ? 'on' : '' })))), facilityArt(k, lvl), h('div', { class: 'hint' }, '当前：' + F.desc(lvl)), h('div', { class: 'hint' }, lvl < 5 ? '下一级：' + F.desc(lvl + 1) : '已满级'), h('button', { class: 'btn ' + (cost && c.money >= cost ? 'primary' : ''), disabled: !cost || c.money < cost, onclick: () => { const r = NX.Club.upgradeFacility(w, c, k); toast(r.ok ? '升级完成' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, cost ? `升级 ${U.money(cost)}` : '满级')); })),
+    h('div', { class: 'grid g3' }, Object.entries(NX.Club.FAC).map(([k, F]) => { const lvl = c.facilities[k]; const cost = NX.Club.facilityCost(c, k), funds = c.money + NX.Boss.funds(w,c,k); return h('div', { class: 'facility' }, h('div', { class: 'row between' }, h('b', null, F.cn), h('div', { class: 'lvl' }, [1, 2, 3, 4, 5].map(i => h('i', { class: i <= lvl ? 'on' : '' })))), facilityArt(k, lvl), h('div', { class: 'hint' }, '当前：' + F.desc(lvl)), h('div', { class: 'hint' }, lvl < 5 ? '下一级：' + F.desc(lvl + 1) : '已满级'), h('button', { class: 'btn ' + (cost && funds >= cost ? 'primary' : ''), disabled: !cost || funds < cost, onclick: () => { const r = NX.Club.upgradeFacility(w, c, k); toast(r.ok ? '升级完成' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, cost ? `升级 ${U.money(cost)}` : '满级')); })),
     h('div', { class: 'panel' }, h('h3', null, '主场'), h('div', { class: 'grid g4' }, stat('球场', c.stadium), stat('容量', c.capacity.toLocaleString()), stat('上场上座', c.lastAttendance ? c.lastAttendance.toLocaleString() : '—'), h('div', null, h('div', { class: 'kpi-l' }, '票价'), h('input', { type: 'number', value: c.ticketPrice, min: 5, max: 300, onchange: e => { c.ticketPrice = U.clamp(+e.target.value, 5, 300); toast('票价已调整'); } })))));
   function facilityArt(k, lvl) {
     const c = h('div', { style: { height: '70px', borderRadius: '8px', background: 'linear-gradient(180deg,#0a1830,#061020)', position: 'relative', overflow: 'hidden' } });
@@ -237,7 +237,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
+  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', bossSponsor: 'BOSS 合同分期', bossMission: 'BOSS 任务奖金', bossEvents: '商业活动', bossMedia: '媒体分成', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -319,7 +319,8 @@
     return h('div', { class: 'col' }, h('div', { class: 'row between wrap' }, h('h2', null, focused ? '邮件详情' : '收件箱'), !focused ?
       h('button', { class: 'btn sm', disabled: !NX.Theychat.mailUnread(w), onclick: markAll }, '全部标为已读') : null), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`, NX.Theychat.mailRead(m) ? ' · 已读' : ' · 未读')), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
       h('div', { class: 'row wrap' }, !focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox', mailId: m.id }) }, '打开邮件') : null,
-        h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信')),
+        h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信'),
+        m.bossDeal ? h('button', { class: 'btn sm primary', onclick: () => NX.Phone.open(w,'boss',m.bossDeal) }, '查看商务会话') : null),
 
       m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :

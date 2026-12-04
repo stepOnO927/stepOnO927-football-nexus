@@ -47,7 +47,7 @@
     if (P.vault) return p;
     if (P.sale) p = Math.round(P.price * (1 - P.sale) * 100) / 100;
     if (g.sponsor && g.sponsor.brand === P.brand && g.sponsor.until >= w.year) p = Math.round(p * (1 - g.sponsor.discount) * 100) / 100;
-    return p;
+    return Math.round(p * (1-NX.Boss.benefit(w.clubs[w.userClub],'gear')) * 100) / 100;
   }
   function addToCart(w, line) { const g = init(w); const P = prod(w, line.sku); if (!P) return { ok: false, why: '商品不存在' }; if (P.displayOnly && (line.pid || line.for === 'team')) return { ok: false, why: '收藏品只能买入装备仓库' }; g.cart.push(Object.assign({ qty: 1, sole: P.soles[0], color: 0 }, line)); return { ok: true }; }
   function cartTotal(w, ship = 'std') { const g = init(w); const items = g.cart.reduce((a, l) => a + priceOf(w, l.sku) * (l.for === 'team' ? teamCount(w) : l.qty || 1), 0); return { items: Math.round(items * 100) / 100, ship: SHIP[ship].cost, total: Math.round((items + SHIP[ship].cost) * 100) / 100 }; }
