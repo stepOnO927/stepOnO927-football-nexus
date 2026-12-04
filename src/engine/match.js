@@ -19,7 +19,7 @@
       const T = { idx: i, id: t.id, name: t.name, short: t.short || t.name.slice(0, 3).toUpperCase(), colors: t.colors || (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
         formation: t.formation || '4-3-3', slots: t.slots || NX.FORMATIONS[t.formation] || NX.FORMATIONS['4-3-3'], tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, t.tactics || {}),
         on: [], bench: [], subsLeft: 5, score: 0, pens: 0, ap: 0, dp: 0, react: 0, buffs: [], captain: null, pk: null, fk: null, ck: null, mgr: Object.assign({}, t.mgr || {}),
-        ctrl: t.ctrl || 'ai', difficulty: t.difficulty, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0 },
+        ctrl: t.ctrl || 'ai', difficulty: t.difficulty, coach: t.coach, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0, left: 0, right: 0 },
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       t.players.slice(0, 11).forEach((p, si) => { const m = mkMP(S, p, i, si); T.on.push(m.id); });
@@ -668,7 +668,14 @@
     if (best) { doMove(S, m, best.x, best.y); cmdPlan(S, m, best.x, best.y, 6); }
     return {};
   }
-  function noteTend(S, team, k) { S.teams[team].tendency[k] = (S.teams[team].tendency[k] || 0) + 1; S._actKind = k; }
+  function noteTend(S, team, k) {
+    const t = S.teams[team].tendency;
+    t[k] = (t[k] || 0) + 1;
+    const y = team === 0 ? S.ball.y : S.W - S.ball.y;
+    if (y < S.W * 0.3) t.left++;
+    else if (y > S.W * 0.7) t.right++;
+    S._actKind = k;
+  }
   function doPass(S, a, rec, forceCross) {
     const T = S.teams[a.team];
     const kind = passKind(S, a, rec.x, rec.y, forceCross ? 'cross' : null);
@@ -1170,15 +1177,35 @@
       const T = S.teams[t]; if (T.ctrl === 'human') continue;
       const O = S.teams[opp(t)];
       // 战术随比分调整
-      if (S.minute >= 65 && !T._adj) {
+      const coach = T.coach ?? 57;
+      if (S.minute >= (coach >= 74 ? 57 : 65) && !T._adj) {
         if (T.score < O.score) { T.tactics.press = Math.min(5, T.tactics.press + 1); T.tactics.line = Math.min(5, T.tactics.line + 1); T.tactics.tempo = Math.min(5, T.tactics.tempo + 1); T._adj = 1; log(S, 'tactic', `${T.short} 落后，提高逼抢与进攻节奏`); }
-        else if (T.score > O.score && S.minute >= 75) { T.tactics.line = Math.max(1, T.tactics.line - 1); T.tactics.tempo = Math.max(1, T.tactics.tempo - 1); T._adj = 1; log(S, 'tactic', `${T.short} 领先，收缩防线`); }
+        else if (T.score > O.score && S.minute >= 75) { T.tactics.line = Math.max(1, T.tactics.line - 1); T.tactics.tempo = Math.max(1, T.tactics.tempo - 1); if (coach >= 74) T.tactics.passing = 'short'; T._adj = 1; log(S, 'tactic', `${T.short} 领先，收缩防线`); }
       }
       // 针对对手偏好调整防守宽度
-      const ten = O.tendency, tot = Object.values(ten).reduce((a, b) => a + b, 0);
+      const ten = O.tendency, tot = Object.values(ten).reduce((a, b) => a + b, 0) - ten.left - ten.right;
       if (tot > 12 && ten.wing / tot > 0.25) T.tactics.defWidth = 5;
-      if (T.subsLeft <= 0 || S.minute < 55) continue;
-      const tired = T.on.map(id => S.P[id]).filter(m => !m.off && (m.injured || m.stamina < 42) && S.ball.owner !== m.id).sort((a, b) => a.stamina - b.stamina);
+      if (coach >= 72 && ten.left + ten.right >= 18 && Math.abs(ten.left - ten.right) >= 10) T.tactics.coverFlank = ten.left > ten.right ? 'right' : 'left';
+      if (T.coach != null && !T._shapeChanged && S.minute >= 74 && T.score !== O.score && T.on.length === 11 && T.on.every(id => !S.P[id].off)) {
+        const shape = T.score < O.score ? '4-2-2-2' : '4-1-4-1';
+        if (coach >= 68 && shape !== T.formation) {
+          const pending = T.on.slice(), lineup = [];
+          NX.FORMATIONS[shape].forEach(([pos], slot) => {
+            const id = bestBy(S, pending, m => NX.M.ratingAt(m.ref, pos)) || pending[0];
+            pending.splice(pending.indexOf(id), 1);
+            S.P[id].slot = slot;
+            lineup.push(id);
+          });
+          T.formation = shape;
+          T.slots = NX.FORMATIONS[shape];
+          T.on = lineup;
+          for (const id of T.on) if (NX.Brain) NX.Brain.setup(S, S.P[id]);
+          T._shapeChanged = true;
+          log(S, 'tactic', `${T.short} 调整为 ${shape}`);
+        }
+      }
+      if (T.subsLeft <= 0 || S.minute < (coach >= 75 ? 48 : 55)) continue;
+      const tired = T.on.map(id => S.P[id]).filter(m => !m.off && (m.injured || m.stamina < (coach >= 72 ? 54 : 42) || coach >= 72 && S.minute >= 67 && (m.yellow || m.st.rating < 5.8) && m.stamina < 76) && S.ball.owner !== m.id).sort((a, b) => a.stamina - b.stamina);
       for (const o of tired.slice(0, 1)) {
         const fam = NX.M.FAMILY[o.ref.pos];
         let wantFam = fam;

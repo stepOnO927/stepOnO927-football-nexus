@@ -50,6 +50,9 @@
     const uc = w.clubs[w.userClub];
     const mine = p.club === uc.id;
     const box = h('div', { class: 'col', style: { gap: '6px' } });
+    for (const report of NX.LivingWorld.intel(w, p)) {
+      box.appendChild(h('div', { class: 'hint' }, `${report.club} · ${report.state} · ${report.source} · ${report.date}`));
+    }
     box.appendChild(h('button', { class: 'btn', onclick: () => pickCompare(p, w) }, '⇄ 与其他球员对比'));
     if (mine && !p.youth) {
       box.appendChild(h('button', { class: 'btn', onclick: () => { p.listed = !p.listed; toast(p.listed ? '已挂牌出售' : '已撤销挂牌'); NX.UI.refresh(); } }, p.listed ? '撤销挂牌' : '挂牌出售'));

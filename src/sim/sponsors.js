@@ -345,15 +345,21 @@
       if(NX.Club.staffOf(w,c,'analyst')) record(c,'analysis');
     }
   }
-  function scout(w,c,ids) {
+  function scout(w,c,ids,reports) {
     const b=business(c);b.scouted ||= {};
-    for(const id of ids) if(!b.scouted[id]&&w.players[id]?.pot>=78){
+    for(const id of ids) if(!b.scouted[id]&&(reports ? reports[id]?.potential : w.players[id]?.pot)>=78){
       b.scouted[id]=true;record(c,'scouted');
     }
   }
   function pipeline(w,x,at) {
     const p=byId[x.sponsor],c=w.clubs[x.club],region=regions[p.country];
     if(!p.country||at%28!==0) return;
+    const reports=w.livingWorld?.clubs[c.id]?.targets;
+    if(reports&&c.id!==w.userClub){
+      const discovered=Object.values(reports).filter(t=>t.reports>=2&&t.potential>=78&&w.players[t.pid]?.nat===region&&w.players[t.pid]?.age<22);
+      scout(w,c,discovered.map(t=>t.pid),reports);
+      return;
+    }
     const discovered=Object.values(w.players).filter(y=>y.nat===region&&y.age<22&&y.club!==c.id&&!y.retired&&y.pot>=78)
       .sort((a,b)=>b.pot-a.pot).filter(y=>!business(c).scouted?.[y.id]).slice(0,4);
     scout(w,c,discovered.map(y=>y.id));
