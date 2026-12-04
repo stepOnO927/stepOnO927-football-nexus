@@ -82,6 +82,23 @@
     if(!w.classic)w.classicPending=true;
     return w;
   }
+  function migrateNow(source) {
+    if(!source.classicPending||source.classic)throw new Error('该存档无需提前迁移');
+    const w=NX.Save.restore(NX.Save.makeRecord(source,'classic-transition','')).w;
+    const oldYear=w.year, elapsed=w.week;
+    const players=Object.fromEntries(Object.values(w.players).filter(p=>p.stats?.apps).map(p=>[p.id,p.stats]));
+    (w.history.leagueTransitions ||= []).push({year:oldYear,week:elapsed,leagues:w.leagues,season:w.season,playerStats:players});
+    install(w);
+    w.classic.commercialOffset+=elapsed*7;
+    NX.Season.init(w);
+    if(w.nation){
+      (w.nation.previousSchedules ||= []).push({year:oldYear,fixtures:w.nation.fixtures});
+      const {r,save}=NX.World.rngOf(w);
+      NX.Nation.newSeason(w,r);
+      save();
+    }
+    return w;
+  }
   function position(w,code) {
     const c=w.clubs[w.userClub], n=NX.Nation.BY[code], p=w.profile;
     const seasons=c.seasons.slice(-3);
@@ -271,6 +288,6 @@
     });
     return S;
   }
-  NX.Classic={top,extra,intl,leagueWeeks,lastWeek,windows,install,prepare,position,apply,appoint,leave,invitation,quickSim,
+  NX.Classic={top,extra,intl,leagueWeeks,lastWeek,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});

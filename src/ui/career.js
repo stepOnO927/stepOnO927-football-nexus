@@ -388,6 +388,7 @@
     return h('div', { class: 'col' }, h('h2', null, '幕后交易'), box);
   };
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
+    w.classicPending ? h('button',{class:'btn sm',onclick:()=>NX.ClassicUI.migrate(w)},'备份并提前切换经典赛历') : null,
     h('div', { class: 'panel col' }, h('div', { class: 'hint' }, `世界：${w.name} · 种子 ${w.seed} · 游戏版本 ${NX.VERSION} · 存档格式 v${NX.SAVE_VERSION}`), h('div', { class: 'hint' }, `数据规模：${Object.keys(w.players).length} 名球员（含退役档案）· ${Object.keys(w.clubs).length} 家俱乐部 · ${Object.keys(w.staff).length} 名管理人员 · ${Object.keys(w.referees).length} 名裁判`),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : (NX.Account.configured ? '已另存到云端' : '已另存到当前浏览器'), 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
     diffPanel(w));

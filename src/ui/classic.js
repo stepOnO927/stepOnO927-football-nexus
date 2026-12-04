@@ -185,5 +185,25 @@
       ...lines.sort((a,b)=>b[0]-a[0]).slice(0,9).map(([min,text])=>h('div',null,min+"′ "+text)),
       ...(!lines.length?[h('p',{class:'dim'},'同一比赛日的进球将随比赛时间出现。')]:[]));
   }
-  NX.ClassicUI={calendar,euro,national,playNation,live,date};
+  async function migrate(w) {
+    const app=NX.UI.App;
+    if(app.w!==w||!w.classicPending)return;
+    if(!await NX.UI.confirm('提前切换会归档当前赛程和比分，并从同一年的经典赛季第 0 周开始。俱乐部资产与国家队履历将保留。','先备份并切换'))return;
+    if(app.w!==w)return;
+    const owner=NX.Account.current()?.user;
+    NX.UI.busy(true,'正在备份并重建赛历…',.4);
+    try {
+      const backup=NX.Save.makeRecord(w,app.saveId||'classic-before-'+w.seed,w.name);
+      await NX.Save.backup(backup,'classic-transition');
+      if(app.w!==w||NX.Account.current()?.user!==owner)return;
+      const candidate=C.migrateNow(w);
+      const saved=await NX.Save.save(candidate,app.saveId,candidate.name);
+      if(app.w!==w||NX.Account.current()?.user!==owner)return;
+      app.saveId=saved.id;app.w=candidate;
+      go('career',{tab:'home'});
+      toast('旧赛程已归档，经典赛季已开始','good');
+    }catch(e){toast('切换失败：'+e.message,'bad');}
+    finally{NX.UI.busy(false);}
+  }
+  NX.ClassicUI={calendar,euro,national,playNation,live,date,migrate};
 })(globalThis.NX = globalThis.NX || {});
