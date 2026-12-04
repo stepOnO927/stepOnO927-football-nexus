@@ -230,6 +230,20 @@
     return { ms: Date.now() - t0, results: fx.length };
   }
   function pendingFixtures(w) { return weekFixtures(w).filter(f => !w.season.played[f.key]); }
+  const fixtureDay = { league: 2, cup: 4, continental: 5 };
+  function dayFixtures(w) {
+    const day = w.weekDay ?? 0;
+    return pendingFixtures(w).filter(f => (fixtureDay[f.comp] ?? 6) <= day);
+  }
+  function advanceDay(w, userMatches = {}) {
+    if (w.week > LEAGUE_WEEKS) return advanceWeek(w, userMatches);
+    const day = w.weekDay ?? 0;
+    const fixtures = dayFixtures(w);
+    for (const f of fixtures) playFixture(w, f, userMatches[f.key]);
+    if (day === 6) finishWeek(w);
+    else w.weekDay = day + 1;
+    return { results: fixtures.length, weekFinished: day === 6 };
+  }
   function playFixture(w, f, S) {
     if (w.season.played[f.key]) return null;
     const { r, save } = NX.World.rngOf(w);
@@ -275,6 +289,7 @@
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     NX.Boss.tick(w);
+    delete w.weekDay;
     w.week++;
     NX.Deals.tick(w);
     NX.News.issue(w);
@@ -492,5 +507,5 @@
       d.choices[idx].fx(w, c, p); m.done = true; m.choice = idx; return true;
     },
   };
-  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, dayFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceDay, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
 })(globalThis.NX = globalThis.NX || {});

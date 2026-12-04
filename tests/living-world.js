@@ -83,4 +83,14 @@ assert.equal(spec.tactics.coverFlank, 'right');
 assert.equal(spec.tactics.passing, 'long');
 assert.deepEqual(spec.mgr, {});
 
+// A seven-day advance executes the same fixtures, RNG and economic updates as a week.
+const whole = roundtrip(initial);
+const daily = roundtrip(initial);
+NX.Season.advanceWeek(whole);
+for (let day = 0; day < 7; day++) NX.Season.advanceDay(daily);
+assert.ok(NX.Save.serialize(whole).data === NX.Save.serialize(daily).data, 'week zero differs after daily progression');
+NX.Season.advanceWeek(whole);
+for (let day = 0; day < 7; day++) NX.Season.advanceDay(daily);
+assert.ok(NX.Save.serialize(whole).data === NX.Save.serialize(daily).data, 'fixtures or club decisions diverge when advancing daily');
+
 console.log('Living World: v3 migration, eight weeks of autonomous trading and sponsorship, deterministic reload, versioned negotiation, single settlement, and tactical scouting');
