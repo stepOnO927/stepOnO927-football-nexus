@@ -75,9 +75,10 @@ async function testWorker() {
   assert.equal(await (await intercept(root)).text(), html);
   stores.delete(ownCache);
   assert.equal((await intercept(root)).status, 503);
-  assert.ok(html.includes('下载离线版 HTML'));
+  assert.ok(!html.includes('download:'));
+  assert.ok(!html.includes('导入存档文件'));
   assert.doesNotMatch(html, /<script[^>]*\bsrc=|<link[^>]*rel=["']stylesheet/);
-  console.log('离线缓存：构建匹配、首访缓存、断网及超时回退、版本切换、路径隔离与单文件通过');
+  console.log('离线缓存：构建匹配、首访缓存、断网及超时回退、版本切换、路径隔离与网页版通过');
 }
 
 testWorker().catch(error => { console.error(error); process.exitCode = 1; });

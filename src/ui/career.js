@@ -8,7 +8,7 @@
   const pname = (w, id) => (w.players[id] || {}).name || '—';
   async function saveNow(silent) {
     const w = App.w;
-    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent) toast('已保存', 'good'); } catch (e) { toast('保存失败：' + e.message, 'bad'); }
+    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent || rec.syncPending) toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已保存到云端', 'good'); return true; } catch (e) { toast('保存失败：' + e.message, 'bad'); return false; }
   }
   async function autosave() { if (!Settings.autosave) return; try { await NX.Save.autosave(App.w); } catch (e) { /* 自动存档失败不打断游戏 */ } }
   Screens.career = (params) => {
@@ -18,7 +18,7 @@
     const side = h('div', { class: 'side' },
       h('div', { class: 'club' }, badge(c, 40), h('div', null, h('div', { style: { fontWeight: 800 } }, c.name), h('div', { class: 'dim', style: { fontSize: '11px' } }, `${w.leagues.find(l => l.id === c.league).name}`))),
       TABS.map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge' }, inboxN) : null)),
-      h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { await saveNow(true); App.w = null; go('menu'); } }, '⏏ 保存并返回主菜单'));
+      h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { if (await saveNow(true)) { App.w = null; go('menu'); } } }, '⏏ 保存并返回主菜单'));
     const winOpen = NX.Season.inWindow(w);
     const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
       h('div', { class: 'grow' }), h('span', null, '资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), c.debt ? h('span', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null,
@@ -350,7 +350,7 @@
   };
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
     h('div', { class: 'panel col' }, h('div', { class: 'hint' }, `世界：${w.name} · 种子 ${w.seed} · 游戏版本 ${NX.VERSION} · 存档格式 v${NX.SAVE_VERSION}`), h('div', { class: 'hint' }, `数据规模：${Object.keys(w.players).length} 名球员（含退役档案）· ${Object.keys(w.clubs).length} 家俱乐部 · ${Object.keys(w.staff).length} 名管理人员 · ${Object.keys(w.referees).length} 名裁判`),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast('已另存', 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已另存到云端', 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
     diffPanel(w));
   function diffPanel(w) {
     const D = NX.Diff, d = D.get(w);

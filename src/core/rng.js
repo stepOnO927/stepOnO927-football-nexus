@@ -66,6 +66,6 @@
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.5.5';          // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.VERSION = '0.5.6';          // 游戏版本（更新公告见 src/data/changelog.js）
   NX.SAVE_VERSION = 3;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
 })(globalThis.NX = globalThis.NX || {});

@@ -5,7 +5,7 @@
   window.addEventListener('DOMContentLoaded', () => {
     NX.UI.applySettings();
     NX.UI.bgfx();
-    NX.UI.go('menu');
+    NX.AccountUI.init();
     NX.Offline.init();
     if (NX.Update) NX.Update.start();
   });
