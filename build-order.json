@@ -24,6 +24,7 @@
   "src/sim/season.js",
   "src/sim/discipline.js",
   "src/sim/market.js",
+  "src/sim/deals.js",
   "src/sim/talent.js",
   "src/sim/life.js",
   "src/sim/taobao.js",
@@ -40,6 +41,7 @@
  ],
  "ui": [
   "src/ui/core.js",
+  "src/ui/deals.js",
   "src/ui/player.js",
   "src/ui/menu.js",
   "src/ui/career.js",
@@ -49,6 +51,7 @@
   "src/ui/auctionview.js",
   "src/ui/footloop.js",
   "src/ui/national.js",
+  "src/ui/newsdesk.js",
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",

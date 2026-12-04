@@ -3,7 +3,7 @@
   'use strict';
   const U = NX.U;
   // 原生 append 会把 null 渲染成文字，这里统一过滤空值
-  if (typeof Element !== 'undefined' && !Element.prototype.__nxAppend) { const o = Element.prototype.append; Element.prototype.append = function (...a) { return o.apply(this, a.filter(x => x != null && x !== false)); }; Element.prototype.__nxAppend = true; }
+  if (typeof Element !== 'undefined' && !Element.prototype.__nxAppend) { const o = Element.prototype.append; Element.prototype.append = function (...a) { return o.apply(this, a.flat(Infinity).filter(x => x != null && x !== false)); }; Element.prototype.__nxAppend = true; }
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     if (attrs) for (const k in attrs) {

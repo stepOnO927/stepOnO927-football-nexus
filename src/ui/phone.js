@@ -36,7 +36,7 @@
     const APPS = () => [
       ['theychat', '◫', 'Theychat', NX.Theychat.unread(w)],
       ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
-      ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
+      ['mail', '✉️', '邮件', unread], ['news', '📰', '新闻', 0], ['assistant', '◈', '智能助理', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
       ['footloop', 'f.', 'FOOTLOOP', 0], ['web', '🌐', '浏览器', 0], ['me', '👤', '个人生涯', (w.profile && w.profile.offers.length) || 0], ['auction', '🏺', '特殊拍卖', 0], ['rel', '🕸️', '关系网', 0], ['games', '🎮', '游戏', 0], ['awards', '🏆', '颁奖典礼', 0], ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
     ];
     const show = id => {
@@ -51,7 +51,7 @@
       }
       if (id === 'footloop') { close(); NX.Footloop.open(w); return; }
       const U2 = NX.Universe;
-      if (id === 'web') { close(); U2.browser(w); return; }
+      if (id === 'web' || id === 'news' || id === 'assistant') { close(); U2.browser(w, id === 'web' ? undefined : id); return; }
       if (id === 'me') { close(); U2.career(w); return; }
       if (id === 'auction') { close(); U2.auction(w); return; }
       if (id === 'rel') { close(); U2.relations(w); return; }
@@ -60,7 +60,6 @@
       scr.append(back);
       if (id === 'taobao') { NX.TaoBaoUI.open(w, scr); return; }
       if (id === 'mail') { for (const m of w.inbox.slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px', opacity: m.done ? .5 : 1, cursor: 'pointer' }, onclick: () => { close(); NX.UI.go('career', { tab: 'inbox', mailId: m.id }); } }, h('b', null, m.title), h('div', { class: 'hint' }, (m.body || '').slice(0, 80)))); }
-      if (id === 'news') { for (const n of (w.news || []).slice(0, 30)) scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, n.title), h('div', { class: 'hint' }, (n.body || '').slice(0, 90)))); }
       if (id === 'market') {
         const ms = w.inbox.filter(m => m.type === 'offer' || MARKET_RE.test(m.title || '')).slice(0, 20);
         if (!ms.length) scr.append(h('div', { class: 'hint' }, '暂时没有新的转会机会。球探周报每 4 周一次。'));

@@ -28,7 +28,7 @@
     const p = w.players[mail.pid || mail.pids?.[0]];
     const other = w.clubs[mail.club || p?.club];
     const role = key => staffContact(w, own.staff?.[key]) || clubContact(own);
-    if (mail.type === 'bid' && other && other.id !== own.id) return clubContact(other);
+    if ((mail.type === 'bid' || mail.type === 'deal') && other && other.id !== own.id) return clubContact(other);
     if (mail.type === 'poach') return staffContact(w, mail.sid) || (other ? clubContact(other) : role('director'));
     if (mail.type === 'offer' && mail.kind === 'loan' && other) return clubContact(other);
     if (p && /经纪人/.test(mail.title || '')) return { id: 'agent:' + p.id, name: p.name + ' · 经纪人', role: '球员经纪人', group: 'rep', club: p.club };
@@ -196,21 +196,19 @@
     return true;
   }
 
-  const REPLIES = {
-    staff: '收到。我会把你的意见记下来，具体调整你可以在俱乐部页面安排。',
-    scout: '收到。我会留意你的要求，现有的人选和报价可以在球探周报里查看。',
-    player: '收到，教练。谢谢你告诉我，我会在训练里多注意。',
-    owner: '收到。涉及俱乐部的正式决定，会通过对应的业务流程处理。',
-    rep: '收到，谢谢联系。有正式报价或通知时，可以在收件箱查看。',
-  };
-
   const TOPICS = {
+    farewell: /再见|回头见|晚安|拜拜|先走|明天见|bye|good night/i,
+    conflict: /你妈的|他妈的|傻[逼比]|滚开|闭嘴|idiot|fuck/i,
+    greeting: /^(?:你好|您好|嗨|哈喽|早上好|早安|晚上好|在吗|教练好|hey|hello|hi)(?:啊|呀|啦|嘛|哥|教练|老板|[\s！!？?。])*$/i,
+    apology: /对不起|道歉|抱歉|我的错|sorry/i,
+    thanks: /谢谢|感谢|辛苦了|干得好|thank|well done/i,
     wage: /加薪|涨薪|薪水|薪资|工资|周薪|续约|合同|salary|wage|renew/i,
     injury: /受伤|伤病|伤势|复出|恢复|康复|队医|能.{0,3}上场|injur|recover/i,
     minutes: /为什么|凭什么|质问|首发|替补|上场|出场|轮换|板凳|minutes|lineup|bench/i,
-    scout: /球探|人选|球员推荐|补强|签谁|签下|scout|recruit/i,
+    scout: /球探|人选|球员推荐|补强|签谁|签下|帮我关注|找(?:个|一名|一位)|scout|recruit/i,
     transfer: /转会|租借|报价|买入|卖掉|挂牌|让我走|离队|transfer|loan|bid/i,
     social: /走走|散步|走两圈|喝咖啡|吃饭|天气|出去|walk|coffee/i,
+    tactics: /训练|战术|怎么踢|逼抢|对手|下一场|比赛|定位球|压迫|tactic|training/i,
   };
   const STYLES = ['direct', 'calm', 'tense'];
   const pendingRaise = (w, pid) => (w.inbox || []).find(m => m.type === 'event' && m.def === 'raise' && m.pid === pid && !m.done);
@@ -225,9 +223,13 @@
       (contact.group === 'player' || contact.group === 'staff' || contact.group === 'scout');
     const thread = state(w).threads[contact.id];
     const recent = (thread?.messages || []).slice(-6).map(m => ({ speaker: m.mine ? '经理' : contact.name, text: (m.title || m.text).slice(0, 220) }));
-    const topic = Object.keys(TOPICS).find(key => TOPICS[key].test(text)) ||
-      (/呢|那就|可以吗|行吗|怎么样|怎么说/.test(text) ? Object.keys(TOPICS).find(key => TOPICS[key].test(recent.at(-1)?.text || '')) : null) || 'general';
-    return { club, ownPlayers, player, sameClub, recent, topic };
+    const direct = Object.keys(TOPICS).find(key => TOPICS[key].test(text));
+    const previous = recent.slice().reverse().filter(item => item.speaker === '经理')
+      .map(item => Object.keys(TOPICS).find(key => TOPICS[key].test(item.text)))
+      .find(key => key && !['greeting', 'farewell', 'thanks', 'apology', 'conflict'].includes(key));
+    const topic = direct || (/那|呢|可以吗|行吗|怎么样|怎么说|多久|然后|为什么/.test(text) ? previous : null) || 'general';
+    const repeated = recent.filter(item => item.speaker === '经理' && lower(item.text) === lower(text)).length;
+    return { club, ownPlayers, player, sameClub, recent, topic, repeated };
   }
 
   function replyPlan(w, id, text) {
@@ -240,13 +242,29 @@
   }
 
   function writeReply(w, contact, text, decision) {
-    const { club, ownPlayers, player: p, sameClub, topic } = context(w, contact, text);
+    const { club, ownPlayers, player: p, sameClub, topic, repeated } = context(w, contact, text);
     const selected = topic === 'general' && Object.hasOwn(TOPICS, decision?.topic) ? decision.topic : topic;
     const mood = sameClub ? playerMood(w, p) : null;
     const tone = STYLES.includes(decision?.tone) ? decision.tone : mood?.style === 'friendly' ? 'calm' : mood?.style === 'direct' ? 'tense' : 'direct';
     const isPlayer = contact.group === 'player';
     const subject = isPlayer ? '我' : p?.name;
     const mail = sameClub ? pendingRaise(w, p.id) : null;
+    const friendly = mood?.style === 'friendly';
+    const direct = mood?.style === 'direct';
+    const next = NX.Life.upcoming(w).find(f => f.week >= w.week);
+    const opponent = next && w.clubs[next.home === club.id ? next.away : next.home];
+    const pick = (...options) => options[(NX.hashStr(w.seed + contact.id + text + w.week) + repeated) % options.length];
+    if (selected === 'greeting') return { text: isPlayer
+      ? friendly ? pick('嗨老板，我刚到训练场。今天找我是聊比赛，还是随便聊聊？', '在呢，老头儿。你也刚到？')
+        : direct ? '在。教练，你想聊训练还是我的位置？' : pick('教练好，我在。找我有什么事？', '你好教练，我刚结束训练。怎么了？')
+      : `你好，我是${contact.name}。${contact.group === 'scout' ? '要我看哪个位置？' : '今天想谈哪件事？'}` };
+    if (selected === 'farewell') return { text: friendly ? pick('好嘞，下次训练见！', '回头见，老板。') : direct ? '行。训练场见。' : '好的，教练。回头见。' };
+    if (selected === 'conflict') return { text: direct ? '这种说法我不接受。对我的表现有意见，请说是哪场、哪件事。'
+      : friendly ? '等一下，你听起来很生气。先停一停，告诉我到底出什么事了？' : '我们好好说。你是在说我的出场、训练，还是别的事？' };
+    if (selected === 'apology') return { text: direct ? '我听到了。事情说清楚就行，接下来把决定讲明白。' : '好，我们从头说。你最想解决什么？' };
+    if (selected === 'thanks') return { text: friendly ? '小事，老板。我也想把这赛季踢好。' : '谢谢。接下来我会准备好训练和比赛。' };
+    if (selected === 'tactics' && sameClub) return { text: p.injury > 0 ? `我还要恢复 ${p.injury} 周，这段时间适合先做低强度项目。`
+      : `${opponent ? '下一场对' + opponent.name + '。' : '赛程还没排定。'}${({'G':'我会先练出击和接高球。','D':'我会练防线站位和第一脚出球。','M':'我想多练接球转身和向前找人。','A':'我会练无球前插和最后一脚。'})[NX.M.FAMILY[p.pos]] || '我会按我的位置来练。'}` };
     let body;
     if (selected === 'wage' && sameClub) {
       body = `${subject}的周薪目前是 ${NX.U.money(p.wage || 0)}。${mail ? '加薪请求还在待处理，可以打开原邮件确认决定。' : '如果要谈新条件，可以在球员资料里发起续约。'}`;
@@ -271,7 +289,22 @@
         (m.club === contact.club || sameClub && m.pid === p.id));
       if (proposal) return { text: `这笔交易还在等待处理：${proposal.title}。可以看原邮件里的条件。`, mailId: proposal.id };
     }
-    if (!body) return { text: REPLIES[contact.group] };
+    if (!body) {
+      if (sameClub && isPlayer) {
+        if (repeated) return { text: `你又提到「${text.slice(0, 24)}」。${mood.withoutStart >= 3 ? '你是在问我最近为什么没首发吗？' : '你能告诉我指的是哪场比赛或训练吗？'}` };
+        const moodLine = p.injury > 0 ? `我这周主要在康复，还要 ${p.injury} 周。`
+          : mood.withoutStart >= 3 ? `我更在意的是已经 ${mood.withoutStart} 场没首发了。`
+          : opponent ? `我最近在准备对${opponent.name}的比赛。` : '我这几天主要在做赛季准备。';
+        return { text: pick(
+          `你说的「${text.slice(0, 24)}」具体指什么？${moodLine}`,
+          `${moodLine}如果你指的是「${text.slice(0, 24)}」，能说一下你希望我怎么做吗？`) };
+      }
+      if (contact.group === 'scout') return { text: '我得先知道你要补的具体位置、预算和阵容角色。边锋、后腰还是中卫？' };
+      if (contact.club !== club.id) return { text: selected === 'transfer' ? '如果要谈具体转会或租借，请从球员资料发正式邮件。转会部门会按条款回复。'
+        : `${w.clubs[contact.club]?.name || contact.name}这边想确认一下：你是来谈球员、下场比赛，还是其他事务？` };
+      return { text: opponent ? `我可以先整理对${opponent.name}的赛前报告。你想了解对手、球员状态还是训练安排？`
+        : '你想先处理阵容、伤员还是俱乐部预算？告诉我重点，我可以从球队现状分析。' };
+    }
     const prefix = tone === 'calm' ? '我明白你的意思。' : tone === 'tense' && isPlayer ? '教练，我想把这件事说清楚。' : '';
     return { text: prefix + body, mailId: selected === 'wage' ? mail?.id : undefined };
   }
@@ -287,6 +320,11 @@
     const contact = contacts(w).find(p => p.id === id);
     if (!contact) return false;
     const reply = writeReply(w, contact, text, decision);
+    const { topic } = context(w, contact, text);
+    const informal = ['greeting', 'farewell', 'social', 'thanks', 'apology', 'general'];
+    const original = typeof decision?.response === 'string' ? decision.response.trim() : '';
+    if (!reply.mailId && informal.includes(topic) && informal.includes(decision?.topic) && original.length >= 4 && original.length <= 220 &&
+      !/[0-9€$]|已经.{0,8}(签|交易|续约|批准)|保证|承诺|医疗|操作已完成/.test(original)) reply.text = original;
     append(w, contact, { mine: true, text });
     append(w, contact, { read: true, ...reply });
     return true;

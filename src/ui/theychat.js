@@ -15,22 +15,22 @@
     }).catch(() => {});
   }
 
-  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'social', 'general'];
+  const topics = ['wage', 'injury', 'minutes', 'scout', 'transfer', 'social', 'greeting', 'farewell', 'conflict', 'apology', 'thanks', 'tactics', 'general'];
   const tones = ['direct', 'calm', 'tense'];
-  const replySchema = { type: 'object', properties: { topic: { enum: topics }, tone: { enum: tones } },
-    required: ['topic', 'tone'], additionalProperties: false };
+  const replySchema = { type: 'object', properties: { topic: { enum: topics }, tone: { enum: tones }, response: { type: 'string', maxLength: 220 } },
+    required: ['topic', 'tone', 'response'], additionalProperties: false };
 
   async function interpret(plan, request = globalThis.fetch) {
     try {
       const result = await request('http://127.0.0.1:11434/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(12000),
         body: JSON.stringify({ model: 'qwen3:4b', stream: false, think: false, format: replySchema,
-          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，social 是散步、吃饭或天气闲聊。根据球员野心、关系和性格判断语气，general 是日常聊天。你无权执行操作。' },
-            { role: 'user', content: JSON.stringify(plan) }], options: { temperature: 0.1, num_predict: 80 } }),
+          messages: [{ role: 'system', content: '你负责理解足球经理游戏中的聊天。按联系人、最近消息和球员状态识别经理问题和角色语气。只返回给定 JSON 格式。wage 是工资与续约，injury 是伤病与恢复，minutes 是首发、上场和质问，scout 是球探推荐，transfer 是报价与转会，social 是散步、吃饭或天气闲聊。根据球员野心、关系和性格判断语气，greeting、farewell、conflict、apology、thanks、tactics 分别表示问候、道别、冒犯、道歉、感谢、战术训练，general 是未确定的话题。response 仅用于非正式聊天，写一句中文角色对白，按关系和近期聊天承接对方，不编造结果、数值、交易或承诺。正式话题的 response 留空。你无权执行操作。' },
+            { role: 'user', content: JSON.stringify(plan) }], options: { temperature: 0.1, num_predict: 170 } }),
       });
       if (!result.ok) return null;
       const value = JSON.parse((await result.json()).message.content);
-      return topics.includes(value.topic) && tones.includes(value.tone) ? value : null;
+      return topics.includes(value.topic) && tones.includes(value.tone) && typeof value.response === 'string' ? value : null;
     } catch (e) { return null; }
   }
 
@@ -73,7 +73,7 @@
           Settings.theychatAI = !Settings.theychatAI;
           NX.UI.saveSettings(); render();
         } }, '本地 AI')));
-      if (Settings.theychatAI) shell.append(h('small', { style: { padding: '4px 12px', color: '#a8c3c8' } }, 'Ollama · qwen3:4b · 连接失败时使用游戏内回复'));
+      if (Settings.theychatAI) shell.append(h('small', { style: { padding: '4px 12px', color: '#a8c3c8' } }, 'Ollama · qwen3:4b · 本机模型辅助理解消息'));
       const search = h('input', { class: 'tc-search', type: 'search', placeholder: '搜索姓名、球队或消息', 'aria-label': '搜索 Theychat', value: query });
       const list = h('div', { class: 'tc-list' });
       const body = h('div', { class: 'tc-body' }, list);
@@ -136,7 +136,7 @@
           render();
           decision = await interpret(chat.replyPlan(w, contact.id, text));
           pending.delete(contact.id);
-          if (selected === contact.id) modelState = decision ? '本地 AI' : '游戏内回复';
+          if (selected === contact.id) modelState = decision ? '本地 AI' : '本地模型不可用 · 球员会话';
         }
         if (chat.send(w, contact.id, text, decision)) persist(w);
         if (shell.isConnected) {
