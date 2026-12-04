@@ -965,6 +965,14 @@ html.os-open, html.os-open body { overflow: hidden; }
 .mp-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .mp-btn { width: 100%; margin-top: 14px; border: 0; background: #0a84ff; color: #fff; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
 
+/* Theychat / TaoBao 嵌入 NEXUS OS：Theychat 自己管理滚动，铺满整个 App 区域 */
+.app-theychat .os-body { overflow: hidden !important; padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 16px !important; background: #101b23; }
+.tc-embed { height: 100%; display: flex; flex-direction: column; }
+.tc-embed .tc-app { flex: 1; border-radius: 0; }
+.app-taobao .os-body { background: #1a1110; color: #f6ece6; }
+.tb-embed { padding: 6px 8px 24px; }
+.tb-embed .tb-tabs .btn { color: #f6ece6; }
+
 /* ===== FOOTLOOP：黑白 + 荧光绿的潮流运动电商 ===== */
 .app-footloop { --app-bg: #fff; --app-fg: #0a0a0a; font-family: "Helvetica Neue", "Arial", "PingFang SC", sans-serif; }
 .fl2 { padding-bottom: 16px; }
@@ -1593,7 +1601,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '5dcaa29380';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '30b00a1bcb';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -17633,10 +17641,10 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (page === 'orders') {
         const orders = c.taobao?.orders || [];
         const labels = { shipping: o => `交付中 · 剩 ${o.left} 周`, delivered: () => '已交付', refunded: () => '订单已退款' };
-        box.append(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
+        box.append(...[].concat(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
           h('div', { class: 'row between' }, h('b', null, shop.catalogue[o.sku].name), h('small', null, o.id)),
-          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。'));
-      } else box.append(shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
+          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。')));
+      } else box.append(...shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
     }
     render();
   }

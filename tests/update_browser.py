@@ -35,7 +35,7 @@ async def main():
             # 2) 转会市场
             await pg.click('.navi:has-text("球员市场")'); await pg.wait_for_timeout(800)
             tabs = await pg.locator('.tabs .tb').all_inner_texts()
-            need = ['今日推荐', '紧急引援', '全球球星', '传奇殿堂', '自由球员', '豪门弃将', '隐藏宝藏', '青年天才', '租借专区', '低价清仓', '退休边缘', '技能专家']
+            need = ['补强首发', '紧急引援', '全球球星', '传奇殿堂', '自由球员', '豪门弃将', '隐藏宝藏', '青年天才', '租借专区', '低价清仓', '退休边缘', '技能专家']
             ok('转会市场 12 个独立分类', all(any(n in t for t in tabs) for n in need), ' '.join(tabs))
             await pg.screenshot(path='docs/shots/12_market_picks.png')
             await pg.click('.tabs .tb:has-text("自由球员")'); await pg.wait_for_timeout(400)

@@ -183,3 +183,11 @@
 .mp-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
 .mp-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .mp-btn { width: 100%; margin-top: 14px; border: 0; background: #0a84ff; color: #fff; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* Theychat / TaoBao 嵌入 NEXUS OS：Theychat 自己管理滚动，铺满整个 App 区域 */
+.app-theychat .os-body { overflow: hidden !important; padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 16px !important; background: #101b23; }
+.tc-embed { height: 100%; display: flex; flex-direction: column; }
+.tc-embed .tc-app { flex: 1; border-radius: 0; }
+.app-taobao .os-body { background: #1a1110; color: #f6ece6; }
+.tb-embed { padding: 6px 8px 24px; }
+.tb-embed .tb-tabs .btn { color: #f6ece6; }

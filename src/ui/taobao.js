@@ -44,10 +44,10 @@
       if (page === 'orders') {
         const orders = c.taobao?.orders || [];
         const labels = { shipping: o => `交付中 · 剩 ${o.left} 周`, delivered: () => '已交付', refunded: () => '订单已退款' };
-        box.append(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
+        box.append(...[].concat(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
           h('div', { class: 'row between' }, h('b', null, shop.catalogue[o.sku].name), h('small', null, o.id)),
-          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。'));
-      } else box.append(shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
+          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。')));
+      } else box.append(...shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
     }
     render();
   }

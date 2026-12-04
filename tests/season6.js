@@ -78,5 +78,19 @@ test('S08 历史球队开局放进真实国家联赛（巴萨 2010-11 / 阿贾�
   }
   return out.join('；');
 });
+test('S09 头球：接高空球后可以头球攻门 / 头球摆渡；争顶比头球能力，强的一方赢得多', () => {
+  const S = Mt.create({ home: mk(78), away: mk(76), seed: 'hd6' }); S.setPiece = null; S.kickoff = null;
+  const c = Mt.carrier(S); const mate = I.onPitch(S, 0).find(p => p !== c && p.ref.pos !== 'GK'); I.setPos(S, mate, c.x + 6, c.y + 3);
+  assert(!Mt.preview(S, { type: 'headPass', from: c.id, to: mate.id }).ok, '地面球也能头球摆渡');
+  c.fromCross = true; const pv = Mt.preview(S, { type: 'headPass', from: c.id, to: mate.id }); assert(pv.ok && pv.ap === 1, '头球摆渡预览失败');
+  assert(Mt.preview(S, { type: 'header', from: c.id }).ok, '头球攻门不可用');
+  assert(Mt.act(S, { type: 'headPass', from: c.id, to: mate.id }).ok, '头球摆渡执行失败');
+  // 争顶：头球 95 的中卫 vs 头球 40 的前锋
+  let win = 0; const N = 400;
+  for (let i = 0; i < N; i++) { const T = Mt.create({ home: mk(76), away: mk(76), seed: 'ad' + i }); const att = I.onPitch(T, 0).find(p => p.ref.pos === 'ST'), def = I.onPitch(T, 1).find(p => p.ref.pos === 'CB');
+    att.ref.sub.hea = 40; att.ref.sub.str = 50; def.ref.sub.hea = 95; def.ref.sub.str = 90; I.setPos(T, att, 90, 34); I.setPos(T, def, 91, 34.5); const d = I.aerialDuel(T, att, 90, 34); if (d && d.won) win++; }
+  assert(win / N < 0.3, '弱头球前锋赢得太多：' + win / N);
+  return `头球摆渡成功率预估 ${Math.round(pv.p * 100)}%；弱头球前锋对强头球中卫争顶胜率 ${Math.round(win / N * 100)}%`;
+});
 console.log(`\n${pass}/${pass + fail} 通过，总耗时 ${Math.round((Date.now() - t0) / 1000)}s`);
 process.exit(fail ? 1 : 0);
