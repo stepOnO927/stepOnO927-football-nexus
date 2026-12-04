@@ -77,6 +77,7 @@ assert.equal(chat.mailUnread(w), 0);
 assert.equal(chat.markAllMail(w), 0);
 
 const id = 'player:' + p.id;
+chat.recordSend(w, id, '复出前先听队医的意见。');
 const plan = chat.replyPlan(w, id, '那是不是应该再缓缓？');
 assert.ok(plan.recent.length && plan.player && 'startsNext' in plan.player);
 const sent = chat.recordSend(w, id, '那是不是应该再缓缓？');
@@ -86,3 +87,16 @@ assert.equal(chat.completeReply(w, id, sent, null), false);
 const generated = chat.threads(w).find(t => t.contact.id === id).messages.at(-1);
 assert.equal(generated.generated, true);
 assert.equal(generated.read, false);
+
+const replay = '我最近在准备对曼联的比赛。如果你指的是「你接入模型了吗」，能说一下你希望我怎么做吗？';
+const previous = chat.recordSend(w, id, '你接入模型了吗');
+assert.equal(chat.completeReply(w, id, previous, { topic: 'general', tone: 'calm', response: replay }), true);
+const copied = chat.recordSend(w, id, '哎，你今天怎么样');
+assert.ok(chat.repeatsReply([replay], replay.replace('？', '。')));
+assert.equal(chat.completeReply(w, id, copied, { topic: 'general', tone: 'calm', response: replay }), true);
+assert.equal(copied.replyGenerated, false);
+assert.doesNotMatch(chat.threads(w).find(t => t.contact.id === id).messages.at(-1).text, /接入模型了吗/);
+const repair = chat.replyPlan(w, id, '你别重复');
+assert.equal(repair.lastAnswer, null);
+assert.ok(repair.previousReplies.includes(replay));
+assert.ok(repair.recent.every(m => m.speaker === '老板'));
