@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.5.0**（存档格式 v3）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.5.5**（存档格式 v3）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
@@ -17,6 +17,13 @@
   node --expose-gc tests/perf.js 6  # 性能测试（6 个赛季）
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
+
+## 离线游玩
+
+- 网页版：联网打开游戏，点「离线游玩」，等到显示「离线缓存已就绪」。之后断网仍可用同一浏览器打开同一网址并继续原存档。清理网站数据后需重新缓存。
+- 单文件版：从同一菜单下载 HTML，或者下载仓库中的 `dist/index.html`。双击打开即可游玩。要接着玩网页存档，在网页的「存档管理」导出 JSON，再在本地版导入。
+- 训练、比赛、经营、游戏内购物和基础 Theychat 在本地运行。断网时，网图使用游戏的示意图，在线版本检查暂停。
+- 浏览器离线缓存使用 HTTPS 或本地主机。自行托管时同时发布 `dist/index.html` 与 `dist/sw.js`。
 
 ## 0.5.0 UPDATE VI：历史球队与比赛控制（2026-12-03）
 

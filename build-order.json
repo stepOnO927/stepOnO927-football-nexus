@@ -53,6 +53,7 @@
   "src/ui/taobao.js",
   "src/ui/phone.js",
   "src/ui/update.js",
+  "src/ui/offline.js",
   "src/ui/main.js"
  ]
 }

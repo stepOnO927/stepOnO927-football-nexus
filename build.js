@@ -6,11 +6,13 @@ const js = order.logic.concat(order.ui).map(f => `/* ==== ${f} ==== */\n` + fs.r
 for (const f of order.logic.concat(order.ui)) { try { new Function(fs.readFileSync(f, 'utf8')); } catch (e) { console.error('语法错误', f, e.message); process.exit(1); } }
 const tpl = fs.readFileSync('src/index.template.html', 'utf8');
 const crypto = require('crypto');
-const BUILD = crypto.createHash('sha1').update(css + js).digest('hex').slice(0, 10);
+const worker = fs.readFileSync('src/offline-worker.js', 'utf8');
+const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).digest('hex').slice(0, 10);
 const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}';\n` + js;
 const out = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => jsB.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', out);
+fs.writeFileSync('dist/sw.js', worker.replace('__NEXUS_OFFLINE_BUILD__', BUILD));
 // 版本清单：线上页面定期读取它来发现新版本
 const ver = (fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.VERSION = '([^']+)'/) || [])[1];
 const sv = +((fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.SAVE_VERSION = (\d+)/) || [])[1]);
