@@ -425,11 +425,14 @@
     const uc = w.clubs[w.userClub];
     if (m.type === 'bid') {
       const p = w.players[m.pid], club = w.clubs[m.club];
+      if (!p || p.club !== uc.id || !club) { m.done = true; return { ok: false, why: '球员或买方状态已变化' }; }
       if (accept) {
-        if (p.club !== uc.id) { m.done = true; return { ok: false, why: '球员已不在队中' }; }
-        const old = w.settings.transferLimit; w.settings.transferLimit = false;
-        const r = transfer(w, p, club, { fee: m.fee, wage: demandWage(w, p, club), years: 3 }, { txid: m.id });
-        w.settings.transferLimit = old; m.done = true; return r;
+        const terms = { fee: m.fee, wage: demandWage(w, p, club), years: 3, playtime: 'rotation' };
+        const agreed = playerVerdict(w, p, club, terms);
+        if (!agreed.ok) return { ok: false, why: agreed.reasons.join('、') || '球员未同意合同' };
+        const r = transfer(w, p, club, terms, { txid: m.id });
+        if (r.ok) m.done = true;
+        return r;
       }
       p.morale = clamp(p.morale - (p.ambition > 70 ? 8 : 2), 0, 100); m.done = true; return { ok: true };
     }
