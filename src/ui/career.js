@@ -153,6 +153,8 @@
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
+      const ban = NX.Discipline.transferBanMessage(w);
+      if (ban) out.append(h('div', { class: 'panel bad', role: 'status' }, ban));
       out.appendChild(h('div', { class: 'tabs wrap' }, scopes.map(([k, l]) => h('div', { class: 'tb' + (f.scope === k ? ' on' : ''), onclick: () => { f.scope = k; f.page = 0; render(); } }, l, k === 'emergency' && gaps0.length ? h('span', { class: 'bad' }, ' !') : null))));
       if (f.scope === 'emergency') {
         const em = T.emergency(w, c);
@@ -315,17 +317,26 @@
         body.textContent = result ? result.response : '当前未连接生成模型。可在 Theychat「AI 引擎」中启用。';
       });
     };
+    const acknowledge = mail => {
+      if (!NX.Theychat.acknowledgeMail(w, mail.id)) return;
+      persistRead();
+      refresh();
+    };
+    const infoActions = mail => h('div', { class: 'row wrap' },
+      (mail.pids || []).slice(0, 5).map(id => w.players[id] ?
+        h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null),
+      mail.done ? h('span', { class: 'tag' }, '已处理') : h('button', { class: 'btn sm', onclick: () => acknowledge(mail) }, '知道了'));
     const list = focused ? [focused] : w.inbox.slice(0, 60);
     return h('div', { class: 'col' }, h('div', { class: 'row between wrap' }, h('h2', null, focused ? '邮件详情' : '收件箱'), !focused ?
       h('button', { class: 'btn sm', disabled: !NX.Theychat.mailUnread(w), onclick: markAll }, '全部标为已读') : null), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`, NX.Theychat.mailRead(m) ? ' · 已读' : ' · 未读')), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
       h('div', { class: 'row wrap' }, !focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox', mailId: m.id }) }, '打开邮件') : null,
         h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信')),
 
-      m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
+      m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.type === 'info' ? infoActions(m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
-            m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), !NX.Theychat.mailRead(m) ? h('button', { class: 'btn sm', onclick: () => { if (NX.Theychat.markMail(w, m.id)) persistRead(); refresh(); } }, '标为已读') : null) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
+            m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------
   TABS_IMPL.history = (w, c) => {
@@ -343,6 +354,7 @@
   // ---------- 幕后交易与纪律 ----------
   TABS_IMPL.backroom = (w, c) => {
     const d = NX.Discipline.state(w);
+    const ban = NX.Discipline.transferBanMessage(w);
     const box = h('div', { class: 'col' });
     const result = h('div', { class: 'preview' }, '所有灰色行为都只发生在这个虚构存档中，只能针对原创裁判、原创球员与原创管理人员，并且都有真实的被调查风险。');
     const run = (type, opts) => { const r = NX.Discipline.act(w, type, opts); if (r.why) return toast(r.why, 'bad'); result.innerHTML = ''; result.appendChild(h('div', { class: r.ok ? 'warn' : 'bad' }, r.msg)); setTimeout(refresh, 1400); };
@@ -355,7 +367,7 @@
     const card = (type, body) => { const A = NX.Discipline.ACTIONS[type]; return h('div', { class: 'facility' }, h('div', { class: 'row between' }, h('b', null, A.name), h('span', { class: 'tag bad' }, '风险 ' + '●'.repeat(Math.min(5, A.sev)))), h('div', { class: 'hint' }, A.desc), body); };
     box.append(
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('调查风险', Math.round(d.heat) + ' / 100', d.heat > 40 ? 'bad' : d.heat > 15 ? 'warn' : 'good')), h('div', { class: 'panel' }, stat('未暴露的违规', d.records.filter(r => !r.detected).length)), h('div', { class: 'panel' }, stat('进行中的调查', d.cases.filter(x => !x.closed).length, d.cases.some(x => !x.closed) ? 'bad' : '')), h('div', { class: 'panel' }, stat('守规赛季', d.cleanSeasons, 'good'))),
-      NX.Discipline.transferBanned(w) ? h('div', { class: 'tag bad' }, '转会禁令生效中') : null, d.coachBanWeeks > 0 ? h('div', { class: 'tag bad' }, `主教练禁赛剩余 ${d.coachBanWeeks} 周`) : null,
+      ban ? h('div', { class: 'panel bad', role: 'status' }, ban) : null, d.coachBanWeeks > 0 ? h('div', { class: 'tag bad' }, `主教练禁赛剩余 ${d.coachBanWeeks} 周`) : null,
       result,
       h('div', { class: 'grid g3' },
         card('bribe', upcoming.length ? h('div', { class: 'col' }, sel(...upcoming.map(f => [f.key, `第${f.wk}周 ${w.clubs[f.home].short} vs ${w.clubs[f.away].short} · 裁判 ${NX.Discipline.refFor(w, f).name}`]))(fx, v => fx = v), h('div', { class: 'row' }, amt, h('button', { class: 'btn danger sm', onclick: () => run('bribe', { fixture: upcoming.find(f => f.key === fx), amount: +amt.value }) }, '行贿'))) : h('div', { class: 'dim' }, '未来几周没有比赛')),
