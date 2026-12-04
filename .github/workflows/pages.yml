@@ -28,6 +28,8 @@ jobs:
         run: node tests/universe.js
       - name: UPDATE VI 历史数据库验收
         run: node tests/history.js
+      - name: 0.6.0 联赛 / 欧冠 / 手感验收
+        run: node tests/season6.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -63,7 +63,7 @@
     async function start(btn) {
       busy(true, '正在生成历史足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const w = NX.World.create({ seed: st.seed, settings: { mode: 'scratch', startTier: 0, difficulty: 'normal', diffPreset: 'standard', custom: { name: 'HISTORY FC', region: 'ENG' }, allowMultiEra: st.mode === 'sandbox' }, now: Date.now() });
+        const w = NX.World.create({ seed: st.seed, settings: { mode: 'history', histKey: st.club, startTier: 0, difficulty: 'normal', diffPreset: 'standard', custom: { name: 'HISTORY FC', region: 'ENG' }, allowMultiEra: st.mode === 'sandbox' }, now: Date.now() });
         // 选中的俱乐部如果在默认世界里已有另一个年代版本（例如 2008 曼联），把那家换成其他历史俱乐部，避免同一俱乐部出现两次
         const dup = Object.values(w.clubs).find(c => c.realKey === st.club && c.id !== w.userClub);
         const { r } = NX.World.rngOf(w);

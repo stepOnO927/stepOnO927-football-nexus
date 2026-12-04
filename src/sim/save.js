@@ -50,6 +50,30 @@
       }
       save(); w.saveVersion = 4; return w;
     },
+    // v4 → v5（0.6.0）：联赛结构标记、欧冠联赛与真实俱乐部扩充（只改 AI 原创俱乐部，不动玩家俱乐部和玩家持股的俱乐部）
+    4: w => {
+      if (!w.structure) w.structure = 1; // 旧存档继续使用 NEXUS 四级联赛金字塔（升降级照旧）；欧冠联赛从下个赛季开始
+      const { r, save } = NX.World.rngOf(w);
+      w.market = w.market || {};
+      if (!w.market.migratedV5 && NX.History) {
+        const held = new Set(Object.keys((w.group && w.group.holdings) || {}));
+        const present = new Set(Object.values(w.clubs).map(c => c.realKey).filter(Boolean));
+        const pool = NX.History.clubs().filter(hc => !present.has(hc.key) && !NX.REAL.CLUBS[hc.key]).sort((a, b) => b.seasons.length - a.seasons.length);
+        const tierLeague = t => w.leagues.find(L => L.tier === t);
+        const victims = [];
+        for (const t of [0, 1]) { const L = tierLeague(t); if (!L) continue; for (const id of L.clubs) { const c = w.clubs[id]; if (c && !c.real && id !== w.userClub && !held.has(id)) victims.push(c); } }
+        const converted = [];
+        for (const c of victims.slice(0, 10)) {
+          const hc = pool.shift(); if (!hc) break;
+          const ys = hc.seasons.map(x => x.y).filter(y => y <= w.year); const y = ys.length ? Math.max(...ys) : hc.seasons[hc.seasons.length - 1].y;
+          const was = c.name; const res = NX.History.convertClub(w, c, hc.key, y, r, { mode: 'cross' });
+          if (res && res.ok) { converted.push(`${was} → ${c.name}（${c.historical.season}）`); try { NX.Club.autoLineup(w, c); } catch (e) { } }
+        }
+        w.market.migratedV5 = { n: converted.length, at: w.year * 100 + w.week };
+        if (w.inbox) w.inbox.unshift({ id: 'v5', type: 'info', y: w.year, wk: w.week, title: `0.6.0 更新：${converted.length} 家真实俱乐部加入你的世界，欧冠联赛下赛季开打`, body: `${converted.join('；')}。原俱乐部的球员已成为自由球员（你的俱乐部、阵容、资金和资产都没有变化）。下个赛季起：顶级联赛前 12 名和次级联赛前 4 名参加欧冠联赛（小组赛 + 淘汰赛）。` });
+      }
+      save(); w.saveVersion = 5; return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {

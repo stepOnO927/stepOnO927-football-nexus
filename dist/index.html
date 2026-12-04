@@ -1543,7 +1543,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'c063811659';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '76c30a3af8';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -1613,8 +1613,8 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.5.0';          // 游戏版本（更新公告见 src/data/changelog.js）
-  NX.SAVE_VERSION = 4;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
+  NX.VERSION = '0.6.0';          // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.SAVE_VERSION = 5;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/data/changelog.js ==== */
@@ -1622,6 +1622,20 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    { v: '0.6.0', date: '2026-12-04', title: '真实联赛、欧冠联赛、国内杯赛，以及一批手感修正', save: 5, items: [
+      '新世界默认使用真实国家联赛：英格兰、西班牙、意大利、德国、法国各有顶级联赛 + 次级联赛（开局国家按需要建到第三、第四级），另有一个由葡萄牙 / 荷兰 / 苏格兰 / 土耳其 / 乌克兰 / 阿根廷 / 沙特名门组成的国际联赛；顶级联赛由真实俱乐部组成（球员来自历史数据库），不足的位置由原创俱乐部补上',
+      '升降级：同一国家相邻级别之间前 2 名升级、后 2 名降级；积分榜标出升级区 / 降级区 / 欧冠资格区，升级或降级会收到董事会邮件',
+      '欧冠联赛：16 队，按上赛季联赛排名获得资格；分档抽签 4 个小组双循环，前 2 名进入单场淘汰赛，决赛中立场地；有参赛、胜场、晋级和冠军奖金',
+      '国内杯赛独立进行：每个国家一个杯赛（足总杯、国王杯、意大利杯、德国杯、法国杯），本国所有级别的俱乐部参加，低级别球队从第一轮打起',
+      '玩家所在联赛、玩家的比赛和欧冠仍用完整比赛引擎；其他联赛用按实力计算的快速模拟，所以世界变大后每周推进反而更快',
+      '旧存档：保留原来的 NEXUS 四级联赛（升降级照旧），下赛季起加入欧冠联赛；顶级和次级联赛里最多 10 家 AI 原创俱乐部换成真实历史俱乐部（你的俱乐部、阵容、资金、资产不变）',
+      '犯规更少：抢断犯规、上抢落空犯规、AI 战术犯规与滑铲的概率都下调（自动模拟里场均犯规约少 30%）',
+      '球员没那么容易生气：加薪诉求只来自真正被低薪的主力，同类事件至少间隔 8 周并受难度“球员不满频率”影响；拒绝加薪的士气惩罚减半',
+      '超强球员不再只要很低的周薪：80 分以上的球员有按能力计算的薪资底线；自由身 / 被清洗 / 低价挂牌的高能力球员，其他俱乐部每周也会抢（新闻会报道“抢先签下”）',
+      '断球：“封堵传球”改为真正的断球指令——预览直接显示对手传给该接球人的成功率（例如 72% → 31%），被封堵线路的拦截范围和判断大幅提升',
+      '定位球：默认由最合适的球员主罚（或你在阵容里指定的角球 / 任意球 / 点球手），比赛中可以在踢出前更换主罚球员',
+      '修复：处理事情后界面不刷新——球员详情等弹窗里的按钮状态（例如挂牌 / 撤销挂牌）和打开着的手机 App 会立即刷新',
+    ] },
     { v: '0.5.0', date: '2026-12-03', title: 'UPDATE VI · AUTHENTICITY：NEXUS OS、真实 App 生态、历史足球数据库', save: 4, items: [
       'NEXUS OS 手机系统：锁屏、主屏多页、文件夹、小组件、灵动岛（比赛 / 航班 / 酒店 / 配送 / 邮件 / 突发新闻）、通知中心、应用切换器、深浅色；只有 App 内容区域滚动',
       '每个 App 有独立的品牌设计：NEXUS AIR、NEXUS STAY、FOOTLOOP、NEXUS SUPPLY、NEXUS ESTATE、NEXUS MARKET、NEXUS STAFF、NEXUS MAIL、NEXUS CHAT、NEXUS NEWS、NEXUS SOCIAL、NEXUS BANK、NEXUS SPONSOR、日历、地图、浏览器、NexusTube、FootReddit、TransferWiki、CareerLink、游戏中心、荣誉殿堂、设置、资源诊断',
@@ -2803,6 +2817,26 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     { id: 'istanbul', name: '伊斯坦布尔之夜', members: ['Steven Gerrard', 'Xabi Alonso', 'Jamie Carragher'], effect: 'combo_balance', era: '2004–05 利物浦' },
   ];
   for (const b of B) if (!NX.REAL.BONDS.find(x => x.id === b.id)) NX.REAL.BONDS.push(b);
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/data/leagues.js ==== */
+// 联赛结构 v2（0.6.0 起的新世界）：按国家组织的真实联赛体系 + 国内杯赛 + 欧冠联赛
+// 联赛名称是通用叫法；比赛、赛程、结果都是本存档内的模拟，与真实赛事主办方无关。
+(function (NX) {
+  'use strict';
+  const COUNTRIES = [
+    { code: 'ENG', cn: '英格兰', flag: '🏴', tiers: ['英超', '英冠', '英甲', '英乙'], cup: '英格兰足总杯', cl: 3 },
+    { code: 'ESP', cn: '西班牙', flag: '🇪🇸', tiers: ['西甲', '西乙', '西甲一级联赛', '西甲二级联赛'], cup: '西班牙国王杯', cl: 3 },
+    { code: 'ITA', cn: '意大利', flag: '🇮🇹', tiers: ['意甲', '意乙', '意丙', '意丁'], cup: '意大利杯', cl: 3 },
+    { code: 'GER', cn: '德国', flag: '🇩🇪', tiers: ['德甲', '德乙', '德丙', '德丁'], cup: '德国杯', cl: 3 },
+    { code: 'FRA', cn: '法国', flag: '🇫🇷', tiers: ['法甲', '法乙', '法国全国联赛', '法国全国联赛二级'], cup: '法国杯', cl: 2 },
+  ];
+  // 其他国家 / 地区的历史名门（葡萄牙、荷兰、苏格兰、土耳其、乌克兰、阿根廷、沙特等）组成一个单级联赛：没有升降级，也没有国内杯赛
+  const INTL = { code: 'INT', cn: '国际', flag: '🌍', tiers: ['NEXUS 国际联赛'], cup: null, cl: 2 };
+  const CL = { name: '欧冠联赛', short: '欧冠', teams: 16, groupWeeks: [2, 5, 8, 10, 13, 17], koWeeks: [20, 22, 25], koNames: ['1/4 决赛', '半决赛', '决赛'] };
+  const CLUBS_PER_LEAGUE = 14;
+  const byCode = code => COUNTRIES.find(c => c.code === code) || (code === 'INT' ? INTL : null);
+  NX.LeagueDef = { COUNTRIES, INTL, CL, CLUBS_PER_LEAGUE, byCode };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/core/model.js ==== */
@@ -4741,6 +4775,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       let reach = Math.min(5.5, 0.9 + A(o, 'int') * 0.008 + mod(S, o, 'intercept') * 0.06 + Math.max(0, ti - 0.35) * NX.Space.speed(o) * (NX.TUNE.intK || 0.3) * (0.8 + 0.2 * (o.prof ? o.prof.laneRead : 1)));
       let bonus = 0;
       if (o.id === reactDef) { reach += 2.5 * NX.TUNE.reactK; bonus = 10 * NX.TUNE.reactK; }
+      // 玩家下达的“断球 / 封堵传球线路”指令：对指定接球人的传球有很强的预判（其他线路也略有加成）
+      if (o.laneBlock && o.laneBlock.until >= S.turnIdx) { if (rec && o.laneBlock.target === rec.id) { reach += 2.2; bonus += 20; } else { reach += 0.6; bonus += 5; } }
       if (o.ref.pos === 'GK') { reach = 1.2 + mod(S, o, 'sweep') * 0.12; if (!MG.inOwnBox(o.team, sd.t * tx + (1 - sd.t) * a.x, ty)) continue; }
       if (sd.d >= reach) continue;
       const air = kind !== 'pass' && sd.t > 0.2 && sd.t < 0.8 ? 0.35 : 1;
@@ -5183,7 +5219,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function tackleOutcome(S, def, att) {
     const r = S.rng;
     drain(S, def, 3);
-    const foulP = clamp(0.17 + (100 - A(def, 'awr')) / 700 + (S.teams[def.team].tactics.press - 3) * 0.02 + mod(S, att, 'foulDraw') / 100, 0.03, 0.4);
+    // 犯规概率（0.6 起下调）：防守意识越高越少犯规；干净的抢断是常态
+    const foulP = clamp(0.13 + (100 - A(def, 'awr')) / 900 + (S.teams[def.team].tactics.press - 3) * 0.015 + mod(S, att, 'foulDraw') / 100, 0.03, 0.28);
     // 裁判判罚倾向（仅由虚构存档内的幕后交易产生，效果有限，不保证结果）
     const bias = S.refBias ? (S.refBias.team === att.team ? S.refBias.k : S.refBias.team === def.team ? -S.refBias.k : 0) : 0;
     if (r.chance(clamp(foulP * (MG.inBox(att.team, att.x, att.y) ? 0.3 : 1) * (1 + bias * 0.6), 0, 0.6))) return foul(S, def, att, { kind: 'tackle', severity: 0.3 + r.next() * 0.5 });
@@ -5420,7 +5457,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   }
   function setPiece(S, team, type, x, y, taker) {
     S.poss = team; S.passChain = 0; S.assistCand = null; S.turnover = true;
-    if (!taker || taker.off) taker = nearestOf(S, team, x, y, type !== 'goalkick');
+    if (!taker || taker.off) taker = pickTaker(S, team, type, x, y);
     setPos(S, taker, x, y); giveBall(S, taker);
     S.setPiece = { type, team, taker: taker.id };
     const goalX = MG.goalX(team);
@@ -5433,6 +5470,28 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const cn = { freekick: '任意球', corner: '角球', penalty: '点球', throwin: '界外球', goalkick: '球门球' }[type];
     anim(S, { t: 'banner', text: cn });
     S.teams[opp(team)].ap = 0;
+  }
+  // 定位球主罚：先看球队指定的主罚球员（阵容界面设置），否则选场上最合适的人；界外球 / 球门球 / 远距离任意球由最近的人发
+  const TAKER_SCORE = { corner: m => A(m, 'crs') * 0.7 + A(m, 'lpa') * 0.3, freekick: m => A(m, 'lsh') * 0.35 + A(m, 'crs') * 0.3 + A(m, 'fin') * 0.2 + A(m, 'pow') * 0.15, penalty: m => A(m, 'pen') * 0.7 + A(m, 'cmp') * 0.3 };
+  function takerKind(S, team, type, x, y) { return type === 'freekick' && MG.goalDist(team, x, y) >= 32 ? null : TAKER_SCORE[type] ? type : null; }
+  function pickTaker(S, team, type, x, y) {
+    const kind = takerKind(S, team, type, x, y);
+    if (!kind) return nearestOf(S, team, x, y, type !== 'goalkick');
+    const T = S.teams[team], fid = kind === 'penalty' ? T.pk : kind === 'freekick' ? T.fk : T.ck, fixed = fid ? S.P[fid] : null;
+    if (fixed && !fixed.off && T.on.includes(fixed.id)) return fixed;
+    const cands = onPitch(S, team).filter(m => m.ref.pos !== 'GK');
+    return cands.sort((a, b) => TAKER_SCORE[kind](b) - TAKER_SCORE[kind](a))[0] || nearestOf(S, team, x, y, true);
+  }
+  // 比赛中更换定位球主罚球员（只能在定位球还没有踢出之前）
+  function changeTaker(S, id) {
+    const sp = S.setPiece; if (!sp) return { ok: false, why: '现在不是定位球' };
+    const cur = S.P[sp.taker], nx = S.P[id];
+    if (!nx || nx.team !== sp.team || nx.off || !S.teams[sp.team].on.includes(nx.id)) return { ok: false, why: '请选择本队场上球员' };
+    if (nx === cur) return { ok: true };
+    if (nx.ref.pos === 'GK' && sp.type !== 'goalkick' && sp.type !== 'freekick') return { ok: false, why: '门将不能主罚这个定位球' };
+    const bx = cur.x, by = cur.y; setPos(S, cur, nx.x, nx.y); setPos(S, nx, bx, by); giveBall(S, nx); sp.taker = nx.id;
+    log(S, 'info', `${nx.ref.short} 接替 ${cur.ref.short} 主罚${{ freekick: '任意球', corner: '角球', penalty: '点球', throwin: '界外球', goalkick: '球门球' }[sp.type]}`, { team: sp.team });
+    return { ok: true };
   }
   // 点球（方向心理战：0左 1中 2右）
   function penaltyKick(S, dir) {
@@ -5509,7 +5568,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
         const r = tackleOutcome(S, m, c);
         if (r.lost) { S.phase = 'attack'; S.turnIdx++; startAttack(S); return { ok: true, won: true }; }
         if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; }
-      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(0.22)) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
+      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(clamp(0.1 + (100 - A(m, 'awr')) / 700, 0.07, 0.18))) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
     }
     if (a.type !== 'dskill' && !S.setPiece) { S.tickAt = 0; NX.Brain.tick(S, 1.2, S._touched); }
     S._touched = null;
@@ -5593,7 +5652,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   // 供 control.js（玩家控制层）使用的引擎内部函数：所有扩展动作仍走同一套判定
   const _i = { A, mod, log, anim, setPos, giveBall, drain, carrier, onPitch, gkOf, opp, looseBall, turnover, foul, giveCard, setPiece, goal, offside, isOffside, calcPass, calcThrough, calcDribble, calcCarry, calcShot, dribbleSkill, tackleSkill, passSkill, shotSkill, resolvePass, doPass, doShot, doDribble, doCarry, doThrough, leadPoint, flightTime, passKind, tackleOutcome, cmdPlan, startAttack, moveRange, carryRange, injuryCheck, nearestOf };
   const startSetPiece = (S, team, type, x, y) => { setPiece(S, team, type, x, y, null); S.phase = 'attack'; S.teams[team].ap = S.teams[team].apMax || NX.TUNE.ap; S.turnover = false; return carrier(S); };
-  const B = { startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
+  const B = { changeTaker, startSetPiece, act, preview, defAct, defPreview, endAttack, endDefense, needsAdvance, resumeAfterBreak, substitute, simulate, penaltyKick, shootoutKick, playerStats, carryRange, moveRange, calcShot, calcPass, calcThrough, calcDribble, calcCarry, passKind, isOffside, carrier, onPitch, gkOf, dribbleSkill, tackleSkill, shotSkill, updateShape, leadPoint, flightTime };
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { _i, create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});
@@ -6344,9 +6403,30 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       c.buffs.push({ stat: 'dribble', value: -12, until: S.turnIdx + 1 }); return { ok: true };
     },
   };
+  // 断球：站到持球人 → 指定接球人的传球线路上，并预判这脚传球。
+  // 预览会给出“对手传给他的成功率：原来 → 封堵后”，让效果看得见；AI 往往会因此放弃这条线路，被迫选择更差的选项。
+  function passP(S, c, t) { const lp = I().leadPoint ? I().leadPoint(S, c, t) : { x: t.x, y: t.y }; return I().calcPass(S, c, lp.x, lp.y, 'pass', t).p; }
   DEFENSE.blockLane = {
-    preview(S, a, m, out) { const t = S.P[a.target], c = carrierOf(S); out.ap = 1; if (!t || !c || t.team !== c.team || t === c) { out.ok = false; out.warn.push('请选择要封堵的接球人'); return; } const pt = laneSpot(c, t); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); } out.line = [c.x, c.y, t.x, t.y]; out.risk.push(`站到 ${c.ref.short} → ${t.ref.short} 的传球线路上（之后由拦截判定生效）`); },
-    run(S, a, m) { const c = carrierOf(S), t = S.P[a.target], pt = laneSpot(c, t); I().setPos(S, m, pt.x, pt.y); NX.Brain.setPlan(S, m, 'blockLane', pt, 8, `封堵 ${c.ref.short} → ${t.ref.short}`, { order: true }); m.buffs.push({ stat: 'intercept', value: 6, until: S.turnIdx + 1 }); return { ok: true }; },
+    preview(S, a, m, out) {
+      const t = S.P[a.target], c = carrierOf(S); out.ap = 1;
+      if (!t || !c || t.team !== c.team || t === c) { out.ok = false; out.warn.push('请点击对方的潜在接球人（断球目标）'); return; }
+      const pt = laneSpot(c, t); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); return; }
+      out.line = [c.x, c.y, t.x, t.y];
+      const before = passP(S, c, t); const ox = m.x, oy = m.y, olb = m.laneBlock;
+      m.x = pt.x; m.y = pt.y; m.laneBlock = { target: t.id, until: S.turnIdx + 1 };
+      const after = passP(S, c, t); m.x = ox; m.y = oy; m.laneBlock = olb;
+      out.p = clamp(1 - after, 0.05, 0.95);
+      out.risk.push(`对手传给 ${t.ref.short} 的成功率：${Math.round(before * 100)}% → ${Math.round(after * 100)}%`);
+      out.risk.push('对手仍可能改传别人；离开原位置后身后会留出空当');
+    },
+    run(S, a, m) {
+      const c = carrierOf(S), t = S.P[a.target], pt = laneSpot(c, t);
+      I().setPos(S, m, pt.x, pt.y); NX.Brain.setPlan(S, m, 'blockLane', pt, 8, `断球：封堵 ${c.ref.short} → ${t.ref.short}`, { order: true });
+      m.laneBlock = { target: t.id, until: S.turnIdx + 1 };
+      m.buffs.push({ stat: 'intercept', value: 10, until: S.turnIdx + 1 });
+      I().log(S, 'react', `${m.ref.short} 卡住 ${c.ref.short} 传给 ${t.ref.short} 的线路，准备断球`, { team: m.team });
+      return { ok: true };
+    },
   };
   DEFENSE.blockShot = {
     preview(S, a, m, out) { const c = carrierOf(S); out.ap = 1; if (!c) { out.ok = false; return; } const pt = shotSpot(S, c); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); } out.risk.push('站到射门线路上，提高封堵概率'); },
@@ -6480,9 +6560,9 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     // 战术犯规：对方快速反击且身后无人，按难度/比分/牌况权衡
     const cover = MG.onPitch(S, team).filter(o => o !== m && o.ref.pos !== 'GK' && MG.prog(c.team, o.x) > MG.prog(c.team, c.x)).length;
     const counter = c.team !== team && (S.teams[team].pstate === 'oppCounter' || S.teams[team].pstate === 'lost');
-    if (level >= 2 && counter && cover <= 1 && !m.yellow && MG.prog(c.team, c.x) > 45 && MG.prog(c.team, c.x) < 70 && Math.hypot(m.x - c.x, m.y - c.y) < 3.5 && D.dp >= 1 && S.rng.chance(0.5)) return { type: 'tfoul', id: m.id };
+    if (level >= 2 && counter && cover <= 1 && !m.yellow && MG.prog(c.team, c.x) > 45 && MG.prog(c.team, c.x) < 70 && Math.hypot(m.x - c.x, m.y - c.y) < 3.5 && D.dp >= 1 && S.rng.chance(0.15 + level * 0.03)) return { type: 'tfoul', id: m.id };
     // 滑铲：最后一道防线且对手已经越过
-    if (Math.hypot(m.x - c.x, m.y - c.y) < 6 && danger && cover === 0 && !MG.inBox(c.team, c.x, c.y) && D.dp >= 2 && S.rng.chance(0.4)) return { type: 'slide', id: m.id };
+    if (Math.hypot(m.x - c.x, m.y - c.y) < 6 && danger && cover === 0 && !MG.inBox(c.team, c.x, c.y) && D.dp >= 2 && S.rng.chance(0.25)) return { type: 'slide', id: m.id };
     return null;
   }
 
@@ -7014,6 +7094,75 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     }
   }
 
+  // ---------- 联赛结构 v2 ----------
+  function buildV2(w, rng, S, realClubs) {
+    const D = NX.LeagueDef, N = D.CLUBS_PER_LEAGUE, META = (NX.HistoryMeta && NX.HistoryMeta.META) || {};
+    const histClubs = NX.History ? NX.History.clubs() : [];
+    const hcOf = key => histClubs.find(c => c.key === key);
+    const countryOf = key => (NX.REAL.CLUBS[key] && NX.REAL.CLUBS[key].country) || (META[key] && META[key].country) || null;
+    const CODES = D.COUNTRIES.map(c => c.code);
+    // 开局国家与级别
+    const cu = S.custom || {};
+    let uCountry = null, uTier = 0;
+    if (S.mode === 'real') { uCountry = countryOf(S.realClub); uTier = 0; }
+    else if (S.mode === 'history') { const cc = countryOf(S.histKey); uCountry = CODES.includes(cc) ? cc : 'INT'; uTier = 0; }
+    else if (S.mode === 'scratch') { uCountry = CODES.includes(cu.region) ? cu.region : 'ENG'; uTier = clamp(S.startTier != null ? S.startTier : 3, 0, 3); }
+    else if (S.mode === 'fallen') { uCountry = rng.pick(CODES); uTier = 1; }
+    else if (S.mode === 'capital' || S.mode === 'youth') { uCountry = rng.pick(CODES); uTier = 2; }
+    else if (S.mode === 'sandbox') { uCountry = CODES.includes(cu.region) ? cu.region : rng.pick(CODES); uTier = clamp(S.startTier != null ? S.startTier : 1, 0, 3); }
+    else { uCountry = rng.pick(CODES); uTier = rng.int(0, 1); }
+    if (!CODES.includes(uCountry) && uCountry !== 'INT') uCountry = 'ENG';
+    const groups = [];
+    const yearOf = hc => { const ys = hc.seasons.map(x => x.y).filter(y => y <= w.year); return ys.length ? Math.max(...ys) : hc.seasons[hc.seasons.length - 1].y; };
+    // 历史俱乐部：原创俱乐部外壳 → 转换为该俱乐部最近一个有数据的赛季（球员来自历史数据库）
+    const mkHist = (key, region) => {
+      const m = META[key] || {};
+      const c = genClub(w, rng.fork('hc' + key), 0, { name: m.cn || key, short: key, region: NX.REGIONS[region] ? region : 'ENG', city: m.city, colors: m.colors, stadium: m.stadia && m.stadia.length ? m.stadia[m.stadia.length - 1][1] : undefined });
+      const hc = hcOf(key); if (hc && NX.History) NX.History.convertClub(w, c, key, yearOf(hc), rng.fork('hcv' + key), { mode: 'cross' });
+      c.flag = (NX.REAL.NAT[m.country] || ['', c.flag])[1] || c.flag; c.reputation = Math.max(c.reputation, 82); c.money = Math.round(rng.float(50e6, 150e6));
+      c.capacity = Math.max(c.capacity, rng.int(30, 75) * 1000); c.fans = Math.max(c.fans, rng.int(2e6, 1.2e7));
+      c.facilities = { stadium: 4, training: 4, youth: 4, medical: 4, commercial: 4 }; return c;
+    };
+    const rank = hc => hc.seasons.length * 10 + yearOf(hc) / 100;
+    for (const C of D.COUNTRIES.concat([D.INTL])) {
+      const intl = C.code === 'INT';
+      // 顶级联赛：精心制作的真实俱乐部（realdb）+ 历史数据库里这个国家的俱乐部，按数据丰富程度挑选
+      const real = realClubs.filter(c => countryOf(c.realKey) === C.code);
+      let keys = histClubs.filter(hc => !NX.REAL.CLUBS[hc.key] && (intl ? !CODES.includes(countryOf(hc.key)) : countryOf(hc.key) === C.code)).sort((a, b) => rank(b) - rank(a)).map(hc => hc.key);
+      if (S.mode === 'history' && uCountry === C.code && !NX.REAL.CLUBS[S.histKey] && !keys.slice(0, N - real.length).includes(S.histKey)) keys = [S.histKey].concat(keys.filter(k => k !== S.histKey));
+      const top = real.slice();
+      for (const k of keys) { if (top.length >= N) break; top.push(mkHist(k, intl ? (META[k] && META[k].country) || 'POR' : C.code)); }
+      while (top.length < N) top.push(genClub(w, rng, 0, { region: intl ? rng.pick(['POR', 'NED', 'TUR', 'ARG']) : C.code }));
+      groups.push({ id: C.code + '1', country: C.code, tier: 0, name: C.tiers[0], short: C.code + '1', clubs: top });
+      if (intl) continue;
+      // 低级别联赛：原创俱乐部；开局所在国家按需要多建几级
+      const depth = C.code === uCountry ? Math.max(2, uTier + 1) : 2;
+      for (let t = 1; t < depth; t++) { const arr = []; for (let i = 0; i < N; i++) arr.push(genClub(w, rng, t, { region: C.code })); groups.push({ id: C.code + (t + 1), country: C.code, tier: t, name: C.tiers[t], short: C.code + (t + 1), clubs: arr }); }
+    }
+    // 玩家俱乐部
+    const g0 = groups.find(g => g.country === uCountry && g.tier === uTier) || groups[0];
+    let user = null;
+    if (S.mode === 'real') user = realClubs.find(c => c.realKey === S.realClub) || realClubs[0];
+    else if (S.mode === 'history') user = g0.clubs.find(c => c.realKey === S.histKey) || null;
+    if (!user && (S.mode === 'scratch' || S.mode === 'history')) {
+      let idx = g0.clubs.findIndex(c => !c.real); if (idx < 0) idx = g0.clubs.length - 1;
+      const old = g0.clubs[idx];
+      for (const id of old.squad) { const p = w.players[id]; if (p) { if (p.real) delete w.realUsed[p.person]; delete w.players[id]; } }
+      if (old.staff && old.staff.head) delete w.staff[old.staff.head];
+      delete w.clubs[old.id];
+      user = genClub(w, rng, uTier, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: NX.REGIONS[uCountry] ? uCountry : 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
+      if (cu.money) user.money = cu.money;
+      g0.clubs[idx] = user;
+    }
+    if (!user) {
+      const pool = g0.clubs.filter(c => !c.real); user = pool.length ? pool[pool.length - 1] : g0.clubs[g0.clubs.length - 1];
+      if (S.mode === 'fallen') { user.reputation = 82; user.fans = 2.5e6; user.debt = 60e6; user.money = 3e6; user.ageBias = 5; user.capacity = 52000; user.facilities.stadium = 4; }
+      else if (S.mode === 'capital') { user.money = 320e6; user.reputation = 25; user.fans = 30000; }
+      else if (S.mode === 'youth') { user.facilities.youth = 5; user.money = 6e6; user.youthBoost = true; }
+    }
+    return { groups, user };
+  }
+
   function create(opts) {
     const seed = String(opts.seed || Date.now());
     const rng = new NX.RNG(seed);
@@ -7042,33 +7191,46 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       }
       realClubs.push(c);
     }
-    // ---- 原创俱乐部 ----
-    const leagueClubs = [[], [], [], []];
-    const tier1Orig = 14 - realClubs.length;
-    realClubs.forEach(c => leagueClubs[0].push(c));
-    const counts = [tier1Orig, 14, 14, 14];
-    for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t));
-    // ---- 开局方式 ----
-    let user = null;
-    if (S.mode === 'real') user = realClubs[0];
-    else if (S.mode === 'scratch') {
-      const t = clamp(S.startTier != null ? S.startTier : 3, 0, 3);
-      const victimIdx = leagueClubs[t].findIndex(c => !c.real);
-      const old = leagueClubs[t][victimIdx]; delete w.clubs[old.id];
-      const cu = S.custom || {};
-      user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
-      if (cu.money) user.money = cu.money;
-      leagueClubs[t][victimIdx] = user;
-    } else if (S.mode === 'fallen') { user = leagueClubs[1][0]; user.reputation = 82; user.fans = 2.5e6; user.debt = 60e6; user.money = 3e6; user.ageBias = 5; user.capacity = 52000; user.facilities.stadium = 4; }
-    else if (S.mode === 'capital') { user = leagueClubs[2][0]; user.money = 320e6; user.reputation = 25; user.fans = 30000; }
-    else if (S.mode === 'youth') { user = leagueClubs[2][1]; user.facilities.youth = 5; user.money = 6e6; user.youthBoost = true; }
-    else if (S.mode === 'sandbox') { const t = clamp(S.startTier != null ? S.startTier : 1, 0, 3); user = leagueClubs[t][leagueClubs[t].length - 1]; }
-    else { const all = leagueClubs.flat(); user = all[rng.int(0, all.length - 1)]; }
+    // ---- 联赛结构 ----
+    // 结构 v2（0.6.0 起的新世界）：按国家组织的真实联赛（英格兰 / 西班牙 / 意大利 / 德国 / 法国 + 国际联赛），国内升降级、国内杯赛、欧冠联赛
+    // 结构 v1（旧存档、或 settings.structure = 1）：NEXUS 四级联赛金字塔
+    let groups, user = null;
+    const legacy = S.structure === 1;
+    if (legacy) {
+      const leagueClubs = [[], [], [], []];
+      const tier1Orig = 14 - realClubs.length;
+      realClubs.forEach(c => leagueClubs[0].push(c));
+      const counts = [tier1Orig, 14, 14, 14];
+      for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t));
+      // ---- 开局方式 ----
+      if (S.mode === 'real') user = realClubs[0];
+      else if (S.mode === 'scratch') {
+        const t = clamp(S.startTier != null ? S.startTier : 3, 0, 3);
+        const victimIdx = leagueClubs[t].findIndex(c => !c.real);
+        const old = leagueClubs[t][victimIdx]; delete w.clubs[old.id];
+        const cu = S.custom || {};
+        user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
+        if (cu.money) user.money = cu.money;
+        leagueClubs[t][victimIdx] = user;
+      } else if (S.mode === 'fallen') { user = leagueClubs[1][0]; user.reputation = 82; user.fans = 2.5e6; user.debt = 60e6; user.money = 3e6; user.ageBias = 5; user.capacity = 52000; user.facilities.stadium = 4; }
+      else if (S.mode === 'capital') { user = leagueClubs[2][0]; user.money = 320e6; user.reputation = 25; user.fans = 30000; }
+      else if (S.mode === 'youth') { user = leagueClubs[2][1]; user.facilities.youth = 5; user.money = 6e6; user.youthBoost = true; }
+      else if (S.mode === 'sandbox') { const t = clamp(S.startTier != null ? S.startTier : 1, 0, 3); user = leagueClubs[t][leagueClubs[t].length - 1]; }
+      else { const all = leagueClubs.flat(); user = all[rng.int(0, all.length - 1)]; }
+
+      groups = leagueClubs.map((arr, t) => ({ id: 'L' + t, tier: t, name: TIERS[t].name, short: TIERS[t].short, clubs: arr }));
+    } else {
+      const r = buildV2(w, rng, S, realClubs); groups = r.groups; user = r.user;
+    }
+    w.structure = legacy ? 1 : 2;
+    // 俱乐部简称去重（原创俱乐部的缩写可能撞车，例如两家 "BS"）
+    { const seen = new Set(Object.values(w.clubs).filter(c => c.real).map(c => c.short)); for (const c of Object.values(w.clubs)) { if (c.real) continue; let sh = c.short, k = 2; while (seen.has(sh)) sh = c.short.slice(0, 3) + (k++); c.short = sh; seen.add(sh); } }
     w.userClub = user.id;
     // ---- 额外传奇年代版本：分配给顶级原创俱乐部或进入自由市场 ----
     const extras = NX.REAL.players.filter(e => !NX.REAL.CLUBS[e.club] || NX.REAL.CLUBS[e.club].era !== e.year);
     if (S.era) extras.sort((a, b) => Math.abs(a.year - S.era) - Math.abs(b.year - S.era)); // 年代偏好：同一人物优先使用最接近该年代的版本
-    const homes = leagueClubs[0].filter(c => !c.real).concat(leagueClubs[1].filter(c => !c.real).slice(0, 4));
+    const tierClubs = t => groups.filter(g => g.tier === t).flatMap(g => g.clubs);
+    const homes = tierClubs(0).filter(c => !c.real).concat(tierClubs(1).filter(c => !c.real).slice(0, legacy ? 4 : 10));
     for (const e of extras) {
       if (!S.allowMultiEra && w.realUsed[e.person]) continue;
       w.realUsed[e.person] = e.key;
@@ -7077,7 +7239,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       w.freeAgents.push(p.id); p.contractEnd = null;
     }
     // ---- 填充阵容 ----
-    leagueClubs.forEach((arr, t) => arr.forEach(c => {
+    groups.forEach(g => g.clubs.forEach(c => { const t = g.tier;
       let lvl = TIERS[t].ovr * (S.mode === 'sandbox' && S.levelMult ? S.levelMult : 1);
       if (c.real) lvl = 74;
       fillSquad(w, rng, c, lvl, c.ageBias || (S.mode === 'sandbox' ? S.ageShift || 0 : 0));
@@ -7095,10 +7257,11 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     // ---- 管理人员 ----
     const ROLES = NX.Club.STAFF_ROLES;
     for (const c of Object.values(w.clubs)) {
-      const lvl = c.real ? 76 : TIERS[leagueClubs.findIndex(a => a.includes(c))].ovr;
+      const lvl = c.real ? 76 : TIERS[(groups.find(g => g.clubs.includes(c)) || { tier: 3 }).tier].ovr;
       for (const r of ROLES) {
         let s;
-        if (r.id === 'head' && c.real) { const RC = NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
+        if (r.id === 'head' && c.staff.head && w.staff[c.staff.head]) continue; // 历史俱乐部已经有当年的主教练
+        if (r.id === 'head' && c.real && NX.REAL.CLUBS[c.realKey]) { const RC = NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
         else s = genStaff(w, rng, r.id, lvl);
         s.club = c.id; c.staff[r.id] = s.id;
       }
@@ -7111,9 +7274,10 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       w.referees[r.id] = r;
     }
     // ---- 联赛 ----
-    leagueClubs.forEach((arr, t) => {
-      const L = { id: 'L' + t, tier: t, name: TIERS[t].name, short: TIERS[t].short, clubs: arr.map(c => c.id) };
-      arr.forEach(c => { c.league = L.id; });
+    groups.forEach(g => {
+      const L = { id: g.id, tier: g.tier, name: g.name, short: g.short, clubs: g.clubs.map(c => c.id) };
+      if (g.country) L.country = g.country;
+      g.clubs.forEach(c => { c.league = L.id; });
       w.leagues.push(L);
     });
     // 宿敌
@@ -7168,13 +7332,16 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };
     for (const L of w.leagues) { w.season.fixtures[L.id] = roundRobin(L.clubs, rng); w.season.tables[L.id] = newTable(L.clubs); }
-    // 杯赛：顶级8队首轮轮空
+    // 杯赛：新世界每个国家一个杯赛（comps.js）；旧世界：NEXUS 杯，顶级 8 队首轮轮空
+    if (!(NX.Comps && NX.Comps.initCups(w, rng))) {
     const all = w.leagues.flatMap(L => L.clubs);
     const seeds = w.leagues[0].clubs.slice().sort((a, b) => w.clubs[b].reputation - w.clubs[a].reputation).slice(0, 8);
     const rest = rng.shuffle(all.filter(id => !seeds.includes(id)));
     const r1 = []; for (let i = 0; i < rest.length; i += 2) r1.push([rest[i], rest[i + 1]]);
     w.season.cup = { name: 'NEXUS 杯', rounds: [r1], byes: seeds, results: [], winner: null };
+    }
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
+    if (NX.Comps) NX.Comps.initCL(w, rng); // 欧冠联赛：16 队，按上赛季联赛排名（第一个赛季按实力）
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
   }
   function table(w, lid) {
@@ -7183,9 +7350,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   }
   function weekFixtures(w, week = w.week) {
     const out = [];
-    if (week >= 1 && week <= LEAGUE_WEEKS) for (const L of w.leagues) (w.season.fixtures[L.id][week - 1] || []).forEach(([h, a], i) => out.push({ key: `L:${L.id}:${week}:${i}`, comp: 'league', lid: L.id, home: h, away: a }));
-    const ci = CUP_WEEKS.indexOf(week);
-    if (ci >= 0 && w.season.cup.rounds[ci]) w.season.cup.rounds[ci].forEach(([h, a], i) => out.push({ key: `C:${ci}:${i}`, comp: 'cup', round: ci, home: h, away: a }));
+    if (week >= 1 && week <= LEAGUE_WEEKS) for (const L of w.leagues) ((w.season.fixtures[L.id] || [])[week - 1] || []).forEach(([h, a], i) => out.push({ key: `L:${L.id}:${week}:${i}`, comp: 'league', lid: L.id, round: week, home: h, away: a }));
+    if (NX.Comps) { out.push(...NX.Comps.cupFixtures(w, week)); out.push(...NX.Comps.clFixtures(w, week)); }
     return out;
   }
   function userFixtures(w) { return weekFixtures(w).filter(f => (f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]); }
@@ -7208,7 +7374,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5, dynBonds: relBonds(w, f) };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || (f.comp === 'cl' && f.stage === 'ko'), refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: !!f.final || (f.comp === 'cup' && !f.cup && f.round === 5), dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -7223,7 +7389,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
-    if (w.season.results.length > 1200) w.season.results.shift();
+    if (w.season.results.length > 3200) w.season.results.shift(); // 新世界一个赛季约 2,300 场比赛
     if (f.comp === 'league') {
       const T = w.season.tables[f.lid];
       const H = T[f.home], A = T[f.away];
@@ -7232,15 +7398,18 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       else if (hs < as) { A.w++; H.l++; A.pts += 3; H.form.push('L'); A.form.push('W'); }
       else { H.d++; A.d++; H.pts++; A.pts++; H.form.push('D'); A.form.push('D'); }
       if (H.form.length > 5) H.form.shift(); if (A.form.length > 5) A.form.shift();
+    } else if (f.comp === 'cl') {
+      if (NX.Comps) NX.Comps.clResult(w, f, hs, as, f.stage === 'ko' ? (S.result.winner === 0 ? f.home : f.away) : null);
     } else {
-      w.season.cup.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : f.away });
+      const cup = (NX.Comps && NX.Comps.cupById(w, f.cup || 'NX')) || w.season.cup;
+      if (cup) cup.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : f.away });
     }
     [hc, ac].forEach((c, i) => { const won = S.result.winner === i, lost = S.result.winner === 1 - i; c.formIdx = clamp((c.formIdx || 0) * 0.7 + (won ? 1 : lost ? -1 : 0) * 0.3, -1, 1); });
-    if (NX.World2) NX.World2.afterMatchXP(w, S); // 独家技能经验
+    if (NX.World2 && !S._quick) NX.World2.afterMatchXP(w, S); // 独家技能经验
     // 年度颁奖素材：本场最佳进球（距离最远）与最佳扑救（被扑出射门的 xG 最高）
     if (S.hl) { const H = w.season.hl || (w.season.hl = { goal: null, save: null }); for (const g of S.hl.goals) if (!H.goal || g.dist > H.goal.dist) H.goal = Object.assign({ week: w.week, fx: f.key }, g); for (const s of S.hl.saves) if (!H.save || s.xg > H.save.xg) H.save = Object.assign({ week: w.week, fx: f.key }, s); }
     // 球员统计
-    for (const ps of NX.Match.playerStats(S)) {
+    for (const ps of (S._quick ? S._ps : NX.Match.playerStats(S))) {
       const p = w.players[ps.pid]; if (!p) continue;
       const club = ps.team === 0 ? hc : ac;
       if (ps.st.mins > 0) {
@@ -7290,8 +7459,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const u = f.home === w.userClub ? hc : ac;
       const ug = f.home === w.userClub ? hs : as, og = f.home === w.userClub ? as : hs;
       const scorers = S.events.filter(e => e.type === 'goal').map(e => `${e.min}' ${w.players[e.scorer] ? w.players[e.scorer].short : ''}`).join('、');
-      NX.News.add(w, 'match', `${hc.name} ${hs}-${as} ${ac.name}`, `${f.comp === 'cup' ? 'NEXUS 杯' + CUP_NAMES[f.round] : '联赛第' + w.week + '轮'}。${scorers ? '进球：' + scorers + '。' : ''}${ug > og ? u.name + ' 取得胜利。' : ug < og ? u.name + ' 遗憾落败。' : '双方战平。'}`, { club: u.id });
-    } else if (diff >= 4 && f.comp === 'league' && w.clubs[f.home].league === 'L0') NX.News.add(w, 'match', `大比分：${hc.name} ${hs}-${as} ${ac.name}`, '顶级联赛出现一场悬殊比分。');
+      NX.News.add(w, 'match', `${hc.name} ${hs}-${as} ${ac.name}`, `${NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯' + CUP_NAMES[f.round] : '联赛第' + w.week + '轮')}。${scorers ? '进球：' + scorers + '。' : ''}${ug > og ? u.name + ' 取得胜利。' : ug < og ? u.name + ' 遗憾落败。' : '双方战平。'}`, { club: u.id });
+    } else if (diff >= 4 && f.comp === 'league' && NX.Club.tierOf(w, w.clubs[f.home]) === 0 && !S._quick) NX.News.add(w, 'match', `大比分：${hc.name} ${hs}-${as} ${ac.name}`, '顶级联赛出现一场悬殊比分。');
   }
   function advanceCup(w, ci, rng) {
     const cup = w.season.cup;
@@ -7317,14 +7486,15 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function playFixture(w, f, S) {
     if (w.season.played[f.key]) return null;
     const { r, save } = NX.World.rngOf(w);
-    S = S || simFixture(w, f);
+    S = S || (NX.Comps && NX.Comps.useQuick(w, f) ? NX.Comps.quickSim(w, f, r) : simFixture(w, f));
     applyResult(w, f, S, r); save();
     return S;
   }
   function finishWeek(w) {
     const { r: rng, save } = NX.World.rngOf(w);
     const fx = weekFixtures(w);
-    const ci = CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
+    const ci = CUP_WEEKS.indexOf(w.week); if (w.season.cup && ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (w.season.cup && ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
+    if (NX.Comps) { NX.Comps.advanceCups(w, rng); NX.Comps.advanceCL(w, rng); }
     const homes = new Set(fx.map(f => f.home));
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
@@ -7346,6 +7516,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
+    // 捡漏：高能力低要价的球员，其他俱乐部也会抢
+    if (NX.Market.bargainHunt) NX.Market.bargainHunt(w, rng);
     NX.Market.aiSquadCare(w, rng);
     if (w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
     Events.maybe(w, rng);
@@ -7381,7 +7553,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const year = w.year;
     if (NX.World2) { try { NX.World2.holdCeremony(w); } catch (e) { /* 颁奖失败不影响赛季结算 */ } }
     if (NX.Empire) NX.Empire.seasonProfile(w, rng);
-    const summary = { year, champions: {}, cup: w.season.cup.winner, awards: {}, promoted: [], relegated: [], tables: {} };
+    const cupsAll = NX.Comps ? NX.Comps.allCups(w) : (w.season.cup ? [w.season.cup] : []); const myCup = NX.Comps ? NX.Comps.userCup(w) : w.season.cup;
+    const summary = { year, champions: {}, cup: myCup ? myCup.winner : null, cups: Object.fromEntries(cupsAll.map(c => [c.id || 'NX', c.winner])), cl: w.season.cl ? w.season.cl.winner : null, awards: {}, promoted: [], relegated: [], tables: {} };
     // 冠军与奖金
     for (const L of w.leagues) {
       const tb = table(w, L.id);
@@ -7391,16 +7564,18 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       champ.squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 5) p.honors.push(`${year} ${L.name}冠军`); });
       tb.forEach((r, i) => { const c = w.clubs[r.id]; const prize = Math.round(PRIZE[L.tier][0] * Math.pow(PRIZE[L.tier][1], i)); c.money += prize; NX.Club.book(c, 'income', 'prize', prize); c.seasons.push({ y: year, league: L.name, tier: L.tier, pos: i + 1, pts: r.pts, gf: r.gf, ga: r.ga }); });
     }
-    if (summary.cup) w.clubs[summary.cup].squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 1) p.honors.push(`${year} NEXUS杯冠军`); });
+    for (const cp of cupsAll) if (cp.winner && w.clubs[cp.winner]) w.clubs[cp.winner].squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 1) p.honors.push(`${year} ${cp.name || 'NEXUS杯'}冠军`); });
     // 颁奖（以顶级联赛为主）
-    const topIds = w.leagues[0].clubs.flatMap(id => w.clubs[id].squad);
+    const topIds = w.leagues.filter(L => L.tier === 0).flatMap(L => L.clubs).flatMap(id => w.clubs[id].squad);
     const ps = topIds.map(id => w.players[id]);
     const boot = ps.slice().sort((a, b) => b.stats.goals - a.stats.goals)[0];
     const best = ps.filter(p => p.stats.apps >= 12).sort((a, b) => b.stats.rsum / b.stats.apps - a.stats.rsum / a.stats.apps)[0];
     const young = ps.filter(p => p.age <= 21 && p.stats.apps >= 8).sort((a, b) => b.stats.rsum / b.stats.apps - a.stats.rsum / a.stats.apps)[0];
     const gk = ps.filter(p => p.pos === 'GK').sort((a, b) => b.stats.cs - a.stats.cs)[0];
     const assist = ps.slice().sort((a, b) => b.stats.assists - a.stats.assists)[0];
-    const champCoach = NX.Club.staffOf(w, w.clubs[summary.champions.L0], 'head');
+    const topL = w.leagues.find(L => L.tier === 0 && (!L.country || L.country === (w.leagues.find(x => x.id === w.clubs[w.userClub].league) || {}).country)) || w.leagues[0];
+    summary.topLeague = topL.id;
+    const champCoach = NX.Club.staffOf(w, w.clubs[summary.champions[topL.id]], 'head');
     const aw = (k, p, label, v) => { if (!p) return; summary.awards[k] = { id: p.id, name: p.name, club: p.club, v }; p.honors.push(`${year} ${label}`); };
     aw('boot', boot, '金靴奖', boot && boot.stats.goals); aw('best', best, '最佳球员', best && (best.stats.rsum / best.stats.apps).toFixed(2)); aw('young', young, '最佳年轻球员', young && (young.stats.rsum / young.stats.apps).toFixed(2)); aw('gk', gk, '金手套', gk && gk.stats.cs); aw('assist', assist, '助攻王', assist && assist.stats.assists);
     if (champCoach) summary.awards.coach = { id: champCoach.id, name: champCoach.name, club: champCoach.club };
@@ -7413,14 +7588,21 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     }
     NX.Discipline.seasonEnd(w);
     // 升降级
-    for (let t = 0; t < w.leagues.length - 1; t++) {
-      const up = table(w, w.leagues[t + 1].id).slice(0, 2).map(r => r.id); let down = table(w, w.leagues[t].id).slice(-2).map(r => r.id);
-      const dz = w.discipline; if (dz && dz.forceRelegate && w.leagues[t].clubs.includes(w.userClub) && !down.includes(w.userClub)) { down = [down[0], w.userClub]; dz.forceRelegate = false; NX.News.add(w, 'discipline', `${w.clubs[w.userClub].name} 被强制降级`, '纪律委员会的处罚生效。'); }
-      const A = w.leagues[t], B = w.leagues[t + 1];
-      A.clubs = A.clubs.filter(id => !down.includes(id)).concat(up); B.clubs = B.clubs.filter(id => !up.includes(id)).concat(down);
-      up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
-      down.forEach(id => { w.clubs[id].league = B.id; summary.relegated.push(id); NX.News.add(w, 'club', `${w.clubs[id].name} 降入 ${B.name}`, '俱乐部将面临收入下降与阵容调整。', { club: id }); });
+    // 升降级：只在同一个国家的相邻级别之间进行（旧世界整个金字塔视为一个国家）；国际联赛只有一级，没有升降级
+    const byCountry = {}; for (const L of w.leagues) (byCountry[L.country || '_'] = byCountry[L.country || '_'] || []).push(L);
+    for (const Ls of Object.values(byCountry)) {
+      Ls.sort((a, b) => a.tier - b.tier);
+      for (let t = 0; t < Ls.length - 1; t++) {
+        const A = Ls[t], B = Ls[t + 1];
+        const up = table(w, B.id).slice(0, 2).map(r => r.id); let down = table(w, A.id).slice(-2).map(r => r.id);
+        const dz = w.discipline; if (dz && dz.forceRelegate && A.clubs.includes(w.userClub) && !down.includes(w.userClub)) { down = [down[0], w.userClub]; dz.forceRelegate = false; NX.News.add(w, 'discipline', `${w.clubs[w.userClub].name} 被强制降级`, '纪律委员会的处罚生效。', { club: w.userClub }); }
+        A.clubs = A.clubs.filter(id => !down.includes(id)).concat(up); B.clubs = B.clubs.filter(id => !up.includes(id)).concat(down);
+        up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
+        down.forEach(id => { w.clubs[id].league = B.id; summary.relegated.push(id); NX.News.add(w, 'club', `${w.clubs[id].name} 降入 ${B.name}`, '俱乐部将面临收入下降与阵容调整。', { club: id }); });
+      }
     }
+    if (summary.promoted.includes(w.userClub)) w.inbox.unshift({ id: 'promo' + year, type: 'info', title: `🎉 升级成功：${w.clubs[w.userClub].name} 升入 ${w.leagues.find(l => l.id === w.clubs[w.userClub].league).name}`, body: '董事会祝贺你！新赛季转播与门票收入会明显增加，但对手也更强。', y: year, wk: w.week });
+    if (summary.relegated.includes(w.userClub)) w.inbox.unshift({ id: 'rele' + year, type: 'info', title: `⬇ 降级：${w.clubs[w.userClub].name} 降入 ${w.leagues.find(l => l.id === w.clubs[w.userClub].league).name}`, body: '董事会对结果非常失望。收入会下降，部分球员可能希望离队。下赛季的目标是重返上一级联赛。', y: year, wk: w.week });
     w.history.seasons.push(summary);
     // 老化、退役、合同
     const retired = [];
@@ -7532,7 +7714,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     defs: [
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
-          { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 25); p.loyalty = Math.max(1, p.loyalty - 10); if (p.ambition > 70) p.unhappy = true; } }] },
+          { label: '拒绝（士气下降）', fx: (w, c, p) => { p.morale = Math.max(25, p.morale - 12); p.loyalty = Math.max(1, p.loyalty - 5); if (p.ambition > 85 && p.morale < 40) p.unhappy = true; } }] },
       { id: 'sponsor', title: () => '新赞助商抛出橄榄枝', body: () => '一家科技企业愿意提供一次性 €1.5M 赞助，但要求一线队本周参加商业活动（全队体能 -15）。',
         choices: [{ label: '接受（+€1.5M，体能-15）', fx: (w, c) => { c.money += 1.5e6; NX.Club.book(c, 'income', 'sponsor', 1.5e6); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 15); }); } },
           { label: '婉拒（球员专注比赛）', fx: (w, c) => { c.squad.forEach(id => { w.players[id].morale = Math.min(100, (w.players[id].morale || 70) + 3); }); } }] },
@@ -7548,9 +7730,16 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
         choices: [{ label: '参加', fx: (w, c) => { c.money += 6e5; NX.Club.book(c, 'income', 'friendly', 6e5); c.fans = Math.round(c.fans * 1.02); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 10); }); } }, { label: '拒绝', fx: () => {} }] },
     ],
     maybe(w, rng) {
-      if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && !m.done).length >= 2) return;
-      const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs);
-      const p = d.pickPlayer ? w.players[rng.pick(c.squad)] : null;
+      const unrest = NX.Diff ? (NX.Diff.get(w).unrest ?? 1) : 1;
+      if (!rng.chance(0.1) || w.inbox.filter(m => m.type === 'event' && !m.done).length >= 1) return;
+      const c = w.clubs[w.userClub]; let d = rng.pick(Events.defs);
+      // 球员情绪类事件（加薪 / 更衣室矛盾）按难度的“球员不满频率”缩放，并且同一类事件至少间隔 8 周
+      const ES = w.eventSeen || (w.eventSeen = {}); const now = w.year * 100 + w.week;
+      if ((d.id === 'raise' || d.id === 'dressing') && (!rng.chance(unrest) || (ES[d.id] && now - ES[d.id] < 8))) return;
+      // 只有真正被低薪的主力才会提加薪
+      let p = null;
+      if (d.pickPlayer) { const cand = c.squad.map(id => w.players[id]).filter(x => x && x.ovr >= 70 && (x.wage || 0) < NX.M.wageFor(x) * 0.8 && !(x.injury > 0)); if (!cand.length) return; p = rng.pick(cand); }
+      ES[d.id] = now;
       w.inbox.unshift({ id: 'e' + w.year + '_' + w.week + '_' + d.id, type: 'event', def: d.id, pid: p ? p.id : null, title: d.title(p || {}, c), body: d.body(p || c, c), choices: d.choices.map(x => x.label), y: w.year, wk: w.week });
     },
     resolve(w, id, idx) {
@@ -7559,7 +7748,199 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       d.choices[idx].fx(w, c, m.pid ? w.players[m.pid] : null); m.done = true; m.choice = idx; return true;
     },
   };
-  NX.Season = { init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+  NX.Season = { roundRobin, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+})(globalThis.NX = globalThis.NX || {});
+
+/* ==== src/sim/comps.js ==== */
+// 赛事：国内杯赛（每个国家独立）、欧冠联赛（小组赛 + 淘汰赛）、快速模拟
+// 依赖 season.js 中的 roundRobin / table 等基础函数（通过 NX.Season 访问，运行时才调用）。
+(function (NX) {
+  'use strict';
+  const { clamp } = NX.U;
+  const CUP_WEEKS = [3, 7, 11, 15, 19, 23];
+  const roundName = n => n <= 2 ? '决赛' : n <= 4 ? '半决赛' : n <= 8 ? '1/4 决赛' : n <= 16 ? '1/8 决赛' : n <= 32 ? '1/16 决赛' : '第一轮';
+  const rep = (w, id) => (w.clubs[id] ? w.clubs[id].reputation : 0);
+
+  // ---------- 杯赛（通用） ----------
+  // 旧存档（结构 v1）只有一个 NEXUS 杯，保存在 w.season.cup；新世界每个国家一个杯赛，保存在 w.season.cups[国家]
+  function allCups(w) {
+    const s = w.season; if (!s) return [];
+    if (s.cups) return Object.values(s.cups);
+    if (s.cup) { const c = s.cup; if (!c.id) { c.id = 'NX'; c.legacy = true; } return [c]; }
+    return [];
+  }
+  function cupById(w, id) { return allCups(w).find(c => c.id === id) || null; }
+  function userCup(w) { return allCups(w).find(c => c.clubs ? c.clubs.includes(w.userClub) : true) || null; }
+  function cupWeeks(c) { return c.weeks || CUP_WEEKS; }
+  function cupKey(c, ri, i) { return c.legacy ? `C:${ri}:${i}` : `C:${c.id}:${ri}:${i}`; }
+  // 新世界：按国家建立杯赛，所有级别的俱乐部都参加；低级别球队先踢第一轮，顶级强队轮空
+  function makeCup(w, rng, id, name, ids, country) {
+    const N = ids.length; let P = 1; while (P * 2 <= N) P *= 2;
+    const order = ids.slice().sort((a, b) => tierOf(w, a) - tierOf(w, b) || rep(w, b) - rep(w, a));
+    const byes = N > P ? order.slice(0, 2 * P - N) : [];
+    const play = rng.shuffle(ids.filter(x => !byes.includes(x)));
+    const r1 = []; for (let i = 0; i + 1 < play.length; i += 2) r1.push([play[i], play[i + 1]]);
+    const nRounds = Math.round(Math.log2(P)) + (N > P ? 1 : 0);
+    const weeks = CUP_WEEKS.slice(Math.max(0, CUP_WEEKS.length - nRounds));
+    const names = []; let teams = N > P ? 2 * (N - P) : N; for (let i = 0; i < nRounds; i++) { names.push(i === 0 && N > P ? '第一轮' : roundName(teams)); teams = i === 0 && N > P ? P : teams / 2; }
+    return { id, name, country, clubs: ids.slice(), weeks, names, rounds: [r1], byes, results: [], winner: null };
+  }
+  function tierOf(w, id) { const c = w.clubs[id]; const L = c && w.leagues.find(l => l.id === c.league); return L ? L.tier : 9; }
+  function cupRoundName(c, ri) { return c.names ? c.names[ri] : NX.Season.CUP_NAMES[ri]; }
+  function initCups(w, rng) {
+    if (w.structure !== 2) return false;
+    const D = NX.LeagueDef; w.season.cups = {};
+    for (const C of D.COUNTRIES) {
+      if (!C.cup) continue;
+      const ids = w.leagues.filter(L => L.country === C.code).flatMap(L => L.clubs);
+      if (ids.length >= 4) w.season.cups[C.code] = makeCup(w, rng, C.code, C.cup, ids, C.code);
+    }
+    return true;
+  }
+  function cupFixtures(w, week) {
+    const out = [];
+    for (const c of allCups(w)) {
+      const ri = cupWeeks(c).indexOf(week); if (ri < 0 || !c.rounds[ri]) continue;
+      c.rounds[ri].forEach(([h, a], i) => out.push({ key: cupKey(c, ri, i), comp: 'cup', cup: c.id, round: ri, home: h, away: a, final: ri === cupWeeks(c).length - 1 }));
+    }
+    return out;
+  }
+  function advanceCups(w, rng) {
+    for (const c of allCups(w)) {
+      if (c.legacy) continue; // 旧 NEXUS 杯沿用 season.js 原有逻辑
+      const W = cupWeeks(c), ri = W.indexOf(w.week); if (ri < 0 || !c.rounds[ri] || c.winner) continue;
+      const res = c.results.filter(r => r.round === ri).map(r => r.winner);
+      if (ri === W.length - 1) { c.winner = res[0] || null; const cl = w.clubs[c.winner]; if (cl) { cl.cups = (cl.cups || 0) + 1; NX.News.add(w, 'title', `${cl.name} 夺得 ${c.name} 冠军！`, `${w.year} 赛季 ${c.name} 决赛落幕。`, { club: cl.id }); } continue; }
+      if (c.rounds[ri + 1]) continue;
+      let teams = res.slice(); if (ri === 0) teams = teams.concat(c.byes);
+      rng.shuffle(teams);
+      const next = []; for (let i = 0; i + 1 < teams.length; i += 2) next.push([teams[i], teams[i + 1]]);
+      c.rounds[ri + 1] = next;
+    }
+  }
+
+  // ---------- 欧冠联赛 ----------
+  function lastTable(w, lid) {
+    const last = (w.history.seasons || [])[w.history.seasons.length - 1];
+    if (last && last.tables && last.tables[lid]) return last.tables[lid].map(r => r.id).filter(id => w.clubs[id]);
+    return null;
+  }
+  function qualify(w) {
+    const out = [];
+    const strengthOf = id => { try { return NX.Club.strength(w, w.clubs[id]) * 2 + rep(w, id) * 0.3; } catch (e) { return rep(w, id); } };
+    const pick = (lid, n) => { const L = w.leagues.find(l => l.id === lid); if (!L) return; let ids = lastTable(w, lid) || L.clubs.slice().sort((a, b) => strengthOf(b) - strengthOf(a)); ids = ids.filter(id => !out.includes(id)); out.push(...ids.slice(0, n)); };
+    if (w.structure === 2) { for (const C of NX.LeagueDef.COUNTRIES.concat([NX.LeagueDef.INTL])) pick(C.code + '1', C.cl); }
+    else { pick('L0', 12); pick('L1', 4); }
+    // 补足 16 队
+    if (out.length < 16) { const rest = w.leagues.filter(L => L.tier === 0).flatMap(L => L.clubs).filter(id => !out.includes(id)).sort((a, b) => strengthOf(b) - strengthOf(a)); out.push(...rest.slice(0, 16 - out.length)); }
+    return out.slice(0, 16);
+  }
+  function initCL(w, rng) {
+    const D = NX.LeagueDef.CL; const teams = qualify(w); if (teams.length < 16) { w.season.cl = null; return; }
+    // 分档抽签：按实力分 4 档，每组每档一队；同一国家尽量不同组
+    const sv = id => { try { return NX.Club.strength(w, w.clubs[id]) * 2 + rep(w, id) * 0.3; } catch (e) { return rep(w, id); } };
+    const seeded = teams.slice().sort((a, b) => sv(b) - sv(a));
+    const pots = [0, 1, 2, 3].map(i => rng.shuffle(seeded.slice(i * 4, i * 4 + 4)));
+    const groups = [[], [], [], []];
+    const ctry = id => { const c = w.clubs[id]; const L = c && w.leagues.find(l => l.id === c.league); return (L && L.country) || c.country; };
+    pots.forEach((pot, pi) => { for (const id of pot) { const open = [0, 1, 2, 3].filter(g => groups[g].length === pi); open.sort((a, b) => groups[a].filter(x => ctry(x) === ctry(id)).length - groups[b].filter(x => ctry(x) === ctry(id)).length); groups[open.length ? open[0] : groups.findIndex(G => G.length < 4)].push(id); } });
+    const gfix = [[], [], [], [], [], []];
+    groups.forEach(G => { const rr = NX.Season.roundRobin(G, rng); rr.forEach((games, md) => gfix[md].push(...games)); });
+    const gtab = {}; teams.forEach(id => { gtab[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
+    w.season.cl = { name: D.name, teams, groups, gfix, gtab, ko: [], results: [], winner: null };
+    for (const id of teams) { const c = w.clubs[id]; const bonus = 15e6; c.money += bonus; NX.Club.book(c, 'income', 'prize', bonus, '欧冠参赛奖金'); }
+    const uc = w.clubs[w.userClub]; if (teams.includes(w.userClub)) NX.News.add(w, 'title', `${uc.name} 参加本赛季${D.name}`, `小组抽签已完成，参赛奖金 €15M 已到账。`, { club: uc.id });
+  }
+  function clGroupTable(w, gi) { const cl = w.season.cl; return cl.groups[gi].map(id => Object.assign({ id, gd: cl.gtab[id].gf - cl.gtab[id].ga }, cl.gtab[id])).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || rep(w, b.id) - rep(w, a.id)); }
+  function clFixtures(w, week) {
+    const cl = w.season.cl; if (!cl) return [];
+    const D = NX.LeagueDef.CL, out = [];
+    const md = D.groupWeeks.indexOf(week);
+    if (md >= 0) cl.gfix[md].forEach(([h, a], i) => out.push({ key: `CL:G:${md}:${i}`, comp: 'cl', stage: 'group', md, home: h, away: a }));
+    const ki = D.koWeeks.indexOf(week);
+    if (ki >= 0 && cl.ko[ki]) cl.ko[ki].forEach(([h, a], i) => out.push({ key: `CL:K:${ki}:${i}`, comp: 'cl', stage: 'ko', round: ki, home: h, away: a, final: ki === D.koWeeks.length - 1 }));
+    return out;
+  }
+  const PRIZE = { win: 2.8e6, draw: 0.9e6, ko: [10e6, 12.5e6, 15.5e6], champ: 20e6 };
+  function clResult(w, f, hs, as, winnerId) {
+    const cl = w.season.cl; if (!cl) return;
+    cl.results.push({ stage: f.stage, md: f.md, round: f.round, h: f.home, a: f.away, hs, as, winner: winnerId });
+    const pay = (id, amt, memo) => { const c = w.clubs[id]; if (c) { c.money += amt; NX.Club.book(c, 'income', 'prize', amt, memo); } };
+    if (f.stage === 'group') {
+      const H = cl.gtab[f.home], A = cl.gtab[f.away];
+      H.p++; A.p++; H.gf += hs; H.ga += as; A.gf += as; A.ga += hs;
+      if (hs > as) { H.w++; A.l++; H.pts += 3; pay(f.home, PRIZE.win, '欧冠小组赛胜利'); }
+      else if (hs < as) { A.w++; H.l++; A.pts += 3; pay(f.away, PRIZE.win, '欧冠小组赛胜利'); }
+      else { H.d++; A.d++; H.pts++; A.pts++; pay(f.home, PRIZE.draw, '欧冠小组赛平局'); pay(f.away, PRIZE.draw, '欧冠小组赛平局'); }
+    } else if (winnerId) pay(winnerId, PRIZE.ko[f.round] || 0, '欧冠晋级奖金');
+  }
+  function advanceCL(w, rng) {
+    const cl = w.season.cl; if (!cl || cl.winner) return;
+    const D = NX.LeagueDef.CL;
+    if (w.week === D.groupWeeks[D.groupWeeks.length - 1] && !cl.ko[0]) {
+      const T = [0, 1, 2, 3].map(gi => clGroupTable(w, gi));
+      cl.ko[0] = [[T[0][0].id, T[1][1].id], [T[1][0].id, T[0][1].id], [T[2][0].id, T[3][1].id], [T[3][0].id, T[2][1].id]];
+      const uc = w.userClub; const inKO = cl.ko[0].some(p => p.includes(uc));
+      if (cl.teams.includes(uc)) NX.News.add(w, 'title', inKO ? `${w.clubs[uc].name} 小组出线，晋级${D.name}淘汰赛！` : `${w.clubs[uc].name} 止步${D.name}小组赛`, inKO ? `1/4 决赛将在第 ${D.koWeeks[0]} 周进行（单场决胜，小组第一主场）。` : '下赛季再来。', { club: uc });
+      return;
+    }
+    const ki = D.koWeeks.indexOf(w.week); if (ki < 0 || !cl.ko[ki]) return;
+    const win = cl.results.filter(r => r.stage === 'ko' && r.round === ki).map(r => r.winner);
+    if (ki === D.koWeeks.length - 1) {
+      cl.winner = win[0] || null; const c = w.clubs[cl.winner];
+      if (c) { c.cl = (c.cl || 0) + 1; NX.Club.book(c, 'income', 'prize', PRIZE.champ, '欧冠冠军奖金'); c.money += PRIZE.champ; NX.News.add(w, 'title', `${c.name} 夺得 ${w.year} 赛季${D.name}冠军！`, '欧洲之巅。冠军奖金 €20M。', { club: c.id }); c.squad.forEach(id => { const p = w.players[id]; if (p && p.stats.apps >= 1) p.honors.push(`${w.year} ${D.name}冠军`); }); }
+      return;
+    }
+    if (cl.ko[ki + 1]) return;
+    const next = []; for (let i = 0; i + 1 < win.length; i += 2) next.push([win[i], win[i + 1]]);
+    cl.ko[ki + 1] = next;
+  }
+
+  // ---------- 快速模拟（与玩家无关、玩家所在联赛之外的比赛） ----------
+  // 用球队实力估算进球期望，按泊松分布抽取比分，再把进球 / 助攻 / 出场分配给首发球员。
+  // 让世界可以容纳更多联赛而不拖慢每周推进；玩家的比赛、玩家所在联赛、欧冠都仍然用完整比赛引擎。
+  function poisson(rng, lam) { const L = Math.exp(-lam); let k = 0, p = 1; do { k++; p *= rng.next(); } while (p > L && k < 12); return k - 1; }
+  function quickSim(w, f, rng) {
+    const hc = w.clubs[f.home], ac = w.clubs[f.away];
+    const sh = NX.Club.strength(w, hc), sa = NX.Club.strength(w, ac);
+    const lh = clamp(1.4 * Math.exp((sh - sa) / 14) + (f.final ? 0 : 0.18), 0.2, 4.5), la = clamp(1.15 * Math.exp((sa - sh) / 14), 0.15, 4.2);
+    let hs = poisson(rng, lh), as = poisson(rng, la);
+    let pens = null, winner = hs > as ? 0 : hs < as ? 1 : -1;
+    const ko = f.comp === 'cup' || (f.comp === 'cl' && f.stage === 'ko');
+    if (winner < 0 && ko) { const ph = 3 + Math.round(rng.next() * 2), pa = 3 + Math.round(rng.next() * 2); pens = ph === pa ? [ph + 1, pa] : [ph, pa]; winner = pens[0] > pens[1] ? 0 : 1; }
+    const S = { _quick: true, teams: [{ score: hs }, { score: as }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
+    [hc, ac].forEach((c, ti) => {
+      NX.Club.validateLineup(w, c);
+      const xi = c.lineup.slots.map(id => w.players[id]).filter(Boolean);
+      const goals = ti ? as : hs;
+      const atk = p => ({ ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3.5, LM: 2.5, RM: 2.5, CM: 1.6, CDM: 0.7, LB: 0.6, RB: 0.6, CB: 0.5, GK: 0 }[p.pos] || 1) * (0.5 + p.ovr / 100);
+      const st = {}; xi.forEach(p => { st[p.id] = { mins: 90, goals: 0, assists: 0, rating: 6.2 + (p.ovr - 70) / 40 + rng.next() * 0.8 }; });
+      for (let g = 0; g < goals; g++) {
+        const sc = rng.weighted(xi, atk); if (!sc) continue; st[sc.id].goals++; st[sc.id].rating += 0.9;
+        S.events.push({ type: 'goal', min: 1 + Math.floor(rng.next() * 90), scorer: sc.id });
+        if (rng.next() < 0.75) { const as_ = rng.weighted(xi.filter(x => x !== sc), p => atk(p) + 1.5); if (as_) { st[as_.id].assists++; st[as_.id].rating += 0.5; } }
+      }
+      const conceded = ti ? hs : as; xi.forEach(p => { if (['GK', 'CB', 'LB', 'RB'].includes(p.pos)) st[p.id].rating += conceded === 0 ? 0.6 : -0.25 * conceded; });
+      const won = winner === ti; xi.forEach(p => { st[p.id].rating = clamp(+(st[p.id].rating + (won ? 0.3 : winner === 1 - ti ? -0.3 : 0)).toFixed(1), 4, 10); S._ps.push({ pid: p.id, team: ti, st: st[p.id], stamina: clamp((p.fitness || 100) - 22 - rng.next() * 8, 30, 100), injured: rng.next() < 0.012, red: rng.next() < 0.006, yellow: rng.next() < 0.11 ? 1 : 0 }); });
+    });
+    return S;
+  }
+  // 哪些比赛走快速模拟：结构 v2，两队都不是玩家，且不在玩家所在联赛，也不是欧冠
+  function useQuick(w, f) {
+    if (w.structure !== 2 || f.comp === 'cl') return false;
+    if (f.home === w.userClub || f.away === w.userClub) return false;
+    const uc = w.clubs[w.userClub]; const lid = uc && uc.league;
+    if (f.comp === 'league' && f.lid === lid) return false;
+    return true;
+  }
+
+  // ---------- 显示用 ----------
+  function fixtureTitle(w, f) {
+    if (f.comp === 'cup') { const c = cupById(w, f.cup || 'NX') || allCups(w)[0]; return c ? `${c.name} ${cupRoundName(c, f.round)}` : '杯赛'; }
+    if (f.comp === 'cl') return f.stage === 'group' ? `${NX.LeagueDef.CL.name} 小组赛第 ${f.md + 1} 轮` : `${NX.LeagueDef.CL.name} ${NX.LeagueDef.CL.koNames[f.round]}`;
+    const L = w.leagues.find(l => l.id === f.lid); return `${L ? L.name : '联赛'} 第 ${f.round || w.week} 轮`;
+  }
+  NX.Comps = { CUP_WEEKS, allCups, cupById, userCup, cupWeeks, cupKey, cupRoundName, makeCup, initCups, cupFixtures, advanceCups, qualify, initCL, clGroupTable, clFixtures, clResult, advanceCL, quickSim, useQuick, fixtureTitle };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/discipline.js ==== */
@@ -7737,6 +8118,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (p.mkt && ['legend', 'request'].includes(p.mkt.kind)) wg *= 0.8; // 为出场机会/谢幕而来，愿意降薪
     if (p.age >= 34) wg *= 0.85;
     if (p.real) wg *= 1.2;
+    // 能力底线：高能力球员知道自己的市场价值，不会因为年龄大或者被挂牌就只要很低的薪水
+    if (p.ovr >= 78) { const fl = 20000 * Math.pow(1.12, p.ovr - 80) * (p.age >= 37 ? 0.6 : p.age >= 34 ? 0.75 : 1); wg = Math.max(wg, fl); }
     return Math.max(500, Math.round(wg / 100) * 100);
   }
   // 可承受的周薪上限：现金储备 + 周收入（与玩家能否长期负担这份合同直接相关）
@@ -8052,6 +8435,33 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     }
     return deals;
   }
+  function bargainHunt(w, rng) {
+    const KINDS = ['legend', 'castoff', 'distress', 'request', 'agent', 'deal'];
+    const cands = [];
+    for (const id of w.freeAgents) { const p = w.players[id]; if (p && !p.retired && !p.youth && p.ovr >= 80) cands.push(p); }
+    // 有俱乐部的球员只在转会窗口内被买走；自由球员全年都可以签
+    if (NX.Season.inWindow(w)) for (const p of Object.values(w.players)) if (p.club && p.club !== w.userClub && !p.retired && p.ovr >= 82 && p.mkt && KINDS.includes(p.mkt.kind)) cands.push(p);
+    // 越便宜、越强越容易被盯上
+    const score = p => p.ovr - (p.club ? askingPrice(w, p) / 2e6 : 0) - Math.max(0, p.age - 32) * 1.5;
+    cands.sort((a, b) => score(b) - score(a));
+    let n = 0; const used = new Set();
+    for (const p of cands.slice(0, 12)) {
+      if (n >= 3) break;
+      if (!rng.chance(p.club ? 0.18 : 0.3)) continue; // 不是每周都被抢走：玩家仍然有机会，但要尽快行动
+      const suitors = Object.values(w.clubs).filter(c => c.id !== w.userClub && c.id !== p.club && !used.has(c.id) && NX.Club.strength(w, c) >= p.ovr - 14 && c.squad.length < 30)
+        .map(c => ({ c, fee: p.club ? askingPrice(w, p, c) : signOnNeed(w, p), wage: demandWage(w, p, c) }))
+        .filter(x => x.fee <= x.c.money * 0.6 && x.wage <= wageRoom(w, x.c) * 1.1)
+        .sort((a, b) => b.c.reputation - a.c.reputation).slice(0, 4);
+      for (const s of suitors) {
+        const offer = { fee: p.club ? s.fee : 0, signOn: p.club ? 0 : s.fee, wage: s.wage, years: p.age >= 33 ? 1 : 3, playtime: 'key' };
+        if (!playerVerdict(w, p, s.c, offer).ok) continue;
+        const seller = clubOf(w, p); if (seller && seller.squad.length <= 18) break;
+        const wasFree = !p.club; const r = transfer(w, p, s.c, offer);
+        if (r.ok) { n++; used.add(s.c.id); if (wasFree && p.club) { const rec = (w.history.transfers || []).slice(-1)[0]; if (rec) rec.bargain = true; } break; }
+      }
+    }
+    return n;
+  }
   // AI 日常：确保阵容人数与门将数量合法
   function aiSquadCare(w, rng) {
     for (const c of Object.values(w.clubs)) {
@@ -8127,7 +8537,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
     return { ok: true, comp };
   }
-  NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+  NX.Market = { bargainHunt, signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/talent.js ==== */
@@ -9082,7 +9492,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const p = w.players[t.with.slice(2)]; if (!p) return out; const k = 'p:' + p.id; const rel = C.rel[p.id] = clamp((C.rel[p.id] || 50) + (I.praise ? 6 : 0) - (I.scold ? 6 : 0), 0, 100);
       const asked = t.msgs.slice(-6).find(m => m.from === k && /新合同|周薪/.test(m.text)); const sad = t.msgs.slice(-6).find(m => m.from === k && /出场|计划|未来/.test(m.text));
       if (I.raise && asked && !I.refuse) { const nw = Math.round(p.contract.wage * 1.18 / 100) * 100; p.contract.wage = nw; p.morale = clamp((p.morale || 70) + 10, 0, 100); p.loyalty = clamp((p.loyalty || 50) + 5, 0, 99); say(k, `谢谢老板！新的周薪 ${NX.U.money(nw)}，我会用表现回报你。`); return out; }
-      if (asked && I.refuse) { p.morale = clamp((p.morale || 70) - 8, 0, 100); say(k, p.ambition > 70 ? '明白了。那我需要考虑一下自己的未来。' : '好吧……我理解俱乐部的难处。'); return out; }
+      if (asked && I.refuse) { p.morale = clamp((p.morale || 70) - 5, 0, 100); say(k, p.ambition > 70 ? '明白了。那我需要考虑一下自己的未来。' : '好吧……我理解俱乐部的难处。'); return out; }
       if (I.promise) { p.morale = clamp((p.morale || 70) + 8, 0, 100); p.promised = { y: w.year, wk: w.week }; say(k, sad ? '真的吗？谢谢老板，我不会让你失望的！' : '收到！我会准备好的。'); return out; }
       if (I.praise) { p.morale = clamp((p.morale || 70) + 4, 0, 100); say(k, pick(r, ['谢谢老板！', '全队的功劳 🙏', '还能做得更好！'])); return out; }
       if (I.fine) { p.morale = clamp((p.morale || 70) - 6, 0, 100); p.professionalism = clamp((p.professionalism || 60) + 2, 1, 99); say(k, p.personality === 'ambitious' || p.personality === 'lone' ? '罚就罚吧，但我觉得不公平。' : '我接受，下次不会了。'); return out; }
@@ -9651,7 +10061,13 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const xi = uc.lineup && uc.lineup.slots ? uc.lineup.slots.map(id => w.players[id]).filter(Boolean) : []; const avg = xi.length ? xi.reduce((a, p) => a + p.ovr, 0) / xi.length : 75;
     uc.money = Math.round((30 + avg * 1.4) * 1e6 / 1e6) * 1e6;
     const top = Object.values(w.clubs).filter(c => c.id !== uc.id && c.league === uc.league);
-    if (opts.mode === 'immersion') {
+    if (w.structure === 2) {
+      // 新世界里各国联赛本来就是真实俱乐部：历史沉浸模式把有当年数据的俱乐部都换成同一年的阵容，其他年代的真实球员退场
+      if (opts.mode === 'immersion') {
+        for (const c of Object.values(w.clubs)) if (c.id !== uc.id && c.historical && c.historical.key && season(c.historical.key, opts.year)) convertClub(w, c, c.historical.key, opts.year, r, { mode: 'immersion' });
+        for (const p of Object.values(w.players)) if (p.real && !p.retired && p.era && p.era !== opts.year && !(p.club && w.clubs[p.club] && w.clubs[p.club].historical && w.clubs[p.club].historical.year === opts.year)) { const c = p.club && w.clubs[p.club]; if (c) { c.squad = c.squad.filter(x => x !== p.id); refill(w, c, p, r); } else { const i = w.freeAgents.indexOf(p.id); if (i >= 0) w.freeAgents.splice(i, 1); } p.retired = true; p.club = null; }
+      }
+    } else if (opts.mode === 'immersion') {
       // 同一年份能找到的其他历史俱乐部，替换同级联赛的原创俱乐部；其他年代的真实球员退场
       const same = clubs().filter(c => c.key !== opts.club && c.seasons.some(s => s.y === opts.year)).slice(0, top.length);
       same.forEach((hc, i) => { const victim = top.filter(c => !c.historical)[i]; if (victim) convertClub(w, victim, hc.key, opts.year, r, { mode: 'immersion' }); });
@@ -11201,6 +11617,30 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       }
       save(); w.saveVersion = 4; return w;
     },
+    // v4 → v5（0.6.0）：联赛结构标记、欧冠联赛与真实俱乐部扩充（只改 AI 原创俱乐部，不动玩家俱乐部和玩家持股的俱乐部）
+    4: w => {
+      if (!w.structure) w.structure = 1; // 旧存档继续使用 NEXUS 四级联赛金字塔（升降级照旧）；欧冠联赛从下个赛季开始
+      const { r, save } = NX.World.rngOf(w);
+      w.market = w.market || {};
+      if (!w.market.migratedV5 && NX.History) {
+        const held = new Set(Object.keys((w.group && w.group.holdings) || {}));
+        const present = new Set(Object.values(w.clubs).map(c => c.realKey).filter(Boolean));
+        const pool = NX.History.clubs().filter(hc => !present.has(hc.key) && !NX.REAL.CLUBS[hc.key]).sort((a, b) => b.seasons.length - a.seasons.length);
+        const tierLeague = t => w.leagues.find(L => L.tier === t);
+        const victims = [];
+        for (const t of [0, 1]) { const L = tierLeague(t); if (!L) continue; for (const id of L.clubs) { const c = w.clubs[id]; if (c && !c.real && id !== w.userClub && !held.has(id)) victims.push(c); } }
+        const converted = [];
+        for (const c of victims.slice(0, 10)) {
+          const hc = pool.shift(); if (!hc) break;
+          const ys = hc.seasons.map(x => x.y).filter(y => y <= w.year); const y = ys.length ? Math.max(...ys) : hc.seasons[hc.seasons.length - 1].y;
+          const was = c.name; const res = NX.History.convertClub(w, c, hc.key, y, r, { mode: 'cross' });
+          if (res && res.ok) { converted.push(`${was} → ${c.name}（${c.historical.season}）`); try { NX.Club.autoLineup(w, c); } catch (e) { } }
+        }
+        w.market.migratedV5 = { n: converted.length, at: w.year * 100 + w.week };
+        if (w.inbox) w.inbox.unshift({ id: 'v5', type: 'info', y: w.year, wk: w.week, title: `0.6.0 更新：${converted.length} 家真实俱乐部加入你的世界，欧冠联赛下赛季开打`, body: `${converted.join('；')}。原俱乐部的球员已成为自由球员（你的俱乐部、阵容、资金和资产都没有变化）。下个赛季起：顶级联赛前 12 名和次级联赛前 4 名参加欧冠联赛（小组赛 + 淘汰赛）。` });
+      }
+      save(); w.saveVersion = 5; return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {
@@ -11556,15 +11996,22 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     catch (e) { console.error(e); root.appendChild(h('div', { class: 'panel', style: { margin: '40px' } }, h('h3', null, '界面错误'), String(e && e.stack || e), h('div', null, h('button', { class: 'btn', onclick: () => go('menu') }, '返回主菜单')))); }
     sfx('nav');
   }
-  function refresh() { const st = $('.content') ? $('.content').scrollTop : 0; go(App.screen, App.params); if ($('.content')) $('.content').scrollTop = st; }
+  // 处理完一件事后刷新：当前页面 + 仍然打开着的详情弹窗（例如球员详情里的“挂牌 / 撤销挂牌”按钮状态）
+  function refresh() {
+    const st = $('.content') ? $('.content').scrollTop : 0; go(App.screen, App.params); if ($('.content')) $('.content').scrollTop = st;
+    document.querySelectorAll('.modal-bg').forEach(bg => { if (bg._reopen) { const m = bg.querySelector('.modal'); const y = m ? m.scrollTop : 0; const nx = bg.nextSibling; bg._reopen(); const m2 = nx && nx.previousSibling && nx.previousSibling.querySelector ? nx.previousSibling.querySelector('.modal') : document.querySelector('.modal-bg:last-of-type .modal'); if (m2) m2.scrollTop = y; } });
+    if (NX.OS && NX.OS.refreshCurrent) try { NX.OS.refreshCurrent(); } catch (e) { /* 手机未打开 */ }
+  }
   function toast(msg, kind = '') { const t = h('div', { class: 'toast ' + kind }, msg); $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'bad' ? 4200 : 2800); if (kind === 'bad') sfx('err'); }
+  let modalAnchor = null;
   function modal(content, opts = {}) {
     const close = () => { bg.remove(); if (opts.onClose) opts.onClose(); };
     const bg = h('div', { class: 'modal-bg', onmousedown: e => { if (e.target === bg && !opts.locked) close(); } },
       h('div', { class: 'modal' + (opts.wide ? ' modal-wide' : ''), style: { width: opts.width || (opts.wide ? 'min(1280px, 96vw)' : 'auto') } },
         h('div', { class: 'modal-h' }, h('h2', { style: { fontSize: '18px' } }, opts.title || ''), opts.locked ? null : h('button', { class: 'btn ghost sm', onclick: close }, '✕ 关闭')),
         content));
-    document.body.appendChild(bg); return close;
+    if (opts.reopen) bg._reopen = () => { const next = bg.nextSibling; bg.remove(); modalAnchor = next; try { opts.reopen(); } finally { modalAnchor = null; } };
+    document.body.insertBefore(bg, modalAnchor && modalAnchor.parentNode === document.body ? modalAnchor : null); return close;
   }
   function confirm(text, okLabel = '确认', danger) {
     return new Promise(res => { let done = false; const close = modal(h('div', { class: 'col', style: { minWidth: '360px' } }, h('div', null, text), h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(false); } }, '取消'), h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { done = true; close(); res(true); } }, okLabel))), { title: '确认操作', onClose: () => { if (!done) res(false); } }); });
@@ -11726,7 +12173,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       h('div', { class: 'panel' }, h('h3', null, '合同与价值'), info('俱乐部', club ? club.name : '自由球员'), info('周薪', U.money(p.wage)), info('合同到期', p.contractEnd || '—'), info('身价', U.money(p.value)), info('解约金', p.releaseClause ? U.money(p.releaseClause) : '无'), info('经纪人', p.agent), p.loan ? info('租借', `来自 ${(w.clubs[p.loan.from] || {}).name}`) : null),
       h('div', { class: 'panel' }, h('h3', null, '本赛季 / 生涯'), info('出场/进球/助攻', `${p.stats.apps} / ${p.stats.goals} / ${p.stats.assists}`), info('平均评分', p.stats.apps ? (p.stats.rsum / p.stats.apps).toFixed(2) : '—'), info('生涯出场/进球', `${p.career.apps} / ${p.career.goals}`), info('荣誉', p.honors.length ? p.honors.slice(-6).join('、') : '—')),
       p.history.length ? h('div', { class: 'panel' }, h('h3', null, '履历'), h('div', { class: 'col', style: { gap: '2px' } }, p.history.slice(-8).reverse().map(x => h('div', { class: 'hint' }, `${x.year} · ${x.club}${x.apps != null ? ` · ${x.apps}场 ${x.goals}球 ${x.assists}助 均分${x.avg}` : ''}${x.note ? ' · ' + x.note : ''}`)))) : null);
-    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}` });
+    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}`, reopen: () => showPlayer(p, w, opts) });
   }
   function actions(p, w) {
     if (!w || !w.userClub) return null;
@@ -11906,6 +12353,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const common = h('div', { class: 'grid g3' }, NX.UI.field('世界名称', h('input', { type: 'text', value: st.name, placeholder: '留空自动命名', oninput: e => st.name = e.target.value })), NX.UI.field('随机种子', h('input', { type: 'text', value: st.seed, oninput: e => st.seed = e.target.value }), '相同种子 + 相同版本 = 相同的初始世界'),
         NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
         NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
+      common.appendChild(NX.UI.field('联赛结构', sel(['2', '真实国家联赛（推荐）：英 / 西 / 意 / 德 / 法 + 国际联赛'], ['1', 'NEXUS 经典四级金字塔'])(String(st.structure || 2), v => { st.structure = +v; opt(); }), (st.structure || 2) === 2 ? '各国独立升降级与国内杯赛，前几名参加欧冠联赛；顶级联赛由真实俱乐部组成' : '一个虚构的四级联赛体系（旧版玩法），同样有升降级和欧冠联赛'));
       body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
@@ -11924,7 +12372,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
           NX.UI.field('初始资金', sel(['5000000', '€5M（硬核）'], ['15000000', '€15M（标准）'], ['40000000', '€40M（宽裕）'])(String(cu.money), v => cu.money = +v)),
           NX.UI.field('俱乐部文化', sel(...NX.World.CULTURES)(cu.culture, v => cu.culture = v)),
           NX.UI.field('战术倾向', sel(...Object.entries(NX.Tactics.TEMPLATES).map(([k, t]) => [k, t.name]))(cu.style, v => cu.style = v)),
-          NX.UI.field('初始联赛等级', sel(['3', '丙级（推荐）'], ['2', '乙级'], ['1', '甲级'], ['0', '超级联赛'])(String(st.startTier), v => st.startTier = +v)))));
+          NX.UI.field('初始联赛等级', ((st.structure || 2) === 2 ? (() => { const D = NX.LeagueDef.byCode(cu.region); const t = D ? D.tiers : NX.LeagueDef.COUNTRIES[0].tiers; return sel(['3', t[3] + '（第四级，推荐）'], ['2', t[2] + '（第三级）'], ['1', t[1] + '（第二级）'], ['0', t[0] + '（顶级）']); })() : sel(['3', '丙级（推荐）'], ['2', '乙级'], ['1', '甲级'], ['0', '超级联赛']))(String(st.startTier), v => st.startTier = +v), (st.structure || 2) === 2 && !NX.LeagueDef.byCode(cu.region) ? '这个国家/地区没有独立联赛体系，俱乐部会加入英格兰联赛' : ''))));
       }
       if (st.mode === 'sandbox') {
         body.appendChild(h('div', { class: 'panel' }, h('h3', null, '沙盒规则'), h('div', { class: 'grid g3' },
@@ -11940,7 +12388,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     async function create(btn) {
       busy(true, '正在生成足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
+        const settings = { structure: st.structure || 2, mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         const w = NX.World.create({ seed: st.seed, name: st.name || undefined, settings, now: Date.now() });
         App.w = w; App.saveId = null;
@@ -12060,7 +12508,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const rec = w.history.records;
     return h('div', { class: 'col' },
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('已完成赛季', seasons.length)), h('div', { class: 'panel' }, stat('最大比分', rec.biggestWin ? rec.biggestWin.txt : '—')), h('div', { class: 'panel' }, stat('单季进球纪录', rec.topScorerSeason ? `${rec.topScorerSeason.name} ${rec.topScorerSeason.goals}球` : '—')), h('div', { class: 'panel' }, stat('最贵转会', rec.mostExpensive ? `${rec.mostExpensive.name} ${U.money(rec.mostExpensive.fee)}` : '—'))),
-      h('div', { class: 'panel' }, h('h3', null, '历届冠军与奖项'), seasons.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['赛季', '超级联赛', '甲级', 'NEXUS 杯', '最佳球员', '金靴', '最佳年轻球员', '最佳教练'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, seasons.map(s => h('tr', null, h('td', null, s.year), h('td', null, nm(s.champions.L0)), h('td', null, nm(s.champions.L1)), h('td', null, nm(s.cup)), h('td', null, pn(s.awards.best)), h('td', null, pn(s.awards.boot)), h('td', null, pn(s.awards.young)), h('td', null, s.awards.coach ? s.awards.coach.name : '—'))))) : h('div', { class: 'dim' }, '完成第一个赛季后，这里将记录由模拟产生的真实历史。')),
+      h('div', { class: 'panel' }, h('h3', null, '历届冠军与奖项'), seasons.length ? h('table', { class: 't' }, h('thead', null, h('tr', null, ['赛季', '顶级联赛冠军', '次级联赛冠军', '国内杯赛', '欧冠', '最佳球员', '金靴', '最佳年轻球员', '最佳教练'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, seasons.map(s => h('tr', null, h('td', null, s.year), h('td', null, nm(s.champions[s.topLeague || 'L0'])), h('td', null, nm(s.champions[s.topLeague ? s.topLeague.replace(/1$/, '2') : 'L1'])), h('td', null, nm(s.cup)), h('td', null, nm(s.cl)), h('td', null, pn(s.awards.best)), h('td', null, pn(s.awards.boot)), h('td', null, pn(s.awards.young)), h('td', null, s.awards.coach ? s.awards.coach.name : '—'))))) : h('div', { class: 'dim' }, '完成第一个赛季后，这里将记录由模拟产生的真实历史。')),
       h('div', { class: 'grid g2' }, h('div', { class: 'panel' }, h('h3', null, '传奇球员'), w.history.legends.length ? w.history.legends.slice().reverse().map(l => h('div', { class: 'hint' }, `${l.y} 退役 · ${l.name} · ${l.apps}场 ${l.goals}球 · ${l.honors}项荣誉`)) : h('div', { class: 'dim' }, '暂无')),
         h('div', { class: 'panel' }, h('h3', null, '雕像 · 退役球衣 · 纪念卡'), (w.history.statues.length + w.history.retiredShirts.length) ? [...w.history.statues.map(s => h('div', { class: 'hint' }, `🗿 ${s.y} ${s.club} 为 ${s.name} 竖立雕像`)), ...w.history.retiredShirts.map(s => h('div', { class: 'hint' }, `👕 ${s.y} ${s.club} 退役 ${s.no} 号球衣（${s.name}）`))] : h('div', { class: 'dim' }, '在生涯模式“历史”页面为功勋球员建立雕像或退役球衣。'))));
   }
@@ -12165,7 +12613,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     async function start(btn) {
       busy(true, '正在生成历史足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const w = NX.World.create({ seed: st.seed, settings: { mode: 'scratch', startTier: 0, difficulty: 'normal', diffPreset: 'standard', custom: { name: 'HISTORY FC', region: 'ENG' }, allowMultiEra: st.mode === 'sandbox' }, now: Date.now() });
+        const w = NX.World.create({ seed: st.seed, settings: { mode: 'history', histKey: st.club, startTier: 0, difficulty: 'normal', diffPreset: 'standard', custom: { name: 'HISTORY FC', region: 'ENG' }, allowMultiEra: st.mode === 'sandbox' }, now: Date.now() });
         // 选中的俱乐部如果在默认世界里已有另一个年代版本（例如 2008 曼联），把那家换成其他历史俱乐部，避免同一俱乐部出现两次
         const dup = Object.values(w.clubs).find(c => c.realKey === st.club && c.id !== w.userClub);
         const { r } = NX.World.rngOf(w);
@@ -12245,7 +12693,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const w = App.w; const nm = id => (w.clubs[id] || {}).name;
     const myRow = Object.entries(s.tables).map(([lid, t]) => ({ lid, i: t.findIndex(r => r.id === w.userClub) })).find(x => x.i >= 0);
     modal(h('div', { class: 'col', style: { width: '620px' } },
-      h('div', { class: 'grid g2' }, h('div', { class: 'panel' }, stat('超级联赛冠军', nm(s.champions.L0))), h('div', { class: 'panel' }, stat('NEXUS 杯', nm(s.cup) || '—'))),
+      h('div', { class: 'grid g3' }, h('div', { class: 'panel' }, stat(((w.leagues.find(l => l.id === (s.topLeague || 'L0')) || {}).name || '顶级联赛') + '冠军', nm(s.champions[s.topLeague || 'L0']) || '—')), h('div', { class: 'panel' }, stat('国内杯赛', nm(s.cup) || '—')), h('div', { class: 'panel' }, stat('欧冠联赛', nm(s.cl) || '—'))),
+      s.promoted.includes(w.userClub) ? h('div', { class: 'panel good' }, '🎉 你的球队升级了！') : s.relegated.includes(w.userClub) ? h('div', { class: 'panel bad' }, '⬇ 你的球队降级了。') : null,
       myRow ? h('div', { class: 'panel' }, stat('你的排名', `${w.leagues.find(l => l.id === myRow.lid).name} 第 ${myRow.i + 1} 名`, myRow.i < 3 ? 'good' : '')) : null,
       h('div', { class: 'panel' }, h('h3', null, '年度奖项'), Object.entries({ best: '最佳球员', boot: '金靴', young: '最佳年轻球员', gk: '金手套', assist: '助攻王', coach: '最佳教练' }).map(([k, l]) => h('div', { class: 'row between hint' }, h('span', null, l), h('b', null, s.awards[k] ? `${s.awards[k].name}${s.awards[k].v != null ? '（' + s.awards[k].v + '）' : ''}` : '—')))),
       h('div', { class: 'hint' }, `升级：${s.promoted.map(nm).join('、')}　降级：${s.relegated.map(nm).join('、')}`)), { title: `${s.year} 赛季总结` });
@@ -12262,7 +12711,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const hc = w.clubs[f.home], ac = w.clubs[f.away];
       const opp = f.home === c.id ? ac : hc;
       nextBox.appendChild(h('div', { class: 'col' },
-        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, f.comp === 'cup' ? 'NEXUS 杯 · ' + NX.Season.CUP_NAMES[f.round] : '联赛 第' + w.week + '轮'), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
+        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯 · ' + NX.Season.CUP_NAMES[f.round] : '联赛 第' + w.week + '轮')), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
         NX.Club.sr(w, c, 'analyst') >= 55 || NX.Club.sr(w, c, 'assistant') >= 60 ? h('div', { class: 'hint', style: { textAlign: 'center' } }, `助理/分析报告：${opp.name} 惯用 ${opp.formation} · ${NX.Tactics.TEMPLATES[opp.tactics.template] ? NX.Tactics.TEMPLATES[opp.tactics.template].name : '自定义'}，逼抢 ${opp.tactics.press}/5，防线 ${opp.tactics.line}/5。核心：${(opp.lineup && opp.lineup.slots || []).map(id => w.players[id]).filter(Boolean).sort((a, b) => b.ovr - a.ovr).slice(0, 2).map(p => p.name).join('、')}`) : h('div', { class: 'hint', style: { textAlign: 'center' } }, '聘请评分≥55的数据分析师或≥60的助理教练可获得对手分析。'),
         h('div', { class: 'row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn primary', onclick: () => playUser(f, 'human') }, '⚽ 完整回合制比赛'), h('button', { class: 'btn', onclick: () => playUser(f, 'key') }, '⚡ 关键回合接管'), h('button', { class: 'btn', onclick: () => playUser(f, 'watch') }, '👁 全程观战'), h('button', { class: 'btn', onclick: () => { const S = NX.Season.playFixture(w, f); toast(`快速模拟：${hc.short} ${S.teams[0].score}-${S.teams[1].score} ${ac.short}`); refresh(); } }, '⏩ 快速模拟'))));
@@ -12272,7 +12721,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('联赛排名', pos ? `第 ${pos} 名` : '—')), h('div', { class: 'panel' }, stat('一线队实力', NX.Club.strength(w, c))), h('div', { class: 'panel' }, stat('声望 / 球迷', `${c.reputation} / ${(c.fans / 1000).toFixed(0)}K`)), h('div', { class: 'panel' }, stat('上周净收支', c.fin.week.length ? U.money(c.fin.week[c.fin.week.length - 1].inc - c.fin.week[c.fin.week.length - 1].exp) : '—'))),
       h('div', { class: 'grid g2' }, nextBox,
         h('div', { class: 'col' }, h('div', { class: 'panel' }, h('h3', null, L.name + ' 积分榜（前8）'), miniTable(w, tb.slice(0, 8), c.id)),
-          h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
+          h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cl' ? '欧冠' : r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
       h('div', { class: 'panel' }, h('h3', null, 'NEXUS NEWS 最新'), w.news.slice(0, 6).map(n => h('div', { class: 'hint', style: { padding: '4px 0' } }, h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type), ' ', h('b', null, n.title), ' — ', n.body))),
       App.lastWeekMs ? h('div', { class: 'hint' }, `上次推进一周耗时 ${App.lastWeekMs}ms（含全世界 ${NX.Season.weekFixtures(w, Math.max(1, w.week - 1)).length} 场比赛模拟）`) : null);
   };
@@ -12285,7 +12734,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const homeIsMe = f.home === c.id;
     const ctrl = mode === 'watch' ? 'ai' : mode;
     const spec = NX.Season.matchSpec(w, f, homeIsMe ? ctrl : 'ai', homeIsMe ? 'ai' : ctrl);
-    go('match', { spec, world: w, fixture: f, title: f.comp === 'cup' ? 'NEXUS 杯 ' + NX.Season.CUP_NAMES[f.round] : `联赛第 ${w.week} 轮`, onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
+    go('match', { spec, world: w, fixture: f, title: NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯 ' + NX.Season.CUP_NAMES[f.round] : `联赛第 ${w.week} 轮`), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
   }
   TABS_IMPL.squad = (w, c) => {
     const rows = c.squad.map(id => w.players[id]);
@@ -12416,15 +12865,42 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const lid = App.leagueSel || c.league;
     const view = App.leagueView || 'table';
     const L = w.leagues.find(l => l.id === lid);
-    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', 'NEXUS 杯'], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
+    // 新世界：先选国家，再选级别；旧世界：NEXUS 四级联赛
+    const ctryOf = l => l.country || '_';
+    const myCtry = ctryOf(w.leagues.find(l => l.id === c.league) || {}); const selCtry = ctryOf(L || {});
+    const ctrys = [...new Set(w.leagues.map(ctryOf))];
+    const ctryRow = ctrys.length > 1 ? h('div', { class: 'row wrap' }, ctrys.map(k => { const D = NX.LeagueDef && NX.LeagueDef.byCode(k); return h('button', { class: 'btn sm ' + (k === selCtry ? 'primary' : ''), onclick: () => { App.leagueSel = (w.leagues.filter(l => ctryOf(l) === k).sort((a, b) => a.tier - b.tier)[0] || {}).id; refresh(); } }, D ? `${D.flag} ${D.cn}${k === myCtry ? '（你）' : ''}` : 'NEXUS'); })) : null;
+    const top = h('div', { class: 'col', style: { gap: '6px' } }, ctryRow, h('div', { class: 'row wrap' }, w.leagues.filter(l => ctryOf(l) === selCtry).sort((a, b) => a.tier - b.tier).map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name + (l.clubs.includes(c.id) ? ' ★' : ''))), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', '国内杯赛'], ['cl', (NX.LeagueDef ? NX.LeagueDef.CL.short : '欧冠')], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l))));
     let body;
-    if (view === 'table') { const tb = NX.Season.table(w, lid); body = h('div', { class: 'panel' }, miniTable(w, tb, c.id), h('div', { class: 'hint', style: { marginTop: '6px' } }, L.tier > 0 ? '前 2 名升级' : '冠军加冕', L.tier < 3 ? '，后 2 名降级。' : '。')); }
+    if (view === 'table') { const tb = NX.Season.table(w, lid); const same = w.leagues.filter(l => ctryOf(l) === ctryOf(L)); const hasUp = same.some(l => l.tier === L.tier - 1), hasDown = same.some(l => l.tier === L.tier + 1);
+      const zone = i => i < 2 && hasUp ? 'up' : i >= tb.length - 2 && hasDown ? 'down' : null;
+      const tbl = miniTable(w, tb, c.id); [...tbl.querySelectorAll('tbody tr')].forEach((tr, i) => { const z = zone(i); if (z) tr.style.boxShadow = `inset 4px 0 0 ${z === 'up' ? '#2ecc71' : '#ff4d5e'}`; });
+      body = h('div', { class: 'panel' }, tbl, h('div', { class: 'hint', style: { marginTop: '6px' } }, hasUp ? '🟢 前 2 名升级' : '🏆 冠军加冕', hasDown ? '　🔴 后 2 名降级' : (same.length === 1 && L.country === 'INT' ? '　（单级联赛，没有升降级）' : ''), L.tier === 0 && NX.LeagueDef && L.country ? `　⭐ 前 ${(NX.LeagueDef.byCode(L.country) || {}).cl || 0} 名获得下赛季欧冠资格` : (L.tier === 0 && !L.country ? '　⭐ 前 12 名获得下赛季欧冠资格（次级联赛前 4 名也可参加）' : ''))); }
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
       body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${ri + 1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
     } else if (view === 'cup') {
-      const cup = w.season.cup;
-      body = h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, cup.rounds.map((rd, i) => h('div', { class: 'panel', style: { minWidth: '220px' } }, h('h3', null, NX.Season.CUP_NAMES[i] + `（第${NX.Season.CUP_WEEKS[i]}周）`), rd.map(([a, b]) => { const r = cup.results.find(x => x.round === i && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? r.hs + '-' + r.as + (r.pens ? `(${r.pens[0]}-${r.pens[1]})` : '') : 'vs'} ${w.clubs[b].short}`); }))), cup.winner ? h('div', { class: 'panel' }, stat('冠军', w.clubs[cup.winner].name, 'good')) : null);
+      const cups = NX.Comps ? NX.Comps.allCups(w) : [w.season.cup];
+      const pick = cups.find(x => x.id === App.cupSel) || (NX.Comps && NX.Comps.userCup(w)) || cups[0];
+      if (!pick) body = h('div', { class: 'panel dim' }, '本赛季没有国内杯赛。');
+      else {
+        const W = NX.Comps ? NX.Comps.cupWeeks(pick) : NX.Season.CUP_WEEKS;
+        body = h('div', { class: 'col' }, cups.length > 1 ? h('div', { class: 'row wrap' }, cups.map(x => h('button', { class: 'btn sm ' + (x === pick ? 'primary' : ''), onclick: () => { App.cupSel = x.id; refresh(); } }, x.name + (x.winner ? ' 🏆' : '')))) : null,
+          pick.winner ? h('div', { class: 'panel good' }, `🏆 ${pick.name} 冠军：${w.clubs[pick.winner].name}`) : null,
+          h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, pick.rounds.map((rd, i) => h('div', { class: 'panel', style: { minWidth: '220px' } }, h('h3', null, (NX.Comps ? NX.Comps.cupRoundName(pick, i) : NX.Season.CUP_NAMES[i]) + `（第${W[i]}周）`), rd.map(([a, b]) => { const r = pick.results.find(x => x.round === i && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? `${r.hs}-${r.as}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}` : 'vs'} ${w.clubs[b].short}`); })))),
+          pick.byes && pick.byes.length ? h('div', { class: 'hint' }, `首轮轮空：${pick.byes.map(id => w.clubs[id].short).join('、')}`) : null);
+      }
+    } else if (view === 'cl') {
+      const cl = w.season.cl, D = NX.LeagueDef ? NX.LeagueDef.CL : { name: '欧冠联赛', groupWeeks: [], koWeeks: [], koNames: [] };
+      if (!cl) body = h('div', { class: 'panel dim' }, `${D.name}从下个赛季开始（16 队：按上赛季联赛排名获得资格）。`);
+      else {
+        const G = 'ABCD';
+        const groupBox = gi => { const T = NX.Comps.clGroupTable(w, gi); return h('div', { class: 'panel' }, h('h3', null, `${G[gi]} 组`), h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球队', '赛', '胜', '平', '负', '净', '分'].map(x => h('th', null, x)))), h('tbody', null, T.map((r, i) => h('tr', { style: { color: r.id === c.id ? 'var(--cyan2)' : '', boxShadow: i < 2 ? 'inset 4px 0 0 #2ecc71' : '' } }, h('td', null, i + 1), h('td', null, w.clubs[r.id].name), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gd), h('td', null, h('b', null, r.pts))))))); };
+        const koBox = ki => h('div', { class: 'panel', style: { minWidth: '200px' } }, h('h3', null, `${D.koNames[ki]}（第${D.koWeeks[ki]}周）`), (cl.ko[ki] || []).length ? cl.ko[ki].map(([a, b]) => { const r = cl.results.find(x => x.stage === 'ko' && x.round === ki && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? `${r.hs}-${r.as}` : 'vs'} ${w.clubs[b].short}${r ? ' → ' + w.clubs[r.winner].short : ''}`); }) : h('div', { class: 'dim' }, '待定'));
+        body = h('div', { class: 'col' }, h('div', { class: 'hint' }, `${D.name}：16 队，4 个小组双循环（第 ${D.groupWeeks.join('、')} 周），每组前 2 名进入单场淘汰赛（小组第一主场，决赛中立场地）。参赛奖金 €15M，小组赛每胜 €2.8M，晋级与夺冠另有奖金。`),
+          cl.winner ? h('div', { class: 'panel good' }, `🏆 ${D.name}冠军：${w.clubs[cl.winner].name}`) : null,
+          h('div', { class: 'grid g2' }, [0, 1, 2, 3].map(groupBox)), h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, [0, 1, 2].map(koBox)));
+      }
     } else {
       const ids = L.clubs.flatMap(id => w.clubs[id].squad).map(id => w.players[id]);
       const board = (title, f, fmt) => h('div', { class: 'panel' }, h('h3', null, title), ids.slice().sort((a, b) => f(b) - f(a)).slice(0, 10).map((p, i) => h('div', { class: 'row between hint', style: { cursor: 'pointer' }, onclick: () => NX.UI.showPlayer(p, w) }, h('span', null, `${i + 1}. ${p.name}`, h('span', { class: 'dim' }, ' ' + (w.clubs[p.club] || {}).short)), h('b', null, fmt(p)))));
@@ -12957,6 +13433,14 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (S.phase === 'shootout') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '选择射门方向（门将会猜测方向）'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => doShootout(i) }, l))))); return; }
       const m = selPlayer();
       if (S.phase === 'attack') {
+        // 定位球：可以更换主罚球员（踢出之前）
+        if (S.setPiece && S.setPiece.team === actingTeam() && !S.setPiece.kicked) {
+          const sp = S.setPiece, cur = S.P[sp.taker];
+          const mates = MG.onPitch(S, sp.team).filter(x => x !== cur && (x.ref.pos !== 'GK' || sp.type === 'goalkick' || sp.type === 'freekick'));
+          const pickSel = h('select', { onchange: e => { if (!e.target.value) return; const r = Mt.changeTaker(S, e.target.value); if (!r.ok) return toast(r.why, 'bad'); R.sel = e.target.value; R.sync && R.sync(); renderSel(); renderActs(); renderLog && renderLog(); } },
+            h('option', { value: '' }, '更换主罚球员…'), mates.map(x => h('option', { value: x.id }, `${x.ref.short}（${NX.M.POS_CN[x.ref.pos] || x.ref.pos}）`)));
+          actBox.appendChild(h('div', { class: 'row', style: { gap: '6px', marginBottom: '6px' } }, h('span', { class: 'hint' }, `主罚：${cur ? cur.ref.short : '—'}`), pickSel));
+        }
         if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
         if (!m || m.team !== S.poss) { actBox.appendChild(h('div', { class: 'hint' }, '点击己方球员以选择')); }
         else if (S.ball.owner === m.id) {
@@ -14647,7 +15131,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     if (fromEl && fromEl.getBoundingClientRect) { const r = fromEl.getBoundingClientRect(), s = st.screen.getBoundingClientRect(); appEl.style.transformOrigin = `${r.left - s.left + r.width / 2}px ${r.top - s.top + r.height / 2}px`; }
     st.app = { id, el: appEl, body };
     frame(appEl, { dark: !!a.darkStatus });
-    const ctx = makeCtx(id, appEl, body);
+    const ctx = makeCtx(id, appEl, body); st.app.ctx = ctx;
     try { a.open(ctx); } catch (e) { console.error(e); body.innerHTML = ''; body.append(K.empty('App 出错了', String(e.message || e))); }
     requestAnimationFrame(() => appEl.classList.remove('opening'));
   }
@@ -14716,7 +15200,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   }
   // 桌面上的灵动岛（不打开手机时也能看到实时活动）
   function mountDesktopIsland() { if (document.querySelector('.os-island.desk')) return; const el = islandEl(false); el.classList.add('desk'); document.body.append(el); }
-  NX.OS = Object.assign(NX.OS || {}, { register, APPS, ORDER, open, close, openApp, closeApp, notify, activities, osState, mountDesktopIsland, live: NX.OS ? NX.OS.live || {} : {}, LAYOUT, get w() { return st.w; } });
+  function refreshCurrent() { if (st.root && st.app && st.app.ctx && st.app.ctx.stack.length) st.app.ctx.refresh(); }
+  NX.OS = Object.assign(NX.OS || {}, { refreshCurrent, register, APPS, ORDER, open, close, openApp, closeApp, notify, activities, osState, mountDesktopIsland, live: NX.OS ? NX.OS.live || {} : {}, LAYOUT, get w() { return st.w; } });
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/ui/apps/air.js ==== */

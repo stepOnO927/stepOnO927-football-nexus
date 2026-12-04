@@ -162,7 +162,13 @@
     const xi = uc.lineup && uc.lineup.slots ? uc.lineup.slots.map(id => w.players[id]).filter(Boolean) : []; const avg = xi.length ? xi.reduce((a, p) => a + p.ovr, 0) / xi.length : 75;
     uc.money = Math.round((30 + avg * 1.4) * 1e6 / 1e6) * 1e6;
     const top = Object.values(w.clubs).filter(c => c.id !== uc.id && c.league === uc.league);
-    if (opts.mode === 'immersion') {
+    if (w.structure === 2) {
+      // 新世界里各国联赛本来就是真实俱乐部：历史沉浸模式把有当年数据的俱乐部都换成同一年的阵容，其他年代的真实球员退场
+      if (opts.mode === 'immersion') {
+        for (const c of Object.values(w.clubs)) if (c.id !== uc.id && c.historical && c.historical.key && season(c.historical.key, opts.year)) convertClub(w, c, c.historical.key, opts.year, r, { mode: 'immersion' });
+        for (const p of Object.values(w.players)) if (p.real && !p.retired && p.era && p.era !== opts.year && !(p.club && w.clubs[p.club] && w.clubs[p.club].historical && w.clubs[p.club].historical.year === opts.year)) { const c = p.club && w.clubs[p.club]; if (c) { c.squad = c.squad.filter(x => x !== p.id); refill(w, c, p, r); } else { const i = w.freeAgents.indexOf(p.id); if (i >= 0) w.freeAgents.splice(i, 1); } p.retired = true; p.club = null; }
+      }
+    } else if (opts.mode === 'immersion') {
       // 同一年份能找到的其他历史俱乐部，替换同级联赛的原创俱乐部；其他年代的真实球员退场
       const same = clubs().filter(c => c.key !== opts.club && c.seasons.some(s => s.y === opts.year)).slice(0, top.length);
       same.forEach((hc, i) => { const victim = top.filter(c => !c.historical)[i]; if (victim) convertClub(w, victim, hc.key, opts.year, r, { mode: 'immersion' }); });

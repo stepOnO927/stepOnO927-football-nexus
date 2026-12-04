@@ -29,8 +29,8 @@ async def main():
             await pg.click(f'.panel:has-text("{rec["name"]}") button:has-text("读取")'); await pg.wait_for_timeout(2500)
             mig = await pg.locator('.modal:has-text("存档已从旧版本迁移")').count()
             await pg.screenshot(path='docs/shots/11_migration_notice.png')
-            st = await pg.evaluate("(()=>{const w=NX.UI.App.w;const c=w.clubs[w.userClub];return {money:c.money,squad:c.squad.slice().sort(),sv:w.saveVersion,year:w.year,week:w.week}})()")
-            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == 4 and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
+            st = await pg.evaluate("(()=>{const w=NX.UI.App.w;const c=w.clubs[w.userClub];return {money:c.money,squad:c.squad.slice().sort(),sv:w.saveVersion,cur:NX.SAVE_VERSION,year:w.year,week:w.week}})()")
+            ok('旧存档读取后自动迁移，资金/阵容/赛季进度保持不变', mig > 0 and st['money'] == money0 and st['squad'] == squad0 and st['sv'] == st.get('cur', 5) and st['year'] == raw['year'] and st['week'] == raw['week'], f"资金 {money0}→{st['money']}，阵容 {len(squad0)} 人，存档 v{st['sv']}")
             await pg.click('.modal button:has-text("✕ 关闭")')
             # 2) 转会市场
             await pg.click('.navi:has-text("球员市场")'); await pg.wait_for_timeout(800)

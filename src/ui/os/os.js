@@ -182,7 +182,7 @@
     if (fromEl && fromEl.getBoundingClientRect) { const r = fromEl.getBoundingClientRect(), s = st.screen.getBoundingClientRect(); appEl.style.transformOrigin = `${r.left - s.left + r.width / 2}px ${r.top - s.top + r.height / 2}px`; }
     st.app = { id, el: appEl, body };
     frame(appEl, { dark: !!a.darkStatus });
-    const ctx = makeCtx(id, appEl, body);
+    const ctx = makeCtx(id, appEl, body); st.app.ctx = ctx;
     try { a.open(ctx); } catch (e) { console.error(e); body.innerHTML = ''; body.append(K.empty('App 出错了', String(e.message || e))); }
     requestAnimationFrame(() => appEl.classList.remove('opening'));
   }
@@ -251,5 +251,6 @@
   }
   // 桌面上的灵动岛（不打开手机时也能看到实时活动）
   function mountDesktopIsland() { if (document.querySelector('.os-island.desk')) return; const el = islandEl(false); el.classList.add('desk'); document.body.append(el); }
-  NX.OS = Object.assign(NX.OS || {}, { register, APPS, ORDER, open, close, openApp, closeApp, notify, activities, osState, mountDesktopIsland, live: NX.OS ? NX.OS.live || {} : {}, LAYOUT, get w() { return st.w; } });
+  function refreshCurrent() { if (st.root && st.app && st.app.ctx && st.app.ctx.stack.length) st.app.ctx.refresh(); }
+  NX.OS = Object.assign(NX.OS || {}, { refreshCurrent, register, APPS, ORDER, open, close, openApp, closeApp, notify, activities, osState, mountDesktopIsland, live: NX.OS ? NX.OS.live || {} : {}, LAYOUT, get w() { return st.w; } });
 })(globalThis.NX = globalThis.NX || {});

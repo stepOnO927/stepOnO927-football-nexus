@@ -99,7 +99,7 @@
       const p = w.players[t.with.slice(2)]; if (!p) return out; const k = 'p:' + p.id; const rel = C.rel[p.id] = clamp((C.rel[p.id] || 50) + (I.praise ? 6 : 0) - (I.scold ? 6 : 0), 0, 100);
       const asked = t.msgs.slice(-6).find(m => m.from === k && /新合同|周薪/.test(m.text)); const sad = t.msgs.slice(-6).find(m => m.from === k && /出场|计划|未来/.test(m.text));
       if (I.raise && asked && !I.refuse) { const nw = Math.round(p.contract.wage * 1.18 / 100) * 100; p.contract.wage = nw; p.morale = clamp((p.morale || 70) + 10, 0, 100); p.loyalty = clamp((p.loyalty || 50) + 5, 0, 99); say(k, `谢谢老板！新的周薪 ${NX.U.money(nw)}，我会用表现回报你。`); return out; }
-      if (asked && I.refuse) { p.morale = clamp((p.morale || 70) - 8, 0, 100); say(k, p.ambition > 70 ? '明白了。那我需要考虑一下自己的未来。' : '好吧……我理解俱乐部的难处。'); return out; }
+      if (asked && I.refuse) { p.morale = clamp((p.morale || 70) - 5, 0, 100); say(k, p.ambition > 70 ? '明白了。那我需要考虑一下自己的未来。' : '好吧……我理解俱乐部的难处。'); return out; }
       if (I.promise) { p.morale = clamp((p.morale || 70) + 8, 0, 100); p.promised = { y: w.year, wk: w.week }; say(k, sad ? '真的吗？谢谢老板，我不会让你失望的！' : '收到！我会准备好的。'); return out; }
       if (I.praise) { p.morale = clamp((p.morale || 70) + 4, 0, 100); say(k, pick(r, ['谢谢老板！', '全队的功劳 🙏', '还能做得更好！'])); return out; }
       if (I.fine) { p.morale = clamp((p.morale || 70) - 6, 0, 100); p.professionalism = clamp((p.professionalism || 60) + 2, 1, 99); say(k, p.personality === 'ambitious' || p.personality === 'lone' ? '罚就罚吧，但我觉得不公平。' : '我接受，下次不会了。'); return out; }

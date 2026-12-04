@@ -45,6 +45,9 @@ for (const f of FIX) {
     // v4：手机系统状态 + 历史传奇注入（只新增，不出现重复人物）
     assert(w.os, '缺少手机系统状态');
     if (from < 4) assert(w.market && w.market.migratedV4, '没有执行 v4 迁移');
+    // v5：旧存档保持经典联赛结构；AI 原创俱乐部换成真实俱乐部时不能碰玩家俱乐部
+    assert(w.structure === 1 && w.market.migratedV5, '没有执行 v5 迁移');
+    assert(w.clubs[w.userClub].name === raw.clubs[raw.userClub].name, 'v5 迁移改动了玩家俱乐部');
     for (const id of Object.keys(w.signatures || {})) assert(NX.Skills.get(id), '专属技能未注册：' + id);
     const d = NX.Talent.distribution(w);
     loaded[f] = w;

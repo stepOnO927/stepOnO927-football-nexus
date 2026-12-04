@@ -221,9 +221,11 @@ test('14/15/16 完整赛季：AI 自主转会、积分榜与比赛记录一致',
   NX.Season.advanceWeek(w);
   assert(w.history.seasons.length === 1 && w.year === 2027 && w.week === 0, '赛季未正确结算');
   const s = w.history.seasons[0];
-  assert(s.champions.L0 && s.cup && s.awards.best && s.promoted.length === 6 && s.relegated.length === 6, '赛季总结不完整');
+  // 0.6.0 起新世界是国家联赛结构：每个有两级以上联赛的国家各升 2 降 2
+  const nUp = new Set(w.leagues.filter(L => L.tier > 0).map(L => L.country + L.tier)).size * 2;
+  assert(s.champions[s.topLeague] && s.cup && s.cl && s.awards.best && s.promoted.length === nUp && s.relegated.length === nUp, '赛季总结不完整');
   const goals = w.history.seasons[0] && Object.values(w.clubs).reduce((a, c) => a + (c.seasons[0] ? c.seasons[0].gf : 0), 0);
-  return `4 个联赛各 26 轮全部完成并与记录一致；AI 转会 ${ai} 笔；冠军 ${w.clubs[s.champions.L0].name}；联赛总进球 ${goals}`;
+  return `${w.leagues.length} 个联赛各 26 轮全部完成并与记录一致；AI 转会 ${ai} 笔；冠军 ${w.clubs[s.champions[s.topLeague]].name}；欧冠 ${w.clubs[s.cl].name}；联赛总进球 ${goals}`;
 });
 test('17 存档能够导出、导入并恢复（含损坏与版本检测）', () => {
   const w = SEASON_W || W;
@@ -251,7 +253,7 @@ test('20 连续模拟多个赛季后经济与人才系统合理', () => {
   assert(clubs.every(c => Number.isFinite(c.money) && Number.isFinite(c.debt)), '出现非法财务数值');
   const broke = clubs.filter(c => c.money < -2e7).length;
   const active = Object.values(w.players).filter(p => !p.retired);
-  assert(active.length > 1800 && active.length < 4200, '球员总数失控：' + active.length);
+  assert(active.length > clubs.length * 20 && active.length < clubs.length * 40 + 1500, '球员总数失控：' + active.length + '（' + clubs.length + ' 家俱乐部）');
   const topOvr = w.leagues[0].clubs.map(id => NX.Club.strength(w, w.clubs[id]));
   const avgTop = topOvr.reduce((a, b) => a + b, 0) / topOvr.length;
   assert(avgTop > 70 && avgTop < 92, '顶级联赛整体实力漂移：' + avgTop.toFixed(1));

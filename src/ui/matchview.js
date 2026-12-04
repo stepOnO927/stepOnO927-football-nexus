@@ -360,6 +360,14 @@
       if (S.phase === 'shootout') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '选择射门方向（门将会猜测方向）'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => doShootout(i) }, l))))); return; }
       const m = selPlayer();
       if (S.phase === 'attack') {
+        // 定位球：可以更换主罚球员（踢出之前）
+        if (S.setPiece && S.setPiece.team === actingTeam() && !S.setPiece.kicked) {
+          const sp = S.setPiece, cur = S.P[sp.taker];
+          const mates = MG.onPitch(S, sp.team).filter(x => x !== cur && (x.ref.pos !== 'GK' || sp.type === 'goalkick' || sp.type === 'freekick'));
+          const pickSel = h('select', { onchange: e => { if (!e.target.value) return; const r = Mt.changeTaker(S, e.target.value); if (!r.ok) return toast(r.why, 'bad'); R.sel = e.target.value; R.sync && R.sync(); renderSel(); renderActs(); renderLog && renderLog(); } },
+            h('option', { value: '' }, '更换主罚球员…'), mates.map(x => h('option', { value: x.id }, `${x.ref.short}（${NX.M.POS_CN[x.ref.pos] || x.ref.pos}）`)));
+          actBox.appendChild(h('div', { class: 'row', style: { gap: '6px', marginBottom: '6px' } }, h('span', { class: 'hint' }, `主罚：${cur ? cur.ref.short : '—'}`), pickSel));
+        }
         if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
         if (!m || m.team !== S.poss) { actBox.appendChild(h('div', { class: 'hint' }, '点击己方球员以选择')); }
         else if (S.ball.owner === m.id) {
