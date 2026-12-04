@@ -11,7 +11,7 @@
     for (const modal of document.querySelectorAll('.modal-bg')) modal.remove();
     NX.UI.busy(false);
     activeUser = A.current()?.user;
-    go(activeUser ? 'menu' : 'account');
+    go(!A.configured || activeUser ? 'menu' : 'account');
   }
 
   Screens.account = () => {
@@ -61,7 +61,7 @@
         h('h1', null, 'FOOTBALL NEXUS'),
         h('h2', null, '登录你的俱乐部'),
         h('p', { class: 'hint' }, '使用 Gmail、Outlook 或其他邮箱。登录同一个账号，即可在浏览器接着玩。'),
-        A.configured ? [emailForm, codeForm, status] : h('p', { class: 'warn' }, '此网页的登录服务尚未启用。')));
+        A.configured ? [emailForm, codeForm, status] : h('p', { class: 'warn' }, '请打开游戏官网游玩。')));
   };
 
   function init() {

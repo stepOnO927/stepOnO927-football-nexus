@@ -45,7 +45,7 @@
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['离线游玩', NX.Offline.badge(), NX.Offline.open],
-      ['退出登录', NX.Account.current().email, NX.AccountUI.logout],
+      ...(NX.Account.configured ? [['退出登录', NX.Account.current().email, NX.AccountUI.logout]] : []),
       ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
@@ -195,7 +195,7 @@
       }
     }
     load();
-    return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', { class: 'grow' }, '账号存档')), box);
+    return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', { class: 'grow' }, NX.Account.configured ? '账号存档' : '本机存档')), box);
   };
 
   // ---------- 快速比赛 / 历史挑战 ----------

@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   const A = NX.Account;
+  if (!A.configured) return;
   let database;
   const seen = new Map();
   const slot = (user, id) => user + '/' + id;
