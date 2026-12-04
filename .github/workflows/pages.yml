@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - name: Build browser game
         env:
-          NEXUS_REQUIRE_AUTH: '1'
+          NEXUS_REQUIRE_AUTH: ${{ vars.NEXUS_PUBLIC_EMAIL_SIGNIN == '1' && '1' || '0' }}
           NEXUS_SUPABASE_URL: ${{ vars.NEXUS_SUPABASE_URL }}
           NEXUS_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXUS_SUPABASE_PUBLISHABLE_KEY }}
         run: node build.js
