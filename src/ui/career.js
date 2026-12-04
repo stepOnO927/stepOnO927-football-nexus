@@ -14,15 +14,15 @@
   Screens.career = (params) => {
     const w = App.w; if (!w) { setTimeout(() => go('menu')); return h('div'); }
     const c = uc(); const tab = params.tab || 'home';
-    const inboxN = w.inbox.filter(m => !m.done).length;
+    const inboxN = NX.Theychat.mailUnread(w);
     const side = h('div', { class: 'side' },
       h('div', { class: 'club' }, badge(c, 40), h('div', null, h('div', { style: { fontWeight: 800 } }, c.name), h('div', { class: 'dim', style: { fontSize: '11px' } }, `${w.leagues.find(l => l.id === c.league).name}`))),
-      TABS.map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge' }, inboxN) : null)),
+      TABS.map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge', 'data-mail-count': '' }, inboxN) : null)),
       h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { if (await saveNow(true)) { App.w = null; go('menu'); } } }, '⏏ 保存并返回主菜单'));
     const winOpen = NX.Season.inWindow(w);
     const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
       h('div', { class: 'grow' }), h('span', null, '资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), c.debt ? h('span', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null,
-      h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, inboxN) : null),
+      h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', 'data-mail-count': '', style: { marginLeft: '4px' } }, inboxN) : null),
       h('button', { class: 'btn primary', onclick: e => advance(e.currentTarget) }, w.week > NX.Season.LEAGUE_WEEKS ? '结算赛季 ▶' : '推进一周 ▶'));
     const content = h('div', { class: 'content' });
     try { content.appendChild((TABS_IMPL[tab] || TABS_IMPL.home)(w, c, params)); } catch (e) { console.error(e); content.appendChild(h('div', { class: 'bad' }, String(e.stack || e))); }
@@ -297,13 +297,35 @@
   // ---------- 收件箱 ----------
   TABS_IMPL.inbox = (w, c, params = {}) => {
     const focused = params.mailId && w.inbox.find(m => m.id === params.mailId);
+    const persistRead = () => { if (Settings.autosave && App.w === w) saveNow(true); };
+    if (focused && NX.Theychat.markMail(w, focused.id)) queueMicrotask(() => {
+      if (App.w === w && App.screen === 'career' && App.params?.mailId === focused.id) {
+        NX.TheychatUI.updateMailBadges(w);
+      }
+      persistRead();
+    });
+    const markAll = () => {
+      const count = NX.Theychat.markAllMail(w);
+      if (count) { persistRead(); toast(`已读 ${count} 封邮件`); refresh(); }
+    };
+    const assistant = mail => {
+      const body = h('p', { role: 'status' }, '模型正在阅读邮件…');
+      NX.UI.modal(body, { title: 'AI 读信与回信草稿' });
+      NX.TheychatUI.readLetter(w, mail).then(result => {
+        body.textContent = result ? result.response : '当前未连接生成模型。可在 Theychat「AI 引擎」中启用。';
+      });
+    };
     const list = focused ? [focused] : w.inbox.slice(0, 60);
-    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+    return h('div', { class: 'col' }, h('div', { class: 'row between wrap' }, h('h2', null, focused ? '邮件详情' : '收件箱'), !focused ?
+      h('button', { class: 'btn sm', disabled: !NX.Theychat.mailUnread(w), onclick: markAll }, '全部标为已读') : null), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`, NX.Theychat.mailRead(m) ? ' · 已读' : ' · 未读')), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+      h('div', { class: 'row wrap' }, !focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox', mailId: m.id }) }, '打开邮件') : null,
+        h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信')),
+
       m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
-            m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
+            m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), !NX.Theychat.mailRead(m) ? h('button', { class: 'btn sm', onclick: () => { if (NX.Theychat.markMail(w, m.id)) persistRead(); refresh(); } }, '标为已读') : null) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------
   TABS_IMPL.history = (w, c) => {

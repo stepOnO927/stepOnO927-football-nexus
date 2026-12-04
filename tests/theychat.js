@@ -63,3 +63,26 @@ const restored = NX.Save.restore(NX.Save.makeRecord(w, 'theychat', 'Theychat')).
 assert.equal(chat.unread(restored), chat.unread(w));
 assert.equal(chat.threads(restored).find(t => t.contact.id === scout).messages[1].text, '帮我关注一个边锋');
 console.log('Theychat：通讯录、邮件去重、未读、回复、周消息、原邮件与存档回读通过');
+
+const looseMail = { id: 'needs-decision', type: 'bid', club: opponent.id, pid: p.id, title: '须确认的报价', body: '报价二十万元。' };
+w.inbox.unshift(looseMail);
+chat.sync(w);
+assert.ok(chat.markMail(w, looseMail.id));
+assert.equal(looseMail.done, undefined);
+assert.ok(chat.threads(w).find(t => t.contact.id === 'rep:' + opponent.id).messages.find(m => m.mailId === looseMail.id).read);
+assert.equal(chat.markMail(w, looseMail.id), false);
+const unreadBefore = chat.mailUnread(w);
+assert.equal(chat.markAllMail(w), unreadBefore);
+assert.equal(chat.mailUnread(w), 0);
+assert.equal(chat.markAllMail(w), 0);
+
+const id = 'player:' + p.id;
+const plan = chat.replyPlan(w, id, '那是不是应该再缓缓？');
+assert.ok(plan.recent.length && plan.player && 'startsNext' in plan.player);
+const sent = chat.recordSend(w, id, '那是不是应该再缓缓？');
+assert.ok(sent && sent.mine);
+assert.ok(chat.completeReply(w, id, sent, { topic: 'injury', tone: 'calm', response: '教练，我想先试试轻量训练，等状态稳定了再谈首发。' }, { read: false }));
+assert.equal(chat.completeReply(w, id, sent, null), false);
+const generated = chat.threads(w).find(t => t.contact.id === id).messages.at(-1);
+assert.equal(generated.generated, true);
+assert.equal(generated.read, false);
