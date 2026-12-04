@@ -108,6 +108,9 @@
   TABS_IMPL.squad = (w, c) => {
     const rows = c.squad.map(id => w.players[id]).filter(Boolean);
     return h('div', { class: 'col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, `一线队（${rows.length}人）`), h('button', { class: 'btn', onclick: () => go('career', { tab: 'lineup' }) }, '编辑阵容与战术')),
+      w.social?.room?.factions.length ? h('section', { class: 'panel col' },
+        h('h3', null, w.social.room.contested ? '更衣室权力争夺' : '更衣室派系'),
+        w.social.room.factions.map(g => h('div', null, h('b', null, pname(w, g.leader)), ' · 影响力 ' + g.influence + ' · 支持者 ' + g.members.map(id => pname(w, id)).join('、')))) : null,
       dataTable({ rows, per: 35, sort: 'ovr', text: p => p.name + p.pos, onRow: p => NX.UI.showPlayer(p, w), rowClass: p => (p.injury > 0 || p.ban > 0 ? 'dim' : ''),
         columns: [{ key: 'face', label: '', nosort: true, render: p => face(p, 30, w) }, { key: 'name', label: '球员', render: p => h('span', null, p.flag + ' ', h('b', null, p.name), c.recruits?.includes(p.id) ? h('span', { class: 'tag' }, '新援') : null, p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, p.listed ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, '挂牌') : null, p.loan ? h('span', { class: 'tag', style: { marginLeft: '4px' } }, '租借') : null) },
           { key: 'pos', label: '位置', render: p => p.pos + (p.alt ? '/' + p.alt : '') }, { key: 'ovr', label: '评分', render: p => ovrBadge(p.ovr) }, { key: 'age', label: '年龄' }, { key: 'fitness', label: '体能', render: p => h('span', { class: p.fitness < 60 ? 'warn' : '' }, Math.round(p.fitness)) }, { key: 'morale', label: '士气', render: p => Math.round(p.morale) },

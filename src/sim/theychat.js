@@ -313,6 +313,8 @@
     const contact = contacts(w).find(p => p.id === id);
     if (!contact) return null;
     const { club, player, sameClub, recent, topic } = context(w, contact, text);
+    const identity = NX.Social.contactProfile(w, contact);
+    const intent = NX.Social.classify(text, recent.filter(m => m.speaker === '老板'));
     const previousReplies = lastReplies(w, id);
     const coachHistory = recent.filter(m => m.speaker === '老板').slice(-4);
     const lastMessage = state(w).threads[id]?.messages.at(-1);
@@ -321,7 +323,8 @@
     const fixture = NX.Life.upcoming(w).find(f => f.week >= w.week);
     return { contact: contact.name, role: contact.role, team: w.clubs[contact.club]?.name, managerTeam: club.name,
       matchWeek: w.week, nextOpponent: fixture ? w.clubs[fixture.home === club.id ? fixture.away : fixture.home]?.name : null,
-      recent: coachHistory, lastAnswer: topic === 'repair' ? null : lastAnswer, text, previousReplies,
+      identity, intent, recent: intent === 'language' ? coachHistory.slice(-1) : coachHistory,
+      lastAnswer: topic === 'repair' || intent === 'language' ? null : lastAnswer, text, previousReplies,
       mail: related ? { subject: related.title, body: related.body?.slice(0, 450) } : null,
       player: sameClub ? { name: player.name, position: NX.M.POS_CN[player.pos], injuredWeeks: player.injury || 0, suspension: player.ban || 0,
         morale: player.morale ?? 70, appearances: player.stats?.apps ?? 0, startsNext: club.lineup?.slots?.includes(player.id) ?? false,
@@ -357,6 +360,16 @@
     if (selected === 'tactics' && sameClub) return { text: p.injury > 0 ? `我还要恢复 ${p.injury} 周，这段时间适合先做低强度项目。`
       : `${opponent ? '下一场对' + opponent.name + '。' : '赛程还没排定。'}${({'G':'我会先练出击和接高球。','D':'我会练防线站位和第一脚出球。','M':'我想多练接球转身和向前找人。','A':'我会练无球前插和最后一脚。'})[NX.M.FAMILY[p.pos]] || '我会按我的位置来练。'}` };
     let body;
+    if (selected === 'tactics' && contact.group === 'staff' && contact.club === club.id) {
+      const role = w.staff[contact.id.slice(6)]?.role;
+      const message = {
+        head: '我建议先做低强度恢复，再把主力和替补分组练转身出球。伤员单独安排。',
+        fitness: '先看今天的负荷。上场时间长的先恢复，没踢够时间的补一组强度。',
+        doctor: '我先复查伤员，能否回到合练由恢复状态决定。',
+        analyst: '我会先把训练里丢球的几个场景标出来，明天可以对着看。',
+      };
+      if (message[role]) return { text: message[role] };
+    }
     if (selected === 'wage' && sameClub) {
       body = `${subject}的周薪目前是 ${NX.U.money(p.wage || 0)}。${mail ? '加薪请求还在待处理，可以打开原邮件确认决定。' : '如果要谈新条件，可以在球员资料里发起续约。'}`;
     } else if (selected === 'injury') {
@@ -409,17 +422,20 @@
     const text = String(raw || '').trim();
     if (!text || text.length > 280) return null;
     const contact = contacts(w).find(p => p.id === id);
-    if (!contact) return null;
-    return append(w, contact, { mine: true, text });
+    if (!contact || !NX.Social.canSend(w, contact, text)) return null;
+    const recent = context(w, contact, text).recent.filter(m => m.speaker === '老板');
+    const social = NX.Social.interact(w, contact, text, recent);
+    return append(w, contact, { mine: true, text, social });
   }
 
   function completeReply(w, id, sent, decision, options = {}) {
     const thread = state(w).threads[id];
     if (!thread || !sent || !thread.messages.includes(sent) || sent.answered) return false;
-    const reply = writeReply(w, thread.contact, sent.text, decision, sent.id);
+    const boundary = NX.Social.boundaryReply(w, thread.contact, sent.social);
+    const reply = boundary ? { text: boundary } : writeReply(w, thread.contact, sent.text, decision, sent.id);
     const original = typeof decision?.response === 'string' ? decision.response.trim() : '';
     const previous = lastReplies(w, id);
-    if (original.length >= 4 && original.length <= 360 && !repeatsReply(previous, original) && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
+    if (!boundary && original.length >= 4 && original.length <= 360 && /[\p{Script=Han}]/u.test(original) && !repeatsReply([sent.text, ...previous], original) && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
       reply.text = original;
       reply.generated = true;
     }
