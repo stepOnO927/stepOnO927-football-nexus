@@ -259,6 +259,7 @@
       const exp = uc.squad.map(id => w.players[id]).filter(p => p.contractEnd && p.contractEnd <= w.year && !p.renewAgreed);
       if (exp.length) w.inbox.unshift({ id: 'exp' + w.year, type: 'info', title: `${exp.length} 名球员合同将在赛季末到期`, body: `${exp.map(p => p.name).join('、')}。${(uc.delegate || {}).renew !== false ? '已授权体育总监按需自动续约（可在管理层页面关闭）。' : '请及时续约，否则他们将以自由身离队。'}`, y: w.year, wk: w.week });
     }
+    if (w.mode !== 'national') NX.Theychat.weekly(w);
     w.week++;
     save();
   }

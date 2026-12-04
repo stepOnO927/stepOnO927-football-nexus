@@ -40,6 +40,8 @@
     }
     const mine = NX.Season.userFixtures(w);
     if (mine.length) { if (!await confirm(`本周还有 ${mine.length} 场你的比赛未进行。是否由系统快速模拟？`, '快速模拟')) return; }
+    NX.Theychat.sync(w);
+    const chatBefore = w.theychat.seq;
     const ev = w.inbox.filter(m => m.type === 'event' && !m.done); const inbox0 = new Set(w.inbox.map(m => m.id));
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
@@ -53,7 +55,7 @@
     busy(false);
     await autosave();
     go('career', { tab: App.params.tab || 'home' });
-    if (NX.Phone) NX.Phone.afterWeek(w, inbox0);
+    if (NX.Phone) NX.Phone.afterWeek(w, inbox0, chatBefore);
     if (w.awards && w.awards[w.year - 1] && !w.awards[w.year - 1]._shown && w.week <= 1 && NX.Universe) { w.awards[w.year - 1]._shown = true; NX.Universe.ceremony(w, w.year - 1); } // 赛季颁奖典礼（可跳过）
   }
   function seasonSummary(s) {

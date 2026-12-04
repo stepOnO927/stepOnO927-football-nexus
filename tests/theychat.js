@@ -1,0 +1,54 @@
+const assert = require('node:assert/strict');
+const NX = require('./load.js');
+
+const w = NX.World.create({ seed: 'theychat' });
+const chat = NX.Theychat;
+const own = w.clubs[w.userClub];
+const opponent = Object.values(w.clubs).find(c => c.id !== own.id);
+const book = chat.contacts(w);
+assert.ok(own.squad.every(id => book.some(c => c.id === 'player:' + id)));
+assert.ok(own.youth.every(id => book.some(c => c.id === 'player:' + id)));
+assert.ok(Object.values(own.staff).filter(Boolean).every(id => book.some(c => c.id === 'staff:' + id)));
+assert.ok(book.some(c => c.id === 'owner:' + opponent.id));
+assert.ok(book.some(c => c.id === 'rep:' + opponent.id));
+
+const scout = 'staff:' + own.staff.scout;
+const p = w.players[own.squad[0]];
+w.inbox = [
+  { id: 'bid-unique', type: 'bid', club: opponent.id, pid: p.id, title: '球员报价', body: '考虑一下这份报价。', y: w.year, wk: 1 },
+  { id: 'scout-unique', type: 'info', title: '球探周报：1 名推荐人选', body: '推荐球员 A。', y: w.year, wk: 1 },
+];
+assert.equal(chat.sync(w).length, 2);
+assert.equal(chat.sync(w).length, 0);
+assert.equal(chat.unread(w), 2);
+assert.equal(chat.read(w, scout), true);
+assert.equal(chat.unread(w), 1);
+assert.equal(w.inbox[1].done, undefined);
+assert.equal(chat.threads(w).find(t => t.contact.id === scout).messages[0].mailId, 'scout-unique');
+assert.equal(chat.threads(w).find(t => t.contact.id === 'rep:' + opponent.id).messages[0].mailId, 'bid-unique');
+
+assert.equal(chat.send(w, scout, '   '), false);
+assert.equal(chat.send(w, scout, 'x'.repeat(281)), false);
+assert.equal(chat.send(w, scout, '  帮我关注一个边锋  '), true);
+const scoutThread = () => chat.threads(w).find(t => t.contact.id === scout);
+assert.equal(scoutThread().messages.at(-2).text, '帮我关注一个边锋');
+assert.ok(scoutThread().messages.at(-1).text.includes('球探周报'));
+w.inbox = w.inbox.filter(m => m.id !== 'scout-unique');
+assert.ok(scoutThread().messages.some(m => m.mailId === 'scout-unique'));
+
+w.week = 1;
+chat.weekly(w);
+const firstSeq = w.theychat.seq;
+chat.weekly(w);
+assert.equal(w.theychat.seq, firstSeq);
+assert.ok(chat.threads(w).some(t => t.contact.group === 'player'));
+w.week = 2;
+chat.weekly(w);
+assert.ok(chat.threads(w).some(t => t.contact.group === 'owner'));
+w.week = 5;
+chat.weekly(w);
+assert.ok(chat.threads(w).some(t => t.contact.group === 'rep' && t.messages.some(m => m.text.includes('比赛日安排'))));
+const restored = NX.Save.restore(NX.Save.makeRecord(w, 'theychat', 'Theychat')).w;
+assert.equal(chat.unread(restored), chat.unread(w));
+assert.equal(chat.threads(restored).find(t => t.contact.id === scout).messages[1].text, '帮我关注一个边锋');
+console.log('Theychat：通讯录、邮件去重、未读、回复、周消息、原邮件与存档回读通过');
