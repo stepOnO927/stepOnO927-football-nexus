@@ -138,7 +138,56 @@ qlab|Q-Lab Prototype 0|speedLight|84|560||sprintSave|实验品，偶尔会发出
 qlab|Q-Lab Mirror|creator|85|610|||镜面鞋面，据说能让防守球员看到自己。
 goldenboot|金靴工坊 Striker One|striker|87|480||longShot|为门前终结者定制。
 goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：出击时更稳。
+aurora|Aurora Touchline|speedLight|84|195|6,0,1,4,-1,-1|sprintSave|为边路反复冲刺。
+swift|Swift Crosswind AG|speed|79|145|4,0,4,2,1,0||适合人造草上的边路传中。
+dune|Dune Quickstep TF|agile|61|52|3,0,1,3,0,0||碎钉场地的轻量选择。
+goldenboot|金靴工坊 禁区猎手|striker|89|310|1,6,0,2,-1,2||适合抢点和近门终结。
+volc|Volcano Long Range SG|striker|84|245|0,4,2,0,0,2|longShot|适合软草上的远射手。
+panda|熊猫 Finisher|striker|65|59|0,3,1,1,0,1||低预算前锋首选。
+sakura|Sakura Tempo|touch|86|235|0,1,6,3,1,0||适合控制节奏和组织出球。
+qlab|Q-Lab Switchboard|control|88|290|0,1,6,2,2,-1||适合转移与后场调度。
+panda|熊猫 Passmaster|control|69|70|0,0,4,1,1,0||给预算有限的组织核心。
+nexus|NEXUS Close Control|creator|89|340|2,1,2,6,-1,0|trickSave|给需要在密集区域盘带的十号位。
+sakura|Sakura First Touch IC|touch|72|112|0,1,3,4,0,0||室内脚下控制。
+swift|Swift Drizzle SG|agile|77|130|2,0,2,4,0,0|rainGrip|湿地盘带时保住触球节奏。
+anvil|Anvil Intercept|defender|86|220|1,-1,1,0,6,2|heavyDuty|适合正面抢断和拦截。
+anvil|Anvil Anchor SG|defender|82|175|-1,0,1,0,4,5|rainGrip|湿地站稳并完成身体对抗。
+jack|老杰克 铁头后卫|defender|67|82|0,0,0,0,3,4|heavyDuty|给经常争顶的中后卫。
+aurora|Aurora Sweeper|speed|87|218|6,0,3,0,0,0|rainGrip|门将出击与回追。
+anvil|Anvil Keeper Distribution|control|83|188|2,0,6,0,0,0|heavyDuty|门将开球和后场出球。
+panda|熊猫 Keeper Sprint|allround|66|64|4,0,2,0,0,0||低价门将出击款。
+bro|兄弟便利店 夜场碎钉 TF|agile|57|24|2,0,1,2,0,0||踢完球还能穿去买关东煮。
+panda|熊猫 锁边 AG|defender|70|79|2,0,1,0,4,1||适合人造草边后卫。
+dune|Dune Hard Court IC|touch|67|66|1,0,3,3,0,0||室内传控和快速转身。
+swift|Swift Mud Runner SG|speed|74|119|4,0,1,2,1,0|rainGrip|给雨夜里还得回追的边路球员。
+jack|老杰克 传球皮鞋|touch|77|155|0,0,5,3,1,0||为中场短传和停球设计。
+volc|Volcano Box Crash|striker|80|169|0,4,0,1,0,4||适合在禁区内顶住后卫抢点。
+anvil|Anvil Long Service|control|79|175|1,0,5,0,2,0|heavyDuty|后场长传和门将开球。
+sakura|Sakura Pivot|creator|83|235|1,1,3,5,0,0||擅长在人堆里半转身接球。
 `.trim().split('\n').map(l => { const [brand, name, arch, rating, price, stats, special, desc] = l.split('|'); return { brand, name, arch, rating: +rating, price: +price, stats: stats ? stats.split(',').map(Number) : null, special: special || null, desc: desc || '' }; });
+  // 精品发售：每个存档有独立库存。属性仍用常规装备计算。
+  const VAULT = `
+aurora|北极星 01|speed|92|15000|24|7,0,0,4,-1,0|sprintSave|FG/AG|白金纤维鞋面，留给靠第一步甩开边后卫的球员。
+swift|季风王冠 SG|agile|91|24000|18|4,0,3,4,1,0|rainGrip|SG|为暴雨中的接球转身和冲刺设计。
+sakura|千樱 Timekeeper|touch|93|39000|12|0,0,7,4,1,0||FG/MG|提供给中场组织者的手缝限量版。
+anvil|要塞钛合金|defender|92|68000|10|0,-1,0,0,7,4|heavyDuty|FG/SG|给抢断和身体对抗优先的中卫。
+goldenboot|金靴工坊 禁区国王|striker|94|95000|8|1,7,0,0,-1,3||FG|射门和卡位专用的窄版鞋楦。
+qlab|Q-Lab 零重力 AG|creator|94|150000|7|3,0,1,7,-1,0|trickSave|AG|人造草上的狭小空间盘带款。
+aurora|北境门卫|speed|93|225000|6|7,0,3,0,0,0|rainGrip|FG/SG|偏向出击和清道夫打法。
+anvil|Anvil 四十米开球|control|93|360000|5|2,0,7,0,1,0|heavyDuty|FG/MG|强化门将开球和中卫向前出球。
+volc|火山口 远射实验版|striker|95|650000|4|0,6,2,0,0,1|longShot|FG|禁区外射门专用，鞋面刻有试射数据。
+nexus|NEXUS 黑曜石 1/3|speedLight|95|1250000|3|7,1,0,4,-1,-1|sprintSave|FG|三双发售，轻量缓震适合反击短跑。
+qlab|Q-Lab 时差 1/2|creator|96|2800000|2|2,1,3,7,0,0|trickSave|FG/AG|两双测试样品，面向高频变向的十号位。
+nexus|NEXUS 轨道原型 001|control|96|7500000|1|2,0,7,3,0,0||FG|市售唯一一双，设计重心放在传球和停球。
+jack|老杰克 初代纸样原鞋|classic|0|520000|3|0,0,0,0,0,0||FG|手稿和未完成鞋体一起装入展柜，建议保存原样。
+goldenboot|金靴工坊 纯金冠军鞋|classic|0|4800000|2|0,0,0,0,0,0||FG|整双铸造，连鞋带环也是金属。
+bro|兄弟便利店 老板亲签失误款|classic|0|8888888|1|0,0,0,0,0,0||FG|老板把左脚签成了右脚，随后宣布这是全球孤品。
+nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编号的防震展箱里，藏品证书也只有一份。
+`.trim().split('\n').map(line => {
+    const [brand, name, arch, rating, price, limited, stats, special, soles, desc] = line.split('|');
+    return { brand, name, arch, rating: Number(rating), price: Number(price), limited: Number(limited),
+      stats: stats.split(',').map(Number), special: special || null, soles: soles.split('/'), desc, vault: true, displayOnly: Number(rating) === 0 };
+  });
   const SPECIAL = {
     rainGrip: { n: '雨战防滑', d: '雨雪天气下几乎不受湿滑影响（传球/盘带/带球的天气惩罚减少 80%）' },
     heavyDuty: { n: '超耐磨', d: '耐久度消耗减半' },
@@ -168,11 +217,12 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
       }
     }
     for (const P of Object.values(out)) { const ph = photoFor(P); if (ph) P.photo = ph; }
-    for (const o of ORIG) {
+    for (const o of ORIG.concat(VAULT)) {
       const A = ARCH[o.arch] || ARCH.allround; const id = 'o_' + o.brand + '_' + hs(o.name).toString(36);
       const s = o.stats || A.s.map(v => Math.round(v * (o.rating / 90)));
       const odd = o.arch === 'odd';
       out[id] = { id, real: false, brand: o.brand, series: BRANDS.find(b => b.id === o.brand).name, model: o.name, year: 2026, arch: odd ? 'allround' : o.arch, tier: odd ? '奇葩' : o.rating >= 85 ? 'Elite' : 'Pro', stats: s, rating: o.rating, price: o.price, comfort: odd ? 25 + hs(id) % 30 : A.comfort, weight: odd ? 260 + hs(id) % 120 : A.weight, grip: o.special === 'rainGrip' ? 95 : odd ? 40 : A.grip, dur: o.special === 'heavyDuty' ? 98 : odd ? 30 + hs(id) % 30 : A.dur, soles: o.name.includes('TF') ? ['TF', 'MG'] : o.name.includes('IC') ? ['IC'] : o.name.includes('SG') ? ['SG', 'FG'] : ['FG', 'AG', 'MG'].slice(0, odd ? 1 : 3), colors: [[BRANDS.find(b => b.id === o.brand).name + '经典', ...BRANDS.find(b => b.id === o.brand).colors], COLORS[hs(id) % COLORS.length]], rarity: o.brand === 'nexus' && o.rating >= 99 ? 'legend' : odd ? 'odd' : o.rating >= 85 ? 'epic' : 'common', special: o.special, desc: o.desc, odd };
+      if (o.vault) Object.assign(out[id], { vault: true, displayOnly: o.displayOnly, limited: o.limited, soles: o.soles, rarity: 'limited', tier: o.displayOnly ? '藏品' : '限定球员版' });
     }
     return out;
   }

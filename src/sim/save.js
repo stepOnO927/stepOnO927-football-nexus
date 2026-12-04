@@ -37,7 +37,8 @@
     3: w => {
       const { r, save } = NX.World.rngOf(w);
       w.os = w.os || {};
-      if (w.mode !== 'national' && NX.History && NX.HistoryDB) {
+      if (w.mode !== 'national' && !w.market?.migratedV4 && NX.History && NX.HistoryDB) {
+        w.realUsed = w.realUsed || {};
         const DB = NX.HistoryDB; const seen = new Set(Object.values(w.players).filter(p => p.real).map(p => p.person));
         const cands = [];
         DB.seasons.forEach((s, si) => { for (const row of s.p) { const P = DB.people[row[0]]; if (P && P[4] >= 70 && !seen.has(P[2])) cands.push([si, row, P[4]]); } });
@@ -107,12 +108,12 @@
   const Save = {
     serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) { const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind); await IDB.put(rec); return rec; },
-    async autosave(w) { return Save.save(w, 'auto_' + w.seed, (w.name || '') + '（自动存档）', 'auto'); },
+    async autosave(w) { return Save.save(w, 'auto_' + w.seed + '_v' + NX.SAVE_VERSION, (w.name || '') + '（自动存档）', 'auto'); },
     // 读档：旧版本存档先自动备份原始记录（原样保留，不修改、不删除），再迁移；迁移失败时原始存档保持不变
     async load(id) {
       const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在');
       let bak = null;
-      if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
+      if (rec.kind !== 'backup' && ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION)) bak = await Save.backup(rec, 'update');
       try { const r = restore(rec); r.backupId = bak && bak.id; return r; }
       catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
     },

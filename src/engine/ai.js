@@ -82,10 +82,11 @@
     const wMul = w => 0.75 + 0.25 * w;
     const SPM = NX.Space.build(S, team);
     const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
+    const depth = S.fast ? 0 : level >= 3 ? 3 : level >= 1 ? 2 : 0;
     const look = (rec, x, y, cost, aerial) => {
       let v = posValue(S, team, x, y, rec) + ctl(x, y);
       if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial, LPm) * 0.95);
-      if (level >= 3 && !LPm.noNext && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+
       return v;
     };
     // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
@@ -150,7 +151,8 @@
         if (m.plan && m.plan.beh === 'runInBehind' && m.plan.target && m.plan.target.behind) pts.push(m.plan.target.behind);
         else if (m.plan && ['runInBehind', 'overlap', 'giveAndGo'].includes(m.plan.beh) && m.plan.target) { const tg = m.plan.target; pts.push({ x: clamp(tg.x + dir * 6, 1, 104), y: tg.y }); }
         for (const k of (S.fast ? [9] : [6, 11])) pts.push({ x: clamp(m.x + dir * k, 1, 104), y: clamp(m.y + (34 - m.y) * 0.25, 2, 66) });
-        for (const pt of pts.slice(0, S.fast ? 2 : 3)) {
+        if (!S.fast && level >= 1) for (const dy of [-5, 5]) pts.push({ x: clamp(m.x + dir * 8, 1, 104), y: clamp(m.y + dy, 2, 66) });
+        for (const pt of pts.slice(0, S.fast ? 2 : 5)) {
           const tc = NX.Match.calcThrough(S, c, m, pt.x, pt.y, null);
           if (tc.p <= 0) continue;
           const v2 = look(m, pt.x, pt.y, 2);
@@ -202,6 +204,16 @@
     const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
+    if (depth && opts.length) {
+      const shortlist = opts.filter(o => o.to && ['pass', 'longPass', 'through'].includes(o.kind)).sort((a, b) => b.ev - a.ev).slice(0, depth);
+      for (const o of shortlist) {
+        const point = o.a.type === 'through' ? o.a : NX.Match.leadPoint(S, c, o.to);
+        const cost = o.kind === 'pass' ? 1 : 2;
+        if (T.ap - cost < 1 || o.p < 0.45) continue;
+        const future = nextBest(S, o.to, point.x, point.y, team);
+        o.ev += Math.min(0.03, Math.max(0, future - posValue(S, team, point.x, point.y)) * o.p * 0.18);
+      }
+    }
     opts.sort((a, b) => b.ev - a.ev);
     let best = opts[0];
     if (diff === 'casual' && r.chance(0.15)) best = opts[Math.min(opts.length - 1, r.int(0, 3))];
@@ -231,9 +243,17 @@
   }
 
   function chooseDefense(S, team) {
-    if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
     const D = S.teams[team], c = NX.Match.carrier(S);
     if (!c) return { type: 'dend' };
+    if (D.dp > 0) {
+      const tackle = MG.onPitch(S, team).filter(m => dist(m, c) <= 3.2).map(m => {
+        const action = { type: 'standTackle', id: m.id };
+        const pv = NX.Match.defPreview(S, action);
+        return { action, value: pv.ok ? pv.p - (pv.foulP || 0) - (m.yellow ? 0.07 : 0) : 0 };
+      }).sort((a, b) => b.value - a.value)[0];
+      if (tackle && tackle.value >= 0.38) return tackle.action;
+    }
+    if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
     if ((D._dTurn || 0) !== S.turnIdx) { D._dTurn = S.turnIdx; D._used = {}; }
     const mine = MG.onPitch(S, team).filter(m => m.ref.pos !== 'GK' && !D._used[m.id]);
     const danger = clamp((MG.prog(c.team, c.x) - 35) / 60, 0, 1);

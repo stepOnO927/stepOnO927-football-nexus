@@ -1543,7 +1543,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'c063811659';
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = '04e74320b9';
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -1613,7 +1613,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.5.0';          // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.VERSION = '0.5.2';          // 游戏版本（更新公告见 src/data/changelog.js）
   NX.SAVE_VERSION = 4;           // 存档格式版本：每次改变存档结构或需要把新内容融入旧世界时 +1，并在 save.js 增加迁移脚本
 })(globalThis.NX = globalThis.NX || {});
 
@@ -1622,7 +1622,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
-    { v: '0.5.0', date: '2026-12-03', title: 'UPDATE VI · AUTHENTICITY：NEXUS OS、真实 App 生态、历史足球数据库', save: 4, items: [
+    { v: '0.5.2', date: '2026-12-03', title: 'UPDATE VI · NEXUS OS、历史足球与比赛控制', save: 4, items: [
       'NEXUS OS 手机系统：锁屏、主屏多页、文件夹、小组件、灵动岛（比赛 / 航班 / 酒店 / 配送 / 邮件 / 突发新闻）、通知中心、应用切换器、深浅色；只有 App 内容区域滚动',
       '每个 App 有独立的品牌设计：NEXUS AIR、NEXUS STAY、FOOTLOOP、NEXUS SUPPLY、NEXUS ESTATE、NEXUS MARKET、NEXUS STAFF、NEXUS MAIL、NEXUS CHAT、NEXUS NEWS、NEXUS SOCIAL、NEXUS BANK、NEXUS SPONSOR、日历、地图、浏览器、NexusTube、FootReddit、TransferWiki、CareerLink、游戏中心、荣誉殿堂、设置、资源诊断',
       '真实图片资源：约 4,400 张 Wikimedia Commons 自由许可照片随游戏发布在本地（飞机 / 客舱 / 航空餐、酒店、球场与地产、器材、新闻示意图、壁纸、148 面国旗、28 张球鞋实物、3,977 张真实球员头像），作者与许可证可在“资源诊断”查看；球员照片只作为头像，不用于虚构新闻',
@@ -1632,6 +1632,19 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
       '历史球队生涯：国家 → 联赛 → 俱乐部 → 年代时间轴，查看首发阵容、替补、战术、六边形能力、荣誉、推荐难度，最多对比 3 个年代版本；跨年代宇宙 / 历史沉浸 / 无限制沙盒三种世界模式',
       '国家队生涯可以选择历史大赛版本（例如 2002 年巴西世界杯名单）',
       '旧存档：自动迁移到 v4，不改动已有资产；40 名历史数据库里的知名球员以自由球员 / 传奇身份加入旧世界',
+      '六套年代阵容：梦二巴萨、MSN 巴萨、曼城三冠王、克洛普利物浦、马竞与莱斯特城。历史对决允许同一球员的不同年代同场。',
+      '球场支持画线传球和直塞。站立抢断考虑距离、接近角度和防守者是否失位。',
+      '双方 AI 评估更多直塞落点和有限距离内的后续传球，并按空间控制选择无球路线。',
+      '俱乐部生涯加入洲际冠军联赛和西甲 / 西乙 NEXUS 规则。主菜单加入独立点球大战。',
+      'Footloop 新增 18 款球鞋，支持按球员位置和场地推荐。手机可查看单封邮件、安排交通住宿和领取赞助目标奖金。',
+      '0.5.0 与 0.5.1 的 v3 存档升级到 v4，保留已进行的赛事、行程、装备和赞助进度。',
+    ] },
+    { v: '0.5.1', date: '2026-12-03', title: 'Footloop · 天价鞋柜', save: 3, items: [
+      '新增 24 款原创球鞋，其中 16 款属于天价鞋柜，包括 12 款场上限定款和 4 件博物馆藏品。',
+      '限定库存按存档独立结算。纯收藏款可展出，球员配鞋会按位置、场地和俱乐部预算推荐。',
+    ] },
+    { v: '0.5.0', date: '2026-12-03', title: 'UPDATE VI · 历史球队与比赛控制', save: 3, items: [
+      '加入画线传球和直塞、站立抢断、独立点球大战、西甲 / 西乙 NEXUS 和洲际冠军联赛。',
     ] },
     { v: '0.4.0', date: '2026-12-03', title: 'UPDATE V · 足球宇宙：FOOTLOOP、国家队生涯、足球集团', save: 3, items: [
       'FOOTLOOP 球鞋购物 App：首页、品牌、新品、限定、折扣、二手、奇葩、搜索筛选、详情、对比、评价、收藏、购物车、订单物流、装备仓库、售后、赞助与联名、博物馆',
@@ -2250,7 +2263,154 @@ nicow24|尼科·威廉斯|Nico Williams|ESP|2002|2024|ATH|LW|-|92,76,78,88,36,64
     { id: 'bcnback', name: '红蓝铁卫', members: ['Carles Puyol', 'Gerard Piqué'], effect: 'combo_iron' },
     { id: 'bvb', name: '意大利钢闸', members: ['Leonardo Bonucci', 'Giorgio Chiellini', 'Andrea Barzagli', 'Gianluigi Buffon'], effect: 'combo_iron' },
   ];
-  NX.REAL = { players, CLUBS, OTHER, NAT, BONDS, VERIFIED };
+  Object.assign(CLUBS, {
+    MCI: { name: '曼城', latin: 'Manchester City', era: 2023, country: 'ENG', city: 'Manchester', stadium: 'Etihad Stadium', colors: ['#6cabdd', '#fff'] },
+    ATM: { name: '马德里竞技', latin: 'Atlético de Madrid', era: 2014, country: 'ESP', city: 'Madrid', stadium: 'Vicente Calderón', colors: ['#cb3524', '#fff'] },
+    LEI: { name: '莱斯特城', latin: 'Leicester City', era: 2016, country: 'ENG', city: 'Leicester', stadium: 'King Power Stadium', colors: ['#164a9d', '#fff'] },
+  });
+  const metadata = {
+    'BAR:2006': ["Frank Rijkaard","里杰卡尔德","4-3-3","wings","欧战决赛逆转"],
+    'BAR:2015': ["Luis Enrique","路易斯·恩里克","4-3-3","vertical","冲击三冠王"],
+    'MCI:2023': ["Pep Guardiola","瓜迪奥拉","4-3-3","tikitaka","用控球打开进球空间"],
+    'LIV:2020': ["Jürgen Klopp","克洛普","4-3-3","highpress","用高压反抢冲击联赛"],
+    'ATM:2014': ["Diego Simeone","西蒙尼","4-4-2","lowblock","守住领先，打破豪门格局"],
+    'LEI:2016': ["Claudio Ranieri","拉涅利","4-4-2","counter","用反击创造冠军奇迹"],
+  };
+  const sourceIds = {"BAR:2006":131,"BAR:2015":131,"MCI:2023":281,"LIV:2020":31,"ATM:2014":13,"LEI:2016":1003};
+  const slugs = {"BAR":"fc-barcelona","MCI":"manchester-city","LIV":"liverpool-fc","ATM":"atletico-de-madrid","LEI":"leicester-city"};
+  const supplemental = {
+    'BAR:2006': `巴尔德斯|Víctor Valdés|ESP|1982|GK|84
+贝莱蒂|Juliano Belletti|BRA|1976|RB|80
+普约尔|Carles Puyol|ESP|1978|CB|90
+马克斯|Rafael Márquez|MEX|1979|CB/CDM|84
+范布隆克霍斯特|Giovanni van Bronckhorst|NED|1975|LB|82
+埃德米尔森|Edmílson|BRA|1976|CDM/CB|82
+德科|Deco|POR|1977|CM/CAM|88
+哈维|Xavi|ESP|1980|CM|86
+久利|Ludovic Giuly|FRA|1976|RW|84
+埃托奥|Samuel Eto'o|CMR|1981|ST|91
+罗纳尔迪尼奥|Ronaldinho|BRA|1980|LW/CAM|95
+约尔克拉|Albert Jorquera|ESP|1979|GK|73
+奥莱格|Oleguer|ESP|1980|CB/RB|77
+西尔维尼奥|Sylvinho|BRA|1974|LB|79
+伊涅斯塔|Andrés Iniesta|ESP|1984|CM/CAM|84
+范博梅尔|Mark van Bommel|NED|1977|CM/CDM|83
+拉尔森|Henrik Larsson|SWE|1971|ST|82
+梅西|Lionel Messi|ARG|1987|RW|83`,
+    'BAR:2015': `特尔施特根|Marc-André ter Stegen|GER|1992|GK|85
+达尼·阿尔维斯|Dani Alves|BRA|1983|RB|87
+皮克|Gerard Piqué|ESP|1987|CB|88
+马斯切拉诺|Javier Mascherano|ARG|1984|CB/CDM|88
+阿尔巴|Jordi Alba|ESP|1989|LB|86
+布斯克茨|Sergio Busquets|ESP|1988|CDM/CM|90
+拉基蒂奇|Ivan Rakitić|CRO|1988|CM|86
+伊涅斯塔|Andrés Iniesta|ESP|1984|CM/CAM|90
+梅西|Lionel Messi|ARG|1987|RW/CF|97
+苏亚雷斯|Luis Suárez|URU|1987|ST|93
+内马尔|Neymar|BRA|1992|LW|92
+布拉沃|Claudio Bravo|CHI|1983|GK|84
+马蒂厄|Jérémy Mathieu|FRA|1983|CB/LB|80
+巴尔特拉|Marc Bartra|ESP|1991|CB|79
+阿德里亚诺|Adriano|BRA|1984|LB/RB|80
+哈维|Xavi|ESP|1980|CM|87
+佩德罗|Pedro|ESP|1987|RW/LW|84
+拉菲尼亚|Rafinha|BRA|1993|CM/RW|78`,
+    'MCI:2023': `埃德森|Ederson|BRA|1993|GK|89
+沃克|Kyle Walker|ENG|1990|RB/CB|87
+迪亚斯|Rúben Dias|POR|1997|CB|89
+斯通斯|John Stones|ENG|1994|CB/CDM|87
+阿克|Nathan Aké|NED|1995|LB/CB|84
+罗德里|Rodri|ESP|1996|CDM/CM|92
+京多安|İlkay Gündoğan|GER|1990|CM|89
+德布劳内|Kevin De Bruyne|BEL|1991|CAM/CM|95
+贝尔纳多·席尔瓦|Bernardo Silva|POR|1994|RW/CM|90
+哈兰德|Erling Haaland|NOR|2000|ST|95
+格拉利什|Jack Grealish|ENG|1995|LW|86
+奥尔特加|Stefan Ortega|GER|1992|GK|80
+拉波尔特|Aymeric Laporte|ESP|1994|CB|85
+阿坎吉|Manuel Akanji|SUI|1995|CB/RB|85
+福登|Phil Foden|ENG|2000|LW/CAM|87
+马赫雷斯|Riyad Mahrez|ALG|1991|RW|88
+阿尔瓦雷斯|Julián Álvarez|ARG|2000|ST/CF|84
+刘易斯|Rico Lewis|ENG|2004|RB/CM|76`,
+    'LIV:2020': `阿利松|Alisson|BRA|1992|GK|91
+阿诺德|Trent Alexander-Arnold|ENG|1998|RB/CM|89
+范戴克|Virgil van Dijk|NED|1991|CB|94
+戈麦斯|Joe Gomez|ENG|1997|CB/RB|83
+罗伯逊|Andrew Robertson|SCO|1994|LB|89
+法比尼奥|Fabinho|BRA|1993|CDM/CB|88
+亨德森|Jordan Henderson|ENG|1990|CM/CDM|87
+维纳尔杜姆|Georginio Wijnaldum|NED|1990|CM|86
+萨拉赫|Mohamed Salah|EGY|1992|RW|93
+菲尔米诺|Roberto Firmino|BRA|1991|CF/ST|88
+马内|Sadio Mané|SEN|1992|LW|93
+阿德里安|Adrián|ESP|1987|GK|77
+马蒂普|Joël Matip|CMR|1991|CB|84
+洛夫伦|Dejan Lovren|CRO|1989|CB|82
+米尔纳|James Milner|ENG|1986|CM/LB|83
+凯塔|Naby Keïta|GUI|1995|CM|82
+奥里吉|Divock Origi|BEL|1995|ST/LW|81
+张伯伦|Alex Oxlade-Chamberlain|ENG|1993|CM/RW|82`,
+    'ATM:2014': `库尔图瓦|Thibaut Courtois|BEL|1992|GK|89
+胡安弗兰|Juanfran|ESP|1985|RB|84
+米兰达|Miranda|BRA|1984|CB|86
+戈丁|Diego Godín|URU|1986|CB|91
+菲利佩·路易斯|Filipe Luís|BRA|1985|LB|86
+加比|Gabi|ESP|1983|CM/CDM|87
+蒂亚戈|Tiago|POR|1981|CDM/CM|84
+科克|Koke|ESP|1992|LM/CM|88
+阿尔达·图兰|Arda Turan|TUR|1987|RM/LM|86
+大卫·比利亚|David Villa|ESP|1981|ST/LW|87
+迭戈·科斯塔|Diego Costa|ESP|1988|ST|91
+阿兰苏比亚|Dani Aranzubia|ESP|1979|GK|75
+阿尔德韦雷尔德|Toby Alderweireld|BEL|1989|CB/RB|81
+因苏亚|Emiliano Insúa|ARG|1989|LB|77
+马里奥·苏亚雷斯|Mario Suárez|ESP|1987|CDM|81
+劳尔·加西亚|Raúl García|ESP|1986|CAM/ST|84
+阿德里安·洛佩斯|Adrián López|ESP|1988|ST/RW|80
+克里斯蒂安·罗德里格斯|Cristian Rodríguez|URU|1985|LM|80`,
+    'LEI:2016': `舒梅切尔|Kasper Schmeichel|DEN|1986|GK|86
+丹尼·辛普森|Danny Simpson|ENG|1987|RB|79
+摩根|Wes Morgan|JAM|1984|CB|84
+胡特|Robert Huth|GER|1984|CB|84
+富克斯|Christian Fuchs|AUT|1986|LB|82
+德林克沃特|Danny Drinkwater|ENG|1990|CM|84
+坎特|N'Golo Kanté|FRA|1991|CDM/CM|89
+奥尔布赖顿|Marc Albrighton|ENG|1989|LM/RM|82
+马赫雷斯|Riyad Mahrez|ALG|1991|RM/RW|90
+冈崎慎司|Shinji Okazaki|JPN|1986|ST/CF|80
+瓦尔迪|Jamie Vardy|ENG|1987|ST|90
+施瓦泽|Mark Schwarzer|AUS|1972|GK|74
+瓦西莱夫斯基|Marcin Wasilewski|POL|1980|CB|75
+本·奇尔韦尔|Ben Chilwell|ENG|1996|LB|74
+安迪·金|Andy King|WAL|1988|CM|77
+施卢普|Jeffrey Schlupp|GHA|1992|LM/LB|79
+格雷|Demarai Gray|ENG|1996|LW/RW|77
+乌略亚|Leonardo Ulloa|ARG|1986|ST|80`,
+  };
+  const roleShape = { GK: [0, 1, -2, 0, -3, -2], CB: [-10, -26, -10, -16, 3, 2], LB: [4, -24, -4, -5, 0, -6], RB: [4, -24, -4, -5, 0, -6], CDM: [-9, -19, 2, -5, 2, 0], CM: [-9, -10, 4, 1, -10, -11], CAM: [-3, 0, 3, 5, -34, -13], LM: [4, -5, 1, 3, -19, -10], RM: [4, -5, 1, 3, -19, -10], LW: [4, 0, 0, 6, -42, -14], RW: [4, 0, 0, 6, -42, -14], CF: [-1, 2, 0, 3, -35, -5], ST: [1, 4, -7, 0, -46, -3] };
+  const eras = {};
+  for (const [club, base] of Object.entries(CLUBS)) eras[club + ':' + base.era] = { ...base, club };
+  for (const [id, rows] of Object.entries(supplemental)) {
+    const [club, yearText] = id.split(':'), year = Number(yearText);
+    const [coach, coachCn, formation, template, challenge] = metadata[id];
+    const base = CLUBS[club];
+    const source = `https://www.transfermarkt.com/${slugs[club]}/kader/verein/${sourceIds[id]}/saison_id/${year - 1}`;
+    const era = eras[id] = { ...base, club, era: year, coach, coachCn, formation, template, coachSkill: null, challenge, source };
+    if (base.era === year) Object.assign(base, era);
+    for (const [index, line] of rows.split('\n').entries()) {
+      const [cn, latin, nat, birth, positions, rating] = line.split('|');
+      const [pos, alt = null] = positions.split('/');
+      const normalize = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+      const previous = players.find(p => normalize(p.latin) === normalize(latin));
+      const current = players.find(p => p.club === club && p.year === year && normalize(p.latin) === normalize(latin));
+      if (current) { current.source = current.source || source; current.verified = true; continue; }
+      const attrs = roleShape[pos].map(offset => Math.max(20, Math.min(98, Number(rating) + offset)));
+      players.push({ key: `season-${club}-${year}-${index}`, person: previous?.person || latin, cn, latin, nat, birth: Number(birth), year, club, pos, alt, attrs, skill: previous?.skill || null, verified: true, source });
+    }
+  }
+  for (const [id, era] of Object.entries(eras)) if (!era.template) Object.assign(era, CLUBS[era.club]);
+  NX.REAL = { players, CLUBS, OTHER, NAT, BONDS, VERIFIED, eras };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/data/boots.js ==== */
@@ -2394,7 +2554,56 @@ qlab|Q-Lab Prototype 0|speedLight|84|560||sprintSave|实验品，偶尔会发出
 qlab|Q-Lab Mirror|creator|85|610|||镜面鞋面，据说能让防守球员看到自己。
 goldenboot|金靴工坊 Striker One|striker|87|480||longShot|为门前终结者定制。
 goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：出击时更稳。
+aurora|Aurora Touchline|speedLight|84|195|6,0,1,4,-1,-1|sprintSave|为边路反复冲刺。
+swift|Swift Crosswind AG|speed|79|145|4,0,4,2,1,0||适合人造草上的边路传中。
+dune|Dune Quickstep TF|agile|61|52|3,0,1,3,0,0||碎钉场地的轻量选择。
+goldenboot|金靴工坊 禁区猎手|striker|89|310|1,6,0,2,-1,2||适合抢点和近门终结。
+volc|Volcano Long Range SG|striker|84|245|0,4,2,0,0,2|longShot|适合软草上的远射手。
+panda|熊猫 Finisher|striker|65|59|0,3,1,1,0,1||低预算前锋首选。
+sakura|Sakura Tempo|touch|86|235|0,1,6,3,1,0||适合控制节奏和组织出球。
+qlab|Q-Lab Switchboard|control|88|290|0,1,6,2,2,-1||适合转移与后场调度。
+panda|熊猫 Passmaster|control|69|70|0,0,4,1,1,0||给预算有限的组织核心。
+nexus|NEXUS Close Control|creator|89|340|2,1,2,6,-1,0|trickSave|给需要在密集区域盘带的十号位。
+sakura|Sakura First Touch IC|touch|72|112|0,1,3,4,0,0||室内脚下控制。
+swift|Swift Drizzle SG|agile|77|130|2,0,2,4,0,0|rainGrip|湿地盘带时保住触球节奏。
+anvil|Anvil Intercept|defender|86|220|1,-1,1,0,6,2|heavyDuty|适合正面抢断和拦截。
+anvil|Anvil Anchor SG|defender|82|175|-1,0,1,0,4,5|rainGrip|湿地站稳并完成身体对抗。
+jack|老杰克 铁头后卫|defender|67|82|0,0,0,0,3,4|heavyDuty|给经常争顶的中后卫。
+aurora|Aurora Sweeper|speed|87|218|6,0,3,0,0,0|rainGrip|门将出击与回追。
+anvil|Anvil Keeper Distribution|control|83|188|2,0,6,0,0,0|heavyDuty|门将开球和后场出球。
+panda|熊猫 Keeper Sprint|allround|66|64|4,0,2,0,0,0||低价门将出击款。
+bro|兄弟便利店 夜场碎钉 TF|agile|57|24|2,0,1,2,0,0||踢完球还能穿去买关东煮。
+panda|熊猫 锁边 AG|defender|70|79|2,0,1,0,4,1||适合人造草边后卫。
+dune|Dune Hard Court IC|touch|67|66|1,0,3,3,0,0||室内传控和快速转身。
+swift|Swift Mud Runner SG|speed|74|119|4,0,1,2,1,0|rainGrip|给雨夜里还得回追的边路球员。
+jack|老杰克 传球皮鞋|touch|77|155|0,0,5,3,1,0||为中场短传和停球设计。
+volc|Volcano Box Crash|striker|80|169|0,4,0,1,0,4||适合在禁区内顶住后卫抢点。
+anvil|Anvil Long Service|control|79|175|1,0,5,0,2,0|heavyDuty|后场长传和门将开球。
+sakura|Sakura Pivot|creator|83|235|1,1,3,5,0,0||擅长在人堆里半转身接球。
 `.trim().split('\n').map(l => { const [brand, name, arch, rating, price, stats, special, desc] = l.split('|'); return { brand, name, arch, rating: +rating, price: +price, stats: stats ? stats.split(',').map(Number) : null, special: special || null, desc: desc || '' }; });
+  // 精品发售：每个存档有独立库存。属性仍用常规装备计算。
+  const VAULT = `
+aurora|北极星 01|speed|92|15000|24|7,0,0,4,-1,0|sprintSave|FG/AG|白金纤维鞋面，留给靠第一步甩开边后卫的球员。
+swift|季风王冠 SG|agile|91|24000|18|4,0,3,4,1,0|rainGrip|SG|为暴雨中的接球转身和冲刺设计。
+sakura|千樱 Timekeeper|touch|93|39000|12|0,0,7,4,1,0||FG/MG|提供给中场组织者的手缝限量版。
+anvil|要塞钛合金|defender|92|68000|10|0,-1,0,0,7,4|heavyDuty|FG/SG|给抢断和身体对抗优先的中卫。
+goldenboot|金靴工坊 禁区国王|striker|94|95000|8|1,7,0,0,-1,3||FG|射门和卡位专用的窄版鞋楦。
+qlab|Q-Lab 零重力 AG|creator|94|150000|7|3,0,1,7,-1,0|trickSave|AG|人造草上的狭小空间盘带款。
+aurora|北境门卫|speed|93|225000|6|7,0,3,0,0,0|rainGrip|FG/SG|偏向出击和清道夫打法。
+anvil|Anvil 四十米开球|control|93|360000|5|2,0,7,0,1,0|heavyDuty|FG/MG|强化门将开球和中卫向前出球。
+volc|火山口 远射实验版|striker|95|650000|4|0,6,2,0,0,1|longShot|FG|禁区外射门专用，鞋面刻有试射数据。
+nexus|NEXUS 黑曜石 1/3|speedLight|95|1250000|3|7,1,0,4,-1,-1|sprintSave|FG|三双发售，轻量缓震适合反击短跑。
+qlab|Q-Lab 时差 1/2|creator|96|2800000|2|2,1,3,7,0,0|trickSave|FG/AG|两双测试样品，面向高频变向的十号位。
+nexus|NEXUS 轨道原型 001|control|96|7500000|1|2,0,7,3,0,0||FG|市售唯一一双，设计重心放在传球和停球。
+jack|老杰克 初代纸样原鞋|classic|0|520000|3|0,0,0,0,0,0||FG|手稿和未完成鞋体一起装入展柜，建议保存原样。
+goldenboot|金靴工坊 纯金冠军鞋|classic|0|4800000|2|0,0,0,0,0,0||FG|整双铸造，连鞋带环也是金属。
+bro|兄弟便利店 老板亲签失误款|classic|0|8888888|1|0,0,0,0,0,0||FG|老板把左脚签成了右脚，随后宣布这是全球孤品。
+nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编号的防震展箱里，藏品证书也只有一份。
+`.trim().split('\n').map(line => {
+    const [brand, name, arch, rating, price, limited, stats, special, soles, desc] = line.split('|');
+    return { brand, name, arch, rating: Number(rating), price: Number(price), limited: Number(limited),
+      stats: stats.split(',').map(Number), special: special || null, soles: soles.split('/'), desc, vault: true, displayOnly: Number(rating) === 0 };
+  });
   const SPECIAL = {
     rainGrip: { n: '雨战防滑', d: '雨雪天气下几乎不受湿滑影响（传球/盘带/带球的天气惩罚减少 80%）' },
     heavyDuty: { n: '超耐磨', d: '耐久度消耗减半' },
@@ -2424,11 +2633,12 @@ goldenboot|金靴工坊 Keeper Grip|defender|75|190|||门将也需要好鞋：�
       }
     }
     for (const P of Object.values(out)) { const ph = photoFor(P); if (ph) P.photo = ph; }
-    for (const o of ORIG) {
+    for (const o of ORIG.concat(VAULT)) {
       const A = ARCH[o.arch] || ARCH.allround; const id = 'o_' + o.brand + '_' + hs(o.name).toString(36);
       const s = o.stats || A.s.map(v => Math.round(v * (o.rating / 90)));
       const odd = o.arch === 'odd';
       out[id] = { id, real: false, brand: o.brand, series: BRANDS.find(b => b.id === o.brand).name, model: o.name, year: 2026, arch: odd ? 'allround' : o.arch, tier: odd ? '奇葩' : o.rating >= 85 ? 'Elite' : 'Pro', stats: s, rating: o.rating, price: o.price, comfort: odd ? 25 + hs(id) % 30 : A.comfort, weight: odd ? 260 + hs(id) % 120 : A.weight, grip: o.special === 'rainGrip' ? 95 : odd ? 40 : A.grip, dur: o.special === 'heavyDuty' ? 98 : odd ? 30 + hs(id) % 30 : A.dur, soles: o.name.includes('TF') ? ['TF', 'MG'] : o.name.includes('IC') ? ['IC'] : o.name.includes('SG') ? ['SG', 'FG'] : ['FG', 'AG', 'MG'].slice(0, odd ? 1 : 3), colors: [[BRANDS.find(b => b.id === o.brand).name + '经典', ...BRANDS.find(b => b.id === o.brand).colors], COLORS[hs(id) % COLORS.length]], rarity: o.brand === 'nexus' && o.rating >= 99 ? 'legend' : odd ? 'odd' : o.rating >= 85 ? 'epic' : 'common', special: o.special, desc: o.desc, odd };
+      if (o.vault) Object.assign(out[id], { vault: true, displayOnly: o.displayOnly, limited: o.limited, soles: o.soles, rarity: 'limited', tier: o.displayOnly ? '藏品' : '限定球员版' });
     }
     return out;
   }
@@ -3752,6 +3962,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     // 2. 禁区包抄名额（边路传中机会）
     let boxSlots = 0;
     const decided = [];
+    const space = S.fast ? null : SP.build(S, t);
     for (const m of players) {
       if (m.plan && (m.plan.beh === 'cmd' || m.plan.order) && planValid(S, m)) continue; // 玩家指令优先
       if (m.plan && (m.plan.beh === 'receive' || m.plan.beh === 'giveAndGo') && planValid(S, m)) continue;
@@ -3768,6 +3979,13 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
         boxAttack: finalThird && wide && fam(m) !== 'D' ? 1.3 * pr.boxAttack : finalThird ? 0.35 * pr.boxAttack : 0,
         edgeBox: finalThird && fam(m) === 'M' ? 0.75 * pr.edgeBox : 0,
       };
+      if (space && !rest.has(m.id)) for (const behavior of ['support', 'findSpace', 'runInBehind', 'overlap']) {
+        if (!ctx[behavior]) continue;
+        const target = behTarget(S, m, behavior, c);
+        if (!target) continue;
+        const control = SP.cellAt(space, target.x, target.y).control;
+        ctx[behavior] *= 0.8 + 0.4 * control;
+      }
       if (st.mode === 'possession') { ctx.support *= 1.3; ctx.dropDeep *= 1.2; ctx.runInBehind *= 0.7; }
       if (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'longBall') { ctx.runInBehind *= 1.35; ctx.support *= 0.85; }
       if (st.mode === 'wingPlay') { ctx.width *= 1.4; ctx.overlap *= 1.3; ctx.boxAttack *= 1.2; }
@@ -4395,7 +4613,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const T = { idx: i, id: t.id, name: t.name, short: t.short || t.name.slice(0, 3).toUpperCase(), colors: t.colors || (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
         formation: t.formation || '4-3-3', slots: t.slots || NX.FORMATIONS[t.formation] || NX.FORMATIONS['4-3-3'], tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, t.tactics || {}),
         on: [], bench: [], subsLeft: 5, score: 0, pens: 0, ap: 0, dp: 0, react: 0, buffs: [], captain: null, pk: null, fk: null, ck: null, mgr: Object.assign({}, t.mgr || {}),
-        ctrl: t.ctrl || 'ai', reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0 },
+        ctrl: t.ctrl || 'ai', difficulty: t.difficulty, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0 },
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       t.players.slice(0, 11).forEach((p, si) => { const m = mkMP(S, p, i, si); T.on.push(m.id); });
@@ -4416,6 +4634,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     resetKickoff(S, 0);
     NX.Brain.init(S);
     S.phase = 'attack'; startAttack(S, true);
+    if (spec.penaltiesOnly) { S.phase = 'shootout'; S.shootout = { kicks: [[], []], turn: 0, order: [0, 0] }; S.anim.length = 0; }
     log(S, 'info', `比赛开始！${S.teams[0].name} vs ${S.teams[1].name}　天气：${S.weather.cn}　主裁判：${S.refName}`);
     CUR = prevCur;
     return S;
@@ -4756,8 +4975,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const offside = rec && kind !== 'through' && isOffside(S, rec) && MG.prog(a.team, rec.x) > MG.prog(a.team, a.x);
     return { p: offside ? 0 : p, pAcc, ints, pCtl, skill, offside, kind, d, tf };
   }
-  function calcThrough(S, a, rec, tx, ty, reactDef) {
-    const base = calcPass(S, a, tx, ty, 'through', rec, reactDef);
+  function calcThrough(S, a, rec, tx, ty, reactDef, ground = false) {
+    const base = calcPass(S, a, tx, ty, ground ? 'pass' : 'through', rec, reactDef);
     const offside = isOffside(S, rec);
     const running = rec.plan && ['runInBehind', 'giveAndGo', 'overlap'].includes(rec.plan.beh) ? 0.35 : 0;
     const recT = NX.Space.tReach(rec, tx, ty) * (100 / (90 + A(rec, 'spd') * 0.15 + mod(S, rec, 'move') * 2)) - running;
@@ -4877,11 +5096,15 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
         if (react) { const b = best(id => calcPass(S, a, lp.x, lp.y, kind, rec, id).p, near({ x: (a.x + lp.x) / 2, y: (a.y + lp.y) / 2 }, Math.max(8, c.d / 2 + 4))); out.pReact = b.bp; }
         break;
       }
-      case 'through': {
-        const rec = S.P[act.to]; const c = calcThrough(S, a, rec, act.x, act.y, null); out.p = c.p;
+      case 'aimPass': case 'through': {
+        const rec = S.P[act.to], ground = act.type === 'aimPass';
+        if (!rec || rec.off || rec === a || rec.team !== a.team || ![act.x, act.y].every(Number.isFinite) || act.x < 1 || act.x > L - 1 || act.y < 1 || act.y > W - 1) { out.ok = false; out.p = 0; out.warn.push('请选择场内落点和有效接应球员'); break; }
+        const c = calcThrough(S, a, rec, act.x, act.y, null, ground); out.p = c.p;
+        if (ground && (c.d > 30 || dist(rec, { x: act.x, y: act.y }) > 6)) { out.ok = false; out.warn.push('地面传球最多 30 米，落点需在接应者 6 米内'); }
+        if (!c.reachOK) out.ok = false;
         if (c.offside) out.warn.push('接应者越位！'); if (!c.reachOK) out.warn.push('接应者跑不到该点');
         if (c.raceBy) out.risk.push(`${c.raceBy.ref.short} 争抢落点 ${((1 - c.race) * 100) | 0}%`);
-        if (react) { const b = best(id => calcThrough(S, a, rec, act.x, act.y, id).p, near({ x: act.x, y: act.y }, 25)); out.pReact = b.bp; }
+        if (react) { const b = best(id => calcThrough(S, a, rec, act.x, act.y, id, ground).p, near({ x: act.x, y: act.y }, 25)); out.pReact = b.bp; }
         break;
       }
       case 'dribble': {
@@ -4925,6 +5148,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     return out;
   }
   function apCost(S, act) {
+    if (act.type === 'aimPass') return AP.pass;
     if (act.type === 'pass') { const a = S.P[act.from], r = S.P[act.to]; const k = passKind(S, a, r.x, r.y); return AP[k === 'pass' ? 'pass' : k]; }
     if (act.type === 'skill') return Sk.get(act.skill).ap;
     if (act.type === 'carry' || act.type === 'dribble') { const a = S.P[act.from]; return (AP[act.type] || 1) + Math.min(2, a.carries || 0); }
@@ -4972,11 +5196,11 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const T = S.teams[a.team];
     if (action.type === 'end') { T.ap = 0; S.setPiece = S.setPiece && S.setPiece.type === 'penalty' ? S.setPiece : null; return { ok: true }; }
     if (S.setPiece && S.setPiece.type === 'penalty') return { ok: false, why: '请选择点球方向' };
-    if ((action.type === 'pass' || action.type === 'cross' || action.type === 'through' || action.type === 'onetwo')) { const r = S.P[action.to]; if (!r || r.off || r.team !== a.team || r === a) return { ok: false, why: '无效的接球人' }; }
+    if ((action.type === 'pass' || action.type === 'cross' || action.type === 'through' || action.type === 'aimPass' || action.type === 'onetwo')) { const r = S.P[action.to]; if (!r || r.off || r.team !== a.team || r === a) return { ok: false, why: '无效的接球人' }; }
     const pv = preview(S, action);
     if (!pv.ok) return { ok: false, why: pv.warn.join('；') };
     const isCarrier = S.ball.owner === a.id;
-    if (['pass', 'cross', 'through', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
+    if (['pass', 'cross', 'through', 'aimPass', 'dribble', 'carry', 'shot', 'header', 'onetwo'].includes(action.type) && !isCarrier) return { ok: false, why: '该球员没有持球' };
     const XA = NX.Control && NX.Control.ATTACK[action.type];
     if (XA && XA.needBall && !isCarrier) return { ok: false, why: '该球员没有持球' };
     S.anim.length = 0; S.aclock = 0; S._touched = new Set([a.id]);
@@ -4988,7 +5212,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       case 'move': res = doMove(S, a, action.x, action.y); break;
       case 'run': res = doRun(S, a); break;
       case 'pass': case 'cross': res = doPass(S, a, S.P[action.to], action.type === 'cross'); break;
-      case 'through': res = doThrough(S, a, S.P[action.to], action.x, action.y); break;
+      case 'aimPass': case 'through': res = doThrough(S, a, S.P[action.to], action.x, action.y, action.type === 'aimPass'); break;
       case 'dribble': res = doDribble(S, a, action.x, action.y); break;
       case 'carry': res = doCarry(S, a, action.x, action.y); break;
       case 'shot': res = doShot(S, a, false); break;
@@ -5013,7 +5237,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     switch (action.type) {
       case 'move': case 'run': return 2.2;
       case 'carry': return 2.4; case 'dribble': return 2.8;
-      case 'pass': case 'cross': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
+      case 'pass': case 'cross': case 'aimPass': case 'through': return Math.max(0.8, (S.aclock || 1) + 0.5);
       case 'shot': case 'header': return 1.4; case 'onetwo': return Math.max(2.5, (S.aclock || 2) + 0.5);
       case 'skill': return 0.3;
     }
@@ -5120,17 +5344,17 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     log(S, 'pass', `${a.ref.short} ${kcn}给 ${rec ? rec.ref.short : '空当'}`, { team: a.team, minor: true });
     return { ok: true, success: true };
   }
-  function doThrough(S, a, rec, tx, ty) {
+  function doThrough(S, a, rec, tx, ty, ground = false) {
     noteTend(S, a.team, 'through');
     const cands = MG.opps(S, a).filter(o => Math.hypot(o.x - tx, o.y - ty) < 25);
-    const rd = decideReaction(S, a, id => calcThrough(S, a, rec, tx, ty, id).p, cands, dangerOf(S, a.team, tx));
+    const rd = decideReaction(S, a, id => calcThrough(S, a, rec, tx, ty, id, ground).p, cands, dangerOf(S, a.team, tx));
     if (rd) useReact(S, rd, { x: tx, y: ty }, '回追落点');
-    const c = calcThrough(S, a, rec, tx, ty, rd ? rd.id : null);
+    const c = calcThrough(S, a, rec, tx, ty, rd ? rd.id : null, ground);
     S.teams[a.team].stats.passes++; a.st.passes++; drain(S, a, 1.6); drain(S, rec, 3);
-    if (NX.Referee && Math.abs(offMargin(S, rec)) < 0.7) { const call = NX.Referee.offsideCall(S, rec, c.offside, offMargin(S, rec)); if (call !== c.offside) { S._offCall = { id: rec.id, v: call }; const c2 = calcThrough(S, a, rec, tx, ty, null); S._offCall = null; Object.assign(c, c2); c.offside = call; } }
+    if (NX.Referee && Math.abs(offMargin(S, rec)) < 0.7) { const call = NX.Referee.offsideCall(S, rec, c.offside, offMargin(S, rec)); if (call !== c.offside) { S._offCall = { id: rec.id, v: call }; const c2 = calcThrough(S, a, rec, tx, ty, null, ground); S._offCall = null; Object.assign(c, c2); c.offside = call; } }
     if (c.offside) return offside(S, rec);
     S.patterns.through = (S.patterns.through || 0) + 1;
-    if (!S.rng.chance(c.race)) {
+    if (c.raceBy && !S.rng.chance(c.race)) {
       const o = c.raceBy; anim(S, { t: 'ball', fx: a.x, fy: a.y, x: tx, y: ty, arc: false, dur: c.tf });
       setPos(S, o, tx, ty, 0, c.tf); setPos(S, rec, rec.x + (tx - rec.x) * 0.7, rec.y + (ty - rec.y) * 0.7, 0, c.tf);
       if (o.ref.pos === 'GK') NX.Keeper.setState(S, o, 'rush', 0.8, '判断能先于对手拿到直塞球，果断出击');
@@ -5138,7 +5362,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       o.st.ints++; o.st.rating += 0.15; turnover(S, o); return { ok: true, lost: true };
     }
     setPos(S, rec, tx, ty, 0, Math.max(c.tf, 0.4));
-    return resolvePass(S, a, rec, tx, ty, Object.assign({}, c, { pCtl: c.pCtl }), 'through');
+    return resolvePass(S, a, rec, tx, ty, c, ground ? 'pass' : 'through');
   }
   function offside(S, rec) {
     const T = S.teams[rec.team]; T.stats.offsides++;
@@ -5453,7 +5677,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     return { ok: true };
   }
   // 点球大战
-  function shootoutKick(S, dir) {
+  function shootoutKick(S, dir, keeperDir) {
     const so = S.shootout; if (!so || S.ended) return null;
     const t = so.turn % 2; const T = S.teams[t];
     const kickers = onPitch(S, t).sort((a, b) => (b.ref.sub.pen || 0) - (a.ref.sub.pen || 0));
@@ -5462,7 +5686,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (dir == null) dir = S.rng.weighted([0, 1, 2], d => d === 1 ? 0.6 : 1);
     const sk = A(k, 'pen') * .7 + A(k, 'cmp') * .3 + mod(S, k, 'penalty') + ((k.ref.pressure || 50) - 50) / 8;
     let gkDir = 1, p = 0.97;
-    if (g) { const pk = NX.Keeper.penalty(S, k, g, dir, sk); gkDir = pk.gkDir; p = pk.p; }
+    if (g) { const pk = NX.Keeper.penalty(S, k, g, dir, sk, keeperDir); gkDir = pk.gkDir; p = pk.p; }
     const scored = S.rng.chance(p);
     so.kicks[t].push(scored); if (scored) T.pens++;
     log(S, 'pens', `点球大战：${k.ref.short} ${scored ? '罚进 ✓' : '罚失 ✗'}　(${S.teams[0].pens}-${S.teams[1].pens})`, { team: t });
@@ -5476,7 +5700,9 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
 
   // ---------- 防守阶段 ----------
   function defPreview(S, a) {
-    const m = S.P[a.id]; const D = S.teams[m.team]; const c = carrier(S);
+    const m = S.P[a.id];
+    if (!m || m.off || !S.teams[m.team].on.includes(m.id)) return { ok: false, ap: 0, warn: ['请选择场上的防守球员'], risk: [] };
+    const D = S.teams[m.team]; const c = carrier(S);
     const out = { ok: true, warn: [], ap: a.type === 'press' ? 2 : a.type === 'dskill' ? Sk.get(a.skill).ap : 1, p: null, risk: [] };
     if (S.phase !== 'defense' || m.team === S.poss) { out.ok = false; out.warn.push('当前不是你的防守阶段'); }
     const XD = NX.Control && NX.Control.DEFENSE[a.type];
@@ -5683,10 +5909,11 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const wMul = w => 0.75 + 0.25 * w;
     const SPM = NX.Space.build(S, team);
     const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
+    const depth = S.fast ? 0 : level >= 3 ? 3 : level >= 1 ? 2 : 0;
     const look = (rec, x, y, cost, aerial) => {
       let v = posValue(S, team, x, y, rec) + ctl(x, y);
       if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial, LPm) * 0.95);
-      if (level >= 3 && !LPm.noNext && T.ap - cost >= 1 && MG.prog(team, x) > 45) { const nb = nextBest(S, rec, x, y, team) * (level >= 4 ? 0.92 : 0.85); if (nb > v) v += (nb - v) * 0.5; } // 两步前瞻（保守混合，避免过度乐观）
+
       return v;
     };
     // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
@@ -5751,7 +5978,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
         if (m.plan && m.plan.beh === 'runInBehind' && m.plan.target && m.plan.target.behind) pts.push(m.plan.target.behind);
         else if (m.plan && ['runInBehind', 'overlap', 'giveAndGo'].includes(m.plan.beh) && m.plan.target) { const tg = m.plan.target; pts.push({ x: clamp(tg.x + dir * 6, 1, 104), y: tg.y }); }
         for (const k of (S.fast ? [9] : [6, 11])) pts.push({ x: clamp(m.x + dir * k, 1, 104), y: clamp(m.y + (34 - m.y) * 0.25, 2, 66) });
-        for (const pt of pts.slice(0, S.fast ? 2 : 3)) {
+        if (!S.fast && level >= 1) for (const dy of [-5, 5]) pts.push({ x: clamp(m.x + dir * 8, 1, 104), y: clamp(m.y + dy, 2, 66) });
+        for (const pt of pts.slice(0, S.fast ? 2 : 5)) {
           const tc = NX.Match.calcThrough(S, c, m, pt.x, pt.y, null);
           if (tc.p <= 0) continue;
           const v2 = look(m, pt.x, pt.y, 2);
@@ -5803,6 +6031,16 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
+    if (depth && opts.length) {
+      const shortlist = opts.filter(o => o.to && ['pass', 'longPass', 'through'].includes(o.kind)).sort((a, b) => b.ev - a.ev).slice(0, depth);
+      for (const o of shortlist) {
+        const point = o.a.type === 'through' ? o.a : NX.Match.leadPoint(S, c, o.to);
+        const cost = o.kind === 'pass' ? 1 : 2;
+        if (T.ap - cost < 1 || o.p < 0.45) continue;
+        const future = nextBest(S, o.to, point.x, point.y, team);
+        o.ev += Math.min(0.03, Math.max(0, future - posValue(S, team, point.x, point.y)) * o.p * 0.18);
+      }
+    }
     opts.sort((a, b) => b.ev - a.ev);
     let best = opts[0];
     if (diff === 'casual' && r.chance(0.15)) best = opts[Math.min(opts.length - 1, r.int(0, 3))];
@@ -5832,9 +6070,17 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   }
 
   function chooseDefense(S, team) {
-    if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
     const D = S.teams[team], c = NX.Match.carrier(S);
     if (!c) return { type: 'dend' };
+    if (D.dp > 0) {
+      const tackle = MG.onPitch(S, team).filter(m => dist(m, c) <= 3.2).map(m => {
+        const action = { type: 'standTackle', id: m.id };
+        const pv = NX.Match.defPreview(S, action);
+        return { action, value: pv.ok ? pv.p - (pv.foulP || 0) - (m.yellow ? 0.07 : 0) : 0 };
+      }).sort((a, b) => b.value - a.value)[0];
+      if (tackle && tackle.value >= 0.38) return tackle.action;
+    }
+    if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
     if ((D._dTurn || 0) !== S.turnIdx) { D._dTurn = S.turnIdx; D._used = {}; }
     const mine = MG.onPitch(S, team).filter(m => m.ref.pos !== 'GK' && !D._used[m.id]);
     const danger = clamp((MG.prog(c.team, c.x) - 35) / 60, 0, 1);
@@ -6266,6 +6512,41 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   const carrierOf = S => I().carrier(S);
   function tackleP(S, m, c, bonus) { return clamp(sigmoid((I().tackleSkill(S, m) + bonus - (A(c, 'dri') * 0.4 + A(c, 'ctl') * 0.3 + A(c, 'str') * 0.3 + I().mod(S, c, 'evade'))) / 9 - 1.1), 0.05, 0.85); }
   const backToAttack = (S, r) => { S.phase = 'attack'; I().startAttack(S); return r; };
+  DEFENSE.standTackle = {
+    preview(S, a, m, out) {
+      const c = carrierOf(S);
+      out.ap = 1; out.sta = 3;
+      if (!c || m.ref.pos === 'GK' || m.beaten > S.turnIdx || Math.hypot(c.x - m.x, c.y - m.y) > 3.2) {
+        out.ok = false; out.warn.push('站立抢断需要未失位的外场球员贴近持球人（3.2 米）'); return;
+      }
+      const gap = Math.hypot(c.x - m.x, c.y - m.y);
+      const behind = isBehind(m, c);
+      out.p = tackleP(S, m, c, 13 - gap * 2 - (behind ? 8 : 0));
+      out.foulP = (behind ? 0.25 : 0.08) * (1 - out.p);
+      out.risk.push(`犯规风险约 ${Math.round(out.foulP * 100)}% · ${behind ? '身后伸脚风险较高' : '从正面或侧面争球'}`);
+    },
+    run(S, a, m, pv) {
+      const c = carrierOf(S), i = I();
+      i.drain(S, m, pv.sta);
+      if (S.rng.chance(pv.p)) {
+        const dx = m.x - c.x, dy = m.y - c.y, gap = Math.hypot(dx, dy) || 1;
+        i.setPos(S, m, c.x + dx / gap, c.y + dy / gap, 0, 0.35);
+        m.st.tackles++; m.st.rating += 0.15; c.st.losses++;
+        S.teams[m.team].stats.tackles++;
+        i.log(S, 'tackle', `${m.ref.short} 站立抢断夺回球权`, { team: m.team });
+        i.turnover(S, m);
+        S.turnIdx++;
+        return backToAttack(S, { won: true });
+      }
+      m.beaten = S.turnIdx + 1;
+      if (S.rng.chance(pv.foulP / (1 - pv.p))) {
+        const r = i.foul(S, m, c, { kind: 'tackle', severity: 0.28 });
+        if (r.foul || r.lost) return backToAttack(S, { foul: !!r.foul, won: !!r.lost });
+      }
+      i.log(S, 'press', `${m.ref.short} 没能碰到球，${c.ref.short} 继续持球`, { team: m.team });
+      return { ok: true, dt: 0.6 };
+    },
+  };
   DEFENSE.hpress = {
     preview(S, a, m, out) { const c = carrierOf(S); out.ap = 2; const pr = 7 + I().mod(S, m, 'press'); if (!c || Math.hypot(c.x - m.x, c.y - m.y) > pr) { out.ok = false; out.warn.push(`距离持球人过远（高强度逼抢范围 ${pr.toFixed(1)} 米）`); return; } out.p = tackleP(S, m, c, 5); out.sta = 6; out.risk.push(`犯规风险约 ${Math.round(28 * (1 - out.p))}% · 失败后该球员本回合被甩开`); },
     run(S, a, m, pv) { return pressLike(S, m, carrierOf(S), pv.p, 6, 0.28, 'press', '高强度逼抢'); },
@@ -6632,6 +6913,22 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (c.id === w.userClub && w.oppReport && w.oppReport.until >= w.week) m.intercept = (m.intercept || 0) + (w.oppReport.bonus || 1);
     return m;
   }
+  const SPONSOR_TARGETS = [3, 8, 15];
+  function sponsorGoals(w, c) {
+    if (!c.sponsor || c.sponsor.until < w.year) return [];
+    const wins = w.season.results.filter(f => f.comp === 'league' && (f.h === c.id && f.hs > f.as || f.a === c.id && f.as > f.hs)).length;
+    const claimed = c.sponsorGoals?.[w.year] || [];
+    return SPONSOR_TARGETS.map((target, i) => ({ target, wins, reward: c.sponsor.weekly * (i + 1), claimed: claimed.includes(target) }));
+  }
+  function claimSponsorGoal(w, c, target) {
+    if (c.id !== w.userClub) return false;
+    const goal = sponsorGoals(w, c).find(g => g.target === target);
+    if (!goal || goal.claimed || goal.wins < goal.target) return false;
+    c.sponsorGoals ||= {};
+    (c.sponsorGoals[w.year] ||= []).push(target);
+    c.money += goal.reward; book(c, 'income', 'sponsor', goal.reward);
+    return true;
+  }
   function teamSpec(w, c, ctrl, opts = {}) {
     validateLineup(w, c);
     const L = c.lineup;
@@ -6816,7 +7113,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     release(w, c, pid) { const i = c.youth.indexOf(pid); if (i < 0) return { ok: false }; c.youth.splice(i, 1); const p = w.players[pid]; p.club = null; p.youth = false; w.freeAgents.push(pid); p.contractEnd = null; return { ok: true }; },
   };
   NX.Youth = Youth;
-  NX.Club = { STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
+  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/core/worldgen.js ==== */
@@ -7024,12 +7321,14 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       news: [], history: { seasons: [], records: { biggestWin: null, topScorerSeason: null, mostExpensive: null }, transfers: [], statues: [], retiredShirts: [], legends: [] },
       bonds: {}, fixtures: [], inbox: [], events: [], realUsed: {}, _names: new Set(), _clubNames: new Set() };
     // ---- 真实俱乐部 ----
-    const realOrder = Object.keys(NX.REAL.CLUBS);
+    const spanish = S.pyramid === 'spain';
+    const realOrder = Object.keys(NX.REAL.CLUBS).filter(key => !spanish || NX.REAL.CLUBS[key].country === 'ESP');
     let userRealKey = S.mode === 'real' ? S.realClub : null;
+    if (userRealKey && !realOrder.includes(userRealKey)) userRealKey = realOrder[0];
     if (userRealKey) { realOrder.splice(realOrder.indexOf(userRealKey), 1); realOrder.unshift(userRealKey); }
     const realClubs = [];
     for (const key of realOrder) {
-      const RC = NX.REAL.CLUBS[key];
+      const RC = key === userRealKey && NX.REAL.eras[key + ':' + S.realEra] || NX.REAL.CLUBS[key];
       const c = genClub(w, rng.fork('rc' + key), 0, { name: RC.name, short: key, region: RC.country in NX.REGIONS ? RC.country : 'ESP', city: RC.city, colors: RC.colors, stadium: RC.stadium, style: RC.template });
       c.real = true; c.realKey = key; c.era = RC.era; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
       c.flag = (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
@@ -7047,7 +7346,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const tier1Orig = 14 - realClubs.length;
     realClubs.forEach(c => leagueClubs[0].push(c));
     const counts = [tier1Orig, 14, 14, 14];
-    for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t));
+    for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t, spanish ? { region: 'ESP' } : {}));
     // ---- 开局方式 ----
     let user = null;
     if (S.mode === 'real') user = realClubs[0];
@@ -7056,7 +7355,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const victimIdx = leagueClubs[t].findIndex(c => !c.real);
       const old = leagueClubs[t][victimIdx]; delete w.clubs[old.id];
       const cu = S.custom || {};
-      user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
+      user = genClub(w, rng, t, { name: cu.name || 'NEXUS GENESIS FC', short: cu.short, region: spanish ? 'ESP' : cu.region || 'ENG', city: cu.city, colors: cu.colors, stadium: cu.stadium, culture: cu.culture, style: cu.style });
       if (cu.money) user.money = cu.money;
       leagueClubs[t][victimIdx] = user;
     } else if (S.mode === 'fallen') { user = leagueClubs[1][0]; user.reputation = 82; user.fans = 2.5e6; user.debt = 60e6; user.money = 3e6; user.ageBias = 5; user.capacity = 52000; user.facilities.stadium = 4; }
@@ -7066,7 +7365,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     else { const all = leagueClubs.flat(); user = all[rng.int(0, all.length - 1)]; }
     w.userClub = user.id;
     // ---- 额外传奇年代版本：分配给顶级原创俱乐部或进入自由市场 ----
-    const extras = NX.REAL.players.filter(e => !NX.REAL.CLUBS[e.club] || NX.REAL.CLUBS[e.club].era !== e.year);
+    const activeEras = Object.fromEntries(realClubs.map(c => [c.realKey, c.era]));
+    const extras = NX.REAL.players.filter(e => activeEras[e.club] !== e.year);
     if (S.era) extras.sort((a, b) => Math.abs(a.year - S.era) - Math.abs(b.year - S.era)); // 年代偏好：同一人物优先使用最接近该年代的版本
     const homes = leagueClubs[0].filter(c => !c.real).concat(leagueClubs[1].filter(c => !c.real).slice(0, 4));
     for (const e of extras) {
@@ -7098,7 +7398,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const lvl = c.real ? 76 : TIERS[leagueClubs.findIndex(a => a.includes(c))].ovr;
       for (const r of ROLES) {
         let s;
-        if (r.id === 'head' && c.real) { const RC = NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
+        if (r.id === 'head' && c.real) { const RC = NX.REAL.eras[c.realKey + ':' + c.era] || NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
         else s = genStaff(w, rng, r.id, lvl);
         s.club = c.id; c.staff[r.id] = s.id;
       }
@@ -7112,7 +7412,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     }
     // ---- 联赛 ----
     leagueClubs.forEach((arr, t) => {
-      const L = { id: 'L' + t, tier: t, name: TIERS[t].name, short: TIERS[t].short, clubs: arr.map(c => c.id) };
+      const names = ['西甲 · NEXUS', '西乙 · NEXUS', '西班牙第三级', '西班牙第四级'];
+      const L = { id: 'L' + t, tier: t, name: spanish ? names[t] : TIERS[t].name, short: TIERS[t].short, clubs: arr.map(c => c.id) };
       arr.forEach(c => { c.league = L.id; });
       w.leagues.push(L);
     });
@@ -7147,6 +7448,45 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   const LEAGUE_WEEKS = 26, END_WEEK = 27;
   const CUP_WEEKS = [3, 7, 11, 15, 19, 23];
   const CUP_NAMES = ['第一轮', '1/16决赛', '1/8决赛', '1/4决赛', '半决赛', '决赛'];
+  const CONTINENTAL_WEEKS = [5, 9, 13, 18, 22];
+  const CONTINENTAL_ROUNDS = ['小组赛第 1 轮', '小组赛第 2 轮', '小组赛第 3 轮', '半决赛', '决赛'];
+  function continentalInit(w, rng) {
+    const top = w.leagues[0].clubs.slice().sort((a, b) => {
+      const prev = w.clubs[a].seasons?.at(-1), other = w.clubs[b].seasons?.at(-1);
+      return (prev?.pos ?? 99) - (other?.pos ?? 99) || w.clubs[b].reputation - w.clubs[a].reputation;
+    }).slice(0, 8);
+    if (top.length < 8) return null;
+    const draw = rng.shuffle(top.slice());
+    const groups = [draw.slice(0, 4), draw.slice(4)];
+    const schedules = groups.map(g => roundRobin(g, rng).slice(0, 3));
+    return { groups, rounds: schedules[0].map((round, i) => round.concat(schedules[1][i])), table: newTable(draw), results: [], winner: null };
+  }
+  function continentalTable(cup, group) {
+    return cup.groups[group].map(id => ({ id, ...cup.table[id] })).sort((a, b) =>
+      b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf || a.id.localeCompare(b.id));
+  }
+  function continentalAdvance(w) {
+    const cup = w.season.continental, round = CONTINENTAL_WEEKS.indexOf(w.week);
+    if (!cup || round < 2 || !cup.rounds[round]?.length) return;
+    const results = cup.results.filter(x => x.round === round);
+    if (results.length !== cup.rounds[round].length) return;
+    if (round === 2 && !cup.rounds[3]) {
+      const [a, b] = [continentalTable(cup, 0), continentalTable(cup, 1)];
+      cup.rounds[3] = [[a[0].id, b[1].id], [b[0].id, a[1].id]];
+    }
+    if (round === 3 && !cup.rounds[4]) cup.rounds[4] = [results.map(x => x.winner)];
+    if (round === 4 && !cup.winner) {
+      cup.winner = results[0].winner;
+      const club = w.clubs[cup.winner];
+      club.continentalTitles = (club.continentalTitles || 0) + 1;
+      NX.News.add(w, 'title', `${club.name} 夺得洲际冠军联赛冠军！`, `${w.year} 赛季洲际冠军联赛落幕。`, { club: club.id });
+    }
+  }
+  function fixtureName(f, week) {
+    if (f.comp === 'continental') return '洲际冠军联赛 · ' + CONTINENTAL_ROUNDS[f.round];
+    if (f.comp === 'cup') return 'NEXUS 杯 · ' + CUP_NAMES[f.round];
+    return '联赛第 ' + week + ' 轮';
+  }
   const WINDOWS = [[0, 4], [13, 15]];
   function inWindow(w) { return WINDOWS.some(([a, b]) => w.week >= a && w.week <= b); }
 
@@ -7174,6 +7514,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const rest = rng.shuffle(all.filter(id => !seeds.includes(id)));
     const r1 = []; for (let i = 0; i < rest.length; i += 2) r1.push([rest[i], rest[i + 1]]);
     w.season.cup = { name: 'NEXUS 杯', rounds: [r1], byes: seeds, results: [], winner: null };
+    if (w.mode !== 'national') w.season.continental = continentalInit(w, new NX.RNG(w.seed + ':continental:' + w.year));
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
   }
@@ -7186,6 +7527,10 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (week >= 1 && week <= LEAGUE_WEEKS) for (const L of w.leagues) (w.season.fixtures[L.id][week - 1] || []).forEach(([h, a], i) => out.push({ key: `L:${L.id}:${week}:${i}`, comp: 'league', lid: L.id, home: h, away: a }));
     const ci = CUP_WEEKS.indexOf(week);
     if (ci >= 0 && w.season.cup.rounds[ci]) w.season.cup.rounds[ci].forEach(([h, a], i) => out.push({ key: `C:${ci}:${i}`, comp: 'cup', round: ci, home: h, away: a }));
+    const continental = w.season.continental, round = CONTINENTAL_WEEKS.indexOf(week);
+    if (continental && round >= 0 && continental.rounds[round]) continental.rounds[round].forEach(([home, away], i) => {
+      out.push({ key: `EU:${round}:${i}`, comp: 'continental', round, home, away });
+    });
     return out;
   }
   function userFixtures(w) { return weekFixtures(w).filter(f => (f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]); }
@@ -7208,7 +7553,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup', refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5, dynBonds: relBonds(w, f) };
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -7224,15 +7569,18 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const hs = S.teams[0].score, as = S.teams[1].score;
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
     if (w.season.results.length > 1200) w.season.results.shift();
-    if (f.comp === 'league') {
-      const T = w.season.tables[f.lid];
+    if (f.comp === 'continental') {
+      w.season.continental.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : S.result.winner === 1 ? f.away : null });
+    }
+    if (f.comp === 'league' || f.comp === 'continental' && f.round < 3) {
+      const T = f.comp === 'league' ? w.season.tables[f.lid] : w.season.continental.table;
       const H = T[f.home], A = T[f.away];
       H.p++; A.p++; H.gf += hs; H.ga += as; A.gf += as; A.ga += hs;
       if (hs > as) { H.w++; A.l++; H.pts += 3; H.form.push('W'); A.form.push('L'); }
       else if (hs < as) { A.w++; H.l++; A.pts += 3; H.form.push('L'); A.form.push('W'); }
       else { H.d++; A.d++; H.pts++; A.pts++; H.form.push('D'); A.form.push('D'); }
       if (H.form.length > 5) H.form.shift(); if (A.form.length > 5) A.form.shift();
-    } else {
+    } else if (f.comp === 'cup') {
       w.season.cup.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : f.away });
     }
     [hc, ac].forEach((c, i) => { const won = S.result.winner === i, lost = S.result.winner === 1 - i; c.formIdx = clamp((c.formIdx || 0) * 0.7 + (won ? 1 : lost ? -1 : 0) * 0.3, -1, 1); });
@@ -7290,7 +7638,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       const u = f.home === w.userClub ? hc : ac;
       const ug = f.home === w.userClub ? hs : as, og = f.home === w.userClub ? as : hs;
       const scorers = S.events.filter(e => e.type === 'goal').map(e => `${e.min}' ${w.players[e.scorer] ? w.players[e.scorer].short : ''}`).join('、');
-      NX.News.add(w, 'match', `${hc.name} ${hs}-${as} ${ac.name}`, `${f.comp === 'cup' ? 'NEXUS 杯' + CUP_NAMES[f.round] : '联赛第' + w.week + '轮'}。${scorers ? '进球：' + scorers + '。' : ''}${ug > og ? u.name + ' 取得胜利。' : ug < og ? u.name + ' 遗憾落败。' : '双方战平。'}`, { club: u.id });
+      NX.News.add(w, 'match', `${hc.name} ${hs}-${as} ${ac.name}`, `${fixtureName(f, w.week)}。${scorers ? '进球：' + scorers + '。' : ''}${ug > og ? u.name + ' 取得胜利。' : ug < og ? u.name + ' 遗憾落败。' : '双方战平。'}`, { club: u.id });
     } else if (diff >= 4 && f.comp === 'league' && w.clubs[f.home].league === 'L0') NX.News.add(w, 'match', `大比分：${hc.name} ${hs}-${as} ${ac.name}`, '顶级联赛出现一场悬殊比分。');
   }
   function advanceCup(w, ci, rng) {
@@ -7325,6 +7673,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const { r: rng, save } = NX.World.rngOf(w);
     const fx = weekFixtures(w);
     const ci = CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
+    continentalAdvance(w);
     const homes = new Set(fx.map(f => f.home));
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
@@ -7381,7 +7730,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const year = w.year;
     if (NX.World2) { try { NX.World2.holdCeremony(w); } catch (e) { /* 颁奖失败不影响赛季结算 */ } }
     if (NX.Empire) NX.Empire.seasonProfile(w, rng);
-    const summary = { year, champions: {}, cup: w.season.cup.winner, awards: {}, promoted: [], relegated: [], tables: {} };
+    const summary = { year, champions: {}, cup: w.season.cup.winner, continental: w.season.continental?.winner ?? null, awards: {}, promoted: [], relegated: [], tables: {} };
     // 冠军与奖金
     for (const L of w.leagues) {
       const tb = table(w, L.id);
@@ -7559,7 +7908,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
       d.choices[idx].fx(w, c, m.pid ? w.players[m.pid] : null); m.done = true; m.choice = idx; return true;
     },
   };
-  NX.Season = { init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/discipline.js ==== */
@@ -7750,8 +8099,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   }
   // 自由球员的签约奖金要求（年轻的顶级自由球员很贵，老将很便宜）
   function signOnNeed(w, p) { if (p.club) return 0; const k = p.age >= 33 ? 0.03 : p.age >= 30 ? 0.08 : 0.15; return Math.round((p.value || M.value(p)) * k / 10000) * 10000; }
-  const _str = new Map();
-  function strengthOf(w, c) { const k = c.id + ':' + w.year + ':' + w.week + ':' + c.squad.length; const v = _str.get(k); if (v != null) return v; if (_str.size > 400) _str.clear(); const s = NX.Club.strength(w, c); _str.set(k, s); return s; }
+  const _str = new WeakMap();
+  function strengthOf(w, c) { const key = w.year + ':' + w.week + ':' + c.squad.join(','); const entry = _str.get(c); if (entry?.key === key) return entry.value; const value = NX.Club.strength(w, c); _str.set(c, { key, value }); return value; }
   // 评估球员是否接受报价（返回拒绝原因，原因均基于实际数值）
   const PROUD = ['ambitious', 'lone'];
   const isLegendVet = p => p.age >= 31 && (p.ovr >= 85 || (p.real && p.pot >= 90 && p.ovr >= 80));
@@ -7939,14 +8288,13 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function query(w, f = {}) {
     let ids; w0 = w;
     const uc = w.clubs[w.userClub];
-    if (f.scope === 'picks') { const recs = NX.Talent.recommend(w, uc, 24); return pageOf(recs.map(r => r.p), f); }
-    if (f.scope === 'emergency') { const em = NX.Talent.emergency(w, uc); return pageOf(em.flatMap(g => g.options.map(o => o.p)), f); }
-    if (SCOPES[f.scope]) ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return p && !p.retired && (!p.youth || p.youthForSale) && SCOPES[f.scope](p) && (f.scope === 'legends' || f.scope === 'stars' || f.scope === 'skills' || f.scope === 'veteran' || NX.Talent.inPool(w, p) || f.scope === 'gems'); });
-    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && (!p.youth || p.youthForSale) && p.age <= 21 && p.pot >= 85; });
+    if (f.scope === 'picks') { const recs = NX.Talent.recommend(w, uc, 40); ids = recs.map(r => r.p.id); }
+    else if (f.scope === 'emergency') { const em = NX.Talent.emergency(w, uc); return pageOf(em.flatMap(g => g.options.map(o => o.p)), f); }
+    else if (SCOPES[f.scope]) ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return p && !p.retired && (!p.youth || p.youthForSale) && SCOPES[f.scope](p) && (f.scope === 'legends' || f.scope === 'stars' || f.scope === 'skills' || f.scope === 'veteran' || NX.Talent.inPool(w, p) || f.scope === 'gems'); });
+    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && (!p.youth || p.youthForSale) && p.age <= 21 && p.pot >= (f.minPot || 85); });
     else if (f.scope === 'free') ids = w.freeAgents.slice();
     else if (f.scope === 'listed') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => w.players[id].listed));
     else if (f.scope === 'expiring') ids = Object.values(w.clubs).flatMap(c => c.squad.filter(id => (w.players[id].contractEnd || 9999) <= w.year));
-    else if (f.scope === 'young') ids = Object.keys(w.players).filter(id => { const p = w.players[id]; return !p.retired && !p.youth && p.age <= 21 && p.pot >= 80; });
     else if (f.scope === 'real') ids = Object.keys(w.players).filter(id => w.players[id].real && !w.players[id].retired);
     else if (f.scope === 'mine') ids = w.clubs[w.userClub].squad.slice();
     else ids = Object.keys(w.players).filter(id => !w.players[id].retired && !w.players[id].youth);
@@ -7955,6 +8303,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     if (f.pos) arr = arr.filter(p => p.pos === f.pos || p.alt === f.pos);
     if (f.nat) arr = arr.filter(p => p.nat === f.nat);
     if (f.minOvr) arr = arr.filter(p => p.ovr >= f.minOvr);
+    if (f.minPot) arr = arr.filter(p => p.pot >= f.minPot);
     if (f.maxAge) arr = arr.filter(p => p.age <= f.maxAge);
     if (f.minAge) arr = arr.filter(p => p.age >= f.minAge);
     if (f.maxPrice) arr = arr.filter(p => (p.club ? askingPrice(w, p) : 0) <= f.maxPrice);
@@ -8560,24 +8909,28 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     bus: { name: '球队大巴', cost: [18e3, 35e3, null], fit: [-4, -8, null], morale: 0 },
     economy: { name: '经济舱航班', cost: [45e3, 70e3, 110e3], fit: [-3, -4, -6], morale: 0 },
     business: { name: '商务舱航班', cost: [120e3, 180e3, 260e3], fit: [-1, -2, -3], morale: 1 },
+    a380: { name: 'A380 头等舱', cost: [null, 250e3, 370e3], fit: [null, 1, 0], morale: 3 },
     charter: { name: '包机', cost: [260e3, 380e3, 520e3], fit: [0, 0, -1], morale: 3 },
   };
   const HOTEL = {
+    brothers: { name: '兄弟旅馆', cost: 6e3, fit: -4, morale: -2 },
     basic: { name: '普通商务酒店', cost: 15e3, fit: -2, morale: -1 },
     good: { name: '高级酒店', cost: 55e3, fit: 0, morale: 0 },
+    intercontinental: { name: '洲际酒店 · 球队套房', cost: 95e3, fit: 1, morale: 1 },
     luxury: { name: '顶级度假酒店（含康复中心）', cost: 140e3, fit: 1, morale: 2 },
   };
   function distance(w, f) { const a = w.clubs[f.home], b = w.clubs[f.away]; if (!a || !b) return 1; if (a.city && a.city === b.city) return 0; return NX.hashStr([a.id, b.id].sort().join('|')) % 3; }
   function quote(w, f, t, hId) { const d = distance(w, f), T = TRANSPORT[t], H = HOTEL[hId]; if (!T || !H || T.cost[d] == null) return null; return { d, dist: DIST[d], cost: T.cost[d] + H.cost, fit: T.fit[d] + H.fit, morale: T.morale + H.morale, t: T.name, h: H.name }; }
   function upcoming(w, weeks = 8) { const out = []; for (let k = Math.max(1, w.week); k <= w.week + weeks; k++) for (const f of NX.Season.weekFixtures(w, k)) if ((f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]) out.push(Object.assign({ week: k }, f)); return out; }
-  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub); }
+  function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub && !w.travel?.[f.key]?.applied); }
   function book(w, key, t, hId) {
-    const f = upcoming(w, 12).find(x => x.key === key);
+    const f = upcoming(w, 12).find(x => x.key === key && x.away === w.userClub);
     if (!f) return { ok: false, why: '找不到这场客场比赛' };
-    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '该距离无法乘坐大巴' };
+    const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '这个交通选项不适合该行程' };
     w.travel = w.travel || {};
     const old = w.travel[key]; const c = w.clubs[w.userClub];
     if (old && old.applied) return { ok: false, why: '球队已经出发' };
+    if (old?.src === 'apps') return { ok: false, why: '请先在 NEXUS AIR / STAY 管理已预订的行程' };
     const refund = old ? old.cost : 0;
     if (c.money + refund < q.cost) return { ok: false, why: '资金不足' };
     c.money += refund - q.cost; NX.Club.book(c, 'expense', 'travel', q.cost - refund);
@@ -8694,6 +9047,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   // ---------- 预订 ----------
   function trips(w) { return (w.trips = w.trips || {}); }
   function bookFlight(w, f, cabin, pax, opts = {}) {
+    const previous = w.travel?.[opts.fixture];
+    if (previous && (previous.src !== 'apps' || previous.applied || previous.trip)) return { ok: false, why: '这场比赛已安排交通' };
     const c = w.clubs[w.userClub]; const cb = f.cabins.find(x => x.cabin === cabin); if (!cb) return { ok: false, why: '该航班没有这个舱位' };
     if (cb.perSeat && cb.seats < pax) return { ok: false, why: `该舱位只剩 ${cb.seats} 个座位` };
     if (cabin === 'jet' && pax > f.ac.seats) return { ok: false, why: `这架 ${f.ac.name} 最多坐 ${f.ac.seats} 人，请选择大型包机（A321 / 737）` };
@@ -8771,6 +9126,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   }
   function stays(w) { return (w.stays = w.stays || {}); }
   function bookHotel(w, h, roomId, rooms, nights, week, opts = {}) {
+    const previous = w.travel?.[opts.fixture];
+    if (previous && (previous.src !== 'apps' || previous.applied || previous.stay)) return { ok: false, why: '这场比赛已安排住宿' };
     const c = w.clubs[w.userClub]; const rm = h.rooms.find(x => x.id === roomId); if (!rm) return { ok: false, why: '房型不存在' };
     if (rm.left < rooms) return { ok: false, why: `只剩 ${rm.left} 间` };
     const cost = rm.price * rooms * nights; if (c.money < cost) return { ok: false, why: '俱乐部资金不足' };
@@ -9837,11 +10194,12 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function stockOf(w, sku) { const g = init(w); const P = prod(w, sku); if (g.stock[sku] == null) g.stock[sku] = P.limited ? P.limited : P.odd ? 12 : 200; return g.stock[sku]; }
   function priceOf(w, sku) {
     const P = prod(w, sku); const g = init(w); let p = P.price;
+    if (P.vault) return p;
     if (P.sale) p = Math.round(P.price * (1 - P.sale) * 100) / 100;
     if (g.sponsor && g.sponsor.brand === P.brand && g.sponsor.until >= w.year) p = Math.round(p * (1 - g.sponsor.discount) * 100) / 100;
     return p;
   }
-  function addToCart(w, line) { const g = init(w); const P = prod(w, line.sku); if (!P) return { ok: false, why: '商品不存在' }; g.cart.push(Object.assign({ qty: 1, sole: P.soles[0], color: 0 }, line)); return { ok: true }; }
+  function addToCart(w, line) { const g = init(w); const P = prod(w, line.sku); if (!P) return { ok: false, why: '商品不存在' }; if (P.displayOnly && (line.pid || line.for === 'team')) return { ok: false, why: '收藏品只能买入装备仓库' }; g.cart.push(Object.assign({ qty: 1, sole: P.soles[0], color: 0 }, line)); return { ok: true }; }
   function cartTotal(w, ship = 'std') { const g = init(w); const items = g.cart.reduce((a, l) => a + priceOf(w, l.sku) * (l.for === 'team' ? teamCount(w) : l.qty || 1), 0); return { items: Math.round(items * 100) / 100, ship: SHIP[ship].cost, total: Math.round((items + SHIP[ship].cost) * 100) / 100 }; }
   const squadOf = w => w.clubs[w.userClub].squad.map(id => w.players[id]).filter(Boolean);
   const teamCount = w => squadOf(w).length;
@@ -9849,9 +10207,23 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   function checkout(w, ship = 'std') {
     const g = init(w); const c = w.clubs[w.userClub];
     if (!g.cart.length) return { ok: false, why: '购物车是空的' };
+    if (!Object.hasOwn(SHIP, ship)) return { ok: false, why: '配送方式无效' };
+    const quantities = new Map();
+    for (const l of g.cart) {
+      const P = prod(w, l.sku);
+      const count = l.for === 'team' ? teamCount(w) : l.qty ?? 1;
+      if (!P || !Number.isSafeInteger(count) || count < 1 || !P.soles.includes(l.sole) ||
+          (l.pid && w.players[l.pid]?.club !== w.userClub) || (P.displayOnly && (l.pid || l.for === 'team'))) {
+        return { ok: false, why: '购物车中有无效商品配置' };
+      }
+      quantities.set(l.sku, (quantities.get(l.sku) || 0) + count);
+    }
+    for (const [sku, count] of quantities) {
+      const stock = stockOf(w, sku);
+      if (stock < count) return { ok: false, why: `${prod(w, sku).model} 库存不足（剩 ${stock}）` };
+    }
     const t = cartTotal(w, ship);
     if (c.money < t.total) return { ok: false, why: '资金不足' };
-    for (const l of g.cart) { const need = l.for === 'team' ? teamCount(w) : l.qty || 1; if (stockOf(w, l.sku) < need) return { ok: false, why: `${prod(w, l.sku).model} 库存不足（剩 ${stockOf(w, l.sku)}）` }; }
     c.money -= t.total; NX.Club.book(c, 'expense', 'equipment', t.total);
     const lines = [];
     for (const l of g.cart) {
@@ -9891,6 +10263,7 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     const g = init(w); const p = w.players[pid]; const it = g.inv[iid];
     if (!p || !it) return { ok: false, why: '找不到球员或装备' };
     if (p.club !== w.userClub) return { ok: false, why: '只能为本队球员配置装备' };
+    if (prod(w, it.sku)?.displayOnly || g.museum.includes(iid)) return { ok: false, why: '收藏品或展品不能穿着比赛' };
     if (it.dur <= 0) return { ok: false, why: '这双鞋已经损坏，需要维修' };
     if (it.size !== shoeSize(p)) return { ok: false, why: `鞋码不合适（${it.size} 码，球员穿 ${shoeSize(p)} 码）` };
     if (it.by && it.by !== pid) { const o = w.players[it.by]; if (o && o.boot === iid) o.boot = null; }
@@ -9947,27 +10320,44 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
   // ---------- 耐久、维修、二手、退货、赠送 ----------
   function wear(w, pid, amt) { const g = w.gear; if (!g) return; const p = w.players[pid]; const it = p && itemOf(w, p); if (!it) return; const P = prod(w, it.sku); it.dur = Math.max(0, it.dur - amt * (P.special === 'heavyDuty' ? 0.5 : 1) * (60 / Math.max(25, P.dur))); }
   function repair(w, iid) { const g = init(w); const it = g.inv[iid]; const c = w.clubs[w.userClub]; if (!it) return { ok: false, why: '找不到装备' }; if (it.repairs >= 3) return { ok: false, why: '已维修 3 次，无法再修' }; const cost = Math.max(2, Math.round(prod(w, it.sku).price * 0.2)); if (c.money < cost) return { ok: false, why: '资金不足' }; c.money -= cost; NX.Club.book(c, 'expense', 'equipment', cost); it.dur = Math.min(100, it.dur + 45); it.repairs++; return { ok: true, cost }; }
-  function sellValue(w, it) { const P = prod(w, it.sku); let v = it.price * 0.5 * (it.dur / 100); if (P.limited || it.ed) v = it.price * (1.2 + (NX.hashStr(it.iid) % 60) / 100) * (0.5 + it.dur / 200); return Math.max(0.5, Math.round(v * 100) / 100); }
+  function sellValue(w, it) { const P = prod(w, it.sku); let v = it.price * 0.5 * (it.dur / 100); if (P.vault) v = Math.min(it.price, P.price) * (0.55 + 0.3 * it.dur / 100); else if (P.limited || it.ed) v = it.price * (1.2 + (NX.hashStr(it.iid) % 60) / 100) * (0.5 + it.dur / 200); return Math.max(0.5, Math.round(v * 100) / 100); }
   function sell(w, iid) { const g = init(w); const it = g.inv[iid]; const c = w.clubs[w.userClub]; if (!it) return { ok: false, why: '找不到装备' }; if (g.museum.includes(iid)) return { ok: false, why: '请先从博物馆撤展' }; if (it.by) unequip(w, it.by); const v = sellValue(w, it); c.money += v; NX.Club.book(c, 'income', 'equipment', v); g.used.unshift(Object.assign({}, it, { sold: wk(w), price: Math.round(v * 1.3 * 100) / 100, seller: c.name })); delete g.inv[iid]; return { ok: true, value: v }; }
   function returnItem(w, iid) {
     const g = init(w); const it = g.inv[iid]; const c = w.clubs[w.userClub];
     if (!it) return { ok: false, why: '找不到装备' };
+    if (g.museum.includes(iid)) return { ok: false, why: '请先从博物馆撤展' };
     if (it.used || it.dur < 100 || wk(w) - it.got > 2) return { ok: false, why: '只支持送达 2 周内、未穿着比赛的商品退货' };
     if (it.by) unequip(w, it.by);
     const v = Math.round(it.price * 0.9 * 100) / 100; c.money += v; NX.Club.book(c, 'income', 'equipment', v);
+    if (prod(w, it.sku)?.vault) g.stock[it.sku] = Math.min(prod(w, it.sku).limited, stockOf(w, it.sku) + 1);
     g.returns.unshift({ at: wk(w), sku: it.sku, refund: v }); delete g.inv[iid];
     return { ok: true, refund: v };
   }
   function gift(w, iid, pid) { const g = init(w); const it = g.inv[iid]; const p = w.players[pid]; if (!it || !p) return { ok: false, why: '参数错误' }; if (p.club === w.userClub) return equip(w, pid, iid); if (it.by) unequip(w, it.by); delete g.inv[iid]; p.morale = clamp((p.morale || 70) + 3, 0, 100); return { ok: true, note: `${p.name} 收到了礼物` }; }
   // ---------- 自动：一键最佳装备 / 员工自动补充 ----------
-  function score(P, p, ctx) { const fam = M.FAMILY[p.pos]; const w8 = fam === 'G' ? [1, 0, 0.5, 0, 0.5, 1] : M.W[p.pos] ? M.W[p.pos].map(x => x * 6) : [1, 1, 1, 1, 1, 1]; let s = P.stats.reduce((a, v, i) => a + v * w8[i], 0); const sf = (D().SOLE_FIT[ctx.sole] || {})[ctx.surface || 'FG'] || 0.8; return s * sf + P.comfort / 50; }
+  function score(P, p, ctx = {}) {
+    const roles = { GK: [0.9, 0, 1.1, 0, 0, 0], ST: [0.8, 2, 0.35, 0.45, 0, 0.7], CB: [0.4, 0, 0.5, 0.1, 2, 1.25], CDM: [0.4, 0.15, 1.4, 0.4, 1.4, 0.75], CM: [0.45, 0.5, 1.75, 0.65, 0.6, 0.35], CAM: [0.5, 0.9, 1.35, 1.6, 0, 0.2], LW: [1.8, 0.55, 0.8, 1.3, 0.1, 0.3], RW: [1.8, 0.55, 0.8, 1.3, 0.1, 0.3] };
+    const weights = roles[p.pos] || M.W[p.pos] || [1, 1, 1, 1, 1, 1];
+    const surface = ctx.weather === 'rain' && (!ctx.surface || ctx.surface === 'FG') ? 'SG' : ctx.surface || 'FG';
+    const fit = D().SOLE_FIT[ctx.sole]?.[surface] ?? 0.8;
+    const durability = ctx.dur == null || ctx.dur >= 30 ? 1 : ctx.dur > 0 ? 0.7 : 0;
+    return P.stats.reduce((sum, value, i) => sum + weights[i] * (value > 0 ? value * fit * durability : value), 0) + P.comfort / 90;
+  }
+  function bestSole(P, p, ctx) {
+    return P.soles.slice().sort((a, b) => score(P, p, { ...ctx, sole: b }) - score(P, p, { ...ctx, sole: a }))[0];
+  }
+  function recommend(w, p, ctx = {}, limit = 5) {
+    return Object.values(catalog(w)).filter(P => !P.odd && !P.displayOnly && priceOf(w, P.id) <= (ctx.budget ?? w.clubs[w.userClub].money) && stockOf(w, P.id) > 0)
+      .map(P => { const sole = bestSole(P, p, ctx); return { P, sole, value: score(P, p, { ...ctx, sole }) }; })
+      .sort((a, b) => b.value - a.value || a.P.price - b.P.price).slice(0, limit);
+  }
   function autoBest(w, ctx = {}) {
     const g = init(w); const surf = ctx.surface || 'FG'; let n = 0;
-    const free = Object.values(g.inv).filter(it => it.dur > 0 && !g.museum.includes(it.iid));
+    const free = Object.values(g.inv).filter(it => it.dur > 0 && !g.museum.includes(it.iid) && !prod(w, it.sku)?.displayOnly);
     for (const p of squadOf(w)) {
       const cands = free.filter(it => it.size === shoeSize(p) && (!it.by || it.by === p.id));
       let best = null, bv = -1e9;
-      for (const it of cands) { const P = prod(w, it.sku); const v = score(P, p, { sole: it.sole, surface: surf }) + (P.brand === brandPref(w, p) ? 1.5 : 0) + (p.bootDeal && P.brand !== p.bootDeal ? -50 : 0); if (v > bv) { bv = v; best = it; } }
+      for (const it of cands) { const P = prod(w, it.sku); if (!P) continue; const v = score(P, p, { ...ctx, sole: it.sole, surface: surf, dur: it.dur }) + (P.brand === brandPref(w, p) ? 1.5 : 0) + (p.bootDeal && P.brand !== p.bootDeal ? -50 : 0); if (v > bv) { bv = v; best = it; } }
       if (best && p.boot !== best.iid) { equip(w, p.id, best.iid); n++; }
     }
     return { ok: true, changed: n };
@@ -9979,10 +10369,10 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     for (const p of squadOf(w)) {
       const it = itemOf(w, p);
       if (it && it.dur > 15) continue;
-      const spare = Object.values(g.inv).find(x => !x.by && x.dur > 40 && x.size === shoeSize(p) && !g.museum.includes(x.iid));
+      const spare = Object.values(g.inv).find(x => !x.by && x.dur > 40 && x.size === shoeSize(p) && !g.museum.includes(x.iid) && !prod(w, x.sku)?.displayOnly);
       if (spare) { equip(w, p.id, spare.iid); out.push(`${p.name} 换上仓库备用鞋`); continue; }
       const brand = p.bootDeal || brandPref(w, p) || 'Nike';
-      const cands = Object.values(catalog(w)).filter(P => P.real && P.brand === brand && P.tier === 'Academy' && !P.limited).sort((a, b) => b.year - a.year);
+      const cands = Object.values(catalog(w)).filter(P => P.real && P.brand === brand && P.tier === 'Academy' && !P.limited).sort((a, b) => score(b, p, { sole: b.soles[0] }) - score(a, p, { sole: a.soles[0] }));
       const P = cands[0] || Object.values(catalog(w)).find(P => P.tier === 'Academy');
       if (!P || spent + priceOf(w, P.id) > 2000 || c.money < priceOf(w, P.id)) continue;
       const pr = priceOf(w, P.id); c.money -= pr; spent += pr; NX.Club.book(c, 'expense', 'equipment', pr);
@@ -9998,8 +10388,8 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     for (const p of squadOf(w)) {
       if (p.boot && g.inv[p.boot]) continue;
       const brand = brandPref(w, p) || 'Nike';
-      const P = Object.values(catalog(w)).filter(x => x.real && x.brand === brand && x.tier === 'Academy').sort((a, b) => b.year - a.year)[0] || Object.values(catalog(w)).find(x => x.tier === 'Academy');
-      const it = newItem(w, P.id, { size: shoeSize(p), price: 0 }); equip(w, p.id, it.iid); n++;
+      const P = Object.values(catalog(w)).filter(x => x.real && x.brand === brand && x.tier === 'Academy').sort((a, b) => score(b, p, { sole: b.soles[0] }) - score(a, p, { sole: a.soles[0] }))[0] || Object.values(catalog(w)).find(x => x.tier === 'Academy');
+      const it = newItem(w, P.id, { size: shoeSize(p), price: 0, sole: bestSole(P, p, {}) }); equip(w, p.id, it.iid); n++;
     }
     for (const p of Object.values(w.players)) if (p.club && p.club !== w.userClub && p.ovr >= 80) brandPref(w, p);
     return n;
@@ -10078,18 +10468,18 @@ GAM|Gambia|冈比亚|Flag of The Gambia.svg`;
     autoReplenish(w); sponsorWeek(w); customSales(w);
     if (rng.chance(0.18)) { const P = release(w, rng); NX.News.add(w, 'transfer', `FOOTLOOP 限量发售：${P.model}`, `限量 ${P.limited} 双，售价 €${P.price}。`, {}); g.lastRelease = P.id; }
     // 二手市场：每周补充几件其他用户挂出的二手鞋
-    if (g.used.length < 12) for (let i = 0; i < 3; i++) { const P = rng.pick(Object.values(CAT)); g.used.push({ iid: 'u' + (++g.seq), sku: P.id, sole: P.soles[0], color: 0, size: rng.int(38, 47), dur: rng.int(35, 90), price: Math.round(P.price * rng.int(30, 60)) / 100, seller: rng.pick(['周日联赛之王', '学生党', '球鞋收藏家', '穿错鞋的人']), repairs: rng.int(0, 2) }); }
+    if (g.used.length < 12) for (let i = 0; i < 3; i++) { const P = rng.pick(Object.values(CAT).filter(P => !P.vault)); g.used.push({ iid: 'u' + (++g.seq), sku: P.id, sole: P.soles[0], color: 0, size: rng.int(38, 47), dur: rng.int(35, 90), price: Math.round(P.price * rng.int(30, 60)) / 100, seller: rng.pick(['周日联赛之王', '学生党', '球鞋收藏家', '穿错鞋的人']), repairs: rng.int(0, 2) }); }
     return msgs;
   }
   function buyUsed(w, idx, pid) {
     const g = init(w); const u = g.used[idx]; const c = w.clubs[w.userClub];
-    if (!u) return { ok: false, why: '商品已售出' }; if (c.money < u.price) return { ok: false, why: '资金不足' };
+    if (!u) return { ok: false, why: '商品已售出' }; if (pid && (prod(w, u.sku)?.displayOnly || w.players[pid]?.club !== w.userClub)) return { ok: false, why: '不能为该球员购买此商品' }; if (c.money < u.price) return { ok: false, why: '资金不足' };
     c.money -= u.price; NX.Club.book(c, 'expense', 'equipment', u.price); g.used.splice(idx, 1);
     const it = newItem(w, u.sku, { sole: u.sole, size: pid ? shoeSize(w.players[pid]) : u.size, dur: u.dur, used: true, price: u.price }); it.repairs = u.repairs || 0;
     if (pid) equip(w, pid, it.iid);
     return { ok: true, item: it };
   }
-  NX.Gear = { MAINS, MAIN_CN, SHIP, catalog, prod, init, newItem, stockOf, priceOf, addToCart, cartTotal, checkout, deliver, tickOrders, equip, unequip, itemOf, bonus, geared, mainsWithGear, wear, repair, sell, sellValue, returnItem, gift, autoBest, autoReplenish, seedStarter, savePlan, applyPlan, release, sponsorOffers, signSponsor, sponsorWeek, designCustom, customSales, brandGrowth, weekly, buyUsed, shoeSize, brandPref, pitchOf, aiBoot };
+  NX.Gear = { recommend, MAINS, MAIN_CN, SHIP, catalog, prod, init, newItem, stockOf, priceOf, addToCart, cartTotal, checkout, deliver, tickOrders, equip, unequip, itemOf, bonus, geared, mainsWithGear, wear, repair, sell, sellValue, returnItem, gift, autoBest, autoReplenish, seedStarter, savePlan, applyPlan, release, sponsorOffers, signSponsor, sponsorWeek, designCustom, customSales, brandGrowth, weekly, buyUsed, shoeSize, brandPref, pitchOf, aiBoot };
 })(globalThis.NX = globalThis.NX || {});
 
 /* ==== src/sim/national.js ==== */
@@ -11188,7 +11578,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     3: w => {
       const { r, save } = NX.World.rngOf(w);
       w.os = w.os || {};
-      if (w.mode !== 'national' && NX.History && NX.HistoryDB) {
+      if (w.mode !== 'national' && !w.market?.migratedV4 && NX.History && NX.HistoryDB) {
+        w.realUsed = w.realUsed || {};
         const DB = NX.HistoryDB; const seen = new Set(Object.values(w.players).filter(p => p.real).map(p => p.person));
         const cands = [];
         DB.seasons.forEach((s, si) => { for (const row of s.p) { const P = DB.people[row[0]]; if (P && P[4] >= 70 && !seen.has(P[2])) cands.push([si, row, P[4]]); } });
@@ -11258,12 +11649,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   const Save = {
     serialize, restore, migrate, makeRecord, fingerprint, MIGRATIONS,
     async save(w, id, name, kind) { const rec = makeRecord(w, id || ('s_' + w.seed + '_' + Date.now()), name, kind); await IDB.put(rec); return rec; },
-    async autosave(w) { return Save.save(w, 'auto_' + w.seed, (w.name || '') + '（自动存档）', 'auto'); },
+    async autosave(w) { return Save.save(w, 'auto_' + w.seed + '_v' + NX.SAVE_VERSION, (w.name || '') + '（自动存档）', 'auto'); },
     // 读档：旧版本存档先自动备份原始记录（原样保留，不修改、不删除），再迁移；迁移失败时原始存档保持不变
     async load(id) {
       const rec = await IDB.get(id); if (!rec) throw new Error('存档不存在');
       let bak = null;
-      if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
+      if (rec.kind !== 'backup' && ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION)) bak = await Save.backup(rec, 'update');
       try { const r = restore(rec); r.backupId = bak && bak.id; return r; }
       catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
     },
@@ -11844,6 +12235,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       ['传奇拍卖', '公开竞拍 / 密封报价 / 盲拍 · 本地多人', () => go('auctionSetup')],
       ['快速战术比赛', '直接进入 11v11 回合制对抗', () => go('quick')],
       ['历史球队挑战', '跨年代真实阵容正面交锋', () => go('quick', { history: true })],
+      ['独立点球大战', '任选历史阵容，轮流主罚和扑救', () => go('quick', { penalties: true })],
       ['沙盒模式', '自定义资金、年龄、规则与难度', () => go('newworld', { mode: 'sandbox' })],
       ['足球百科', '真实球员库 · 技能机制 · 规则', () => go('encyclopedia')],
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
@@ -11868,15 +12260,18 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   async function continueCareer() {
     try {
       const list = await NX.Save.list();
-      if (!list.length) return toast('还没有存档，请先新建足球世界', 'bad');
-      await loadSave(list[0].id);
+      const playable = list.filter(save => save.kind !== 'backup' && (save.saveVersion || 0) <= NX.SAVE_VERSION);
+      const currentWorlds = new Set(playable.filter(save => save.saveVersion === NX.SAVE_VERSION).map(save => save.worldId));
+      const latest = playable.find(save => save.saveVersion === NX.SAVE_VERSION || !currentWorlds.has(save.worldId));
+      if (!latest) return toast('还没有存档，请先新建足球世界', 'bad');
+      await loadSave(latest.id);
     } catch (e) { toast('读取失败：' + e.message, 'bad'); }
   }
   async function loadSave(id) {
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
       const { w, log, backupId } = await NX.Save.load(id);
-      App.w = w; App.saveId = id.startsWith('auto_') ? null : id;
+      App.w = w; App.saveId = log.length || id.startsWith('auto_') || id.startsWith('bak_') ? null : id;
       go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' });
       if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
     } catch (e) {
@@ -11906,11 +12301,15 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const common = h('div', { class: 'grid g3' }, NX.UI.field('世界名称', h('input', { type: 'text', value: st.name, placeholder: '留空自动命名', oninput: e => st.name = e.target.value })), NX.UI.field('随机种子', h('input', { type: 'text', value: st.seed, oninput: e => st.seed = e.target.value }), '相同种子 + 相同版本 = 相同的初始世界'),
         NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
         NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
-      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common));
+      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common,
+        NX.UI.field('联赛体系', sel(['nexus', 'NEXUS 全球联赛'], ['spain', '西甲 / 西乙 · NEXUS'])(st.pyramid || 'nexus', v => { st.pyramid = v; st.realClub = 'BAR'; st.realEra = null; opt(); }), '西班牙模式采用 14 队双循环，历史西班牙球队与原创俱乐部同场，四级联赛升降级。')));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
-        for (const k in NX.REAL.CLUBS) { const C = NX.REAL.CLUBS[k]; const n = NX.REAL.players.filter(p => p.club === k && p.year === C.era).length; grid.appendChild(h('div', { class: 'facility', style: { cursor: 'pointer', borderColor: st.realClub === k ? 'var(--cyan)' : '' }, onclick: () => { st.realClub = k; opt(); } }, h('div', { class: 'row' }, badge({ id: k, name: C.name, colors: C.colors, short: k }, 34), h('div', null, h('b', null, C.name), h('div', { class: 'dim' }, `${C.era} 年代版 · ${C.coachCn}`))), h('div', { class: 'hint' }, `${n} 名真实球员 · ${C.formation} · ${NX.Tactics.TEMPLATES[C.template].name}`))); }
-        body.appendChild(h('div', { class: 'panel' }, h('h3', null, '选择俱乐部（第一阶段每家提供一个年代版本）'), grid, h('div', { class: 'hint', style: { marginTop: '8px' } }, '所选年代决定初始阵容、教练与战术特色。同一真实球员在同一世界中只保留一个年代版本，优先保留你所选阵容的版本。')));
+        for (const k in NX.REAL.CLUBS) { const C = NX.REAL.CLUBS[k]; if (st.pyramid === 'spain' && C.country !== 'ESP') continue; const n = NX.REAL.players.filter(p => p.club === k && p.year === C.era).length; grid.appendChild(h('div', { class: 'facility', style: { cursor: 'pointer', borderColor: st.realClub === k ? 'var(--cyan)' : '' }, onclick: () => { st.realClub = k; st.realEra = null; opt(); } }, h('div', { class: 'row' }, badge({ id: k, name: C.name, colors: C.colors, short: k }, 34), h('div', null, h('b', null, C.name), h('div', { class: 'dim' }, `${C.era} 年代版 · ${C.coachCn}`))), h('div', { class: 'hint' }, `${n} 名真实球员 · ${C.formation} · ${NX.Tactics.TEMPLATES[C.template].name}`))); }
+        const eras = Object.values(NX.REAL.eras).filter(e => e.club === st.realClub);
+        const selected = NX.REAL.eras[st.realClub + ':' + st.realEra] || NX.REAL.CLUBS[st.realClub];
+        body.appendChild(h('div', { class: 'panel' }, h('h3', null, '选择俱乐部与赛季'), grid,
+          NX.UI.field('赛季阵容', sel(...eras.map(e => [String(e.era), `${e.era - 1}–${e.era} · ${e.coachCn}`]))(String(selected.era), v => { st.realEra = Number(v); opt(); }), selected.challenge || ''), h('div', { class: 'hint', style: { marginTop: '8px' } }, '所选年代决定初始阵容、教练与战术特色。同一真实球员在同一世界中只保留一个年代版本，优先保留你所选阵容的版本。')));
       }
       if (st.mode === 'scratch') {
         const cu = st.custom;
@@ -11940,7 +12339,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     async function create(btn) {
       busy(true, '正在生成足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
+        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         const w = NX.World.create({ seed: st.seed, name: st.name || undefined, settings, now: Date.now() });
         App.w = w; App.saveId = null;
@@ -11991,39 +12390,40 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   };
 
   // ---------- 快速比赛 / 历史挑战 ----------
-  function buildHistoryTeam(key, w, used) {
-    const C = NX.REAL.CLUBS[key];
+  function buildHistoryTeam(key, w) {
+    const C = NX.REAL.eras[key];
     const rng = new NX.RNG('hist:' + key);
-    const club = { id: 'h_' + key, name: `${C.name} ${C.era}`, short: key, colors: C.colors, squad: [], formation: C.formation, tactics: NX.Tactics.fromTemplate(C.template), staff: {}, facilities: { training: 1, youth: 1 } };
-    for (const e of NX.REAL.players.filter(p => p.club === key && p.year === C.era)) { if (used.has(e.person)) continue; used.add(e.person); const p = NX.World.makeReal(w, rng, e); p.club = null; club.squad.push(p.id); }
+    const club = { id: 'h_' + key, name: `${C.name} ${C.era}`, short: C.club, colors: C.colors, squad: [], formation: C.formation, tactics: NX.Tactics.fromTemplate(C.template), staff: {}, facilities: { training: 1, youth: 1 } };
+    for (const e of NX.REAL.players.filter(p => p.club === C.club && p.year === C.era)) { const p = NX.World.makeReal(w, rng, e); p.club = null; club.squad.push(p.id); }
     const need = ['GK', 'CB', 'CB', 'LB', 'RB', 'CM', 'CM', 'ST', 'LW', 'RW'];
     for (const pos of need) if (club.squad.filter(id => w.players[id].pos === pos).length === 0) { const p = NX.World.genPlayer(w, rng, { pos, ovr: 72, age: 27 }); p.filler = true; club.squad.push(p.id); }
     NX.Club.autoLineup(w, club);
     return club;
   }
   Screens.quick = (params) => {
-    const hist = !!params.history;
+    const hist = !!params.history || !!params.penalties;
+    const title = params.penalties ? '独立点球大战' : hist ? '历史球队挑战' : '快速战术比赛';
     const w = { players: {}, nextId: 1, year: 2026, _names: new Set(), settings: {}, clubs: {} };
     let options = [];
-    if (hist) options = Object.keys(NX.REAL.CLUBS).map(k => ({ key: k, label: `${NX.REAL.CLUBS[k].name} ${NX.REAL.CLUBS[k].era}` }));
+    if (hist) options = Object.entries(NX.REAL.eras).map(([key, e]) => ({ key, label: `${e.name} ${e.era - 1}–${e.era}` }));
     else { const qw = NX.World.create({ seed: 'quick-' + (params.seed || 'nexus'), settings: { mode: 'random' } }); Object.assign(w, qw); options = Object.values(qw.clubs).sort((a, b) => NX.Club.strength(qw, b) - NX.Club.strength(qw, a)).map(c => ({ key: c.id, label: `${c.name}（${NX.Club.strength(qw, c)}）` })); }
     const st = { a: options[0].key, b: options[1].key, ctrlA: 'human', ctrlB: 'ai', diff: 'normal', knockout: false };
     const pick = (k, v) => st[k] = v;
     const optEls = options.map(o => [o.key, o.label]);
     return h('div', { class: 'screen col', style: { padding: '24px 32px', gap: '16px', overflow: 'auto' } },
-      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', null, hist ? '历史球队挑战' : '快速战术比赛')),
-      hist ? h('div', { class: 'hint' }, '跨年代真实阵容对决。若同一球员同时属于两支阵容，仅保留在主队中的版本，另一队以原创补位球员替代（明确标注）。') : null,
+      h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', null, title)),
+      hist ? h('div', { class: 'hint' }, '可选择同一俱乐部的不同时代，同一球员可以代表各自年代的阵容。') : null,
       h('div', { class: 'panel grid g2' },
         h('div', { class: 'col' }, h('h3', null, '主队'), sel(...optEls)(st.a, v => pick('a', v)), sel(['human', '玩家控制'], ['key', '关键回合接管'], ['ai', 'AI 控制'])(st.ctrlA, v => pick('ctrlA', v))),
         h('div', { class: 'col' }, h('h3', null, '客队'), sel(...optEls)(st.b, v => pick('b', v)), sel(['ai', 'AI 控制'], ['human', '玩家2（本地双人）'], ['key', '关键回合接管'])(st.ctrlB, v => pick('ctrlB', v)))),
-      h('div', { class: 'panel row wrap' }, h('span', null, 'AI 难度'), sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.diff, v => pick('diff', v)), h('label', { class: 'row' }, h('input', { type: 'checkbox', onchange: e => st.knockout = e.target.checked }), '淘汰赛（平局进入加时与点球大战）')),
+      h('div', { class: 'panel row wrap' }, h('span', null, 'AI 难度'), sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.diff, v => pick('diff', v)), params.penalties ? null : h('label', { class: 'row' }, h('input', { type: 'checkbox', onchange: e => st.knockout = e.target.checked }), '淘汰赛（平局进入加时与点球大战）')),
       h('div', null, h('button', { class: 'btn lg primary', onclick: () => {
         if (st.a === st.b) return toast('请选择两支不同的球队', 'bad');
         let A, B;
-        if (hist) { const used = new Set(); A = buildHistoryTeam(st.a, w, used); B = buildHistoryTeam(st.b, w, used); }
+        if (hist) { A = buildHistoryTeam(st.a, w); B = buildHistoryTeam(st.b, w); }
         else { A = w.clubs[st.a]; B = w.clubs[st.b]; }
-        const spec = { home: NX.Club.teamSpec(w, A, st.ctrlA), away: NX.Club.teamSpec(w, B, st.ctrlB), seed: 'q' + Date.now(), difficulty: st.diff, knockout: st.knockout };
-        go('match', { spec, world: w, back: () => go('quick', params), title: hist ? '历史球队挑战' : '快速战术比赛' });
+        const spec = { home: NX.Club.teamSpec(w, A, st.ctrlA), away: NX.Club.teamSpec(w, B, st.ctrlB), seed: 'q' + Date.now(), difficulty: st.diff, knockout: st.knockout || !!params.penalties, penaltiesOnly: !!params.penalties, neutral: !!params.penalties };
+        go('match', { spec, world: w, back: () => go('quick', params), title });
       } }, '进入比赛 ▶')));
   };
 
@@ -12262,7 +12662,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const hc = w.clubs[f.home], ac = w.clubs[f.away];
       const opp = f.home === c.id ? ac : hc;
       nextBox.appendChild(h('div', { class: 'col' },
-        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, f.comp === 'cup' ? 'NEXUS 杯 · ' + NX.Season.CUP_NAMES[f.round] : '联赛 第' + w.week + '轮'), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
+        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, NX.Season.fixtureName(f, w.week)), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
         NX.Club.sr(w, c, 'analyst') >= 55 || NX.Club.sr(w, c, 'assistant') >= 60 ? h('div', { class: 'hint', style: { textAlign: 'center' } }, `助理/分析报告：${opp.name} 惯用 ${opp.formation} · ${NX.Tactics.TEMPLATES[opp.tactics.template] ? NX.Tactics.TEMPLATES[opp.tactics.template].name : '自定义'}，逼抢 ${opp.tactics.press}/5，防线 ${opp.tactics.line}/5。核心：${(opp.lineup && opp.lineup.slots || []).map(id => w.players[id]).filter(Boolean).sort((a, b) => b.ovr - a.ovr).slice(0, 2).map(p => p.name).join('、')}`) : h('div', { class: 'hint', style: { textAlign: 'center' } }, '聘请评分≥55的数据分析师或≥60的助理教练可获得对手分析。'),
         h('div', { class: 'row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn primary', onclick: () => playUser(f, 'human') }, '⚽ 完整回合制比赛'), h('button', { class: 'btn', onclick: () => playUser(f, 'key') }, '⚡ 关键回合接管'), h('button', { class: 'btn', onclick: () => playUser(f, 'watch') }, '👁 全程观战'), h('button', { class: 'btn', onclick: () => { const S = NX.Season.playFixture(w, f); toast(`快速模拟：${hc.short} ${S.teams[0].score}-${S.teams[1].score} ${ac.short}`); refresh(); } }, '⏩ 快速模拟'))));
@@ -12285,7 +12685,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const homeIsMe = f.home === c.id;
     const ctrl = mode === 'watch' ? 'ai' : mode;
     const spec = NX.Season.matchSpec(w, f, homeIsMe ? ctrl : 'ai', homeIsMe ? 'ai' : ctrl);
-    go('match', { spec, world: w, fixture: f, title: f.comp === 'cup' ? 'NEXUS 杯 ' + NX.Season.CUP_NAMES[f.round] : `联赛第 ${w.week} 轮`, onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
+    go('match', { spec, world: w, fixture: f, title: NX.Season.fixtureName(f, w.week), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
   }
   TABS_IMPL.squad = (w, c) => {
     const rows = c.squad.map(id => w.players[id]);
@@ -12302,15 +12702,36 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   TABS_IMPL.market = (w, c, params) => {
     const T = NX.Talent;
     const gaps0 = T.gaps(w, c).filter(g => g.urgent);
-    const f = Object.assign({ scope: gaps0.length ? 'emergency' : 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
+    const f = Object.assign({ scope: 'picks', sort: 'ovr', page: 0, per: 20, excludeMine: true }, App.marketFilter || {});
     const out = h('div', { class: 'col' });
-    const scopes = [['picks', '今日推荐'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
+    const scopes = [['picks', '补强首发'], ['emergency', '紧急引援'], ['stars', '全球球星'], ['legends', '传奇殿堂'], ['free', '自由球员'], ['castoff', '豪门弃将'], ['gems', '隐藏宝藏'], ['young', '青年天才'], ['loan', '租借专区'], ['bargain', '低价清仓'], ['veteran', '退休边缘'], ['skills', '技能专家'], ['all', '全部球员'], ['expiring', '合同到期']];
     const statusTag = p => { if (p.untouchable) return h('span', { class: 'tag bad' }, '非卖品'); if (!p.club) return h('span', { class: 'tag good' }, p.mkt && p.mkt.kind === 'legend' ? '传奇谢幕·自由身' : '自由身'); const k = p.mkt && T.active(w, p) ? T.KIND[p.mkt.kind] : p.listed ? '挂牌' : null; return k ? h('span', { class: 'tag warn' }, k) : null; };
     const priceCell = p => { if (!p.club) { const so = NX.Market.signOnNeed(w, p); return so ? h('span', { title: '自由球员：无转会费，但需要签约奖金' }, '奖金 ' + U.money(so)) : '—'; } if (p.mkt && p.mkt.kind === 'loan' && T.active(w, p)) return h('span', { title: `租借：原俱乐部承担 ${Math.round((p.mkt.share || 0) * 100)}% 工资` }, '租 ' + U.money(NX.Market.loanFee(w, p))); const pi = NX.Market.priceInfo(w, p, c); return h('span', { title: `身价 ${U.money(pi.base)}\n` + pi.factors.map(([l, k]) => `${l} ×${k.toFixed(2)}`).join('\n') }, U.money(pi.fee), pi.fee < pi.base * 0.75 ? h('span', { class: 'good' }, ' ↓') : null); };
     const willCell = v => v.ok ? h('span', { class: 'good', title: (v.pulls || []).join('、') || '条件可以接受' }, '✓ 愿意', v.pulls && v.pulls.length ? h('small', { class: 'dim' }, ' ' + v.pulls[0]) : null) : h('span', { class: 'bad', title: v.why }, '✗ ', h('small', null, (v.why || '').slice(0, 14)));
     const row = p => { const v = T.viable(w, p, c); return h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, face(p, 28, w)), h('td', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, ' ', statusTag(p)), h('td', null, p.pos), h('td', null, ovrBadge(p.ovr)),
       h('td', null, p.age >= 24 || p.real ? p.pot : `${Math.max(p.ovr, p.pot - 4)}-${Math.min(99, p.pot + 4)}`), h('td', null, p.age), h('td', null, p.club ? w.clubs[p.club].name : '—'), h('td', null, priceCell(p)), h('td', null, U.money(NX.Market.demandWage(w, p, c))), h('td', null, p.contractEnd || '—'), h('td', null, willCell(v)), h('td', null, (x => h('span', { class: x > 0 ? 'good' : 'dim' }, (x > 0 ? '+' : '') + x))(T.squadFit(w, c, p))), h('td', null, p.skills.slice(0, 1).map(skillChip))); };
     const table = items => h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球员', '位置', '评分', '潜力', '年龄', '俱乐部', '要价 / 签约奖金', '期望周薪', '合同', '加盟意愿', '阵容适配', '技能'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, items.map(row)));
+    const recommendationCards = () => {
+      const families = [['G', '门将'], ['D', '后卫'], ['M', '中场'], ['A', '前锋']];
+      const pool = T.pool(w).filter(p => !p.retired && p.club !== c.id && (!p.youth || p.youthForSale));
+      return h('div', { class: 'grid g2' }, families.map(([family, label]) => {
+        const list = pool.filter(p => M.FAMILY[p.pos] === family).map(p => ({ p, v: T.viable(w, p, c), fit: T.squadFit(w, c, p) })).filter(x => x.v.ok);
+        const upfront = x => x.v.fee + x.v.wage * 20;
+        const starters = list.filter(x => x.fit > 0);
+        const best = starters.slice().sort((x, y) => y.fit - x.fit || upfront(x) - upfront(y))[0];
+        const loan = list.filter(x => x.v.loan).sort((x, y) => upfront(x) - upfront(y) || y.fit - x.fit)[0];
+        const youth = list.filter(x => x.p.age <= 22 && x.p.pot >= x.p.ovr + 7).sort((x, y) => y.p.pot - x.p.pot || upfront(x) - upfront(y))[0];
+        const categories = [['即战力', best], ['低成本租借', loan], ['高潜替补', youth]];
+        return h('div', { class: 'panel col' }, h('h3', null, label), categories.map(([tag, item]) => {
+          if (!item) return h('div', { class: 'hint' }, tag + ' · 当前没有符合预算和意愿的球员');
+          const { p, v, fit } = item;
+          const wage = v.loan ? Math.round(v.wage * (1 - (p.mkt?.share || 0))) : v.wage;
+          return h('div', { class: 'row wrap' }, h('span', { class: 'tag' }, tag),
+            h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(p, w) }, p.name),
+            h('span', { class: 'hint' }, `首付约 ${U.money(v.fee)} · ${U.money(wage)}/周 · 同组首发评分差 ${fit > 0 ? '+' : ''}${fit} · 愿意谈判`));
+        }));
+      }));
+    };
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
@@ -12325,11 +12746,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (f.scope === 'picks') {
         out.appendChild(h('div', { class: 'hint' }, `球探与体育总监根据阵容缺口、预算与球员意愿推荐（每周更新）。${gaps0.length ? '你的阵容有紧急缺口，见“紧急引援”。' : ''}`));
       }
+      if (f.scope === 'picks' && !f.pos && !f.text && !f.minOvr && !f.minPot && !f.maxAge && !f.nat && !f.skill) out.append(recommendationCards());
       const r = NX.Market.query(w, f);
       const posSel = sel(['', '全部位置'], ...M.POS.map(p => [p, M.POS_CN[p]]))(f.pos || '', v => { f.pos = v || null; f.page = 0; render(); });
       const natSel = sel(['', '全部国籍'], ...Object.entries(NX.REGIONS).map(([k, x]) => [k, x.flag + x.name]))(f.nat || '', v => { f.nat = v || null; f.page = 0; render(); });
       const num = (k, ph) => h('input', { type: 'number', placeholder: ph, value: f[k] || '', style: { width: '90px' }, onchange: e => { f[k] = +e.target.value || null; f.page = 0; render(); } });
-      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, num('minOvr', '最低评分'), num('maxAge', '最大年龄'),
+      out.appendChild(h('div', { class: 'row wrap' }, h('input', { type: 'text', placeholder: '搜索姓名', value: f.text || '', onchange: e => { f.text = e.target.value; f.page = 0; render(); } }), posSel, natSel, num('minOvr', '最低评分'), num('minPot', '最低潜力'), num('maxAge', '最大年龄'),
         h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: f.skill ? true : null, onchange: e => { f.skill = e.target.checked; f.page = 0; render(); } }), '有独家技能'),
         h('label', { class: 'row', title: '要价不超过现有资金、工资可负担、球员愿意加盟' }, h('input', { type: 'checkbox', checked: f.viable ? true : null, onchange: e => { f.viable = e.target.checked; f.page = 0; render(); } }), h('b', null, '只显示预算以内且有加盟意愿')),
         sel(['ovr', '按总评分'], ['price', '按价格'], ['ratio', '按性价比'], ['pot', '按潜力'], ['age', '按年龄'], ['pos', '按位置'], ['skills', '按独家技能'], ['willing', '按加盟意愿'], ['wage', '按工资要求'], ['contract', '按合同到期'], ['bondFit', '按羁绊适配'], ['squadFit', '按阵容适配'])(f.sort, v => { f.sort = v; f.dir = ['price', 'age', 'wage', 'contract', 'pos'].includes(v) ? 'asc' : 'desc'; render(); }),
@@ -12416,12 +12838,28 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const lid = App.leagueSel || c.league;
     const view = App.leagueView || 'table';
     const L = w.leagues.find(l => l.id === lid);
-    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', 'NEXUS 杯'], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
+    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', 'NEXUS 杯'], ['continental', '洲际冠军联赛'], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
     let body;
     if (view === 'table') { const tb = NX.Season.table(w, lid); body = h('div', { class: 'panel' }, miniTable(w, tb, c.id), h('div', { class: 'hint', style: { marginTop: '6px' } }, L.tier > 0 ? '前 2 名升级' : '冠军加冕', L.tier < 3 ? '，后 2 名降级。' : '。')); }
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
       body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${ri + 1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
+    } else if (view === 'continental') {
+      const cup = w.season.continental;
+      body = !cup ? h('div', { class: 'hint' }, '这份存档将在下个赛季加入洲际冠军联赛。') : h('div', { class: 'col' },
+        h('div', { class: 'hint' }, '简化欧战赛制 · 8 队分两组 · 胜 3 分、平 1 分 · 各组前两名晋级'),
+        cup.winner ? h('h3', { class: 'good' }, '冠军 · ' + w.clubs[cup.winner].name) : null,
+        h('div', { class: 'grid g2' }, cup.groups.map((_, i) => h('div', { class: 'panel' }, h('h3', null, ['A 组', 'B 组'][i]),
+          h('table', { class: 't' }, h('thead', null, h('tr', null, ['球队', '已赛', '胜', '平', '负', '净胜球', '积分'].map(t => h('th', null, t)))),
+            h('tbody', null, NX.Season.continentalTable(cup, i).map(t => h('tr', { class: t.id === c.id ? 'cyan' : '' },
+              [w.clubs[t.id].name, t.p, t.w, t.d, t.l, t.gf - t.ga, t.pts].map(v => h('td', null, v))))))))),
+        h('div', { class: 'grid g2' }, cup.rounds.map((pairs, round) => h('div', { class: 'panel' },
+          h('h3', null, NX.Season.CONTINENTAL_ROUNDS[round] + ` · 第 ${NX.Season.CONTINENTAL_WEEKS[round]} 周`),
+          pairs.map(([a, b]) => {
+            const result = cup.results.find(x => x.round === round && x.h === a && x.a === b);
+            const score = result ? `${result.hs}–${result.as}${result.pens ? `（点球 ${result.pens.join('–')}）` : ''}` : 'vs';
+            return h('div', { class: [a, b].includes(c.id) ? 'cyan' : 'hint' }, `${w.clubs[a].name} ${score} ${w.clubs[b].name}`);
+          })))));
     } else if (view === 'cup') {
       const cup = w.season.cup;
       body = h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, cup.rounds.map((rd, i) => h('div', { class: 'panel', style: { minWidth: '220px' } }, h('h3', null, NX.Season.CUP_NAMES[i] + `（第${NX.Season.CUP_WEEKS[i]}周）`), rd.map(([a, b]) => { const r = cup.results.find(x => x.round === i && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? r.hs + '-' + r.as + (r.pens ? `(${r.pens[0]}-${r.pens[1]})` : '') : 'vs'} ${w.clubs[b].short}`); }))), cup.winner ? h('div', { class: 'panel' }, stat('冠军', w.clubs[cup.winner].name, 'good')) : null);
@@ -12442,13 +12880,14 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       dataTable({ rows, per: 20, search: true, text: n => n.title + n.body, columns: [{ key: 'wk', label: '时间', val: n => n.y * 100 + n.wk, render: n => `${n.y}·W${n.wk}` }, { key: 'type', label: '类型', render: n => h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type) }, { key: 'title', label: '标题', render: n => h('b', null, n.title) }, { key: 'body', label: '内容', render: n => h('span', { class: 'hint', style: { whiteSpace: 'normal' } }, n.body) }, { key: 'outlet', label: '媒体' }] }));
   };
   // ---------- 收件箱 ----------
-  TABS_IMPL.inbox = (w, c) => {
-    const list = w.inbox.slice(0, 60);
-    return h('div', { class: 'col' }, h('h2', null, '收件箱'), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+  TABS_IMPL.inbox = (w, c, params = {}) => {
+    const focused = params.mailId && w.inbox.find(m => m.id === params.mailId);
+    const list = focused ? [focused] : w.inbox.slice(0, 60);
+    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : null, list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
       m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { NX.Season.Events.resolve(w, m.id, i); toast('已决定：' + ch); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
-            m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员') : null) :
+            m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
             m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------
@@ -12823,6 +13262,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const R = Renderer(canvas, S);
     App.matchS = S; App.matchR = R;
     const stage = h('div', { class: 'match-stage' });
+    canvas.style.touchAction = 'none';
     const st = { mode: null, pending: null, auto: false, paused: false, speedSkip: false, aiTimer: null, replay: null, ended: false };
     const humanCtrl = t => S.teams[t].ctrl === 'human' || S.teams[t].ctrl === 'key';
     const isKey = t => S.teams[t].ctrl === 'key';
@@ -12846,7 +13286,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const [a, b] = S.teams;
       sb.innerHTML = '';
       sb.append(h('div', { class: 'row' }, h('span', { style: { width: '14px', height: '14px', borderRadius: '3px', background: a.colors[0] } }), h('b', null, a.name)), h('div', { class: 'sc' }, `${a.score} - ${b.score}`), h('div', { class: 'row' }, h('b', null, b.name), h('span', { style: { width: '14px', height: '14px', borderRadius: '3px', background: b.colors[0] } })),
-        h('div', { class: 'mono cyan' }, `${Math.min(S.minute, 130)}'${S.half === 1 && S.minute >= 45 || S.half === 2 && S.minute >= 90 ? ' +' : ''}`), h('span', { class: 'tag' }, S.half <= 2 ? `第${S.half === 1 ? '一' : '二'}半场` : '加时'), S.shootout ? h('span', { class: 'tag warn' }, `点球 ${a.pens}-${b.pens}`) : null, h('span', { class: 'dim', style: { fontSize: '11px' } }, S.weather.cn));
+        h('div', { class: 'mono cyan' }, `${Math.min(S.minute, 130)}'${S.half === 1 && S.minute >= 45 || S.half === 2 && S.minute >= 90 ? ' +' : ''}`), h('span', { class: 'tag' }, S.shootout ? '点球大战' : S.half <= 2 ? `第${S.half === 1 ? '一' : '二'}半场` : '加时'), S.shootout ? h('span', { class: 'tag warn' }, `点球 ${a.pens}-${b.pens}`) : null, h('span', { class: 'dim', style: { fontSize: '11px' } }, S.weather.cn));
     }
     function apBar(n, max, def) { return h('div', { class: 'apbar' + (def ? ' def' : '') }, Array.from({ length: Math.max(max, n) }, (_, i) => h('i', { class: i < n ? 'on' : '' }))); }
     function renderPhase() {
@@ -12948,13 +13388,32 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (st.mode) box.append(h('div', { class: 'row', style: { marginTop: '6px' } }, h('button', { class: 'btn sm ghost', onclick: () => { st.askill = null; st.trickTarget = null; setMode(null); } }, '✕ 取消当前操作')));
       return box;
     }
+    function suggestedPasses(m) {
+      const mates = MG.onPitch(S, m.team).filter(p => p !== m && p.ref.pos !== 'GK');
+      const backwards = (p, origin) => MG.prog(m.team, p.x) - MG.prog(m.team, origin.x);
+      const choices = mates.map(p => {
+        const point = Mt.leadPoint(S, m, p);
+        const c = Mt.calcPass(S, m, point.x, point.y, Mt.passKind(S, m, p.x, p.y), p, null);
+        return { p, point, percentage: c.p, cost: c.kind === 'pass' ? 1 : 2 };
+      }).filter(x => x.cost <= S.teams[m.team].ap && x.percentage > 0.35);
+      const safe = choices.slice().sort((a, b) => b.percentage - a.percentage)[0];
+      const forward = choices.filter(x => x !== safe && backwards(x.point, m) > 3).sort((a, b) => (backwards(b.point, m) + 8) * b.percentage - (backwards(a.point, m) + 8) * a.percentage)[0];
+      const options = [[safe, '安全接应'], [forward, '向前推进']].filter(([option]) => option);
+      return options.length ? h('div', { class: 'row wrap' }, options.map(([option, label]) => {
+        const action = { type: 'pass', from: m.id, to: option.p.id };
+        return h('button', { class: 'btn sm', onmouseenter: () => showPv(action, [m.x, m.y, option.point.x, option.point.y]), onclick: () => run(() => Mt.act(S, action)) }, `${label} · ${option.p.ref.short}`);
+      })) : null;
+    }
     function renderActs() {
       actBox.innerHTML = '';
       if (S.ended) return;
       if (S.phase === 'halftime') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '休息时间：可以先换人或调整战术'), h('button', { class: 'btn primary', onclick: () => { if (R.busy) return; Mt.resumeAfterBreak(S); startRecording(); R.consume(S.anim.splice(0)).then(step); updateAll(); } }, '继续比赛 ▶'))); return; }
+      if (S.phase === 'shootout' && !humanActs() && manualShootoutSave()) {
+        actBox.append(h('div', { class: 'col' }, h('div', { class: 'hint' }, '对方主罚，选择扑救方向（以射手视角标示）'), shootoutHistory(), directionButtons(dir => doShootout(null, dir)))); return;
+      }
       if (!humanActs()) { actBox.appendChild(h('div', { class: 'hint' }, st.auto ? 'AI 代打中…' : '等待对手…')); return; }
       const T = S.teams[actingTeam()];
-      if (S.phase === 'shootout') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '选择射门方向（门将会猜测方向）'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => doShootout(i) }, l))))); return; }
+      if (S.phase === 'shootout') { actBox.append(h('div', { class: 'col' }, h('div', { class: 'hint' }, '选择射门方向'), shootoutHistory(), directionButtons(dir => doShootout(dir)))); return; }
       const m = selPlayer();
       if (S.phase === 'attack') {
         if (S.setPiece && S.setPiece.type === 'penalty') { actBox.appendChild(h('div', { class: 'col' }, h('div', { class: 'hint' }, '点球！选择射门方向'), h('div', { class: 'row' }, ['左下角', '中路', '右下角'].map((l, i) => h('button', { class: 'btn primary', onclick: () => run(() => Mt.penaltyKick(S, i)) }, l))))); return; }
@@ -12962,10 +13421,19 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         else if (S.ball.owner === m.id) {
           const btn = (k, label, ap, extra) => h('button', { class: 'btn' + (st.mode === k ? ' sel' : ''), disabled: T.ap < ap || (extra && extra.disabled), onclick: () => { if (k === 'shot' || k === 'header') { run(() => Mt.act(S, { type: k, from: m.id })); } else setMode(k); }, onmouseenter: () => { if (k === 'shot' || k === 'header') showPv({ type: k, from: m.id }, [m.x, m.y, MG.goalX(m.team), W / 2]); } }, label, h('small', null, ap + ' AP'));
           const carryCost = 1 + Math.min(2, m.carries || 0);
+          const suggestion = suggestedPasses(m);
+          if (suggestion) actBox.append(suggestion);
           actBox.appendChild(h('div', { class: 'actgrid' }, btn('pass', '传球', 1), btn('through', '直塞', 2), btn('carry', '带球', carryCost), btn('dribble', '盘带突破', 2 + Math.min(2, m.carries || 0)), btn('shot', '射门', Mt.AP.shot), m.fromCross ? btn('header', '头球攻门', 2) : btn('onetwo', '撞墙配合', 2, { disabled: !(m.bondMates || []).length })));
         } else actBox.appendChild(h('div', { class: 'actgrid' }, h('button', { class: 'btn' + (st.mode === 'move' ? ' sel' : ''), disabled: T.ap < 1 || m.moved, onclick: () => setMode('move') }, '移动', h('small', null, '1 AP')), h('button', { class: 'btn', disabled: T.ap < 1 || m.moved, onclick: () => run(() => Mt.act(S, { type: 'run', from: m.id })) }, '无球跑位', h('small', null, '1 AP · 自动'))));
         if (m && m.team === S.poss) { const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger !== 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px', gap: '4px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.act(S, { type: 'skill', from: m.id, skill: d.id })) }, `⚡${d.name} ${d.ap}AP`); }))); }
-        if (m && m.team === S.poss) actBox.appendChild(renderControl(m, T));
+        if (m && m.team === S.poss) {
+          if (m.id === S.ball.owner) {
+            const aim = (kind, label) => h('button', { class: 'btn sm' + (st.mode === kind ? ' sel' : ''), onclick: () => { setMode(kind); pvBox.textContent = '从持球人拖向落点。也可以先点接应者，再点落点。'; } }, label);
+            actBox.append(h('div', { class: 'row wrap' }, aim('aimPass', '画线传球 · 1 AP'), aim('aimThrough', '画线直塞 · 2 AP')));
+          }
+          const advanced = h('details', { open: st.advanced ? true : null, ontoggle: e => { if (e.target.isConnected) st.advanced = e.target.open; } }, h('summary', null, '高级动作'), renderControl(m, T));
+          actBox.append(advanced);
+        }
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.act(S, { type: 'end' })) }, `结束回合（剩余 ${T.ap} AP）`)));
       } else if (S.phase === 'defense') {
         if (!m || m.team === S.poss) actBox.appendChild(h('div', { class: 'hint' }, '点击己方防守球员以选择'));
@@ -12975,7 +13443,10 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
             h('button', { class: 'btn', disabled: !pv.ok, title: pv.ok ? '' : pv.warn.join('；'), onclick: () => run(() => Mt.defAct(S, { type: 'press', id: m.id })), onmouseenter: () => { pvBox.innerHTML = ''; pvBox.append(pv.ok ? h('div', null, `逼抢成功率 `, h('b', null, Math.round(pv.p * 100) + '%'), h('div', { class: 'hint' }, '失败后该球员本回合被突破；有一定犯规风险')) : h('div', { class: 'bad' }, pv.warn.join('；'))); } }, '逼抢', h('small', null, pv.ok ? Math.round(pv.p * 100) + '% · 2 DP' : '距离过远'))));
           const sk = m.skills.map(NX.Skills.get).filter(d => d && d.active && d.trigger === 'defending'); if (sk.length) actBox.appendChild(h('div', { class: 'row wrap', style: { marginTop: '6px' } }, sk.map(d => { const ok = NX.Skills.canUse(S, m, d.id); return h('button', { class: 'btn sm', disabled: !ok.ok, title: ok.ok ? NX.UI.skillTip(d) : ok.why, onclick: () => run(() => Mt.defAct(S, { type: 'dskill', id: m.id, skill: d.id })) }, `⚡${d.name}`); })));
         }
-        if (m && m.team !== S.poss) actBox.appendChild(renderControl(m, T));
+        if (m && m.team !== S.poss) {
+          if (m.ref.pos !== 'GK') actBox.append(ctlBtn('站立抢断', { type: 'standTackle', id: m.id }, true));
+          actBox.appendChild(renderControl(m, T));
+        }
         actBox.appendChild(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn primary grow', onclick: () => run(() => Mt.defAct(S, { type: 'dend' })) }, `结束防守阶段（剩余 ${T.dp} DP）`)));
       }
     }
@@ -12996,7 +13467,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: App.showMinor ? true : null, onchange: e => { App.showMinor = e.target.checked; renderLog(); } }), '详细日志'),
         h('button', { class: 'btn sm', onclick: async () => { if (!await confirm('立即模拟剩余比赛？（使用同一比赛引擎，AI 接管双方）', '快速完成')) return; st.speedSkip = true; S.teams.forEach(T => T.ctrl = 'ai'); Mt.simulate(S); S.anim.length = 0; R.sync(); finishUI(); } }, '⏩ 快速完成'),
         h('button', { class: 'btn sm', id: 'ref-btn', onclick: refereeModal }, '🟨 裁判'),
-        myTeams.length ? h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: Settings.manualSave !== false ? true : null, onchange: e => { Settings.manualSave = e.target.checked; NX.UI.saveSettings(); } }), '手动扑救') : null,
+        myTeams.length ? h('label', { class: 'row hint' }, h('input', { type: 'checkbox', checked: Settings.manualSave !== false ? true : null, onchange: e => { Settings.manualSave = e.target.checked; NX.UI.saveSettings(); if (S.phase === 'shootout') step(); } }), '手动扑救') : null,
         h('button', { class: 'btn sm ' + (R.insp.on ? 'primary' : ''), id: 'insp-btn', onclick: () => { R.insp.on = !R.insp.on; updateAll(); } }, '🔍 检查器'),
         params.fixture ? null : h('button', { class: 'btn sm ghost', onclick: async () => { if (await confirm('放弃这场比赛并返回？')) { R.stop(); params.back ? params.back() : go('menu'); } } }, '退出'));
     }
@@ -13048,6 +13519,10 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       await R.consume(anims);
       if (goal) saveReplay();
       if (S.events.length !== before) renderLog();
+      if (r && r.lost) {
+        const cause = S.events.slice(before).reverse().find(e => ['int', 'pass', 'press', 'tackle', 'offside', 'save'].includes(e.type));
+        if (cause) pvBox.textContent = cause.text;
+      }
       void turnBefore;
       step();
     }
@@ -13063,7 +13538,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       await R.consume(st.replay.anims.filter(a => a.t !== 'reset'));
       R.recording = rec; void cur; R.sync();
     }
-    function doShootout(dir) { const r = Mt.shootoutKick(S, dir); if (r) R.banner(r.scored ? '罚进！' : '罚失！', r.scored ? '#3ee08f' : '#ff4d5e'); updateAll(); step(); }
+    const directionButtons = choose => h('div', { class: 'row wrap' }, ['左路', '中路', '右路'].map((label, dir) => h('button', { class: 'btn primary', onclick: () => choose(dir) }, label)));
+    const manualShootoutSave = () => !st.auto && !st.paused && Settings.manualSave !== false && humanCtrl(1 - actingTeam()) && !humanCtrl(actingTeam());
+    function shootoutHistory() {
+      return h('div', { class: 'col' }, S.shootout.kicks.map((kicks, t) => h('div', { class: 'row wrap' }, h('b', null, S.teams[t].short), kicks.map(goal => h('span', { class: goal ? 'good' : 'bad', title: goal ? '罚进' : '罚失' }, goal ? '●' : '×')))), h('div', { class: 'hint' }, S.shootout.turn < 10 ? `第 ${Math.floor(S.shootout.turn / 2) + 1} 轮 · 五轮制` : '突然死亡阶段'));
+    }
+    function doShootout(dir, keeperDir) { const r = Mt.shootoutKick(S, dir, keeperDir); if (r) R.banner(r.scored ? '罚进！' : '罚失！', r.scored ? '#3ee08f' : '#ff4d5e'); updateAll(); step(); }
     function step() {
       clearTimeout(st.aiTimer);
       if (S.ended) return finishUI();
@@ -13073,7 +13553,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (S.phase === 'defense' && S.teams[1 - S.poss].dp <= 0) { Mt.endDefense(S); startRecording(); return R.consume(S.anim.splice(0)).then(step); }
       if (S.phase === 'halftime' && !humanCtrl(0) && !humanCtrl(1)) { Mt.resumeAfterBreak(S); return R.consume(S.anim.splice(0)).then(step); }
       autoSelect(); updateAll();
-      if (humanActs()) return;
+      if (humanActs() || (S.phase === 'shootout' && manualShootoutSave())) return;
       if (S.phase === 'halftime') { if (st.auto) { Mt.resumeAfterBreak(S); return R.consume(S.anim.splice(0)).then(step); } return; }
       // AI 行动
       st.aiTimer = setTimeout(() => {
@@ -13143,6 +13623,41 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         pv.warn.length ? h('div', { class: 'bad' }, pv.warn.join('；')) : null, pv.risk.length ? h('div', { class: 'hint' }, '防守干扰：' + pv.risk.join('，')) : null);
       return pv;
     }
+    const aiming = () => st.mode === 'aimPass' || st.mode === 'aimThrough';
+    function aimAt(m, x, y, picked) {
+      const from = { x: m.x, y: m.y };
+      if (Math.hypot(x - from.x, y - from.y) < 1.5) return null;
+      const target = st.pending?.to ? S.P[st.pending.to] : picked && picked.team === m.team && picked !== m ? picked :
+        MG.onPitch(S, m.team).filter(p => p !== m).sort((a, b) => NX.Space.tReach(a, x, y) - NX.Space.tReach(b, x, y))[0];
+      if (!target) return null;
+      const action = { type: st.mode === 'aimPass' ? 'aimPass' : 'through', from: m.id, to: target.id, x, y };
+      const preview = showPv(action, [from.x, from.y, x, y], [target.x, target.y]);
+      pvBox.prepend(h('div', { class: 'hint' }, `接应者 ${target.ref.short}`));
+      return { action, preview };
+    }
+    let aimPointer = null, suppressClick = false;
+    canvas.addEventListener('pointerdown', e => {
+      if (st.edit || !aiming() || R.busy || !humanActs() || e.button !== 0) return;
+      const m = selPlayer(), [x, y] = R.toPitch(e.clientX, e.clientY);
+      if (!m || S.ball.owner !== m.id || Math.hypot(x - m.x, y - m.y) > 4) return;
+      aimPointer = e.pointerId;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (e.pointerId !== aimPointer || !aiming() || !humanActs() || R.busy) return;
+      const m = selPlayer(), [x, y] = R.toPitch(e.clientX, e.clientY);
+      if (m && m.id === S.ball.owner) aimAt(m, x, y, hitPlayer(x, y));
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (e.pointerId !== aimPointer) return;
+      aimPointer = null; suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+      if (!aiming() || !humanActs() || R.busy) return;
+      const m = selPlayer(), [x, y] = R.toPitch(e.clientX, e.clientY);
+      const route = m && m.id === S.ball.owner && aimAt(m, x, y, hitPlayer(x, y));
+      if (route?.preview.ok) run(() => Mt.act(S, route.action));
+    });
+    canvas.addEventListener('pointercancel', () => { aimPointer = null; R.preview = null; });
     // 实验室：拖拽编辑站位
     let drag = null;
     canvas.addEventListener('mousedown', e => {
@@ -13176,6 +13691,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       else if ((st.mode === 'gkpos' || st.mode === 'gkrush') && S.phase === 'defense') { const pv = Mt.defPreview(S, { type: st.mode, id: m.id, x, y }); pvRender(pv, st.mode === 'gkpos' ? '调整站位' : '主动出击'); R.preview = { p: pv.p != null ? pv.p : 1, line: [m.x, m.y, x, y] }; }
     });
     canvas.addEventListener('click', e => {
+      if (suppressClick) { suppressClick = false; return; }
       if (R.insp.on) { const [ix, iy] = R.toPitch(e.clientX, e.clientY); const ip = hitPlayer(ix, iy); if (ip) { R.inspSel = ip.id; renderInsp(); } }
       if (R.busy || S.ended || !humanActs()) return;
       const [x, y] = R.toPitch(e.clientX, e.clientY);
@@ -13183,6 +13699,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const m = selPlayer(); const t = actingTeam();
       sfx('click');
       if (S.phase === 'attack' && m) {
+        if (aiming()) {
+          if (!st.pending && hp && hp.team === m.team && hp !== m) { st.pending = { to: hp.id }; pvBox.textContent = `接应者：${hp.ref.short}，请选择落点`; return; }
+          const route = aimAt(m, x, y, hp);
+          if (route?.preview.ok) return run(() => Mt.act(S, route.action));
+          return;
+        }
         if (st.mode === 'pass') { if (hp && hp.team === m.team && hp !== m) return run(() => Mt.act(S, { type: 'pass', from: m.id, to: hp.id })); }
         else if (st.mode === 'through') { if (!st.pending && hp && hp.team === m.team && hp !== m) { st.pending = { to: hp.id }; pvBox.textContent = `接应者：${hp.ref.short}，再点击球场选择直塞落点`; return; } if (st.pending) return run(() => Mt.act(S, { type: 'through', from: m.id, to: st.pending.to, x, y })); }
         else if (st.mode === 'onetwo') { if (!st.pending && hp && (m.bondMates || []).includes(hp.id)) { st.pending = { to: hp.id }; pvBox.textContent = `搭档：${hp.ref.short}，再点击前插位置`; return; } if (!st.pending) return toast('请选择羁绊搭档：' + (m.bondMates || []).map(id => S.P[id].ref.short).join('、'), 'bad'); return run(() => Mt.act(S, { type: 'onetwo', from: m.id, to: st.pending.to, x, y })); }
@@ -13694,13 +14216,14 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   function open(w, page, arg) {
     G().init(w);
     const root = h('div', { class: 'fl-app' });
-    const st = { page: page || 'home', arg, q: '', brand: '', sole: '', rar: '', focus: '', sort: 'pop', max: 0, photo: '' };
-    const nav = [['home', '首页'], ['brands', '品牌'], ['new', '新品'], ['limited', '限定'], ['sale', '折扣'], ['used', '二手'], ['odd', '奇葩'], ['search', '搜索'], ['favs', '收藏'], ['compare', '对比'], ['cart', '购物车'], ['orders', '订单'], ['wh', '装备仓库'], ['after', '售后'], ['collab', '赞助/联名'], ['museum', '博物馆']];
-    const go = (p, a) => { st.page = p; st.arg = a; render(); };
+    const st = { page: page || 'home', arg, player: null, surface: 'FG', q: '', brand: '', sole: '', rar: '', focus: '', sort: page === 'vault' ? 'priceD' : 'pop', max: 0, photo: '' };
+    const nav = [['home', '首页'], ['fit', '球员配鞋'], ['brands', '品牌'], ['new', '新品'], ['limited', '限定'], ['vault', '天价鞋柜'], ['sale', '折扣'], ['used', '二手'], ['odd', '奇葩'], ['search', '搜索'], ['favs', '收藏'], ['compare', '对比'], ['cart', '购物车'], ['orders', '订单'], ['wh', '装备仓库'], ['after', '售后'], ['collab', '赞助/联名'], ['museum', '博物馆']];
+    const go = (p, a) => { if (p === 'vault' && st.page !== 'vault') st.sort = 'priceD'; st.page = p; st.arg = a; render(); };
     const card = P => { const pr = G().priceOf(w, P.id), r = RAR[P.rarity] || RAR.common; return h('div', { class: 'fl-card', onclick: () => go('detail', P.id) },
       h('div', { class: 'fl-img', html: pic(P, 0, 'side', 200) }), h('div', { class: 'fl-brand' }, P.real ? P.brand : (BD().BRANDS.find(b => b.id === P.brand) || { name: P.series }).name, h('span', { class: 'fl-rar', style: { color: r[1] } }, r[0])),
-      h('div', { class: 'fl-name' }, P.model), h('div', { class: 'row between' }, h('b', null, money(pr), pr < P.price ? h('s', { class: 'dim', style: { marginLeft: '4px', fontSize: '11px' } }, money(P.price)) : null), h('span', { class: 'fl-score' }, '评分 ' + P.rating)),
-      h('div', { class: 'fl-bars' }, P.stats.map((v, i) => h('i', { title: G().MAIN_CN[G().MAINS[i]] + ' ' + v, style: { height: Math.max(2, Math.abs(v) * 4) + 'px', background: v < 0 ? '#ff5252' : NEON } })))); };
+      h('div', { class: 'fl-name' }, P.model), h('div', { class: 'row between' }, h('b', null, money(pr), pr < P.price ? h('s', { class: 'dim', style: { marginLeft: '4px', fontSize: '11px' } }, money(P.price)) : null), h('span', { class: 'fl-score' }, P.displayOnly ? '纯收藏' : '评分 ' + P.rating)),
+      P.vault ? h('div', { class: 'hint' }, `限量 ${P.limited} 双 · 剩 ${G().stockOf(w, P.id)} 双`) : null,
+      P.displayOnly ? null : h('div', { class: 'fl-bars' }, P.stats.map((v, i) => h('i', { title: G().MAIN_CN[G().MAINS[i]] + ' ' + v, style: { height: Math.max(2, Math.abs(v) * 4) + 'px', background: v < 0 ? '#ff5252' : NEON } })))); };
     const grid = list => list.length ? h('div', { class: 'fl-grid' }, list.slice(0, 60).map(card)) : h('div', { class: 'hint' }, '没有符合条件的商品');
     const all = () => Object.values(G().catalog(w));
     function filtered(base) {
@@ -13711,7 +14234,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       if (st.rar) L = L.filter(P => P.rarity === st.rar);
       if (st.photo) L = L.filter(P => P.photo);
       if (st.max) L = L.filter(P => G().priceOf(w, P.id) <= st.max);
-      if (st.focus) { const i = G().MAINS.indexOf(st.focus); L = L.filter(P => P.stats[i] === Math.max(...P.stats)); }
+      if (st.focus) { const i = G().MAINS.indexOf(st.focus); L = L.filter(P => P.stats[i] > 0 && P.stats[i] === Math.max(...P.stats)); }
       const sorts = { pop: (a, b) => BD().userScore(b) - BD().userScore(a), price: (a, b) => G().priceOf(w, a.id) - G().priceOf(w, b.id), priceD: (a, b) => G().priceOf(w, b.id) - G().priceOf(w, a.id), rating: (a, b) => b.rating - a.rating, new: (a, b) => b.year - a.year, value: (a, b) => b.rating / Math.log(G().priceOf(w, b.id) + 3) - a.rating / Math.log(G().priceOf(w, a.id) + 3) };
       return L.slice().sort(sorts[st.sort] || sorts.pop);
     }
@@ -13728,31 +14251,39 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const squad = () => w.clubs[w.userClub].squad.map(id => w.players[id]).filter(Boolean);
     function detail(sku) {
       const P = G().prod(w, sku); if (!P) return h('div', null, '商品不存在');
-      const box = h('div', { class: 'fl-detail' }); let ci = 0, view = P.photo ? 'photo0' : 'side', sole = P.soles[0], pid = '';
+      const box = h('div', { class: 'fl-detail' }); let ci = 0, view = P.photo ? 'photo0' : 'side', sole = P.soles.includes(st.suggestedSole) ? st.suggestedSole : P.soles[0], pid = P.displayOnly ? '' : st.player || '';
       const img = h('div', { class: 'fl-hero' }); const cred = h('div', { class: 'hint fl-credit' });
       const drawImg = () => { if (view.startsWith('photo')) { const k = +view.slice(5); img.innerHTML = photoHTML(P, k, 420); cred.innerHTML = credit(P.photo[k]); } else { img.innerHTML = bootSVG(P, ci, view, 420); cred.innerHTML = P.real ? '示意图：程序化渲染，不含品牌标志，不是真实商品照片。' : '原创商品渲染图。'; } };
       drawImg();
       const pr = G().priceOf(w, sku);
       const rv = BD().reviewsOf(P, 6), us = BD().userScore(P);
       const spec = (l, v) => h('div', { class: 'row between fl-spec' }, h('span', { class: 'dim' }, l), h('span', null, v));
-      const forSel = h('select', { onchange: e => { pid = e.target.value; } }, [h('option', { value: '' }, '放入装备仓库（42 码）'), h('option', { value: 'team' }, `为全队批量采购（${squad().length} 双，自动匹配鞋码）`)].concat(squad().map(p => h('option', { value: p.id }, `为 ${p.short || p.name} 购买（${G().shoeSize(p)} 码）`))));
+      const fitNote = h('div', { class: 'hint' });
+      const updateFit = () => {
+        const p = w.players[pid];
+        const fit = BD().SOLE_FIT[sole]?.[st.surface] ?? 0.8;
+        const labels = p?.pos === 'GK' ? ['出击', null, '开球'] : G().MAINS.map(k => G().MAIN_CN[k]);
+        fitNote.textContent = `${BD().SOLES[st.surface]} · ${P.stats.map((v, i) => labels[i] && `${labels[i]} ${v >= 0 ? '+' : ''}${Math.round((v > 0 ? v * fit : v) * 10) / 10}`).filter(Boolean).join(' · ')}`;
+      };
+      const forSel = h('select', { onchange: e => { pid = e.target.value; updateFit(); } }, [h('option', { value: '' }, '放入装备仓库（42 码）'), h('option', { value: 'team' }, `为全队批量采购（${squad().length} 双，自动匹配鞋码）`)].concat(squad().map(p => h('option', { value: p.id }, `为 ${p.short || p.name} 购买（${G().shoeSize(p)} 码）`))));
+      forSel.value = pid; updateFit();
       box.append(h('div', { class: 'row', style: { gap: '18px', alignItems: 'flex-start' } },
         h('div', { class: 'col' }, img, h('div', { class: 'row' }, (P.photo || []).map((x, k) => ['photo' + k, '实物照片' + (P.photo.length > 1 ? k + 1 : '')]).concat([['side', '侧面示意'], ['top', '俯视示意'], ['sole', '鞋底示意']]).map(([v, l]) => h('button', { class: 'fl-chip', onclick: () => { view = v; drawImg(); } }, l))),
           h('div', { class: 'row' }, P.colors.map((c, i) => h('button', { class: 'fl-swatch', title: c[0], style: { background: `linear-gradient(90deg,${c[1]} 50%,${c[2]} 50%)` }, onclick: () => { ci = i; if (view.startsWith('photo')) view = 'side'; drawImg(); } }))),
           cred, P.photo ? h('div', { class: 'hint' }, '实物照片只对应这个型号；其他配色按钮显示的是示意图。') : P.real ? h('div', { class: 'hint' }, '这个型号暂时没有可用的自由许可实物照片。') : null),
         h('div', { class: 'col grow' }, h('div', { class: 'fl-brand' }, P.real ? P.brand : (BD().BRANDS.find(b => b.id === P.brand) || { name: P.series }).name, ' · ', P.series), h('h2', { style: { margin: '2px 0' } }, P.model),
           h('div', null, h('span', { class: 'fl-price' }, money(pr)), pr < P.price ? h('s', { class: 'dim' }, ' ' + money(P.price)) : null, h('span', { class: 'fl-rar', style: { color: (RAR[P.rarity] || RAR.common)[1], marginLeft: '8px' } }, (RAR[P.rarity] || RAR.common)[0])),
-          h('div', null, h('span', { style: { color: '#ffd54f' } }, stars(us)), ` ${us} · 装备总评分 ${P.rating}`),
+          P.displayOnly ? h('div', { class: 'fl-special' }, '纯收藏 · 可放进俱乐部博物馆') : h('div', null, h('span', { style: { color: '#ffd54f' } }, stars(us)), ` ${us} · 装备总评分 ${P.rating}`),
           h('div', { class: 'hint' }, P.desc), P.special ? h('div', { class: 'fl-special' }, '特殊效果：' + BD().SPECIAL[P.special].n + ' — ' + BD().SPECIAL[P.special].d) : null,
-          h('div', { class: 'row', style: { gap: '14px' } }, h('div', { html: gearRadar([P.stats], 220) }), h('div', { class: 'col', style: { minWidth: '220px' } },
-            spec('商品 ID', P.id), spec('发布年份', P.year), spec('舒适度', P.comfort), spec('重量', P.weight + ' 克'), spec('耐久度', P.dur), spec('防滑性能', P.grip), spec('场地适应', P.soles.map(x => x + ' ' + BD().SOLES[x]).join('、')), spec('库存', G().stockOf(w, sku)), spec('配送', '标准 2 周 / 加急 1 周 / 同城闪送当周'))),
-          h('div', { class: 'row wrap' }, h('span', null, '鞋底：'), P.soles.map(x => h('button', { class: 'fl-chip', onclick: e => { sole = x; e.currentTarget.parentNode.querySelectorAll('.fl-chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, x))),
-          forSel,
-          h('div', { class: 'row' }, h('button', { class: 'fl-btn', onclick: () => { const r = G().addToCart(w, { sku, sole, color: ci, pid: pid && pid !== 'team' ? pid : null, for: pid === 'team' ? 'team' : null }); toast(r.ok ? '已加入购物车' : r.why, r.ok ? 'good' : 'bad'); render(); } }, '加入购物车'),
+          h('div', { class: 'row', style: { gap: '14px' } }, P.displayOnly ? null : h('div', { html: gearRadar([P.stats], 220) }), h('div', { class: 'col', style: { minWidth: '220px' } },
+            spec('商品 ID', P.id), spec('发布年份', P.year), spec('舒适度', P.comfort), spec('重量', P.weight + ' 克'), spec('耐久度', P.dur), spec('防滑性能', P.grip), spec('场地适应', P.soles.map(x => x + ' ' + BD().SOLES[x]).join('、')), spec('库存', P.vault ? `剩 ${G().stockOf(w, sku)} / ${P.limited} 双` : G().stockOf(w, sku)), spec('配送', '标准 2 周 / 加急 1 周 / 同城闪送当周'))),
+          P.displayOnly ? null : h('div', { class: 'row wrap' }, h('span', null, '鞋底：'), P.soles.map(x => h('button', { class: 'fl-chip', onclick: e => { sole = x; updateFit(); e.currentTarget.parentNode.querySelectorAll('.fl-chip').forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); } }, x))),
+          P.displayOnly ? null : forSel, P.displayOnly ? null : fitNote,
+          h('div', { class: 'row' }, h('button', { class: 'fl-btn', disabled: G().stockOf(w, sku) <= 0, onclick: () => { const r = G().addToCart(w, { sku, sole, color: ci, pid: pid && pid !== 'team' ? pid : null, for: pid === 'team' ? 'team' : null }); toast(r.ok ? '已加入购物车' : r.why, r.ok ? 'good' : 'bad'); render(); } }, G().stockOf(w, sku) <= 0 ? '已售罄' : '加入购物车'),
             h('button', { class: 'fl-btn ghost', onclick: () => { const g = w.gear; if (!g.favs.includes(sku)) g.favs.push(sku); toast('已收藏'); } }, '♡ 收藏'),
             h('button', { class: 'fl-btn ghost', onclick: () => { const g = w.gear; if (!g.compare.includes(sku)) g.compare.push(sku); if (g.compare.length > 3) g.compare.shift(); toast('已加入对比（最多 3 款）'); } }, '⇄ 对比')),
           h('div', { class: 'hint' }, '游戏内的价格、评分与属性加成均为虚构数据，不代表真实商品的实际效果。'))));
-      box.append(h('h3', null, `用户评价（${us} / 5）`), h('div', { class: 'col' }, rv.map(r => h('div', { class: 'fl-review' }, h('b', null, r.user), h('span', { style: { color: '#ffd54f', marginLeft: '6px' } }, stars(r.stars)), h('div', null, r.text)))));
+      if (!P.displayOnly) box.append(h('h3', null, `用户评价（${us} / 5）`), h('div', { class: 'col' }, rv.map(r => h('div', { class: 'fl-review' }, h('b', null, r.user), h('span', { style: { color: '#ffd54f', marginLeft: '6px' } }, stars(r.stars)), h('div', null, r.text)))));
       return box;
     }
     function cart() {
@@ -13782,14 +14313,14 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const items = Object.values(g.inv);
       box.append(h('table', { class: 't' }, h('thead', null, h('tr', null, ['球员', '鞋码', '当前球鞋', '装备加成（速/射/传/盘/防/体）', '耐久', '更换'].map(x => h('th', { class: 'nosort' }, x)))),
         h('tbody', null, squad().map(p => { const it = G().itemOf(w, p); const P = it && G().prod(w, it.sku); const b = G().bonus(w, p, { surface: 'FG' });
-          const options = items.filter(x => x.size === G().shoeSize(p) && x.dur > 0 && (!x.by || x.by === p.id));
+          const options = items.filter(x => x.size === G().shoeSize(p) && x.dur > 0 && !g.museum.includes(x.iid) && !G().prod(w, x.sku)?.displayOnly && (!x.by || x.by === p.id));
           return h('tr', null, h('td', null, p.name, p.bootDeal ? h('span', { class: 'tag warn', title: '游戏内虚构的个人球鞋合同' }, p.bootDeal + ' 合同') : p.bootPref ? h('span', { class: 'dim' }, ' 偏好 ' + p.bootPref) : null), h('td', null, G().shoeSize(p)), h('td', null, P ? `${P.model}（${it.sole}）` : h('span', { class: 'bad' }, '未穿比赛鞋')),
             h('td', null, b.stats.map(v => h('span', { style: { color: v < 0 ? '#ff5252' : v > 0 ? NEON : '#777', marginRight: '6px' } }, (v > 0 ? '+' : '') + v))), h('td', null, it ? h('span', { class: it.dur < 20 ? 'bad' : '' }, Math.round(it.dur) + '%') : '—'),
             h('td', null, h('select', { onchange: e => { const v = e.target.value; const r = v ? G().equip(w, p.id, v) : G().unequip(w, p.id); if (!r.ok) toast(r.why, 'bad'); render(); } }, [h('option', { value: '' }, '— 脱下 —')].concat(options.map(x => h('option', { value: x.iid, selected: p.boot === x.iid ? true : null }, `${G().prod(w, x.sku).model} · ${x.sole} · ${Math.round(x.dur)}%`))))));
         }))));
       box.append(h('h3', null, `仓库库存（${items.length} 双）`));
       box.append(h('div', { class: 'fl-grid' }, items.slice(0, 80).map(it => { const P = G().prod(w, it.sku); return h('div', { class: 'fl-card' }, h('div', { class: 'fl-img', html: pic(it.customColor ? Object.assign({}, P, { customColor: true, colors: [['我的配色', ...it.customColor]] }) : P, it.customColor ? 0 : it.color, 'side', 180) }), h('div', { class: 'fl-name' }, P.model), h('div', { class: 'hint' }, `${it.size} 码 · ${it.sole} · 耐久 ${Math.round(it.dur)}% · ${it.by ? w.players[it.by].short || w.players[it.by].name : '未分配'}${it.used ? ' · 二手' : ''}`),
-        h('div', { class: 'row wrap' }, h('button', { class: 'fl-btn ghost sm', onclick: () => { const r = G().repair(w, it.iid); toast(r.ok ? `维修完成（${money(r.cost)}）` : r.why, r.ok ? 'good' : 'bad'); render(); } }, '维修'), h('button', { class: 'fl-btn ghost sm', onclick: () => { const r = G().sell(w, it.iid); toast(r.ok ? `已作为二手出售 ${money(r.value)}` : r.why, r.ok ? 'good' : 'bad'); render(); } }, `出售 ${money(G().sellValue(w, it))}`),
+        h('div', { class: 'row wrap' }, P.displayOnly ? null : h('button', { class: 'fl-btn ghost sm', onclick: () => { const r = G().repair(w, it.iid); toast(r.ok ? `维修完成（${money(r.cost)}）` : r.why, r.ok ? 'good' : 'bad'); render(); } }, '维修'), h('button', { class: 'fl-btn ghost sm', onclick: () => { const r = G().sell(w, it.iid); toast(r.ok ? `已作为二手出售 ${money(r.value)}` : r.why, r.ok ? 'good' : 'bad'); render(); } }, `出售 ${money(G().sellValue(w, it))}`),
           h('button', { class: 'fl-btn ghost sm', onclick: () => { const r = G().returnItem(w, it.iid); toast(r.ok ? `退货成功，退款 ${money(r.refund)}` : r.why, r.ok ? 'good' : 'bad'); render(); } }, '退货'),
           h('button', { class: 'fl-btn ghost sm', onclick: () => { if (!w.gear.museum.includes(it.iid)) { if (it.by) G().unequip(w, it.by); w.gear.museum.push(it.iid); toast('已放入俱乐部博物馆'); } render(); } }, '展示'))); })));
       return box;
@@ -13827,13 +14358,29 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         h('h3', null, `球鞋收藏图鉴：已收集 ${owned.size} / ${allSeries.length} 个真实系列`), h('div', { class: 'row wrap' }, allSeries.map(s => h('span', { class: 'fl-chip' + ([...owned].some(o => s.endsWith(o)) ? ' on' : '') }, s))),
         h('h3', null, '实物照片来源与许可'), h('div', { class: 'hint' }, '真实型号的实物照片全部来自 Wikimedia Commons 的自由许可图片，按许可证要求署名。'), h('div', { class: 'col', html: all().filter(P => P.photo).map(P => `<div class="hint fl-credit"><b>${esc(P.model)}</b>：${P.photo.map(credit).join('；')}</div>`).join('') }));
     }
+    function playerFit() {
+      const players = squad();
+      const player = players.find(p => p.id === st.player) || players[0];
+      if (!player) return h('div', { class: 'hint' }, '一线队没有可选球员');
+      st.player = player.id;
+      const recommendations = G().recommend(w, player, { surface: st.surface });
+      return h('div', { class: 'col' }, h('h3', null, '按球员和场地选鞋'),
+        h('div', { class: 'row wrap' },
+          NX.UI.sel(...players.map(p => [p.id, `${p.short || p.name} · ${M.POS_CN[p.pos]} · ${G().shoeSize(p)} 码`]))(player.id, id => { st.player = id; render(); }),
+          NX.UI.sel(...Object.entries(BD().SOLES).filter(([key]) => key !== 'MG'))(st.surface, surface => { st.surface = surface; render(); })),
+        h('div', { class: 'hint' }, player.pos === 'GK' ? '门将只获得出击和开球加成。' : '推荐按位置、鞋底和俱乐部预算排列。'),
+        h('div', { class: 'fl-grid' }, recommendations.map(({ P, sole }) => h('div', { class: 'fl-card' },
+          h('div', { html: pic(P, 0, 'side', 220) }),
+          h('h3', null, P.model), h('div', { class: 'hint' }, `${sole} · ${money(G().priceOf(w, P.id))}`),
+          h('button', { class: 'fl-btn', onclick: () => { st.suggestedSole = sole; go('detail', P.id); } }, '查看该球员加成')))));
+    }
     function home() {
       const g = w.gear; const lim = g.extra.filter(P => P.limited).slice(-1)[0];
       const L = all();
       const box = h('div', { class: 'col' });
       if (lim) box.append(h('div', { class: 'fl-banner', onclick: () => go('detail', lim.id) }, h('div', { html: pic(lim, 0, 'side', 320) }), h('div', null, h('div', { class: 'fl-tag' }, 'LIMITED DROP'), h('h2', null, lim.model), h('div', null, `限量 ${lim.limited} 双 · 剩余 ${G().stockOf(w, lim.id)} · ${money(lim.price)}`))));
       const row = (t, list, p) => h('div', null, h('div', { class: 'row between' }, h('h3', null, t), p ? h('a', { href: '#', onclick: e => { e.preventDefault(); go(p); } }, '查看全部 →') : null), h('div', { class: 'fl-row' }, list.slice(0, 8).map(card)));
-      box.append(row('新品发布', L.filter(P => P.year >= 2024 && ['Elite', 'Ultimate'].some(t => P.tier === t || P.model.includes(t))).sort((a, b) => b.year - a.year), 'new'), row('奇葩好物', L.filter(P => P.odd), 'odd'), row('高性价比', L.slice().sort((a, b) => b.rating / Math.log(G().priceOf(w, b.id) + 3) - a.rating / Math.log(G().priceOf(w, a.id) + 3)), 'search'), row('复古经典', L.filter(P => P.retro), 'search'));
+      box.append(h('button', { class: 'fl-btn', onclick: () => go('fit') }, '给球员选鞋'), row('天价鞋柜', L.filter(P => P.vault).sort((a, b) => b.price - a.price), 'vault'), row('实物照片款', L.filter(P => P.photo)), row('新品发布', L.filter(P => P.year >= 2024 && ['Elite', 'Ultimate'].some(t => P.tier === t || P.model.includes(t))).sort((a, b) => b.year - a.year), 'new'), row('奇葩好物', L.filter(P => P.odd), 'odd'), row('高性价比', L.slice().sort((a, b) => b.rating / Math.log(G().priceOf(w, b.id) + 3) - a.rating / Math.log(G().priceOf(w, a.id) + 3)), 'search'), row('复古经典', L.filter(P => P.retro), 'search'));
       return box;
     }
     function brands() { return h('div', { class: 'col' }, h('h3', null, '真实品牌'), h('div', { class: 'row wrap' }, Array.from(new Set(all().filter(P => P.real).map(P => P.brand))).map(b => h('button', { class: 'fl-chip', onclick: () => { st.brand = b; go('search'); } }, b))), h('h3', null, '原创品牌（会随世界时间成长）'), h('div', { class: 'fl-grid' }, BD().BRANDS.map(B => { const lv = (w.gear.brands[B.id] || { lv: B.lv }).lv; return h('div', { class: 'fl-card', onclick: () => { st.brand = B.id; go('search'); } }, h('div', { style: { background: B.colors[0], color: B.colors[1], padding: '18px', fontWeight: 800, fontSize: '18px', borderRadius: '10px' } }, B.name), h('div', { class: 'hint' }, `${B.style} · 品牌等级 Lv${lv}${['便利店', '小作坊', '区域品牌', '全国品牌', '全球集团'][lv - 1] ? '（' + ['便利店', '小作坊', '区域品牌', '全国品牌', '全球集团'][lv - 1] + '）' : ''}`)); }))); }
@@ -13845,10 +14392,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const L = all(); let body;
       switch (st.page) {
         case 'home': body = home(); break;
+        case 'fit': body = playerFit(); break;
         case 'brands': body = brands(); break;
         case 'new': body = grid(filtered(L.filter(P => P.year >= 2024))); break;
         case 'limited': body = grid(filtered(L.filter(P => P.limited || P.rarity === 'legend'))); break;
-        case 'sale': { L.forEach(P => { if (P.sale == null) P.sale = NX.hashStr(P.id + w.year + Math.floor(w.week / 4)) % 5 === 0 ? [0.1, 0.2, 0.3, 0.4][NX.hashStr(P.id) % 4] : 0; }); body = grid(filtered(L.filter(P => P.sale))); break; }
+        case 'vault': body = grid(filtered(L.filter(P => P.vault))); break;
+        case 'sale': { L.filter(P => !P.vault).forEach(P => { if (P.sale == null) P.sale = NX.hashStr(P.id + w.year + Math.floor(w.week / 4)) % 5 === 0 ? [0.1, 0.2, 0.3, 0.4][NX.hashStr(P.id) % 4] : 0; }); body = grid(filtered(L.filter(P => P.sale && !P.vault))); break; }
         case 'used': body = used(); break;
         case 'odd': body = grid(filtered(L.filter(P => P.odd))); break;
         case 'search': body = grid(filtered()); break;
@@ -14761,11 +15310,19 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       const plans = ['budget', 'balanced', 'luxury'].map(l => ({ l, p: T().quickPlan(w, f, l) }));
       return h('div', { class: 'air-team' }, h('div', { class: 'air-team-h' }, h('b', null, `第 ${f.week} 周 · 客场 @ ${opp.name}`), h('span', null, `${c.city} → ${opp.city} · ${T().km(c.city, opp.city)} km`)),
         booked && booked.src === 'apps' ? h('div', { class: 'air-booked' }, '✓ 已安排：' + booked.label) : booked ? h('div', { class: 'air-booked' }, '已安排（旧版出行）') : null,
-        h('div', { class: 'air-plans' }, plans.map(({ l, p }) => h('button', { class: 'air-plan', disabled: !p.flight, onclick: () => quickBook(f, l, p) }, h('b', null, { budget: '经济', balanced: '均衡', luxury: '豪华' }[l]), h('span', null, p.flight ? `${p.flight.f.A.cn} · ${T().CABINS[p.flight.cabin].name}` : '无可用航班'), h('span', null, p.hotel ? p.hotel.h.name : '无合适酒店'), h('em', null, K.money(p.total))))));
+        h('div', { class: 'air-plans' }, plans.map(({ l, p }) => h('button', { class: 'air-plan', disabled: !!booked || !p.flight, onclick: () => quickBook(f, l, p) }, h('b', null, { budget: '经济', balanced: '均衡', luxury: '豪华' }[l]), h('span', null, p.flight ? `${p.flight.f.A.cn} · ${T().CABINS[p.flight.cabin].name}` : '无可用航班'), h('span', null, p.hotel ? p.hotel.h.name : '无合适酒店'), h('em', null, K.money(p.total))))));
     }
     function quickBook(f, l, p) {
       const body = h('div', { class: 'air-sum' }, h('div', null, `${p.pax} 人（球员 + 教练组）`), p.flight ? h('div', null, `✈ ${p.flight.f.no} ${p.flight.f.A.cn} · ${p.flight.f.ac.name} · ${T().CABINS[p.flight.cabin].name} · ${K.money(p.flight.cost)}`) : null, p.hotel ? h('div', null, `🛏 ${p.hotel.h.name} · ${p.rooms} 间 × 2 晚 · ${K.money(p.hotel.cost * 2)}`) : null, h('div', { class: 'air-total' }, '合计 ' + K.money((p.flight ? p.flight.cost : 0) + (p.hotel ? p.hotel.cost * 2 : 0))),
-        h('button', { class: 'air-cta', onclick: () => { let ok = true; if (p.flight) { const r = T().bookFlight(w, p.flight.f, p.flight.cabin, p.pax, { fixture: f.key }); if (!r.ok) { ok = false; ctx.toast(r.why, 'bad'); } } if (ok && p.hotel) { const r = T().bookHotel(w, p.hotel.h, p.hotel.room, p.rooms, 2, f.week, { fixture: f.key }); if (!r.ok) ctx.toast(r.why, 'bad'); } close(); if (ok) ctx.toast('全队行程已安排', 'good'); ctx.refresh(); } }, '确认预订'));
+        h('button', { class: 'air-cta', onclick: () => {
+          const cost = (p.flight?.cost || 0) + 2 * (p.hotel?.cost || 0);
+          if (w.clubs[w.userClub].money < cost) return ctx.toast('俱乐部资金不足', 'bad');
+          const flight = T().bookFlight(w, p.flight.f, p.flight.cabin, p.pax, { fixture: f.key });
+          if (!flight.ok) return ctx.toast(flight.why, 'bad');
+          const stay = p.hotel && T().bookHotel(w, p.hotel.h, p.hotel.room, p.rooms, 2, f.week, { fixture: f.key });
+          ctx.toast(stay && !stay.ok ? '机票已预订。酒店：' + stay.why : '全队行程已安排', stay && !stay.ok ? 'bad' : 'good');
+          close(); ctx.refresh();
+        } }, '确认预订'));
       const close = ctx.sheet(body, { title: '全队快捷预订', cls: 'air-sheet' });
     }
     function miniCard(f) { const lo = Math.min(...f.cabins.map(x => x.price)); return h('div', { class: 'air-mini', onclick: () => ctx.push(() => detail(f, S.pax)) }, acImg(f.type, 'air-mini-i'), h('div', { class: 'air-mini-b' }, h('div', { class: 'row between' }, tailLogo(f.airline, 24), h('em', null, K.money(lo))), h('b', null, `${T().hm(f.dep)} → ${T().hm(f.arr)}`), h('span', null, `${f.A.cn} · ${f.ac.name.replace(/^(Airbus|Boeing) /, '')}`))); }
@@ -15230,7 +15787,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   // ======================= FOOTLOOP =======================
   function footloop(ctx) {
     const w = ctx.w; const G = NX.Gear, BD = NX.BootData, FL = NX.Footloop; const g = G.init(w);
-    const T = { tab: 'home', brand: '', q: '', filter: '' };
+    const T = { tab: 'home', brand: '', q: '', filter: '', player: '', surface: 'FG', budget: 0 };
     const all = () => Object.values(G.catalog(w));
     const brandName = P => P.real ? P.brand : ((BD.BRANDS.find(b => b.id === P.brand) || { name: P.series }).name);
     const card = P => h('div', { class: 'fl2-card', onclick: () => ctx.push(() => detail(P.id)) },
@@ -15252,27 +15809,45 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       let L = all();
       if (T.brand) L = L.filter(P => brandName(P) === T.brand || P.brand === T.brand);
       if (T.filter === 'photo') L = L.filter(P => P.photo); if (T.filter === 'sale') L = L.filter(P => G.priceOf(w, P.id) < P.price); if (T.filter === 'orig') L = L.filter(P => !P.real);
+      if (T.filter === 'vault') L = L.filter(P => P.vault);
       if (T.q) { const q = T.q.toLowerCase(); L = L.filter(P => (P.brand + P.series + P.model).toLowerCase().includes(q)); }
       return h('div', { class: 'fl2' }, h('div', { class: 'fl2-top' }, h('div', { class: 'fl2-h' }, T.brand || '全部商品'), T.brand ? h('button', { class: 'fl2-clr', onclick: () => { T.brand = ''; ctx.refresh(); } }, '清除品牌') : null),
-        h('div', { class: 'fl2-chips hscroll' }, [['', '全部'], ['photo', '有实物照片'], ['sale', '折扣'], ['orig', '原创品牌']].map(([k, l]) => h('button', { class: T.filter === k ? 'on' : '', onclick: () => { T.filter = k; ctx.refresh(); } }, l))),
+        h('div', { class: 'fl2-chips hscroll' }, [['', '全部'], ['photo', '有实物照片'], ['sale', '折扣'], ['orig', '原创品牌'], ['vault', '天价鞋柜']].map(([k, l]) => h('button', { class: T.filter === k ? 'on' : '', onclick: () => { T.filter = k; ctx.refresh(); } }, l))),
         h('div', { class: 'fl2-count' }, `${L.length} 件商品`), h('div', { class: 'fl2-grid' }, L.slice(0, 60).map(card)));
     }
-    function detail(sku) {
-      const P = G.prod(w, sku); if (!P) return K.empty('商品不存在'); let sole = P.soles[0], size = 42, forWho = '';
+    function fit() {
+      const squad = w.clubs[w.userClub].squad.map(id => w.players[id]).filter(Boolean);
+      const player = squad.find(p => p.id === T.player) || squad[0];
+      if (!player) return K.empty('当前阵容没有球员');
+      const recommendations = G.recommend(w, player, { surface: T.surface, budget: T.budget || undefined });
+      return h('div', { class: 'fl2' },
+        h('div', { class: 'fl2-top' }, h('div', { class: 'fl2-h' }, '按位置和场地配鞋')),
+        NX.UI.sel(...squad.map(p => [p.id, `${p.short || p.name} · ${p.pos}`]))(player.id, id => { T.player = id; ctx.refresh(); }),
+        NX.UI.sel(...Object.entries(BD.SOLES).filter(([key]) => key !== 'MG'))(T.surface, surface => { T.surface = surface; ctx.refresh(); }),
+        NX.UI.sel([0, '不限预算'], [250, '€250 以内'], [1000, '€1,000 以内'], [10000, '€10,000 以内'])(T.budget, budget => { T.budget = Number(budget); ctx.refresh(); }),
+        recommendations.length ? recommendations.map(({ P, sole }) =>
+          h('div', { class: 'fl2-line', onclick: () => ctx.push(() => detail(P.id, player, sole)) },
+            h('div', { class: 'fl2-lph', html: FL.pic(P, 0, 'side', 96) }), h('div', null, h('b', null, P.model),
+              h('div', { class: 'dim' }, `${sole} · ${U.money(G.priceOf(w, P.id))}`)))) : K.empty('没有符合预算的鞋款'));
+    }
+    function detail(sku, player, suggestedSole) {
+      const P = G.prod(w, sku); if (!P) return K.empty('商品不存在');
+      let sole = suggestedSole || P.soles[0], size = player ? G.shoeSize(player) : 42, forWho = player?.id || '';
       const sq = w.clubs[w.userClub].squad.map(id => w.players[id]).filter(Boolean);
       const rv = BD.reviewsOf(P, 5); const st = G.stockOf(w, sku); const fav = g.favs.includes(sku);
       const radar = h('div', { class: 'fl2-radar', html: FL.gearRadar([P.stats], 210) });
       const statRow = h('div', { class: 'fl2-stats' }, G.MAINS.map((m, i) => h('div', { class: P.stats[i] < 0 ? 'neg' : P.stats[i] > 0 ? 'pos' : '' }, h('span', null, G.MAIN_CN[m]), h('b', null, (P.stats[i] > 0 ? '+' : '') + P.stats[i]))));
       const sizes = h('div', { class: 'fl2-sizes' }, [38, 39, 40, 41, 42, 43, 44, 45, 46].map(s => h('button', { class: s === size ? 'on' : '', onclick: e => { size = s; sizes.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); } }, s)));
       const soles = h('div', { class: 'fl2-sizes' }, P.soles.map(s => h('button', { class: s === sole ? 'on' : '', title: BD.SOLES[s], onclick: e => { sole = s; soles.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.currentTarget)); } }, s)));
-      const who = h('select', { class: 'fl2-sel', onchange: e => { forWho = e.target.value; } }, [h('option', { value: '' }, '放入装备仓库（按所选鞋码）'), h('option', { value: 'team' }, `全队批量（${sq.length} 双，自动匹配鞋码）`)].concat(sq.map(p => h('option', { value: p.id }, `给 ${p.short || p.name}（${G.shoeSize(p)} 码）`))));
+      const who = h('select', { class: 'fl2-sel', onchange: e => { forWho = e.target.value; } }, [h('option', { value: '' }, '放入装备仓库（按所选鞋码）'), h('option', { value: 'team' }, `全队批量（${sq.length} 双，自动匹配鞋码）`)].concat(sq.map(p => h('option', { value: p.id, selected: p.id === forWho ? true : null }, `给 ${p.short || p.name}（${G.shoeSize(p)} 码）`))));
       return [h('div', { class: 'fl2 fl2-det' }, h('div', { class: 'fl2-dbar' }, h('button', { onclick: () => ctx.pop() }, '‹'), h('span', null, brandName(P)), h('button', { class: fav ? 'on' : '', onclick: () => { const i = g.favs.indexOf(sku); if (i >= 0) g.favs.splice(i, 1); else g.favs.push(sku); ctx.refresh(); } }, '♥')),
         h('div', { class: 'fl2-dimg', html: FL.pic(P, 0, 'side', 380) }), P.photo ? h('div', { class: 'fl2-credit', html: FL.credit(P.photo[0]) }) : P.real ? h('div', { class: 'fl2-credit' }, '该型号暂无自由许可实物照片，显示为程序化示意图（不含品牌标志）。') : null,
         h('div', { class: 'fl2-dinfo' }, h('div', { class: 'fl2-dn' }, P.model), h('div', { class: 'fl2-dp' }, U.money(G.priceOf(w, sku)), h('span', null, `库存 ${st} · ${P.tier || P.series}`)),
           h('div', { class: 'fl2-meta' }, h('span', null, `用户评分 ★ ${BD.userScore(P)}`), h('span', null, `装备评分 ${P.rating}`), h('span', null, `耐久 ${P.dur || 100}`), P.special ? h('span', { class: 'sp' }, '特殊效果：' + ((BD.SPECIAL[P.special] || {}).n || P.special)) : null),
           h('p', { class: 'fl2-desc' }, P.desc || `${brandName(P)} ${P.series} 系列。${P.year ? P.year + ' 年发布。' : ''}`),
           h('div', { class: 'fl2-lab' }, '六边形属性（穿上后在比赛中临时生效，不写入球员基础能力）'), h('div', { class: 'fl2-radwrap' }, radar, statRow),
-          h('div', { class: 'fl2-lab' }, '鞋底 / 场地适配'), soles, h('div', { class: 'fl2-lab' }, '鞋码'), sizes, h('div', { class: 'fl2-lab' }, '购买给'), who,
+          P.displayOnly ? h('div', { class: 'fl2-lab' }, '博物馆收藏品 · 入库后可在生涯的 Footloop 博物馆展出') :
+            [h('div', { class: 'fl2-lab' }, '鞋底 / 场地适配'), soles, h('div', { class: 'fl2-lab' }, '鞋码'), sizes, h('div', { class: 'fl2-lab' }, '购买给'), who],
           h('div', { class: 'fl2-lab' }, `用户评论（${rv.length}）`), rv.map(r => h('div', { class: 'fl2-rv' + (r.official ? ' off' : '') }, h('div', null, h('b', null, r.user), h('span', null, '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars)), r.official ? h('em', null, '商家官方账号') : null), h('p', null, r.text))))),
         h('div', { class: 'os-fixed-b fl2-buy' }, h('div', null, h('small', null, '合计'), h('b', null, U.money(G.priceOf(w, sku)))), h('button', { onclick: () => {
           const line = { sku, sole, size, qty: 1 }; if (forWho === 'team') line.for = 'team'; else if (forWho) line.pid = forWho;
@@ -15302,8 +15877,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
             h('select', { class: 'fl2-sel sm', onchange: e => { const v = e.target.value; const r = v ? G.equip(w, p.id, v) : (G.unequip(w, p.id), { ok: true }); if (!r.ok) ctx.toast(r.why, 'bad'); ctx.refresh(); } }, [h('option', { value: '' }, '不穿')].concat(opts.map(x => h('option', { value: x.iid, selected: x.by === p.id ? true : null }, G.prod(w, x.sku).model))))); }));
     }
     function search() { const inp = h('input', { type: 'search', placeholder: '搜索品牌、系列、型号', value: T.q, oninput: e => { T.q = e.target.value; clearTimeout(ctx.tq); ctx.tq = setTimeout(() => { T.tab = 'shop'; ctx.render(root); }, 400); } }); setTimeout(() => inp.focus(), 50); return h('div', { class: 'fl2' }, h('div', { class: 'fl2-top' }, h('div', { class: 'fl2-search' }, inp)), h('div', { class: 'fl2-sec' }, h('b', null, '热门搜索')), h('div', { class: 'fl2-chips' }, ['Predator', 'Mercurial', 'Copa', 'Tiempo', 'F50', '兄弟便利店', 'NEXUS'].map(q => h('button', { onclick: () => { T.q = q; T.tab = 'shop'; ctx.render(root); } }, q)))); }
-    const tabs = () => K.tabbar([['home', SV.home, '首页'], ['shop', SV.grid, '全部'], ['bag', SV.bag, '购物袋', g.cart.length], ['orders', SV.box, '订单'], ['locker', SV.shoe, '装备仓库']], T.tab, k => { T.tab = k; ctx.render(root); }, 'fl2-tabs');
-    const root = () => [T.tab === 'home' ? home() : T.tab === 'shop' ? shop() : T.tab === 'bag' ? bag() : T.tab === 'orders' ? orders() : T.tab === 'search' ? search() : locker(), tabs()];
+    const tabs = () => K.tabbar([['home', SV.home, '首页'], ['shop', SV.grid, '全部'], ['fit', SV.user, '配鞋'], ['bag', SV.bag, '购物袋', g.cart.length], ['orders', SV.box, '订单'], ['locker', SV.shoe, '装备仓库']], T.tab, k => { T.tab = k; ctx.render(root); }, 'fl2-tabs');
+    const root = () => [T.tab === 'home' ? home() : T.tab === 'shop' ? shop() : T.tab === 'fit' ? fit() : T.tab === 'bag' ? bag() : T.tab === 'orders' ? orders() : T.tab === 'search' ? search() : locker(), tabs()];
     ctx.render(root);
   }
 
@@ -15416,7 +15991,15 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     }
     function mine() {
       const L = st.contracts; const act = L.filter(x => x.active);
+      const club = w.clubs[w.userClub];
+      const goals = NX.Club.sponsorGoals(w, club);
       return h('div', { class: 'sh' }, h('div', { class: 'sh-top' }, h('div', { class: 'sh-h1' }, '我的合同'), h('div', { class: 'sh-sub' }, `${act.length} 份生效中 · 每周合计 ${U.money(act.reduce((a, x) => a + x.weekly, 0))}`)),
+        goals.length ? h('div', { class: 'sh-box' }, h('div', { class: 'sh-h2' }, '联赛胜场奖励'), goals.map(goal =>
+          h('div', { class: 'sh-kv' }, h('span', null, `${goal.wins}/${goal.target} 场 · ${U.money(goal.reward)}`),
+            h('button', { class: 'sh-btn sm', disabled: goal.claimed || goal.wins < goal.target, onclick: () => {
+              if (NX.Club.claimSponsorGoal(w, club, goal.target)) ctx.toast('赞助奖励已入账', 'good');
+              ctx.refresh();
+            } }, goal.claimed ? '已领取' : '领取')))) : null,
         L.length ? L.map(ct => { const b = SH.BRANDS.find(x => x.id === ct.brand) || { name: ct.name, color: '#334' }; return h('div', { class: 'sh-contract' + (ct.active ? '' : ' ended') }, h('div', { class: 'row' }, logo(b), h('div', { class: 'grow' }, h('b', null, ct.name), h('div', { class: 'dim' }, `${U.money(ct.weekly)} / 周 · 到 ${ct.until} 年 · ${ct.active ? '生效中' : '已结束'}`)), ct.active ? h('button', { class: 'sh-btn ghost sm', onclick: () => { const wk = SH.scheduleEvent(w, ct); ctx.toast(`已在日历第 ${wk} 周安排品牌活动`, 'good'); } }, '安排活动') : null),
           ct.tasks.map(t => { const pct = t.k === 'rank' ? (t.prog && t.prog <= t.n ? 100 : 30) : Math.min(100, Math.round(t.prog / t.n * 100)); return h('div', { class: 'sh-tp ' + (t.done ? 'done' : t.failed ? 'fail' : '') }, h('div', { class: 'row between' }, h('span', null, t.text), h('b', null, t.done ? '已完成' : t.failed ? '未达成' : t.k === 'rank' ? `当前第 ${t.prog || '—'}` : `${t.prog}/${t.n}`)), h('div', { class: 'sh-pbar' }, h('i', { style: { width: pct + '%' } })), h('div', { class: 'dim' }, `奖金 ${U.money(t.bonus)}${t.deadline < 99 ? ` · 截止第 ${t.deadline} 周` : ''}`)); })); }) : K.empty('还没有赞助合同', '在“寻找合作”中挑选品牌'));
     }
@@ -15818,6 +16401,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
 // 版本检测与更新：发现新版本时提示“保存并立即更新 / 稍后更新”；更新时带版本参数重新加载，避免浏览器继续使用旧缓存
 (function (NX) {
   'use strict';
+  const release = NX.VERSION + '/' + NX.SAVE_VERSION;
   const { h, modal, toast, App } = NX.UI;
   const CHECK_MS = 5 * 60 * 1000;
   let shownFor = null, laterUntil = 0, latest = null;
@@ -15852,17 +16436,21 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
         } }, inCareer ? '保存并立即更新' : '立即更新'))), { title: '🆕 发现新版本' });
   }
   function changelogModal() {
-    const seen = (() => { try { return localStorage.getItem('nx_seen_version'); } catch (e) { return null; } })();
+    const seen = (() => { try { return localStorage.getItem('nx_seen_release'); } catch (e) { return null; } })();
     modal(h('div', { class: 'col', style: { width: '560px', maxHeight: '72vh', overflow: 'auto' } },
       h('div', { class: 'row between' }, h('span', { class: 'hint' }, `当前版本 ${NX.VERSION} · 构建 ${NX.BUILD || '本地'} · 存档格式 v${NX.SAVE_VERSION}`), h('button', { class: 'btn sm', onclick: () => check(true) }, '检查更新')),
       latest && latest.build !== NX.BUILD ? h('div', { class: 'warn' }, `有新版本 ${latest.version} 可用`, ' ', h('button', { class: 'btn sm primary', onclick: () => prompt(latest) }, '查看')) : null,
       (NX.CHANGELOG || []).map(e => h('div', { class: 'panel' }, h('div', { class: 'row between' }, h('b', null, `${e.v} · ${e.title}`), h('span', { class: 'dim' }, e.date + (e.v === NX.VERSION ? ' · 当前' : ''))), h('div', { class: 'hint' }, `存档格式 v${e.save}`), h('ul', { style: { margin: '4px 0 0 18px' } }, e.items.map(x => h('li', { class: 'hint' }, x)))))), { title: '更新公告与版本历史' });
-    try { localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    try { localStorage.setItem('nx_seen_release', release); } catch (e) { /* 忽略 */ }
     void seen;
   }
   function start() {
     // 首次运行新版本：自动展示更新公告
-    try { const seen = localStorage.getItem('nx_seen_version'); if (seen && seen !== NX.VERSION) setTimeout(changelogModal, 600); else if (!seen) localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    try {
+      const seen = localStorage.getItem('nx_seen_release') || localStorage.getItem('nx_seen_version');
+      if (seen && seen !== release) setTimeout(changelogModal, 600);
+      else if (!seen) localStorage.setItem('nx_seen_release', release);
+    } catch (e) { /* 忽略 */ }
     setTimeout(() => check(false), 3000);
     setInterval(() => check(false), CHECK_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });

@@ -39,11 +39,19 @@
       const plans = ['budget', 'balanced', 'luxury'].map(l => ({ l, p: T().quickPlan(w, f, l) }));
       return h('div', { class: 'air-team' }, h('div', { class: 'air-team-h' }, h('b', null, `第 ${f.week} 周 · 客场 @ ${opp.name}`), h('span', null, `${c.city} → ${opp.city} · ${T().km(c.city, opp.city)} km`)),
         booked && booked.src === 'apps' ? h('div', { class: 'air-booked' }, '✓ 已安排：' + booked.label) : booked ? h('div', { class: 'air-booked' }, '已安排（旧版出行）') : null,
-        h('div', { class: 'air-plans' }, plans.map(({ l, p }) => h('button', { class: 'air-plan', disabled: !p.flight, onclick: () => quickBook(f, l, p) }, h('b', null, { budget: '经济', balanced: '均衡', luxury: '豪华' }[l]), h('span', null, p.flight ? `${p.flight.f.A.cn} · ${T().CABINS[p.flight.cabin].name}` : '无可用航班'), h('span', null, p.hotel ? p.hotel.h.name : '无合适酒店'), h('em', null, K.money(p.total))))));
+        h('div', { class: 'air-plans' }, plans.map(({ l, p }) => h('button', { class: 'air-plan', disabled: !!booked || !p.flight, onclick: () => quickBook(f, l, p) }, h('b', null, { budget: '经济', balanced: '均衡', luxury: '豪华' }[l]), h('span', null, p.flight ? `${p.flight.f.A.cn} · ${T().CABINS[p.flight.cabin].name}` : '无可用航班'), h('span', null, p.hotel ? p.hotel.h.name : '无合适酒店'), h('em', null, K.money(p.total))))));
     }
     function quickBook(f, l, p) {
       const body = h('div', { class: 'air-sum' }, h('div', null, `${p.pax} 人（球员 + 教练组）`), p.flight ? h('div', null, `✈ ${p.flight.f.no} ${p.flight.f.A.cn} · ${p.flight.f.ac.name} · ${T().CABINS[p.flight.cabin].name} · ${K.money(p.flight.cost)}`) : null, p.hotel ? h('div', null, `🛏 ${p.hotel.h.name} · ${p.rooms} 间 × 2 晚 · ${K.money(p.hotel.cost * 2)}`) : null, h('div', { class: 'air-total' }, '合计 ' + K.money((p.flight ? p.flight.cost : 0) + (p.hotel ? p.hotel.cost * 2 : 0))),
-        h('button', { class: 'air-cta', onclick: () => { let ok = true; if (p.flight) { const r = T().bookFlight(w, p.flight.f, p.flight.cabin, p.pax, { fixture: f.key }); if (!r.ok) { ok = false; ctx.toast(r.why, 'bad'); } } if (ok && p.hotel) { const r = T().bookHotel(w, p.hotel.h, p.hotel.room, p.rooms, 2, f.week, { fixture: f.key }); if (!r.ok) ctx.toast(r.why, 'bad'); } close(); if (ok) ctx.toast('全队行程已安排', 'good'); ctx.refresh(); } }, '确认预订'));
+        h('button', { class: 'air-cta', onclick: () => {
+          const cost = (p.flight?.cost || 0) + 2 * (p.hotel?.cost || 0);
+          if (w.clubs[w.userClub].money < cost) return ctx.toast('俱乐部资金不足', 'bad');
+          const flight = T().bookFlight(w, p.flight.f, p.flight.cabin, p.pax, { fixture: f.key });
+          if (!flight.ok) return ctx.toast(flight.why, 'bad');
+          const stay = p.hotel && T().bookHotel(w, p.hotel.h, p.hotel.room, p.rooms, 2, f.week, { fixture: f.key });
+          ctx.toast(stay && !stay.ok ? '机票已预订。酒店：' + stay.why : '全队行程已安排', stay && !stay.ok ? 'bad' : 'good');
+          close(); ctx.refresh();
+        } }, '确认预订'));
       const close = ctx.sheet(body, { title: '全队快捷预订', cls: 'air-sheet' });
     }
     function miniCard(f) { const lo = Math.min(...f.cabins.map(x => x.price)); return h('div', { class: 'air-mini', onclick: () => ctx.push(() => detail(f, S.pax)) }, acImg(f.type, 'air-mini-i'), h('div', { class: 'air-mini-b' }, h('div', { class: 'row between' }, tailLogo(f.airline, 24), h('em', null, K.money(lo))), h('b', null, `${T().hm(f.dep)} → ${T().hm(f.arr)}`), h('span', null, `${f.A.cn} · ${f.ac.name.replace(/^(Airbus|Boeing) /, '')}`))); }

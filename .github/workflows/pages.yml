@@ -2,13 +2,15 @@ name: Build, test & deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deployment' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -28,11 +30,18 @@ jobs:
         run: node tests/universe.js
       - name: UPDATE VI 历史数据库验收
         run: node tests/history.js
+      - name: UPDATE VI 比赛、赛事与存档整合验收
+        run: node tests/update-vi.js
+      - name: FOOTLOOP 限定与收藏验收
+        run: node tests/footloop-vault.js
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

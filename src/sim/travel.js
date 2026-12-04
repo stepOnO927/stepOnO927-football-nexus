@@ -88,6 +88,8 @@
   // ---------- 预订 ----------
   function trips(w) { return (w.trips = w.trips || {}); }
   function bookFlight(w, f, cabin, pax, opts = {}) {
+    const previous = w.travel?.[opts.fixture];
+    if (previous && (previous.src !== 'apps' || previous.applied || previous.trip)) return { ok: false, why: '这场比赛已安排交通' };
     const c = w.clubs[w.userClub]; const cb = f.cabins.find(x => x.cabin === cabin); if (!cb) return { ok: false, why: '该航班没有这个舱位' };
     if (cb.perSeat && cb.seats < pax) return { ok: false, why: `该舱位只剩 ${cb.seats} 个座位` };
     if (cabin === 'jet' && pax > f.ac.seats) return { ok: false, why: `这架 ${f.ac.name} 最多坐 ${f.ac.seats} 人，请选择大型包机（A321 / 737）` };
@@ -165,6 +167,8 @@
   }
   function stays(w) { return (w.stays = w.stays || {}); }
   function bookHotel(w, h, roomId, rooms, nights, week, opts = {}) {
+    const previous = w.travel?.[opts.fixture];
+    if (previous && (previous.src !== 'apps' || previous.applied || previous.stay)) return { ok: false, why: '这场比赛已安排住宿' };
     const c = w.clubs[w.userClub]; const rm = h.rooms.find(x => x.id === roomId); if (!rm) return { ok: false, why: '房型不存在' };
     if (rm.left < rooms) return { ok: false, why: `只剩 ${rm.left} 间` };
     const cost = rm.price * rooms * nights; if (c.money < cost) return { ok: false, why: '俱乐部资金不足' };
