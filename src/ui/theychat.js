@@ -229,5 +229,5 @@
     render();
   }
 
-  NX.TheychatUI = { open, interpret, readLetter, updateMailBadges, persist };
+  NX.TheychatUI = { open, interpret, readLetter, updateMailBadges, persist, generate };
 })(globalThis.NX = globalThis.NX || {});

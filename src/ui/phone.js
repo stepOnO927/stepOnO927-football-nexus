@@ -37,6 +37,7 @@
       ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
       ['mail', '✉️', '邮件', NX.Theychat.mailUnread(w)], ['news', '📰', '新闻', 0], ['assistant', '◈', '智能助理', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
       ['bank', 'Y', 'York Bank', NX.Ownership.repayment(c)?.arrears ? 1 : 0], ['business', '◇', '商务拓展', 0],
+      ['boss', 'B', 'BOSS直聘', NX.Boss.unread(w)],
       ['footloop', 'f.', 'FOOTLOOP', 0], ['web', '🌐', '浏览器', 0], ['me', '👤', '老板档案', 0], ['auction', '🏺', '特殊拍卖', 0], ['rel', '🕸️', '关系网', 0], ['games', '🎮', '游戏', 0], ['awards', '🏆', '颁奖典礼', 0], ['travel', '✈️', '出行', NX.Life ? NX.Life.upcomingAway(w).filter(f => !(w.travel || {})[f.key]).length : 0], ['fin', '💶', '财务', 0], ['staff', '👥', '员工', 0], ['spon', '🤝', '赞助', 0],
     ];
     const show = id => {
@@ -50,6 +51,7 @@
         return;
       }
       if (id === 'footloop') { close(); NX.Footloop.open(w); return; }
+      if (id === 'boss') { NX.BossUI.open(w,scr,()=>{threadId=null;show(null);},threadId); return; }
       const U2 = NX.Universe;
       if (id === 'web' || id === 'news' || id === 'assistant') { close(); U2.browser(w, id === 'web' ? undefined : id); return; }
       if (id === 'me') { close(); U2.career(w); return; }
@@ -106,6 +108,7 @@
       if (id === 'fin') { const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); scr.append(h('div', { class: 'panel col' }, h('div', null, '资金 ', h('b', null, U.money(c.money))), NX.Ownership.debt(c) ? h('div', { class: 'warn' }, '债务 ' + U.money(NX.Ownership.debt(c))) : null, h('div', null, `本赛季收入 ${U.money(inc)} · 支出 ${U.money(exp)}`), h('div', null, `可签约周薪上限约 ${U.money(NX.Market.wageRoom(w, c))}`))); }
       if (id === 'staff') { for (const r of NX.Club.STAFF_ROLES) { const s = NX.Club.staffOf(w, c, r.id); scr.append(h('div', { class: 'panel', style: { padding: '6px' } }, h('b', null, r.cn), ' ', s ? `${s.name} · 评分 ${s.rating}` : h('span', { class: 'bad' }, '空缺'))); } }
       if (id === 'spon') {
+        scr.append(h('button', { class: 'btn sm', onclick: () => show('boss') }, '打开 BOSS直聘'));
         scr.append(h('button', { class: 'btn sm', onclick: () => show('business') }, '主动联系赞助商'));
         const sp = c.sponsor;
         scr.append(h('div', { class: 'panel' }, sp ? `${sp.name || '赞助商'} · 至 ${sp.until} 年 · 每周 ${U.money(sp.weekly || 0)}` : '暂无赞助商'));

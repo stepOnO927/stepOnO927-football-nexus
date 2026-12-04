@@ -323,3 +323,46 @@ body.lowfx *{animation:none!important;transition:none!important}
 .nxn-art,.tb-product-art{position:relative;overflow:hidden}
 .nx-reference-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nxn-credits{padding:8px;text-align:right}.nxn-credits a,.tb-credit a{color:inherit;text-decoration:underline}
+
+.phone:has(.boss-app){width:min(372px,calc(100vw - 42px));height:min(660px,calc(100dvh - 94px))}
+.phone .screen-in:has(.boss-app){min-height:0;overflow:hidden}
+.boss-app{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:19px;background:#edf3f3;color:#163033;font:13px/1.45 system-ui,sans-serif}
+.boss-app *{box-sizing:border-box}
+.boss-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#073f43;color:#f4ffff}
+.boss-head h2,.boss-head p,.boss-card h3,.boss-help,.boss-message{margin:0}
+.boss-head h2{font-size:16px}.boss-head p{color:#cfefed;font-size:11px}
+.boss-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+.boss-content{padding:8px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.boss-card{min-width:0;background:#fff;border:1px solid #cadbdb;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.boss-card h3{font-size:14px}.boss-row{display:flex;align-items:center;gap:8px;min-width:0}
+.boss-value{color:#075c51}.boss-level{color:#79561d;font-size:11px}.boss-national{color:#393179;font-size:11px;font-weight:700}
+.boss-help{font-size:11px;color:#425f61}.boss-message{white-space:pre-wrap}
+.boss-app a{color:#0a635d}
+.boss-button,.boss-nav button{font:inherit;cursor:pointer;border:1px solid #acd2cd;border-radius:7px;background:#e7f5f2;color:#063d3c;padding:6px 8px}
+.boss-button.primary{background:#086559;color:#fff;border-color:#086559}
+.boss-button:disabled{opacity:.58;cursor:default}
+.boss-back{font-weight:bold;width:30px}
+.boss-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:5px;background:#fff;border-top:1px solid #c6d8d7}
+.boss-nav button{font-size:11px;padding:7px 0;border:0;position:relative;background:white}
+.boss-nav button[aria-pressed=true]{background:#d7eeea;color:#074f47;font-weight:700}
+.boss-nav b{background:#af3142;color:#fff;position:absolute;top:-3px;right:1px;font-size:9px;border-radius:8px;padding:0 3px}
+.boss-search{display:flex;gap:5px;padding:7px;position:sticky;top:0;z-index:1;background:#eaf1f1}
+.boss-search input{flex:1;min-width:0}.boss-search select{max-width:95px}
+.boss-app input,.boss-app select,.boss-app textarea{font:inherit;border:1px solid #a8c5c4;border-radius:6px;background:#fff;color:#182f32;padding:5px;max-width:100%;min-width:0}
+.boss-app textarea{width:100%;resize:vertical;min-height:56px}
+.boss-form label{display:grid;grid-template-columns:77px minmax(0,1fr);align-items:center;gap:4px}
+.boss-form input[type=checkbox]{justify-self:start}
+.boss-app progress{width:100%;accent-color:#086559}
+.boss-mark{display:inline-grid;place-items:center;min-width:34px;width:34px;height:34px;padding:3px;border-radius:7px;background:#e3f0ee;border:1px solid #b5d4cf;overflow:hidden;color:#173e3a;font-weight:750}
+.boss-mark>*{grid-area:1/1}.boss-mark img{display:block;max-height:27px;max-width:100%;object-fit:contain}.boss-mark img:empty{min-width:0}
+.boss-mark.country{background:#e8e6fa}.boss-photo{margin:0;background:#fff;border-radius:10px;padding:5px;font-size:10px;overflow:hidden}
+.boss-photo img{width:100%;height:auto;display:block}.boss-photo figcaption{padding:4px}
+.boss-facts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0}.boss-facts dd{text-align:right;margin:0;font-weight:650}
+.boss-right{justify-content:space-between;min-height:30px}.boss-right .boss-mark{height:27px;width:27px;min-width:27px}
+.boss-placements,.boss-kits{display:flex;flex-wrap:wrap;gap:5px;padding:4px}
+.boss-placement{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid #a9cecb;border-radius:7px;background:#e7f5f2;color:#124643;font-size:11px}
+.boss-placement .boss-mark{width:24px;min-width:24px;height:24px}
+.boss-kit-demo{flex:1;min-width:110px;display:grid;justify-items:center;gap:4px}
+.boss-kit-shape{width:88px;height:80px;display:grid;place-items:center;clip-path:polygon(20% 0,34% 0,50% 12%,66% 0,80% 0,100% 25%,86% 45%,76% 37%,76% 100%,24% 100%,24% 37%,14% 45%,0 25%)}
+.boss-kit-shape.sleeve .boss-mark{margin-right:38px;margin-bottom:23px;transform:scale(.5)}
+.boss-kit-shape.shorts{height:48px;clip-path:polygon(17% 0,83% 0,93% 100%,58% 100%,50% 75%,42% 100%,7% 100%)}

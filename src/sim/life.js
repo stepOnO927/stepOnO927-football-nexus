@@ -19,7 +19,13 @@
     luxury: { name: '顶级度假酒店（含康复中心）', cost: 140e3, fit: 1, morale: 2 },
   };
   function distance(w, f) { const a = w.clubs[f.home], b = w.clubs[f.away]; if (!a || !b) return 1; if (a.city && a.city === b.city) return 0; return NX.hashStr([a.id, b.id].sort().join('|')) % 3; }
-  function quote(w, f, t, hId) { const d = distance(w, f), T = TRANSPORT[t], H = HOTEL[hId]; if (!T || !H || T.cost[d] == null) return null; return { d, dist: DIST[d], cost: T.cost[d] + H.cost, fit: T.fit[d] + H.fit, morale: T.morale + H.morale, t: T.name, h: H.name }; }
+  function quote(w, f, t, hId) {
+    const d=distance(w,f),T=TRANSPORT[t],H=HOTEL[hId],club=w.clubs[f.away];
+    if(!T||!H||T.cost[d]==null) return null;
+    const travel=NX.Boss.benefit(club,t==='bus'?'ground':'air'),hotel=NX.Boss.benefit(club,'hotel');
+    const cost=Math.round(T.cost[d]*(1-travel)+H.cost*(1-hotel));
+    return {d,dist:DIST[d],cost,fit:T.fit[d]+H.fit,morale:T.morale+H.morale,t:T.name,h:H.name};
+  }
   function upcoming(w, weeks = 8) { const out = []; for (let k = Math.max(1, w.week); k <= w.week + weeks; k++) for (const f of NX.Season.weekFixtures(w, k)) if ((f.home === w.userClub || f.away === w.userClub) && !w.season.played[f.key]) out.push(Object.assign({ week: k }, f)); return out; }
   function upcomingAway(w) { return upcoming(w).filter(f => f.away === w.userClub && !w.travel?.[f.key]?.applied); }
   function book(w, key, t, hId) {
