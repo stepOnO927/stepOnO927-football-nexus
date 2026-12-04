@@ -16,6 +16,8 @@
   const leagueWeeks = Array.from({length:43},(_,i)=>i+1).filter(n=>!intl.includes(n));
   const cupWeeks = [4,10,16,24,33,41];
   const lastWeek = w => w.classic ? 51 : NX.Season.LEAGUE_WEEKS;
+  const seasonWeeks = w => w.classic ? lastWeek(w) + 1 : NX.Season.END_WEEK + 1;
+  const weekStamp = w => w.year * seasonWeeks(w) + w.week + (w.classic?.weekOffset ?? (w.classic ? w.year * (NX.Season.END_WEEK + 1 - seasonWeeks(w)) : 0));
   const windows = w => w.classic ? [[0,4],[21,24],[45,51]] : NX.Season.WINDOWS;
   const rankCountry = (a,b) => b.reputation-a.reputation || a.id.localeCompare(b.id);
   const countryOf = c => NX.REAL.CLUBS[c.realKey]?.country || c.country || 'INT';
@@ -40,6 +42,7 @@
     w.classic={ v:1, invitationYear:null,
       // Keep existing commercial dates continuous at the rollover.
       commercialOffset:(w.year-1995)*(27-52)*7 };
+    w.classic.weekOffset=w.year*(NX.Season.END_WEEK+1-seasonWeeks(w));
     const assign=(id,tier,country,name,clubs)=>{
       for(const c of clubs){placed.add(c.id);c.league=id;}
       leagues.push({id,tier,country,name,short:country,clubs:clubs.map(c=>c.id)});
@@ -72,6 +75,7 @@
       for(let i=0;i<count;i++)assign('INT'+(i+1),2,'INT','NEXUS 国际联赛 '+(i+1),neutral.filter((_,n)=>n%count===i));
     }
     w.leagues=leagues;
+    NX.LivingWorld.init(w,true);
     delete w.classicPending;
   }
   function prepare(w) {
@@ -90,6 +94,7 @@
     (w.history.leagueTransitions ||= []).push({year:oldYear,week:elapsed,leagues:w.leagues,season:w.season,playerStats:players});
     install(w);
     w.classic.commercialOffset+=elapsed*7;
+    w.classic.weekOffset+=elapsed;
     NX.Season.init(w);
     if(w.nation){
       (w.nation.previousSchedules ||= []).push({year:oldYear,fixtures:w.nation.fixtures});
@@ -189,28 +194,32 @@
     if(w.classic.lastNationalOpponents===key)return;
     w.classic.lastNationalOpponents=key;
     const r=new NX.RNG(w.seed+':AI-international:'+key), c=w.clubs[w.userClub], own=w.nation?.code;
-    const codes=[...new Set(c.squad.map(id=>w.players[id]?.nat))].filter(id=>id!==own&&NX.Nation.BY[id]);
-    const rows=[], occupied=new Set([own]);
-    for(const code of codes){
-      if(occupied.has(code))continue;
-      const xi=NX.Nation.bestXI(w,NX.Nation.aiSquad(w,code)).filter(p=>!p.injury);
-      const selected=xi.filter(p=>p.club===c.id);if(!selected.length)continue;
-      const n=NX.Nation.BY[code];
-      const options=NX.Nation.RAW.filter(x=>x.code!==code&&!occupied.has(x.code)&&Math.abs(x.strength-n.strength)<20);
-      if(!options.length)continue;
-      const other=r.pick(options).code;occupied.add(code);occupied.add(other);
+    const occupied=new Set((w.nation?.fixtures||[]).filter(f=>f.week===w.week).flatMap(f=>[f.home,f.away]));
+    occupied.add(own);
+    const available=r.shuffle(NX.Nation.RAW.filter(n=>!occupied.has(n.code)));
+    const squads=new Map(available.map(n=>[n.code,NX.Nation.bestXI(w,NX.Nation.aiSquad(w,n.code))]));
+    const teams=available.filter(n=>squads.get(n.code).length>=7);
+    const rows=[];
+    while(teams.length>1){
+      const n=teams.shift(), code=n.code;
+      const nearby=teams.findIndex(x=>Math.abs(x.strength-n.strength)<20);
+      const [{code:other}]=teams.splice(Math.max(nearby,0),1);
       const [gf,ga]=NX.Nation.quick(w,code,other,r,.13);
+      const selected=[...squads.get(code),...squads.get(other)];
       rows.push({code,other,gf,ga,players:selected.map(p=>p.id)});
-      for(const p of selected){
+      for(const [side,players] of [squads.get(code),squads.get(other)].entries())for(const p of players){
         p.caps=(p.caps||0)+1;p.fitness=Math.max(40,(p.fitness||100)-r.int(9,19));
-        if(gf>ga){p.internationalForm=Math.min(10,(p.internationalForm||0)+1);p.value=NX.M.value(p);}
+        if(side===0?gf>ga:ga>gf){p.internationalForm=Math.min(10,(p.internationalForm||0)+1);p.value=NX.M.value(p);}
         if(r.chance(.02))p.injury=Math.max(p.injury||0,r.int(1,3));
       }
     }
     if(rows.length){
       (w.classic.internationalResults ||= {})[key]=rows;
-      const body=rows.map(x=>NX.Nation.BY[x.code].name+' '+x.gf+'–'+x.ga+' '+NX.Nation.BY[x.other].name+' · '+x.players.map(id=>w.players[id].name).join('、')).join('；');
-      NX.News.add(w,'national','国家队窗口 · 俱乐部球员征召动态',body,{club:w.userClub});
+      const reports=rows.map(x=>({...x,players:x.players.filter(id=>w.players[id]?.club===c.id)})).filter(x=>x.players.length);
+      if(reports.length){
+        const body=reports.map(x=>NX.Nation.BY[x.code].name+' '+x.gf+'–'+x.ga+' '+NX.Nation.BY[x.other].name+' · '+x.players.map(id=>w.players[id].name).join('、')).join('；');
+        NX.News.add(w,'national','国家队窗口 · 俱乐部球员征召动态',body,{club:w.userClub});
+      }
     }
   }
   function closeNationalYear(w,rng) {
@@ -288,6 +297,6 @@
     });
     return S;
   }
-  NX.Classic={top,extra,intl,leagueWeeks,lastWeek,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
+  NX.Classic={top,extra,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});

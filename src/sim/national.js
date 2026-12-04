@@ -89,7 +89,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     // 简化资格规则：已代表另一国家队出战过正式比赛的球员不能改投（沙盒规则可关闭）
     const caps = p.capsComp || {};
     const other = Object.keys(caps).find(k => k !== code && caps[k] > 0);
-    if (other && w.nation && w.nation.rules !== 'sandbox') return false;
+    if (other && (w.classic || w.nation) && w.nation?.rules !== 'sandbox') return false;
     return true;
   }
   function pool(w, code, opts = {}) {
@@ -170,7 +170,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return out;
   }
   function aiSquad(w, code, n = 23) {
-    const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id]));
+    const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id])
+      && (!w.classic || (p.natChoice || Object.keys(p.capsComp || {})[0] || p.nat) === code));
     return pickBalanced(ps, p => p.ovr, n).map(p => p.id);
   }
   // 征召建议（数据分析项目越高越准确：低等级时会受“名气”干扰）
@@ -328,15 +329,20 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     updElo(w, f.home, f.away, hs, as, f.comp);
     // 出场记录（正式比赛计入资格锁定）
     for (const ps of NX.Match.playerStats(S)) {
-      const p = w.players[ps.pid]; if (!p || ps.team !== (f.home === me ? 0 : 1) || !(ps.st.mins > 0)) continue;
+      const p = w.players[ps.pid], represented = ps.team === 0 ? f.home : f.away;
+      if (!p || (!w.classic && represented !== me) || !(ps.st.mins > 0)) continue;
       p.caps = (p.caps || 0) + 1; p.natGoals = (p.natGoals || 0) + ps.st.goals;
-      if (f.comp !== 'friendly') { p.capsComp = p.capsComp || {}; p.capsComp[me] = (p.capsComp[me] || 0) + 1; }
+      if (f.comp !== 'friendly') { p.capsComp = p.capsComp || {}; p.capsComp[represented] = (p.capsComp[represented] || 0) + 1; }
       p.fitness = clamp(Math.round(ps.stamina), 30, 100);
       p.morale = clamp((p.morale||70)+(ps.st.rating-6.5)*2,10,100);
       if(ps.st.rating>=8){p.internationalForm=Math.min(10,(p.internationalForm||0)+1);p.value=NX.M.value(p);}
       // 国家英雄：低评分球员在正式比赛中打进制胜球
-      if (ps.st.goals && p.ovr <= 55 && myG === opG + 1 && f.comp !== 'friendly') event(w, 'hero', { p });
-      if (ps.injured && !(p.injury > 0)) { const med = N.proj.medical.lv; p.injury = Math.max(1, rng.int(1, 5) - Math.floor(med / 2)); w.inbox.unshift({ id: 'ntinj' + f.key + p.id, type: 'info', y: w.year, wk: w.week, title: `${p.name} 在国家队比赛中受伤`, body: `预计缺席 ${p.injury} 周。所属俱乐部 ${w.clubs[p.club] ? w.clubs[p.club].name : ''} 对此表示关切。` }); }
+      if (represented === me && ps.st.goals && p.ovr <= 55 && myG === opG + 1 && f.comp !== 'friendly') event(w, 'hero', { p });
+      if (ps.injured && !(p.injury > 0)) {
+        const med = represented === me ? N.proj.medical.lv : 0;
+        p.injury = Math.max(1, rng.int(1, 5) - Math.floor(med / 2));
+        if (represented === me || p.club === w.userClub) w.inbox.unshift({ id: 'ntinj' + f.key + p.id, type: 'info', y: w.year, wk: w.week, title: `${p.name} 在国家队比赛中受伤`, body: `预计缺席 ${p.injury} 周。所属俱乐部 ${w.clubs[p.club] ? w.clubs[p.club].name : ''} 对此表示关切。` });
+      }
     }
     if (N.comps[f.comp] && N.comps[f.comp].table) tableAdd(N.comps[f.comp].table, f.home, f.away, hs, as);
     // 门票收入（主场）

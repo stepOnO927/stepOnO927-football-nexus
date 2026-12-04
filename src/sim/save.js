@@ -32,6 +32,11 @@
       w.awards = w.awards || {};
       w.saveVersion = 3; return w;
     },
+    3: w => {
+      NX.LivingWorld.init(w);
+      w.saveVersion = 4;
+      return w;
+    },
   };
   // 迁移前后的关键数据快照：用于验证迁移没有破坏玩家资产
   function fingerprint(w) {
@@ -57,7 +62,9 @@
       if (!w.group) NX.Empire.initGroup(w);
       if (!w.collect) NX.World2.initCollect(w);
       NX.Boss.state(w);
+      NX.LivingWorld.init(w);
     }
+    if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
     w.version = NX.VERSION;
     return { w, log };
   }

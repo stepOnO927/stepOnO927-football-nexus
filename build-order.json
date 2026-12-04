@@ -26,6 +26,7 @@
   "src/sim/discipline.js",
   "src/sim/market.js",
   "src/sim/deals.js",
+  "src/sim/living_world.js",
   "src/sim/talent.js",
   "src/sim/life.js",
   "src/sim/taobao.js",

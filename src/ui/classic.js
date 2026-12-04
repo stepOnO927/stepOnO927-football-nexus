@@ -165,7 +165,7 @@
       h('p',null,N.contract?`主教练合同至 ${N.contract.until} · 周薪 ${NX.U.money(N.contract.salary)} · 足协目标声望 ${N.contract.target}`:'主教练 · 沿用旧档履历'),
       f ? h('div',{class:'row wrap'},f!=='ai'?h('strong',null,nationName(f.home)+' vs '+nationName(f.away)):null,
         f!=='ai'?button('执教国家队比赛',()=>playNation(w,f,true)):null,button('助理模拟本场',()=>playNation(w,f,false))) : null,
-      button('辞去国家队职位',()=>{if(confirm('保留俱乐部职位并离开国家队？')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
+      button('辞去国家队职位',async()=>{if(await NX.UI.confirm('保留俱乐部职位并离开国家队？','辞去国家队职位')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
       nav([...NX.UI.nationalTabs,['tactics','阵容与战术']],tab,nt=>go('career',{tab:'national',nt})),
       tab==='tactics'?tactics(w):NX.UI.nationalContent(w,tab));
   }

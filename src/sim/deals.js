@@ -3,7 +3,7 @@
   'use strict';
   const money = n => NX.U.money(n);
   const ledger = w => w.negotiations ||= { next: 0, offers: [] };
-  const stamp = w => w.year * (NX.Season.LEAGUE_WEEKS + 2) + w.week;
+  const stamp = w => NX.Classic.weekStamp(w);
   const open = new Set(['waiting', 'accepted', 'counter']);
   const budgets = { casual: 2, normal: 4, hard: 7, expert: 10 };
 
@@ -69,7 +69,7 @@
     const contract = kind === 'buy' && player.contractEnd <= w.year + 1 ? -.1 : 0;
     const factor = Math.max(.68, 1 + pressure + shortage + extra + fiscal + contract);
     const base = kind === 'loan' ? NX.Market.loanFee(w, player) : NX.Market.askingPrice(w, player, buyer);
-    const wageRelief = kind === 'loan' ? (1 - offer.share) * (player.wage || 0) * Math.max(0, NX.Season.LEAGUE_WEEKS - w.week) * .075 : 0;
+    const wageRelief = kind === 'loan' ? (1 - offer.share) * (player.wage || 0) * Math.max(0, NX.Classic.lastWeek(w) - w.week) * .075 : 0;
     const floor = Math.max(1000, Math.ceil((base * factor - wageRelief) / 1000) * 1000);
     const enough = role.length >= (family === 'G' ? 1 : 2) && seller.squad.length > 16;
     const clause = kind === 'buy' && player.releaseClause && offer.fee >= player.releaseClause;
@@ -96,7 +96,8 @@
       kind === 'buy' && (![wage, signOn, releaseClause || 0, goalBonus || 0, titleBonus || 0].every(validAmount) ||
         wage <= 0 || !Number.isInteger(years) || years < 1 || years > 5 || !(sellOn >= 0 && sellOn <= .3))) return { why: '请填写有效的合同金额和年限。' };
     if (!p.club && fee !== 0) return { why: '自由球员没有转会费。' };
-    if (buyer.money < fee + (kind === 'buy' ? signOn : 0)) return { why: '当前预算不足。' };
+    const active = state.offers.find(t => t.pid === pid && open.has(t.status));
+    if (buyer.money - NX.LivingWorld.reserve(w, buyer.id, active?.id).cash < fee + (kind === 'buy' ? signOn : 0)) return { why: '当前预算不足。' };
     for (const old of state.offers) if (old.pid === pid && open.has(old.status)) old.status = 'cancelled';
     const id = 'letter-' + (++state.next);
     const random = NX.hashStr(w.seed + ':' + id + ':' + pid) % 5;
@@ -135,8 +136,8 @@
     if (t?.status !== 'accepted') return { why: '这封邮件没有待确认的成交条款。' };
     const p = w.players[t.pid], buyer = w.clubs[t.buyer];
     if (!p || p.retired || p.loan || (p.club || null) !== t.club || buyer.id !== w.userClub) return { why: '球员当前状态已经变化。' };
-    const result = t.kind === 'loan' ? NX.Market.loanIn(w, buyer, p, { ...t.offer, approved: true })
-      : NX.Market.transfer(w, p, buyer, t.offer, { txid: t.id });
+    const result = t.kind === 'loan' ? NX.Market.loanIn(w, buyer, p, { ...t.offer, approved: true, reservation: t.id })
+      : NX.Market.transfer(w, p, buyer, t.offer, { txid: t.id, reservation: t.id });
     if (result.ok) {
       t.status = 'completed';
       const mail = w.inbox.find(m => m.id === t.id);

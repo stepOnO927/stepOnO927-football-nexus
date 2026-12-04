@@ -20,15 +20,71 @@
       TABS.filter(([k]) => w.classic || w.classicPending || !['national','europe','calendar'].includes(k)).map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge', 'data-mail-count': '' }, inboxN) : null)),
       h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { if (await saveNow(true)) { App.w = null; go('menu'); } } }, '⏏ 保存并返回主菜单'));
     const winOpen = NX.Season.inWindow(w);
-    const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
+    const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周${w.weekDay ? ' · 周' + '一二三四五六日'[w.weekDay] : ''}`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
       h('div', { class: 'grow' }), h('span', null, '俱乐部资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), NX.Ownership.debt(c) ? h('span', { class: 'warn' }, '债务 ' + U.money(NX.Ownership.debt(c))) : null,
       h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', 'data-mail-count': '', style: { marginLeft: '4px' } }, inboxN) : null),
+      w.week <= NX.Classic.lastWeek(w) ? h('button', { class: 'btn', onclick: advanceDay }, '推进一天') : null,
       h('button', { class: 'btn primary', onclick: e => advance(e.currentTarget) }, w.week > NX.Classic.lastWeek(w) ? '结算赛季 ▶' : '推进一周 ▶'));
     const content = h('div', { class: 'content' });
     try { content.appendChild((TABS_IMPL[tab] || TABS_IMPL.home)(w, c, params)); } catch (e) { console.error(e); content.appendChild(h('div', { class: 'bad' }, String(e.stack || e))); }
     return h('div', { class: 'screen career' }, side, h('div', { class: 'main' }, top, content));
   };
   // ---------- 周推进 ----------
+  async function advanceDay() {
+    const w = App.w;
+    const mine = NX.Season.dayFixtures(w).some(f => f.home === w.userClub || f.away === w.userClub)
+      || w.classic && w.weekDay === 6 && !!NX.Classic.nationalFixture(w);
+    if (mine && !await confirm('今天还有你的比赛未进行。是否由系统快速模拟？', '快速模拟')) return;
+    NX.Theychat.sync(w);
+    const inbox = new Set(w.inbox.map(m => m.id));
+    const chat = w.theychat.seq;
+    busy(true, '推进比赛日…', 0.5);
+    await nextFrame();
+    let result;
+    try { result = NX.Season.advanceDay(w); }
+    catch (error) { toast(error.message, 'bad'); }
+    finally { busy(false); }
+    if (!result) return;
+    await autosave();
+    refresh();
+    if (result.weekFinished) NX.Phone.afterWeek(w, inbox, chat);
+  }
+  async function simulateFixtures(w, fixtures) {
+    for (let i = 0; i < fixtures.length; i++) {
+      NX.Season.playFixture(w, fixtures[i]);
+      if (i % 3 === 2) {
+        busy(true, `第 ${w.week} 周比赛 ${i + 1}/${fixtures.length}`, (i + 1) / fixtures.length);
+        await nextFrame();
+      }
+    }
+  }
+  async function advanceToSeasonEnd() {
+    const w = App.w;
+    if (w.week > NX.Classic.lastWeek(w)) return advance();
+    const required = () => w.inbox.find(m => !m.done && (m.dealKind === 'confirmation' || m.dealKind === 'offer' || m.staffDeal) &&
+      (m.staffDeal || NX.LivingWorld.liveFor(w, m.pid).some(o => o.id === m.deal && o.version === m.revision)));
+    const pending = required();
+    if (pending) { go('career', { tab: 'inbox', mailId: pending.id }); return; }
+    if (!await confirm('系统将模拟剩余比赛并在需要处理的转会或员工邮件处暂停。', '快进至赛季末')) return;
+    let stop;
+    busy(true, '推进赛季…', 0);
+    await nextFrame();
+    try {
+      while (w.week <= NX.Classic.lastWeek(w)) {
+        await simulateFixtures(w, NX.Season.pendingFixtures(w));
+        NX.Season.finishWeek(w);
+        stop = required();
+        if (stop) break;
+        await nextFrame();
+      }
+    } catch (error) {
+      toast(error.message, 'bad');
+    } finally { busy(false); }
+    await autosave();
+    if (stop) go('career', { tab: 'inbox', mailId: stop.id });
+    else if (w.week > NX.Classic.lastWeek(w)) await advance();
+    else refresh();
+  }
   async function advance(btn) {
     const w = App.w;
     if (w.week > NX.Classic.lastWeek(w)) {
@@ -47,10 +103,8 @@
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
     const t0 = performance.now();
-    for (let i = 0; i < fx.length; i++) {
-      NX.Season.playFixture(w, fx[i]);
-      if (i % 3 === 2) { busy(true, `模拟本周比赛 ${i + 1}/${fx.length}`, (i + 1) / fx.length); await nextFrame(); }
-    }
+    try { await simulateFixtures(w, fx); }
+    catch (error) { busy(false); toast(error.message, 'bad'); return; }
     NX.Season.finishWeek(w);
     App.lastWeekMs = Math.round(performance.now() - t0);
     busy(false);
@@ -93,6 +147,7 @@
         h('div', { class: 'col' }, h('div', { class: 'panel' }, h('h3', null, L.name + ' 积分榜（前8）'), miniTable(w, tb.slice(0, 8), c.id)),
           h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
       h('div', { class: 'panel' }, h('h3', null, 'NEXUS NEWS 最新'), w.news.slice(0, 6).map(n => h('div', { class: 'hint', style: { padding: '4px 0' } }, h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type), ' ', h('b', null, n.title), ' — ', n.body))),
+      h('button', { class: 'btn sm', onclick: advanceToSeasonEnd }, '快进至赛季末'),
       App.lastWeekMs ? h('div', { class: 'hint' }, `上次推进一周耗时 ${App.lastWeekMs}ms（含全世界 ${NX.Season.weekFixtures(w, Math.max(1, w.week - 1)).length} 场比赛模拟）`) : null);
   };
   function miniTable(w, rows, me) {
@@ -341,7 +396,7 @@
         h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信'),
         m.bossDeal ? h('button', { class: 'btn sm primary', onclick: () => NX.Phone.open(w,'boss',m.bossDeal) }, '查看商务会话') : null),
 
-      m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
+      m.type === 'deal' || m.deal ? NX.DealsUI.reply(w, m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
@@ -368,7 +423,7 @@
     const run = (type, opts) => { const r = NX.Discipline.act(w, type, opts); if (r.why) return toast(r.why, 'bad'); result.innerHTML = ''; result.appendChild(h('div', { class: r.ok ? 'warn' : 'bad' }, r.msg)); setTimeout(refresh, 1400); };
     // 比赛选择（未来 4 周内本队比赛）
     const upcoming = [];
-    for (let wk = w.week; wk <= Math.min(NX.Season.LEAGUE_WEEKS, w.week + 4); wk++) NX.Season.weekFixtures(w, wk).filter(f => (f.home === c.id || f.away === c.id) && !w.season.played[f.key]).forEach(f => upcoming.push(Object.assign({ wk }, f)));
+    for (let wk = w.week; wk <= Math.min(NX.Classic.lastWeek(w), w.week + 4); wk++) NX.Season.weekFixtures(w, wk).filter(f => (f.home === c.id || f.away === c.id) && !w.season.played[f.key]).forEach(f => upcoming.push(Object.assign({ wk }, f)));
     let fx = upcoming[0] ? upcoming[0].key : '';
     const amt = h('input', { type: 'number', value: 150000, step: 10000, style: { width: '130px' } });
     const pickPlayer = (label, type) => { const inp = h('input', { type: 'text', placeholder: '输入其他俱乐部球员姓名', style: { width: '200px' } }); const list = h('div', { class: 'col', style: { gap: '2px' } }); inp.addEventListener('input', () => { list.innerHTML = ''; const q = inp.value.trim().toLowerCase(); if (!q) return; Object.values(w.players).filter(p => p.club && p.club !== c.id && !p.retired && !p.real && (p.name + (p.latin || '')).toLowerCase().includes(q)).slice(0, 6).forEach(p => list.appendChild(h('div', { class: 'benchp', onclick: () => run(type, { pid: p.id }) }, ovrBadge(p.ovr), p.name, h('span', { class: 'dim' }, ' ' + w.clubs[p.club].name), h('span', { class: 'tag warn', style: { marginLeft: 'auto' } }, label)))); }); return h('div', { class: 'col' }, inp, list); };

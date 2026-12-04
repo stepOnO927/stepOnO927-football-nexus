@@ -20,6 +20,13 @@ N.formation='5-3-2';
 assert.equal(NX.Nation.teamClub(w,N.code,N.squad).formation,'5-3-2');
 assert.equal(c.formation,template);
 for(const week of NX.Classic.intl)assert.equal(NX.Season.weekFixtures(w,week).length,0);
+assert.equal(Object.keys(w.livingWorld.clubs).length,Object.keys(w.clubs).length-1);
+const finalWeek=NX.Classic.lastWeek(w);
+const oldClock=NX.LivingWorld.stamp({...w,week:finalWeek});
+assert.equal(NX.Deals.stamp({...w,year:w.year+1,week:0}),oldClock+1);
+const qualifierDay={...w,week:2,weekDay:2};
+assert.equal(NX.Season.dayFixtures(qualifierDay).filter(f=>f.comp==='europe').length,7);
+assert.ok(NX.Season.dayFixtures(qualifierDay).every(f=>f.comp==='europe'));
 const start=w.year, seasons=Number(process.env.CLASSIC_SEASONS||1);
 for(let n=0;n<seasons;n++){
   const year=w.year;let expected;
@@ -47,6 +54,7 @@ for(let n=0;n<seasons;n++){
   }
   assert.deepEqual(w.season.europe.domestic,expected);
   assert.ok(w.history.seasons.at(-1).europe.winner);
+  assert.ok(Object.values(w.classic.internationalResults).some(rows=>rows.length>1));
   console.log(year+' season: all leagues, 132 European matches, champions and next-season qualification verified.');
 }
 assert.equal(w.year,start+seasons);
