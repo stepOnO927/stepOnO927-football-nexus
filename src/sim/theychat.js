@@ -196,6 +196,16 @@
     return true;
   }
 
+  function readAllPlayers(w) {
+    let count = 0;
+    for (const thread of threads(w)) {
+      if (thread.contact.group !== 'player' || !thread.unread) continue;
+      count += thread.unread;
+      read(w, thread.contact.id);
+    }
+    return count;
+  }
+
   const TOPICS = {
     farewell: /再见|回头见|晚安|拜拜|先走|明天见|bye|good night/i,
     conflict: /你妈的|他妈的|傻[逼比]|滚开|闭嘴|idiot|fuck/i,
@@ -330,5 +340,5 @@
     return true;
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, send, replyPlan, notifyInjury, recordMatch, playerMood };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAllPlayers, send, replyPlan, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
