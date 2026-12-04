@@ -6,9 +6,18 @@ const js = order.logic.concat(order.ui).map(f => `/* ==== ${f} ==== */\n` + fs.r
 for (const f of order.logic.concat(order.ui)) { try { new Function(fs.readFileSync(f, 'utf8')); } catch (e) { console.error('语法错误', f, e.message); process.exit(1); } }
 const tpl = fs.readFileSync('src/index.template.html', 'utf8');
 const crypto = require('crypto');
+const cloudUrl = process.env.NEXUS_SUPABASE_URL || '';
+const cloudKey = process.env.NEXUS_SUPABASE_PUBLISHABLE_KEY || '';
+if (cloudUrl || cloudKey || process.env.NEXUS_REQUIRE_AUTH === '1') {
+  const url = URL.canParse(cloudUrl) ? new URL(cloudUrl) : null;
+  if (url?.protocol !== 'https:' || url.origin !== cloudUrl || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(cloudKey)) {
+    throw new Error('请填写 HTTPS Supabase URL（无尾部斜杠）和 publishable key');
+  }
+}
+const publicAuth = JSON.stringify({ url: cloudUrl, key: cloudKey });
 const worker = fs.readFileSync('src/offline-worker.js', 'utf8');
-const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).digest('hex').slice(0, 10);
-const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}';\n` + js;
+const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).update(publicAuth).digest('hex').slice(0, 10);
+const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}'; NX.PUBLIC_AUTH = ${publicAuth};\n` + js;
 const out = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => jsB.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', out);

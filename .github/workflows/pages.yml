@@ -18,8 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build single-file game
+      - name: Build browser game
+        env:
+          NEXUS_REQUIRE_AUTH: '1'
+          NEXUS_SUPABASE_URL: ${{ vars.NEXUS_SUPABASE_URL }}
+          NEXUS_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXUS_SUPABASE_PUBLISHABLE_KEY }}
         run: node build.js
+      - name: Account and offline checks
+        run: |
+          node tests/cloud-saves.js
+          node tests/offline.js
       - name: Old-save compatibility + transfer market acceptance (mandatory)
         run: node tests/compat.js
       - name: Acceptance tests (logic layer)

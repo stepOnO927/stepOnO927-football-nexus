@@ -24,6 +24,7 @@
           h('label', null, '规则 ', sel('rules', [['modern', '现代规则（VAR）'], ['classic', '历史规则（无 VAR）'], ['sandbox', '自定义架空规则（放宽改投资格）']])),
           h('label', null, '真实球员年代偏好 ', sel('era', [[2024, '2020 年代'], [2015, '2010 年代'], [2005, '2000 年代'], [1998, '1990 年代']]))),
         h('button', { class: 'btn primary', onclick: async () => {
+          const user = NX.Account.current()?.user;
           busy(true, '正在生成足球世界与国家队…');
           await new Promise(r => setTimeout(r, 30));
           try {
@@ -31,8 +32,10 @@
             const { r, save } = NX.World.rngOf(w);
             Nn().setup(w, r, st); save();
             w.name = `${n.name} · 国家队生涯`;
-            App.w = w; App.saveId = null;
-            await NX.UI.saveNow(true).catch(() => {});
+            if (NX.Account.current()?.user !== user) return;
+            const record = await NX.Save.save(w, null, w.name);
+            App.w = w; App.saveId = record.id;
+            if (record.syncPending) toast('已保存在当前浏览器，联网后同步');
             go('national', { tab: 'home' });
           } catch (e) { console.error(e); toast('创建失败：' + e.message, 'bad'); } finally { busy(false); }
         } }, `开始 ${n.name} 国家队生涯 ▶`)));
