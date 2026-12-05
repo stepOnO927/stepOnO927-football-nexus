@@ -110,7 +110,7 @@
   const LAYOUT = {
     pages: [
       ['@widgets', 'air', 'stay', 'footloop', 'supply', 'estate', 'market', 'staff', 'sponsor', 'bank', 'calendar', 'maps', 'social'],
-      ['taobao', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
+      ['taobao', 'yorkbank', 'business', 'assistant', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
     ],
     folders: { '生活': ['air', 'stay', 'maps', 'calendar'], '系统': ['settings', 'assets'] },
     dock: ['mail', 'theychat', 'chat', 'news'],

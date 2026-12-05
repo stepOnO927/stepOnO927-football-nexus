@@ -1,55 +1,70 @@
-// 游戏内采购商城。
+// Club procurement storefront.
 (function (NX) {
   'use strict';
   const { h, confirm, toast, App, Settings } = NX.UI;
-  const icon = { launcher: '◉', analyst: '⌁', target: '◎', balls: '⚽', kit: '◈', stadium: '▤' };
+  const icons = { launcher: '◉', analyst: '⌁', target: '◎', balls: '⚽', kit: '◈', stadium: '▤' };
 
   function open(w, root) {
-    const c = w.clubs[w.userClub], shop = NX.TaoBao;
-    const money = NX.U.money;
+    const c = w.clubs[w.userClub], shop = NX.TaoBao, money = NX.U.money;
     const box = h('section', { class: 'tb-shop', 'aria-label': 'TaoBao' });
     root.append(box);
-    let page = 'all';
+    let tier = 0, group = 'all', query = '', page = 'products';
+    const content = h('div', { class: 'tb-content' });
+    const funds = h('strong', { class: 'tb-price' });
+    const search = h('input', { type: 'search', placeholder: '搜索发球机、队服、球场…', 'aria-label': '搜索商品', oninput: e => { query = e.target.value.trim().toLowerCase(); page = 'products'; draw(); } });
+    box.append(h('header', { class: 'tb-hero' },
+      h('div', { class: 'row between wrap' }, h('h2', null, 'TaoBao'), h('div', { class: 'col' }, h('small', null, '俱乐部预算'), funds)),
+      search), content);
 
     function card(p) {
       const q = shop.quote(w, c, p.id);
-      const installed = shop.active(c, p.group);
-      const kit = shop.kit(w, c);
+      const kit = p.group === 'kit' ? shop.kit(w, c) : null;
+      const effect = p.group === 'stadium' ? p.effect.capacity.toLocaleString() + ' 座 · 周维护 ' + money(p.effect.upkeep)
+        : p.group === 'analyst' ? '战术分析等级 ' + p.tier + ' / 7'
+        : (p.group === 'kit' ? '周边收入 ' : '专项训练经验 ') + '+' + Math.round(p.effect * 1000) / 10 + '%';
       return h('article', { class: 'tb-card' },
-        h('div', { class: 'tb-tag' }, icon[p.group] + ' ', shop.GROUPS[p.group], ' · ', shop.TIERS[p.tier - 1]),
-        h('b', null, p.name), h('div', { class: 'hint' }, p.desc),
-        p.group === 'kit' ? h('div', { class: 'hint' }, c.sponsor?.until >= w.year ? '供应商 · ' + c.sponsor.name : '暂无有效主赞助商',
-          kit ? h('span', { class: 'tb-swatch', style: { background: kit.home[0], borderColor: kit.home[1] } }) : null) : null,
-        typeof p.effect === 'number' && p.group !== 'kit' ? h('div', { class: 'hint' }, `对应训练经验 +${Math.round(p.effect * 100)}%`) : null,
-        p.group === 'kit' ? h('div', { class: 'hint' }, `周边收入 +${(p.effect * 100).toLocaleString()}%`) : null,
-        p.group === 'stadium' ? h('div', { class: 'hint' }, '每周维护 ' + money(p.effect.upkeep)) : null,
-        installed?.sku === p.id && (p.group !== 'kit' || kit) ? h('div', { class: 'good' }, '已启用') : null,
+        h('div', { class: 'tb-product-art', 'data-category': p.group, 'aria-hidden': 'true' }, icons[p.group], NX.NewsDesk.photo(p.group)),
+        h('div', { class: 'tb-tag' }, shop.STORES[p.tier - 1].name, ' · ', shop.GROUPS[p.group]),
+        h('h3', null, p.name), h('p', null, p.desc),
+        ['stadium', 'balls'].includes(p.group) ? h('small', { class: 'tb-credit' }, '参考图 · ', NX.NewsDesk.credit(p.group)) : null,
+        h('small', { class: 'tb-effect' }, effect),
+        kit ? h('span', { class: 'tb-swatch', style: { background: kit.home[0], borderColor: kit.home[1] } }) : null,
         h('div', { class: 'row between wrap' }, h('strong', { class: 'tb-price' }, money(p.price)), h('small', null, p.weeks + ' 周交付')),
-        h('button', { class: 'btn sm tb-buy', type: 'button', disabled: !q.ok, onclick: async () => {
-          const yes = await confirm(`用俱乐部资金 ${money(p.price)} 订购「${p.name}」？预计 ${p.weeks} 周交付。`, '确认下单');
-          if (!yes) return;
+        h('button', { class: 'tb-buy', type: 'button', disabled: !q.ok, onclick: async () => {
+          if (!await confirm(`用俱乐部资金 ${money(p.price)} 订购「${p.name}」？预计 ${p.weeks} 周交付。`, '确认下单')) return;
           const result = shop.buy(w, c, p.id);
           toast(result.ok ? '已下单 · ' + result.order.id : result.why, result.ok ? 'good' : 'bad');
           if (result.ok && App.w === w && Settings.autosave) await NX.UI.saveNow?.(true);
-          render();
+          draw();
         } }, q.ok ? '下单' : q.why));
     }
 
-    function render() {
-      box.innerHTML = '';
-      box.append(h('header', { class: 'tb-head' }, h('div', null, h('h3', null, 'TaoBao'), h('small', null, '俱乐部采购')), h('b', null, money(c.money))));
-      const tabs = [['all', '全部'], ...Object.entries(shop.GROUPS), ['orders', '订单']];
-      box.append(h('nav', { class: 'tb-tabs', 'aria-label': '商品分类' }, tabs.map(([key, title]) =>
-        h('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(page === key), onclick: () => { page = key; render(); } }, title))));
+    function draw() {
+      funds.textContent = money(c.money);
+      content.replaceChildren();
+      const orders = c.taobao?.orders || [];
+      content.append(h('nav', { class: 'tb-nav', 'aria-label': '商城导航' },
+        h('button', { type: 'button', 'aria-pressed': String(page === 'products'), onclick: () => { page = 'products'; draw(); } }, '商城'),
+        h('button', { type: 'button', 'aria-pressed': String(page === 'orders'), onclick: () => { page = 'orders'; draw(); } }, `订单 ${orders.length}`)));
       if (page === 'orders') {
-        const orders = c.taobao?.orders || [];
-        const labels = { shipping: o => `交付中 · 剩 ${o.left} 周`, delivered: () => '已交付', refunded: () => '订单已退款' };
-        box.append(...[].concat(orders.length ? orders.map(o => h('article', { class: 'tb-card' },
-          h('div', { class: 'row between' }, h('b', null, shop.catalogue[o.sku].name), h('small', null, o.id)),
-          h('div', { class: 'hint' }, money(o.paid) + ' · ' + labels[o.status](o)))) : h('p', { class: 'hint' }, '暂无采购订单。')));
-      } else box.append(...shop.PRODUCTS.filter(p => page === 'all' || p.group === page).map(card));
+        content.append(h('div', { class: 'tb-orders' }, orders.length ? orders.map(o => h('article', { class: 'tb-card' },
+          h('div', { class: 'row between' }, h('b', null, shop.catalogue[o.sku]?.name || o.sku), h('small', null, o.id)),
+          h('div', null, money(o.paid), ' · ', o.status === 'shipping' ? `交付中 · 剩 ${o.left} 周` : o.status === 'delivered' ? '已交付' : '已退款')))
+          : h('p', null, '暂无采购订单。')));
+        return;
+      }
+      content.append(h('nav', { class: 'tb-stores', 'aria-label': '店铺' },
+        h('button', { type: 'button', 'aria-pressed': String(tier === 0), onclick: () => { tier = 0; draw(); } }, '全部店铺'),
+        shop.STORES.map(s => h('button', { type: 'button', 'aria-pressed': String(tier === s.tier), onclick: () => { tier = s.tier; draw(); } },
+          h('b', null, s.name), h('small', null, shop.TIERS[s.tier - 1])))));
+      content.append(h('nav', { class: 'tb-tabs', 'aria-label': '商品分类' },
+        [['all', '全部商品'], ...Object.entries(shop.GROUPS)].map(([id, label]) =>
+          h('button', { type: 'button', 'aria-pressed': String(group === id), onclick: () => { group = id; draw(); } }, label))));
+      const products = shop.PRODUCTS.filter(p => (!tier || tier === p.tier) && (group === 'all' || group === p.group) &&
+        (!query || [p.name, p.desc, shop.GROUPS[p.group], shop.STORES[p.tier - 1].name].join(' ').toLowerCase().includes(query)));
+      content.append(h('div', { class: 'tb-grid' }, products.length ? products.map(card) : h('p', null, '没有找到对应商品。')));
     }
-    render();
+    draw();
   }
   NX.TaoBaoUI = { open };
 })(globalThis.NX = globalThis.NX || {});

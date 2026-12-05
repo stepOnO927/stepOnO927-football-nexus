@@ -35,7 +35,7 @@
   }
   function comment(w, id, text) { w.newsComments = w.newsComments || {}; (w.newsComments[id] = w.newsComments[id] || []).push({ user: (w.profile && w.profile.name) || '我', text, likes: 0, mine: true }); }
   // ---------- 社交媒体 ----------
-  function socialState(w) { const S = w.social = w.social || {}; S.posts = S.posts || []; S.seq = S.seq || 0; S.follow = S.follow || {}; S.likes = S.likes || {}; S.reposts = S.reposts || {}; S.saved = S.saved || {}; S.done = S.done || {}; return S; }
+  function socialState(w) { const S = w.feed = w.feed || {}; /* NEXUS SOCIAL 动态；w.social 是 0.5.11 的人物关系与更衣室系统 */ S.posts = S.posts || []; S.seq = S.seq || 0; S.follow = S.follow || {}; S.likes = S.likes || {}; S.reposts = S.reposts || {}; S.saved = S.saved || {}; S.done = S.done || {}; return S; }
   function account(w, k) {
     if (k.startsWith('p:')) { const p = w.players[k.slice(2)]; if (!p) return null; return { id: k, name: p.name, handle: (p.latin || p.name).replace(/[^A-Za-z0-9]/g, '').slice(0, 14) || 'player' + H(p.id) % 999, verified: p.ovr >= 80, kind: '球员', p, followers: Math.round(Math.pow(Math.max(40, p.ovr) - 30, 3) * 40 + (p.fame || 0) * 500) }; }
     if (k.startsWith('c:')) { const c = w.clubs[k.slice(2)]; if (!c) return null; return { id: k, name: c.name, handle: (c.short || c.name).replace(/[^A-Za-z0-9]/g, '') || 'club', verified: true, kind: '俱乐部', club: c, followers: Math.round(c.reputation * c.reputation * 900) }; }

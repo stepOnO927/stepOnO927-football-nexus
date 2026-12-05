@@ -26,7 +26,7 @@
   const ATTR_CN = { pro: '专业能力', mgmt: '管理能力', comm: '沟通能力', judge: '判断能力', exp: '经验', ethic: '职业素养' };
   function staffRating(s) { const w = (ROLE[s.role] || STAFF_ROLES[0]).w; return Math.round(ATTR_KEYS.reduce((a, k, i) => a + s.attrs[k] * w[i], 0)); }
   function staffOf(w, c, role) { const id = c.staff && c.staff[role]; return id ? w.staff[id] : null; }
-  function sr(w, c, role, dflt = 40) { const s = staffOf(w, c, role); return s ? s.rating : dflt; }
+  function sr(w, c, role, dflt = 40) { const s = staffOf(w, c, role); return s ? Math.max(0, s.rating - (NX.Social?.staffFriction(w, c, s) || 0)) : dflt; }
   const FAC = {
     stadium: { cn: '主球场', base: 6e6, desc: lvl => `容量 +${lvl * 6000}，门票收入提升` },
     training: { cn: '训练基地', base: 4e6, desc: lvl => `全队每周成长 +${lvl * 8}%` },
@@ -142,7 +142,7 @@
       c.lastAttendance = att;
       book(c, 'income', 'tickets', att * c.ticketPrice);
     }
-    book(c, 'income', 'tv', TV[t] * (c.real ? 1.2 : 1));
+    book(c, 'income', 'tv', Math.round(TV[t] * (c.real ? 1.2 : 1) * (c.id === w.userClub && w.mode !== 'national' ? 1.08 : 1)));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
     book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0))));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
@@ -159,8 +159,10 @@
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
     // 难度：只作用于玩家俱乐部的收入/成本（AI 俱乐部按标准经济运行，避免扭曲世界平衡）
     if (NX.Diff && c.id === w.userClub) { const d = NX.Diff.get(w); for (const k in c.fin.cur.income) c.fin.cur.income[k] = Math.round(c.fin.cur.income[k] * d.income); for (const k in c.fin.cur.expense) if (k !== 'wages') c.fin.cur.expense[k] = Math.round(c.fin.cur.expense[k] * d.costs); if (d.infinite) c.money = Math.max(c.money, 9e11); }
-    const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0);
-    c.money += inc - exp;
+    const sum = entries => Object.values(entries).reduce((a, b) => a + b, 0);
+    c.money += sum(c.fin.cur.income) - sum(c.fin.cur.expense);
+    NX.Ownership.weekly(w, c);
+    const inc = sum(c.fin.cur.income), exp = sum(c.fin.cur.expense);
     c.fin.week.push({ y: w.year, wk: w.week, inc, exp });
     if (c.fin.week.length > 60) c.fin.week.shift();
     // 球迷自然增长

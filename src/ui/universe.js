@@ -13,10 +13,10 @@
       box.innerHTML = '';
       const R = E().report(w);
       box.append(h('div', { class: 'row', style: { gap: '14px' } }, h('div', { html: NX.Avatar.face(P.avatar, { age: P.age, region: P.nat, size: 72 }) }),
-        h('div', { class: 'col' }, h('h2', { style: { margin: 0 } }, P.name), h('div', { class: 'hint' }, `${P.age} 岁 · 国籍 ${P.nat} · 管理 ${P.mgmt} · 谈判 ${P.nego} · 商业声望 ${P.bizRep} · 足球声望 ${P.footRep}`),
-          h('div', null, `个人财富 ${U.money(P.wealth)}（与俱乐部资金分开）· 周薪 ${U.money(P.salary)} · 个人净资产 ${U.money(R.netWorth)}`), P.titles.length ? h('div', { class: 'good' }, '现任：' + P.titles.join('、')) : null)));
+        h('div', { class: 'col' }, h('h2', { style: { margin: 0 } }, P.name, w.mode === 'national' ? '' : ' · 俱乐部老板'), h('div', { class: 'hint' }, `${P.age} 岁 · 国籍 ${P.nat} · 管理 ${P.mgmt} · 谈判 ${P.nego} · 商业声望 ${P.bizRep} · 足球声望 ${P.footRep}`),
+          h('div', null, `个人财富 ${U.money(P.wealth)}（与俱乐部资金分开）· 每周个人收入 ${U.money(E().weeklyIncome(w))} · 累计比赛奖金 ${U.money(P.matchIncome || 0)} · 个人净资产 ${U.money(R.netWorth)}`), P.titles.length ? h('div', { class: 'good' }, '现任：' + P.titles.join('、')) : null)));
       box.append(h('h3', null, '职业履历与荣誉'), h('div', { class: 'hint' }, P.history.map(x => `${x.y} ${x.role} · ${x.where}${x.left ? '（离任）' : ''}`).join('　｜　')), h('div', null, P.honours.length ? P.honours.map(x => `${x.y} ${x.t}`).join('；') : h('span', { class: 'dim' }, '暂无荣誉')));
-      if (P.offers.length) box.append(h('h3', null, '工作邀请'), P.offers.map((o, i) => h('div', { class: 'panel row between' }, h('span', null, o.club ? `${w.clubs[o.club].name}（声望 ${w.clubs[o.club].reputation}）` : `${NX.Nation.BY[o.nation].flag} ${NX.Nation.BY[o.nation].name} 足球协会`, ` · 周薪 ${U.money(o.salary)}`), h('button', { class: 'btn sm primary', onclick: () => { if (!confirm('确定辞去现职并接受邀请？')) return; const r = E().acceptJob(w, i); toast(r.ok ? '已就任新职位' : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { NX.UI.go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' }); } else draw(); } }, '辞职并接受'))));
+      if (w.mode === 'national' && P.offers.length) box.append(h('h3', null, '工作邀请'), P.offers.map((o, i) => h('div', { class: 'panel row between' }, h('span', null, o.club ? `${w.clubs[o.club].name}（声望 ${w.clubs[o.club].reputation}）` : `${NX.Nation.BY[o.nation].flag} ${NX.Nation.BY[o.nation].name} 足球协会`, ` · 周薪 ${U.money(o.salary)}`), h('button', { class: 'btn sm primary', onclick: () => { if (!confirm('确定辞去现职并接受邀请？')) return; const r = E().acceptJob(w, i); toast(r.ok ? '已就任新职位' : r.why, r.ok ? 'good' : 'bad'); if (r.ok) { NX.UI.go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' }); } else draw(); } }, '辞职并接受'))));
       box.append(h('h3', null, '竞选虚构足球协会职位'), h('div', { class: 'row wrap' }, E().POSTS.map(([t, need, fee], i) => h('button', { class: 'btn sm', onclick: () => { const { r, save } = rngOf(w); const x = E().runElection(w, i, r); save(); toast(x.ok ? x.msg : x.why, x.ok ? 'good' : 'bad'); draw(); } }, `${t}（声望要求约 ${need}，竞选费 ${U.money(fee)}）`))));
       if (w.mode === 'national') return;
       box.append(h('h3', null, `足球集团 · 统一资产报告`), h('div', { class: 'hint' }, '股份用个人财富购买；控股（>50%）的俱乐部由员工自动经营，可设为卫星俱乐部（集团内租借、共享青训报告、共享球探）。简化规则：同一联赛最多控股一家；集团内租借不能在同一联赛进行。'));
@@ -85,27 +85,64 @@
     show(); modal(stage, { title: '年度颁奖典礼' });
   }
   // ---------- 虚拟足球互联网 ----------
-  const SITES = [['nexustube', 'NexusTube', '比赛集锦、采访与搞笑视频'], ['wiki', 'TransferWiki', '球员资料与历史履历'], ['reddit', 'FootReddit', '球迷论坛'], ['bay', 'FootBay', '二手物品交易'], ['maps', 'Nexus Maps', '球场、酒店与训练基地'], ['career', 'CareerLink', '员工招聘与职业履历'], ['stocks', 'Football Stocks', '虚拟足球企业与俱乐部股份'], ['games', 'Nexus Games', '娱乐小游戏'], ['rmc', 'RateMyCoach', '匿名教练评价'], ['rank', 'Global Rankings', '全球球员与球队排行榜'], ['footloop', 'Footloop', '足球鞋购物']];
+  const SITES = [['news', 'Nexus 新闻', '头条、赛果、转会与专栏'], ['assistant', '俱乐部智能助理', '阵容、对手与赛季目标'], ['nexustube', 'NexusTube', '比赛集锦、采访与搞笑视频'], ['wiki', 'TransferWiki', '球员资料与历史履历'], ['reddit', 'FootReddit', '球迷论坛'], ['bay', 'FootBay', '二手物品交易'], ['maps', 'Nexus Maps', '球场、酒店与训练基地'], ['career', 'CareerLink', '员工招聘与职业履历'], ['stocks', 'Football Stocks', '虚拟足球企业与俱乐部股份'], ['games', 'Nexus Games', '娱乐小游戏'], ['rmc', 'RateMyCoach', '匿名教练评价'], ['rank', 'Global Rankings', '全球球员与球队排行榜'], ['footloop', 'Footloop', '足球鞋购物']];
   function browser(w, site) {
     const root = h('div', { class: 'web' }); const st = { site: site || 'home', q: '' };
     const go = s => { st.site = s; draw(); };
     const ps = () => Object.values(w.players).filter(p => !p.retired);
     function draw() {
-      root.innerHTML = '';
-      root.append(h('div', { class: 'web-bar' }, h('button', { class: 'btn sm ghost', onclick: () => go('home') }, '⌂'), h('div', { class: 'web-url' }, st.site === 'home' ? 'nexus://start' : `https://${st.site}.nexus`)));
+      root.replaceChildren();
+      const address = h('input', { class: 'web-url', 'aria-label': '站内地址', value: st.site === 'home' ? 'nexus://start' : 'https://' + st.site + '.nexus' });
+      function navigate(e) {
+        e.preventDefault();
+        const key = address.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\.nexus\/?$/, '');
+        const found = SITES.find(([id, label]) => id === key || label.toLowerCase() === key);
+        if (found?.[0] === 'footloop') NX.Footloop.open(w);
+        else if (found?.[0] === 'games') NX.Games.open(w);
+        else if (found) go(found[0]);
+        else if (key === 'nexus://start' || !key) go('home');
+        else { go('wiki'); root.querySelector('[aria-label="搜索球员"]').value = key; root.querySelector('[aria-label="搜索球员"]').dispatchEvent(new Event('input')); }
+      }
+      root.append(h('form', { class: 'web-bar', onsubmit: navigate },
+        h('button', { class: 'web-home', type: 'button', onclick: () => go('home'), 'aria-label': '站内主页' }, '⌂'), address,
+        h('button', { class: 'web-home', type: 'submit' }, '前往')));
       const body = h('div', { class: 'web-body' }); root.append(body);
-      if (st.site === 'home') { body.append(h('h2', null, 'NEXUS 浏览器'), h('div', { class: 'hint' }, '游戏内原创网站，内容全部读取当前足球世界状态。'), h('div', { class: 'grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))', gap: '10px' } }, SITES.map(([k, n, d]) => h('div', { class: 'panel click', onclick: () => (k === 'footloop' ? NX.Footloop.open(w) : k === 'games' ? NX.Games.open(w) : go(k)) }, h('b', null, n), h('div', { class: 'hint' }, d))))); return; }
+      if (st.site === 'home') {
+        body.append(h('nav', { class: 'nx-web-sites', 'aria-label': '站内应用' }, SITES.map(([key, name]) =>
+          h('button', { type: 'button', onclick: () => key === 'footloop' ? NX.Footloop.open(w) : key === 'games' ? NX.Games.open(w) : go(key) }, name))));
+        NX.NewsDesk.render(w, body);
+        return;
+      }
+      if (st.site === 'news') { NX.NewsDesk.render(w, body); return; }
+      if (st.site === 'assistant') { NX.NewsDesk.assistant(w, body); return; }
       if (st.site === 'nexustube') {
-        const goals = (w.news || []).filter(n => n.type === 'match' || /进球|绝杀|大胜/.test(n.title)).slice(0, 8);
-        const H = w.season.hl || {};
-        body.append(h('h2', null, 'NexusTube'), H.goal && w.players[H.goal.pid] ? h('div', { class: 'panel' }, `▶ 本赛季最远进球：${w.players[H.goal.pid].name} ${H.goal.dist} 米${H.goal.header ? '头球' : '世界波'}（第 ${H.goal.week} 周）· 播放 ${(NX.hashStr(H.goal.pid) % 900 + 100)} 万`) : null,
-          H.save && w.players[H.save.pid] ? h('div', { class: 'panel' }, `▶ 神扑集锦：${w.players[H.save.pid].name} 扑出 xG ${H.save.xg.toFixed(2)} 的必进球`) : null,
-          goals.map(n => h('div', { class: 'panel' }, `▶ 集锦：${n.title}`)), ps().filter(p => p.fame > 20).sort((a, b) => b.fame - a.fame).slice(0, 5).map(p => h('div', { class: 'panel' }, `▶ 搞笑视频：${p.name} 的颠球挑战 · 播放 ${Math.round(p.fame * 15)} 万`)));
+        const H = w.season?.hl || {};
+        const clips = NX.News.articles(w).filter(n => n.type === 'match' || n.type === 'club').slice(0, 9);
+        body.append(h('h2', null, 'NexusTube'), h('p', { class: 'hint' }, '比赛集锦与赛前简报'),
+          h('div', { class: 'nxn-grid' }, H.goal && w.players[H.goal.pid] ? h('article', { class: 'panel' },
+            h('b', null, '本赛季最远进球'), h('p', null, `${w.players[H.goal.pid].name} · ${H.goal.dist} 米`)) : null,
+          H.save && w.players[H.save.pid] ? h('article', { class: 'panel' }, h('b', null, '门将赛季扑救'), h('p', null, `${w.players[H.save.pid].name} · xG ${H.save.xg?.toFixed(2)}`)) : null,
+          clips.map(n => h('button', { class: 'nxn-card', type: 'button', onclick: () => modal(h('article', { class: 'col' }, h('h2', null, n.title), h('p', null, n.body)), { title: '赛况简报' }) },
+            h('div', { class: 'nxn-art', 'data-section': 'match' }, h('span', null, '⚽')), h('div', { class: 'nxn-copy' }, h('strong', null, n.title), h('small', null, n.outlet))))));
+        return;
       }
       if (st.site === 'wiki') {
-        const inp = h('input', { type: 'search', placeholder: '搜索球员姓名', value: st.q, onchange: e => { st.q = e.target.value; draw(); } });
-        body.append(h('h2', null, 'TransferWiki'), inp);
-        if (st.q) for (const p of ps().filter(p => p.name.includes(st.q) || (p.latin || '').toLowerCase().includes(st.q.toLowerCase())).slice(0, 8)) body.append(h('div', { class: 'panel' }, h('b', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, `${p.flag} ${p.name}`), h('div', { class: 'hint' }, `${p.age} 岁 · ${M.POS_CN[p.pos]} · 评分 ${p.ovr} · 现效力 ${p.club && w.clubs[p.club] ? w.clubs[p.club].name : '自由球员'} · 生涯 ${p.career ? p.career.apps : 0} 场 ${p.career ? p.career.goals : 0} 球${p.caps ? ` · 国家队 ${p.caps} 场` : ''}`), h('div', { class: 'hint' }, '履历：' + (p.history || []).map(x => `${x.year} ${x.club}`).join(' → ')), p.awards ? h('div', { class: 'good' }, '荣誉：' + p.awards.map(a => `${a.y} ${a.name}`).join('、')) : null));
+        const results = h('div', { class: 'wiki-results' });
+        const inp = h('input', { type: 'search', class: 'wiki-search', placeholder: '输入球员中文名或外文名', 'aria-label': '搜索球员', value: st.q,
+          oninput: e => { st.q = e.target.value; paint(); } });
+        function paint() {
+          const query = st.q.trim().toLowerCase();
+          const matches = query ? ps().filter(p => [p.name, p.short, p.latin].some(name => name?.toLowerCase().includes(query))).slice(0, 15)
+            : ps().sort((a,b) => b.ovr - a.ovr).slice(0, 6);
+          results.replaceChildren(...(matches.length ? matches.map(p => h('article', { class: 'panel' },
+            h('button', { class: 'nxn-link', type: 'button', onclick: () => NX.UI.showPlayer(p, w) }, p.name),
+            h('p', { class: 'hint' }, `${p.age} 岁 · ${M.POS_CN[p.pos]} · 评分 ${p.ovr} · ${w.clubs[p.club]?.name || '自由球员'} · 生涯 ${p.career?.apps || 0} 场 ${p.career?.goals || 0} 球`),
+            h('small', null, (p.history || []).map(row => `${row.year} ${row.club}`).join(' → '))))
+            : [h('p', null, '没有找到匹配球员。')]));
+        }
+        body.append(h('h2', null, 'TransferWiki'), inp, results);
+        paint();
+        return;
       }
       if (st.site === 'reddit') {
         const uc = w.clubs[w.userClub]; const threads = [];

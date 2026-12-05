@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.5.6**（存档格式 v3）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.5.8**（存档格式 v3）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
@@ -17,6 +17,12 @@
   node --expose-gc tests/perf.js 6  # 性能测试（6 个赛季）
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
+
+## Theychat AI 与邮件
+
+- 进入俱乐部手机的 Theychat，打开「AI 引擎」。浏览器若提供支持中文的设备端模型，可以点「准备浏览器 AI」。
+- 如使用本机 Ollama，先准备 `qwen3:4b`。让 Ollama 允许官网来源 `https://stepono927.github.io` 后，再在游戏中开启「本机 Ollama」。聊天会优先请求本机服务。
+- 对话界面会显示实际使用的引擎。邮件里的「AI 读信」能总结条款和起草回信。已读和处理标记分开保存。
 
 ## 离线游玩
 

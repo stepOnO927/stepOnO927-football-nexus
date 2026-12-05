@@ -128,6 +128,11 @@
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
     if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
+    if (userSide >= 0 && w.mode !== 'national') {
+      const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3;
+      const won = knockout ? S.result.winner === userSide : userSide === 0 ? hs > as : as > hs;
+      NX.Ownership.matchBonus(w, w.clubs[w.userClub], f.comp, won, !knockout && hs === as);
+    }
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
     if (w.season.results.length > 3200) w.season.results.shift(); // 新世界一个赛季约 2,300 场比赛
     if (f.comp === 'continental') {
@@ -219,7 +224,7 @@
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
   function advanceWeek(w, userMatches = {}) {
     NX.Club._w = w; // 让 Club.book 能为玩家俱乐部写银行流水
-    if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); save(); return { ended: true }; }
+    if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
     for (const f of fx) playFixture(w, f, userMatches[f.key]);
@@ -256,11 +261,13 @@
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
     if (NX.Empire) NX.Empire.weekly(w, rng); // 个人薪水、集团分红、企业投资
     if (NX.World2) NX.World2.weekly(w, rng); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
+    NX.Social.weekly(w); // 关系、更衣室派系与外交（0.5.11）
     if (NX.Life2) NX.Life2.weekly(w, rng); // NEXUS OS：邮件回复、聊天、新闻正文、社交动态、采购配送、赞助任务、地产
     if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (inWindow(w)) NX.Market.aiWeek(w, rng);
+    else NX.Deals.planClubs(w);
     // 捡漏：高能力低要价的球员，其他俱乐部也会抢
     if (NX.Market.bargainHunt) NX.Market.bargainHunt(w, rng);
     NX.Market.aiSquadCare(w, rng);
@@ -274,6 +281,8 @@
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     w.week++;
+    NX.Deals.tick(w);
+    NX.News.issue(w);
     if (w.mode !== 'national') for (const c of Object.values(w.clubs)) NX.TaoBao.tick(w, c);
     save();
   }

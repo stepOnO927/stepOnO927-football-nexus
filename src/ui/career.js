@@ -8,21 +8,21 @@
   const pname = (w, id) => (w.players[id] || {}).name || '—';
   async function saveNow(silent) {
     const w = App.w;
-    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent || rec.syncPending) toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已保存到云端', 'good'); return true; } catch (e) { toast('保存失败：' + e.message, 'bad'); return false; }
+    try { const rec = await NX.Save.save(w, App.saveId, w.name); App.saveId = rec.id; if (!silent || rec.syncPending) toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : (NX.Account.configured ? '已保存到云端' : '已保存到当前浏览器'), 'good'); return true; } catch (e) { toast('保存失败：' + e.message, 'bad'); return false; }
   }
   async function autosave() { if (!Settings.autosave) return; try { await NX.Save.autosave(App.w); } catch (e) { /* 自动存档失败不打断游戏 */ } }
   Screens.career = (params) => {
     const w = App.w; if (!w) { setTimeout(() => go('menu')); return h('div'); }
     const c = uc(); const tab = params.tab || 'home';
-    const inboxN = w.inbox.filter(m => !m.done).length;
+    const inboxN = NX.Theychat.mailUnread(w);
     const side = h('div', { class: 'side' },
       h('div', { class: 'club' }, badge(c, 40), h('div', null, h('div', { style: { fontWeight: 800 } }, c.name), h('div', { class: 'dim', style: { fontSize: '11px' } }, `${w.leagues.find(l => l.id === c.league).name}`))),
-      TABS.map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge' }, inboxN) : null)),
+      TABS.map(([k, l, ic]) => h('div', { class: 'navi' + (k === tab ? ' on' : ''), onclick: () => go('career', { tab: k }) }, h('span', { style: { width: '16px', textAlign: 'center' } }, ic), l, k === 'inbox' && inboxN ? h('span', { class: 'badge', 'data-mail-count': '' }, inboxN) : null)),
       h('div', { class: 'grow' }), h('div', { class: 'navi', onclick: () => go('hall') }, '🏆 荣誉殿堂'), h('div', { class: 'navi', onclick: async () => { if (await saveNow(true)) { App.w = null; go('menu'); } } }, '⏏ 保存并返回主菜单'));
     const winOpen = NX.Season.inWindow(w);
     const top = h('div', { class: 'topbar' }, h('div', { class: 'mono' }, `${w.year} 赛季 · 第 ${w.week} 周`), winOpen ? h('span', { class: 'tag good' }, '转会窗口开启') : h('span', { class: 'tag' }, '转会窗口关闭'),
-      h('div', { class: 'grow' }), h('span', null, '资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), c.debt ? h('span', { class: 'warn' }, '债务 ' + U.money(c.debt)) : null,
-      h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, inboxN) : null),
+      h('div', { class: 'grow' }), h('span', null, '俱乐部资金 ', h('b', { class: c.money < 0 ? 'bad' : 'good' }, U.money(c.money))), NX.Ownership.debt(c) ? h('span', { class: 'warn' }, '债务 ' + U.money(NX.Ownership.debt(c))) : null,
+      h('button', { class: 'btn', id: 'phone-btn', onclick: () => NX.Phone.open(w) }, '📱 手机', inboxN ? h('span', { class: 'tag bad', 'data-mail-count': '', style: { marginLeft: '4px' } }, inboxN) : null),
       h('button', { class: 'btn primary', onclick: e => advance(e.currentTarget) }, w.week > NX.Season.LEAGUE_WEEKS ? '结算赛季 ▶' : '推进一周 ▶'));
     const content = h('div', { class: 'content' });
     try { content.appendChild((TABS_IMPL[tab] || TABS_IMPL.home)(w, c, params)); } catch (e) { console.error(e); content.appendChild(h('div', { class: 'bad' }, String(e.stack || e))); }
@@ -107,16 +107,19 @@
     go('match', { spec, world: w, fixture: f, title: NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯 ' + NX.Season.CUP_NAMES[f.round] : `联赛第 ${w.week} 轮`), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
   }
   TABS_IMPL.squad = (w, c) => {
-    const rows = c.squad.map(id => w.players[id]);
+    const rows = c.squad.map(id => w.players[id]).filter(Boolean);
     return h('div', { class: 'col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, `一线队（${rows.length}人）`), h('button', { class: 'btn', onclick: () => go('career', { tab: 'lineup' }) }, '编辑阵容与战术')),
+      w.social?.room?.factions.length ? h('section', { class: 'panel col' },
+        h('h3', null, w.social.room.contested ? '更衣室权力争夺' : '更衣室派系'),
+        w.social.room.factions.map(g => h('div', null, h('b', null, pname(w, g.leader)), ' · 影响力 ' + g.influence + ' · 支持者 ' + g.members.map(id => pname(w, id)).join('、')))) : null,
       dataTable({ rows, per: 35, sort: 'ovr', text: p => p.name + p.pos, onRow: p => NX.UI.showPlayer(p, w), rowClass: p => (p.injury > 0 || p.ban > 0 ? 'dim' : ''),
-        columns: [{ key: 'face', label: '', nosort: true, render: p => face(p, 30, w) }, { key: 'name', label: '球员', render: p => h('span', null, p.flag + ' ', h('b', null, p.name), p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, p.listed ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, '挂牌') : null, p.loan ? h('span', { class: 'tag', style: { marginLeft: '4px' } }, '租借') : null) },
+        columns: [{ key: 'face', label: '', nosort: true, render: p => face(p, 30, w) }, { key: 'name', label: '球员', render: p => h('span', null, p.flag + ' ', h('b', null, p.name), c.recruits?.includes(p.id) ? h('span', { class: 'tag' }, '新援') : null, p.real ? h('span', { class: 'tag warn', style: { marginLeft: '4px' } }, p.era) : null, p.listed ? h('span', { class: 'tag bad', style: { marginLeft: '4px' } }, '挂牌') : null, p.loan ? h('span', { class: 'tag', style: { marginLeft: '4px' } }, '租借') : null) },
           { key: 'pos', label: '位置', render: p => p.pos + (p.alt ? '/' + p.alt : '') }, { key: 'ovr', label: '评分', render: p => ovrBadge(p.ovr) }, { key: 'age', label: '年龄' }, { key: 'fitness', label: '体能', render: p => h('span', { class: p.fitness < 60 ? 'warn' : '' }, Math.round(p.fitness)) }, { key: 'morale', label: '士气', render: p => Math.round(p.morale) },
           { key: 'st', label: '状态', val: p => (p.injury || 0) * 10 + (p.ban || 0), render: p => p.injury > 0 ? h('span', { class: 'bad' }, `伤 ${p.injury}周`) : p.ban > 0 ? h('span', { class: 'warn' }, `停赛 ${p.ban}`) : h('span', { class: 'good' }, '可出场') },
           { key: 'apps', label: '出场', val: p => p.stats.apps, render: p => p.stats.apps }, { key: 'goals', label: '进球', val: p => p.stats.goals, render: p => p.stats.goals }, { key: 'avg', label: '均分', val: p => (p.stats.apps ? p.stats.rsum / p.stats.apps : 0), render: p => (p.stats.apps ? (p.stats.rsum / p.stats.apps).toFixed(2) : '—') },
           { key: 'wage', label: '周薪', render: p => U.money(p.wage) }, { key: 'contractEnd', label: '合同', render: p => h('span', { class: p.contractEnd <= w.year ? 'bad' : '' }, p.contractEnd) }, { key: 'value', label: '身价', render: p => U.money(p.value) }, { key: 'sk', label: '技能', nosort: true, render: p => h('span', { class: 'row', style: { gap: '3px' } }, p.skills.slice(0, 2).map(skillChip)) }] }));
   };
-  TABS_IMPL.lineup = (w, c) => NX.UI.lineupEditor(w, c);
+  TABS_IMPL.lineup = (w, c, params) => NX.UI.lineupEditor(w, c, params.recruit);
   // ---------- 球员市场（分页查询） ----------
   TABS_IMPL.market = (w, c, params) => {
     const T = NX.Talent;
@@ -154,6 +157,8 @@
     const render = () => {
       App.marketFilter = f;
       out.innerHTML = '';
+      const ban = NX.Discipline.transferBanMessage(w);
+      if (ban) out.append(h('div', { class: 'panel bad', role: 'status' }, ban));
       out.appendChild(h('div', { class: 'tabs wrap' }, scopes.map(([k, l]) => h('div', { class: 'tb' + (f.scope === k ? ' on' : ''), onclick: () => { f.scope = k; f.page = 0; render(); } }, l, k === 'emergency' && gaps0.length ? h('span', { class: 'bad' }, ' !') : null))));
       if (f.scope === 'emergency') {
         const em = T.emergency(w, c);
@@ -181,7 +186,7 @@
     render();
     const d = T.distribution(w);
     return h('div', { class: 'col' }, h('h2', null, '全球球员市场'),
-      h('div', { class: 'hint' }, (NX.Season.inWindow(w) ? '转会窗口开启中：可以报价、租借。' : '转会窗口关闭：仍可签约自由球员；主动联系你的报价方案不受窗口限制。夏窗为第 0-4 周，冬窗为第 13-15 周。') + ` 可签约工资上限约 ${U.money(NX.Market.wageRoom(w, c))}/周。`),
+      h('div', { class: 'hint' }, (NX.Season.inWindow(w) ? '转会窗口开启中，可以确认转会与租借成交。' : '转会窗口关闭：仍可发邮件谈条款，已同意的转会与租借可等下个窗口确认。夏窗为第 0-4 周，冬窗为第 13-15 周。') + ` 可签约工资上限约 ${U.money(NX.Market.wageRoom(w, c))}/周。`),
       h('div', { class: 'hint' }, `可接触人才池 ${d.total} 人：` + Object.entries(d.bands).map(([k, v]) => `${k} ${v}`).join(' · ') + ` ｜ 80+ 按位置：门将 ${d.fam.G || 0} · 后卫 ${d.fam.D || 0} · 中场 ${d.fam.M || 0} · 前锋 ${d.fam.A || 0}`), out);
   };
   // ---------- 管理层 ----------
@@ -238,7 +243,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
+  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -247,10 +252,10 @@
     const chart = h('div', { class: 'row', style: { alignItems: 'flex-end', gap: '3px', height: '140px', padding: '6px', borderBottom: '1px solid var(--line)' } }, wk.map(x => h('div', { title: `${x.y} 第${x.wk}周 收入 ${U.money(x.inc)} 支出 ${U.money(x.exp)}`, class: 'row', style: { alignItems: 'flex-end', gap: '1px', flex: 1, height: '100%' } }, h('div', { style: { flex: 1, height: (x.inc / max * 100) + '%', background: 'var(--good)', opacity: .8, borderRadius: '2px 2px 0 0' } }), h('div', { style: { flex: 1, height: (x.exp / max * 100) + '%', background: 'var(--bad)', opacity: .7, borderRadius: '2px 2px 0 0' } }))));
     const cur = c.fin.cur || { income: {}, expense: {} };
     return h('div', { class: 'col' }, h('h2', null, '财政报告'),
-      h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('债务', U.money(c.debt), c.debt ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
+      h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('总债务', U.money(NX.Ownership.debt(c)), NX.Ownership.debt(c) ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
       h('div', { class: 'panel' }, h('h3', null, '近 26 周收支（绿=收入 红=支出）'), chart),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, h('h3', null, '本季收入'), list(S.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '本季支出'), list(S.expense, 'bad')), h('div', { class: 'panel' }, h('h3', null, '上周收入'), list(cur.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '上周支出'), list(cur.expense, 'bad'))),
-      h('div', { class: 'panel' }, h('h3', null, '赞助与债务'), h('div', { class: 'hint' }, c.sponsor ? `主赞助商 ${c.sponsor.name}：每周 ${U.money(c.sponsor.weekly)}，合约至 ${c.sponsor.until}` : '暂无赞助商'), c.debt > 0 ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', disabled: c.money < 1e6, onclick: () => { const pay = Math.min(c.debt, Math.max(0, c.money - 5e5), 5e6); c.money -= pay; c.debt -= pay; toast(`偿还债务 ${U.money(pay)}`); refresh(); } }, '偿还债务（最多 €5M）')) : null));
+      h('div', { class: 'panel' }, h('h3', null, '赞助与债务'), h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'bank') }, 'York Bank'), h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'business') }, '商务拓展')), h('div', { class: 'hint' }, c.sponsor ? `主赞助商 ${c.sponsor.name}：每周 ${U.money(c.sponsor.weekly)}，合约至 ${c.sponsor.until}` : '暂无赞助商'), c.debt > 0 ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', disabled: c.money < 1e6, onclick: () => { const pay = Math.min(c.debt, Math.max(0, c.money - 5e5), 5e6); c.money -= pay; c.debt -= pay; toast(`偿还债务 ${U.money(pay)}`); refresh(); } }, '偿还原有债务（最多 €5M）')) : null));
   };
   // ---------- 联赛 ----------
   TABS_IMPL.league = (w, c) => {
@@ -317,24 +322,52 @@
     return h('div', { class: 'col' }, h('h2', null, '联赛与杯赛'), top, body);
   };
   // ---------- 新闻 ----------
-  TABS_IMPL.news = (w) => {
-    const ty = App.newsType || '';
-    const types = [...new Set(w.news.map(n => n.type))];
-    const rows = w.news.filter(n => !ty || n.type === ty);
-    return h('div', { class: 'col' }, h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'NEXUS NEWS 全球足球新闻中心'), sel(['', '全部类型'], ...types.map(t => [t, NX.News.TYPE_CN[t] || t]))(ty, v => { App.newsType = v; refresh(); })),
-      h('div', { class: 'hint' }, '所有新闻均由本存档内实际发生的事件生成。'),
-      dataTable({ rows, per: 20, search: true, text: n => n.title + n.body, columns: [{ key: 'wk', label: '时间', val: n => n.y * 100 + n.wk, render: n => `${n.y}·W${n.wk}` }, { key: 'type', label: '类型', render: n => h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type) }, { key: 'title', label: '标题', render: n => h('b', null, n.title) }, { key: 'body', label: '内容', render: n => h('span', { class: 'hint', style: { whiteSpace: 'normal' } }, n.body) }, { key: 'outlet', label: '媒体' }] }));
+  TABS_IMPL.news = w => {
+    const body = h('div', { class: 'web' });
+    NX.NewsDesk.render(w, body);
+    return body;
   };
   // ---------- 收件箱 ----------
   TABS_IMPL.inbox = (w, c, params = {}) => {
     const focused = params.mailId && w.inbox.find(m => m.id === params.mailId);
+    const persistRead = () => { if (Settings.autosave && App.w === w) saveNow(true); };
+    if (focused && NX.Theychat.markMail(w, focused.id)) queueMicrotask(() => {
+      if (App.w === w && App.screen === 'career' && App.params?.mailId === focused.id) {
+        NX.TheychatUI.updateMailBadges(w);
+      }
+      persistRead();
+    });
+    const markAll = () => {
+      const count = NX.Theychat.markAllMail(w);
+      if (count) { persistRead(); toast(`已读 ${count} 封邮件`); refresh(); }
+    };
+    const assistant = mail => {
+      const body = h('p', { role: 'status' }, '模型正在阅读邮件…');
+      NX.UI.modal(body, { title: 'AI 读信与回信草稿' });
+      NX.TheychatUI.readLetter(w, mail).then(result => {
+        body.textContent = result ? result.response : '当前未连接生成模型。可在 Theychat「AI 引擎」中启用。';
+      });
+    };
+    const acknowledge = mail => {
+      if (!NX.Theychat.acknowledgeMail(w, mail.id)) return;
+      persistRead();
+      refresh();
+    };
+    const infoActions = mail => h('div', { class: 'row wrap' },
+      (mail.pids || []).slice(0, 5).map(id => w.players[id] ?
+        h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null),
+      mail.done ? h('span', { class: 'tag' }, '已处理') : h('button', { class: 'btn sm', onclick: () => acknowledge(mail) }, '知道了'));
     const list = focused ? [focused] : w.inbox.slice(0, 60);
-    return h('div', { class: 'col' }, h('h2', null, focused ? '邮件详情' : '收件箱'), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : null, list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`)), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
-      m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
+    return h('div', { class: 'col' }, h('div', { class: 'row between wrap' }, h('h2', null, focused ? '邮件详情' : '收件箱'), !focused ?
+      h('button', { class: 'btn sm', disabled: !NX.Theychat.mailUnread(w), onclick: markAll }, '全部标为已读') : null), focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox' }) }, '返回收件箱') : NX.DealsUI.outbox(w), list.length ? list.map(m => h('div', { class: 'panel', style: { opacity: m.done ? .5 : 1 } }, h('div', { class: 'row between' }, h('b', null, m.title), h('span', { class: 'dim' }, `${m.y}·W${m.wk}`, NX.Theychat.mailRead(m) ? ' · 已读' : ' · 未读')), h('div', { class: 'hint', style: { margin: '6px 0' } }, m.body),
+      h('div', { class: 'row wrap' }, !focused ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox', mailId: m.id }) }, '打开邮件') : null,
+        h('button', { class: 'btn sm ghost', onclick: () => assistant(m) }, 'AI 读信')),
+
+      m.type === 'deal' ? NX.DealsUI.reply(w, m) : m.type === 'info' ? infoActions(m) : m.done ? h('span', { class: 'tag' }, '已处理' + (m.choice != null ? `：${m.choices[m.choice]}` : '')) :
         m.type === 'event' ? h('div', { class: 'row wrap' }, m.choices.map((ch, i) => h('button', { class: 'btn sm', onclick: () => { if (NX.Season.Events.resolve(w, m.id, i)) toast('已决定：' + ch); else toast('该事件已经失效', 'bad'); refresh(); } }, ch))) :
           m.type === 'bid' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? '已接受报价' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '接受报价'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), h('button', { class: 'btn sm ghost', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员')) :
             m.type === 'offer' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { const r = NX.Market.resolveInbox(w, m.id, true); toast(r.ok ? (m.kind === 'loan' ? '租借完成' : '签约完成') : (r.why || '未能完成'), r.ok ? 'good' : 'bad'); refresh(); } }, m.kind === 'loan' ? '接受租借' : '发起签约'), h('button', { class: 'btn sm ghost', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '拒绝'), m.pid ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[m.pid], w) }, '查看球员并谈判') : null) :
-            m.type === 'info' ? h('div', { class: 'row' }, (m.pids || []).slice(0, 5).map(id => w.players[id] ? h('button', { class: 'btn sm', onclick: () => NX.UI.showPlayer(w.players[id], w) }, w.players[id].short || w.players[id].name) : null), h('button', { class: 'btn sm', onclick: () => { m.done = true; refresh(); } }, '知道了')) : m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
+            m.type === 'poach' ? h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => { NX.Market.resolveInbox(w, m.id, true); toast('已加薪挽留'); refresh(); } }, '加薪 30% 挽留'), h('button', { class: 'btn sm', onclick: () => { NX.Market.resolveInbox(w, m.id, false); refresh(); } }, '放行')) : null)) : h('div', { class: 'dim' }, '暂无消息'));
   };
   // ---------- 历史 ----------
   TABS_IMPL.history = (w, c) => {
@@ -352,6 +385,7 @@
   // ---------- 幕后交易与纪律 ----------
   TABS_IMPL.backroom = (w, c) => {
     const d = NX.Discipline.state(w);
+    const ban = NX.Discipline.transferBanMessage(w);
     const box = h('div', { class: 'col' });
     const result = h('div', { class: 'preview' }, '所有灰色行为都只发生在这个虚构存档中，只能针对原创裁判、原创球员与原创管理人员，并且都有真实的被调查风险。');
     const run = (type, opts) => { const r = NX.Discipline.act(w, type, opts); if (r.why) return toast(r.why, 'bad'); result.innerHTML = ''; result.appendChild(h('div', { class: r.ok ? 'warn' : 'bad' }, r.msg)); setTimeout(refresh, 1400); };
@@ -364,7 +398,7 @@
     const card = (type, body) => { const A = NX.Discipline.ACTIONS[type]; return h('div', { class: 'facility' }, h('div', { class: 'row between' }, h('b', null, A.name), h('span', { class: 'tag bad' }, '风险 ' + '●'.repeat(Math.min(5, A.sev)))), h('div', { class: 'hint' }, A.desc), body); };
     box.append(
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('调查风险', Math.round(d.heat) + ' / 100', d.heat > 40 ? 'bad' : d.heat > 15 ? 'warn' : 'good')), h('div', { class: 'panel' }, stat('未暴露的违规', d.records.filter(r => !r.detected).length)), h('div', { class: 'panel' }, stat('进行中的调查', d.cases.filter(x => !x.closed).length, d.cases.some(x => !x.closed) ? 'bad' : '')), h('div', { class: 'panel' }, stat('守规赛季', d.cleanSeasons, 'good'))),
-      NX.Discipline.transferBanned(w) ? h('div', { class: 'tag bad' }, '转会禁令生效中') : null, d.coachBanWeeks > 0 ? h('div', { class: 'tag bad' }, `主教练禁赛剩余 ${d.coachBanWeeks} 周`) : null,
+      ban ? h('div', { class: 'panel bad', role: 'status' }, ban) : null, d.coachBanWeeks > 0 ? h('div', { class: 'tag bad' }, `主教练禁赛剩余 ${d.coachBanWeeks} 周`) : null,
       result,
       h('div', { class: 'grid g3' },
         card('bribe', upcoming.length ? h('div', { class: 'col' }, sel(...upcoming.map(f => [f.key, `第${f.wk}周 ${w.clubs[f.home].short} vs ${w.clubs[f.away].short} · 裁判 ${NX.Discipline.refFor(w, f).name}`]))(fx, v => fx = v), h('div', { class: 'row' }, amt, h('button', { class: 'btn danger sm', onclick: () => run('bribe', { fixture: upcoming.find(f => f.key === fx), amount: +amt.value }) }, '行贿'))) : h('div', { class: 'dim' }, '未来几周没有比赛')),
@@ -378,7 +412,7 @@
   };
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
     h('div', { class: 'panel col' }, h('div', { class: 'hint' }, `世界：${w.name} · 种子 ${w.seed} · 游戏版本 ${NX.VERSION} · 存档格式 v${NX.SAVE_VERSION}`), h('div', { class: 'hint' }, `数据规模：${Object.keys(w.players).length} 名球员（含退役档案）· ${Object.keys(w.clubs).length} 家俱乐部 · ${Object.keys(w.staff).length} 名管理人员 · ${Object.keys(w.referees).length} 名裁判`),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : '已另存到云端', 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => saveNow() }, '立即保存'), h('button', { class: 'btn', onclick: async () => { const n = await prompt('另存为名称', w.name + ' ' + w.year); if (!n) return; const rec = await NX.Save.save(w, 's_' + w.seed + '_' + Date.now(), n); App.saveId = rec.id; toast(rec.syncPending ? '已保存在当前浏览器，联网后同步' : (NX.Account.configured ? '已另存到云端' : '已另存到当前浏览器'), 'good'); } }, '另存为'), h('button', { class: 'btn', onclick: () => go('saves') }, '存档管理'), h('button', { class: 'btn', onclick: NX.UI.settingsModal }, '设置'))),
     diffPanel(w));
   function diffPanel(w) {
     const D = NX.Diff, d = D.get(w);

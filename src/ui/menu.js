@@ -32,7 +32,7 @@
   Screens.menu = () => {
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
-      ['CLUB EMPIRE · 俱乐部生涯', '新建足球世界：白手起家、豪门接管、原创俱乐部……', () => go('newworld')],
+      ['CLUB EMPIRE · 俱乐部生涯', '以老板身份经营俱乐部：白手起家、豪门接管或创建原创球队。', () => go('newworld')],
       ['HISTORY · 历史球队生涯', '选择 1995 年以后的真实历史赛季版本：国家 → 联赛 → 俱乐部 → 年代', () => go('histnew')],
       ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
       ['继续生涯', '读取最近的存档', continueCareer],
@@ -46,7 +46,7 @@
       ['荣誉殿堂', '冠军、奖项、传奇与纪录', () => go('hall')],
       ['比赛实验室', '开发者工具 · 16 个战术场景 / 20 个门将场景 · 检查器观察 AI', () => go('lab')],
       ['离线游玩', NX.Offline.badge(), NX.Offline.open],
-      NX.Account.current() ? ['退出登录', NX.Account.current().email, NX.AccountUI.logout] : null,
+      ...(NX.Account.configured ? [['退出登录', NX.Account.current().email, NX.AccountUI.logout]] : []),
       ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
@@ -198,7 +198,7 @@
       }
     }
     load();
-    return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', { class: 'grow' }, '账号存档')), box);
+    return h('div', { class: 'screen col', style: { padding: '24px 32px', overflow: 'auto' } }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', { class: 'grow' }, NX.Account.configured ? '账号存档' : '本机存档')), box);
   };
 
   // ---------- 快速比赛 / 历史挑战 ----------

@@ -316,3 +316,72 @@ body.lowfx *{animation:none!important;transition:none!important}
 .tb-tabs button[aria-pressed=true]{border-color:#f4854c;color:#ffc699;background:#4b2d23}
 .tb-card{padding:9px 10px;border-radius:11px;border:1px solid #3d3740;background:#18202c;display:grid;gap:5px}
 .tb-tag{color:#ffba94}.tb-buy{justify-self:start}.tb-swatch{display:inline-block;width:18px;height:12px;border:2px solid;border-radius:3px;margin-left:5px}
+
+/* Club procurement and in-game news surfaces. */
+.tb-shop{background:#f6f1e9;color:#29221e;border-radius:18px;overflow:hidden;padding:0;gap:0}
+.tb-hero{padding:14px;background:linear-gradient(145deg,#a7351a,#d85525 68%,#9c301c);color:#fff8ec;display:grid;gap:12px}
+.tb-hero h2{font:800 1.75rem/1.1 system-ui;margin:0;letter-spacing:-.04em}
+.tb-hero .tb-price{color:#fff4c1}
+.tb-hero input,.web .wiki-search,.nxn-mast input,.nxn-agent input{box-sizing:border-box;width:100%;min-width:0;border:1px solid #c8c8c3;border-radius:9px;padding:9px 12px;background:#fff;color:#17211e;caret-color:#17211e;font:inherit}
+.tb-hero input::placeholder,.web input::placeholder{color:#626b66;opacity:1}
+.tb-content{padding:9px;display:grid;gap:10px}
+.tb-nav,.tb-stores,.tb-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tb-shop nav button,.tb-buy{border:1px solid #ddcabc;background:#fff6ed;color:#6b2a18!important;border-radius:7px;padding:5px 8px;font:600 .78rem/1.35 system-ui}
+.tb-nav button{flex:1}.tb-stores{overflow-x:auto;scroll-snap-type:x mandatory;flex-wrap:nowrap;padding-bottom:6px}
+.tb-stores button{min-width:max-content;text-align:left;scroll-snap-align:start}.tb-stores small,.tb-card small{display:block}
+.tb-shop nav [aria-pressed=true]{background:#963519;color:white!important;border-color:#963519}
+.tb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.tb-orders{display:grid;gap:8px}
+.tb-card{background:#fffdf8;color:#29221e;border-color:#e4dace;padding:8px;border-radius:10px;min-width:0;align-content:start}
+.tb-card h3{font-size:.95rem;margin:0;line-height:1.25}
+.tb-card p{color:#554a42;font-size:.76rem;margin:0;line-height:1.4}
+.tb-card .tb-tag{font-size:.66rem;color:#843419}.tb-card .tb-price{color:#a33217}.tb-effect{color:#226159}
+.tb-product-art{display:grid;place-items:center;min-height:78px;background:radial-gradient(ellipse at 28% 10%,#feedd2,#e0c5a4);color:#4c3328;font-size:2.65rem;font-weight:800;border-radius:7px;text-shadow:1px 2px 0 #fff8}
+.tb-product-art[data-category=stadium],.tb-product-art[data-category=balls]{background:repeating-linear-gradient(90deg,#bee0ac 0 20px,#a9d094 20px 40px);color:#305744}
+.tb-product-art[data-category=analyst]{background:radial-gradient(ellipse at 75% 25%,#b9dfed,#719caf);color:#20465a}
+.tb-product-art[data-category=kit]{background:linear-gradient(132deg,#dbdae9,#9a9ac1);color:#28214b}
+.tb-buy{border:0;background:#9b341b;color:#fff!important;justify-self:stretch}
+.tb-buy:disabled{opacity:1;background:#f0e9e1;color:#61574f!important;cursor:default}
+.web{background:#f2f1eb;color:#202923}
+.web .web-bar{display:flex;align-items:center;gap:8px;background:#dfe4e0;padding:9px}
+.web .web-body{padding:clamp(10px,2vw,26px)}
+.web input.web-url{background:#fff;color:#17211e;caret-color:#17211e;min-width:0;flex:1;border:1px solid #abb6ae;padding:6px 11px}
+.web .web-home,.web .nx-web-sites button{background:#fff;color:#243e36;border:1px solid #b3bfb7;border-radius:7px;padding:5px 9px;font:inherit}
+.web .web-body .hint,.web .web-body .dim{color:#4b5a52}
+.web .wiki-search{max-width:550px;margin:6px 0 14px}
+.wiki-results{display:grid;gap:8px}
+.nx-web-sites{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.nxn-desk,.nxn-agent{font-family:system-ui,sans-serif;max-width:1180px;margin:auto;width:100%;box-sizing:border-box}
+.nxn-mast{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 16px;background:#234b40;color:#f9f5e7}
+.nxn-mast h2{font:800 clamp(1.4rem,3vw,2.2rem)/1.1 Georgia,serif;margin:0}
+.nxn-mast input{max-width:260px}
+.nxn-nav{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid #a1aaa0;background:#fffdf4}
+.nxn-nav button,.nxn-link{border:0;background:transparent;color:#204f40!important;padding:7px 10px;font:650 .9rem/1.3 system-ui;cursor:pointer}
+.nxn-nav button[aria-pressed=true]{box-shadow:inset 0 -3px #327965}
+.nxn-section{border-bottom:1px solid #c8cec5;margin-bottom:12px;padding:10px 0}
+.nxn-section h2,.nxn-story h2,.nxn-agent h2{margin:0;color:#252e26;font:750 1.6rem/1.2 Georgia,serif}
+.nxn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;align-items:stretch}
+.nxn-card{display:grid;grid-template-rows:auto 1fr;overflow:hidden;text-align:left;border:1px solid #cdd5cb;border-radius:9px;background:#fffdf6;color:#202923!important;padding:0;min-width:0;cursor:pointer}
+.nxn-card.lead{grid-column:span 2}
+.nxn-card strong{font:800 1.16rem/1.3 Georgia,serif;display:block;overflow-wrap:anywhere}
+.nxn-card.lead strong{font-size:1.45rem}
+.nxn-card p{color:#46564b;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:5px 0;line-height:1.4}
+.nxn-copy{padding:9px 11px}.nxn-meta{color:#516257;font-size:.75rem}
+.nxn-art{display:grid;place-items:center;min-height:102px;color:#f7ecd4;background:repeating-linear-gradient(145deg,#295743 0 20px,#30644b 20px 40px);font-size:2.8rem}
+.nxn-art[data-section=market]{background:linear-gradient(135deg,#803f2d,#b47554)}
+.nxn-art[data-section=feature]{background:linear-gradient(135deg,#383151,#666381)}
+.nxn-lead .nxn-art,.nxn-story .nxn-art{min-height:160px}
+.nxn-story,.nxn-agent{display:grid;gap:12px;background:#fffdf6;padding:clamp(12px,3vw,30px)}
+.nxn-story .nxn-text{line-height:1.75;max-width:75ch;white-space:pre-wrap}
+.nxn-agent-history{display:grid;gap:8px}.nxn-agent-history article{background:#edf2eb;border:1px solid #d0d9ce;border-radius:8px;padding:9px}
+.nxn-agent .nxn-link{background:#e3ede6;border-radius:7px}
+.deal-form{width:min(630px,83vw)}.deal-form label{min-width:0}.deal-form textarea{box-sizing:border-box;width:100%;color:var(--text,#e9f3ff);background:#121c29;border:1px solid #476174;border-radius:7px;padding:8px}
+.deal-to{background:#142838;border-radius:8px;padding:8px}.deal-outbox summary{cursor:pointer}.deal-outbox .row{padding:6px 0}
+.lp-pick-slot .dot{box-shadow:0 0 0 3px #9af6c985;cursor:crosshair}
+@media(max-width:550px){.nxn-card.lead{grid-column:auto}.tb-tabs button{padding:5px}.tb-grid{gap:5px}.tb-card{padding:6px}}
+
+.nxn-art,.tb-product-art{position:relative;overflow:hidden}
+.nx-reference-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nxn-credits{padding:8px;text-align:right}.nxn-credits a,.tb-credit a{color:inherit;text-decoration:underline}
+
+.tc-relationship{padding:5px 12px;color:#b7d6d9;background:#173139;font-size:.77rem}

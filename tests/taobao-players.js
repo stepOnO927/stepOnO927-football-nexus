@@ -6,7 +6,7 @@ const c = w.clubs[w.userClub];
 const other = Object.values(w.clubs).find(x => x.id !== c.id);
 c.money = 500e6;
 const shop = NX.TaoBao;
-assert.equal(shop.PRODUCTS.length, 18);
+assert.equal(shop.PRODUCTS.length, 42);
 assert.equal(shop.buy(w, other, 'launcher-3').ok, undefined);
 const balance = c.money;
 const launcher = shop.buy(w, c, 'launcher-3');

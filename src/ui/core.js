@@ -3,7 +3,7 @@
   'use strict';
   const U = NX.U;
   // 原生 append 会把 null 渲染成文字，这里统一过滤空值
-  if (typeof Element !== 'undefined' && !Element.prototype.__nxAppend) { const o = Element.prototype.append; Element.prototype.append = function (...a) { return o.apply(this, a.filter(x => x != null && x !== false)); }; Element.prototype.__nxAppend = true; }
+  if (typeof Element !== 'undefined' && !Element.prototype.__nxAppend) { const o = Element.prototype.append; Element.prototype.append = function (...a) { return o.apply(this, a.flat(Infinity).filter(x => x != null && x !== false)); }; Element.prototype.__nxAppend = true; }
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     if (attrs) for (const k in attrs) {
@@ -19,7 +19,7 @@
   const App = { w: null, saveId: null, screen: null, params: null, dirty: false };
   const Screens = {};
   function go(name, params) {
-    if (name !== 'account' && NX.Account && NX.Account.configured && !NX.Account.current()) name = 'account'; // 未配置登录服务时可以直接本地游玩
+    if (name !== 'account' && (location.protocol === 'file:' || (NX.Account?.configured && !NX.Account.current()))) name = 'account';
     App.screen = name; App.params = params || {};
     const root = $('#app'); root.innerHTML = '';
     try { root.appendChild(Screens[name](App.params)); }
