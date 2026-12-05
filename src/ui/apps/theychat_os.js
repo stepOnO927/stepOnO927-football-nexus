@@ -26,5 +26,6 @@
   NX.OS.register('yorkbank', { name: 'York Bank', icon: NX.OSIcons.yorkbank, badge: w => (NX.Ownership && NX.Ownership.repayment(w.clubs[w.userClub])?.arrears ? 1 : 0), open: mountUI((w, c, el, redraw) => NX.OwnershipUI.bank(w, c, el, redraw)) });
   NX.OS.register('business', { name: '商务拓展', icon: NX.OSIcons.business, open: mountUI((w, c, el, redraw) => NX.OwnershipUI.business(w, c, el, redraw)) });
   NX.OS.register('assistant', { name: '智能助理', icon: NX.OSIcons.assistant, external: w => NX.Universe.browser(w, 'assistant') });
+  NX.OS.register('nexusweb', { name: 'Nexus 网站', icon: NX.OSIcons.browser, external: w => NX.Universe.browser(w) }); // 0.5.x：Nexus 新闻、TransferWiki、俱乐部智能助理
   NX.OSTheychat = { openThread(w, id) { pendingThread = id || null; NX.OS.open(w, 'theychat'); } };
 })(globalThis.NX = globalThis.NX || {});

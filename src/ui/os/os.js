@@ -110,7 +110,7 @@
   const LAYOUT = {
     pages: [
       ['@widgets', 'air', 'stay', 'footloop', 'supply', 'estate', 'market', 'staff', 'sponsor', 'bank', 'calendar', 'maps', 'social'],
-      ['taobao', 'yorkbank', 'business', 'assistant', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
+      ['taobao', 'yorkbank', 'business', 'assistant', 'nexusweb', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
     ],
     folders: { '生活': ['air', 'stay', 'maps', 'calendar'], '系统': ['settings', 'assets'] },
     dock: ['mail', 'theychat', 'chat', 'news'],
@@ -176,7 +176,7 @@
     const a = APPS[id]; if (!a) return toast('这个 App 还没有安装', 'bad');
     const w = st.w; const o = osState(w);
     o.recent = [id].concat(o.recent.filter(x => x !== id)).slice(0, 8);
-    if (a.external) { a.external(w); return; }
+    if (a.external) { close(true); a.external(w); return; } // 打开桌面窗口的 App：先收起手机，避免两层界面叠在一起
     const body = h('div', { class: 'os-body' });
     const appEl = h('div', { class: 'os-appwin app-' + id + ' opening' }, body);
     if (fromEl && fromEl.getBoundingClientRect) { const r = fromEl.getBoundingClientRect(), s = st.screen.getBoundingClientRect(); appEl.style.transformOrigin = `${r.left - s.left + r.width / 2}px ${r.top - s.top + r.height / 2}px`; }

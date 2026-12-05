@@ -1670,7 +1670,7 @@ b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !import
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="busy"><div id="busyText" class="mono cyan">处理中…</div><div class="bar"><i id="busyBar"></i></div></div>
-<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'a6ebe78f67'; NX.PUBLIC_AUTH = {"url":"","key":""};
+<script>globalThis.NX = globalThis.NX || {}; NX.BUILD = 'c558eaf132'; NX.PUBLIC_AUTH = {"url":"","key":""};
 /* ==== src/core/rng.js ==== */
 // FOOTBALL NEXUS — 可复现随机数与通用工具
 (function (NX) {
@@ -17039,9 +17039,10 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     : n.type === 'feature' ? 'feature' : 'club';
   const category = n => n.section || NX.News.TYPE_CN[n.type] || '专题';
   const date = n => n.y == null ? '资料库' : `${n.y} · 第 ${n.wk} 周`;
+  // 新闻示意图使用随游戏发布的本地自由许可图片（不热链外站）；作者与许可证见 assets/img/credits.json
   const photos = {
-    stadium: { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg/960px-Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg', credit: 'ticketsluxury · CC0', source: 'https://commons.wikimedia.org/wiki/File:Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg' },
-    balls: { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Ball_on_the_field_%2816584976247%29.jpg/330px-Ball_on_the_field_%2816584976247%29.jpg', credit: 'samuelrodgers752 · CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Ball_on_the_field_(16584976247).jpg' },
+    stadium: { url: 'assets/img/estate/es_stadium_big_0.jpg', credit: 'Dave Price · CC BY-SA 2.0（示意图）', source: 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Kassam_Stadium%2C_Oxford_-_geograph.org.uk_-_3469436.jpg' },
+    balls: { url: 'assets/img/supply/sp_ball_0.jpg', credit: 'Speedrunz · CC BY 4.0（示意图）', source: 'https://commons.wikimedia.org/wiki/File:Soccer_ball_on_grass.jpg' },
   };
   function photo(key) {
     const item = photos[key];
@@ -17714,7 +17715,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   const LAYOUT = {
     pages: [
       ['@widgets', 'air', 'stay', 'footloop', 'supply', 'estate', 'market', 'staff', 'sponsor', 'bank', 'calendar', 'maps', 'social'],
-      ['taobao', 'yorkbank', 'business', 'assistant', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
+      ['taobao', 'yorkbank', 'business', 'assistant', 'nexusweb', 'phonebook', 'browser', 'tube', 'reddit', 'wiki', 'careerlink', 'games', 'auction', 'relations', 'awards', 'career', '#生活', '#系统'],
     ],
     folders: { '生活': ['air', 'stay', 'maps', 'calendar'], '系统': ['settings', 'assets'] },
     dock: ['mail', 'theychat', 'chat', 'news'],
@@ -17780,7 +17781,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const a = APPS[id]; if (!a) return toast('这个 App 还没有安装', 'bad');
     const w = st.w; const o = osState(w);
     o.recent = [id].concat(o.recent.filter(x => x !== id)).slice(0, 8);
-    if (a.external) { a.external(w); return; }
+    if (a.external) { close(true); a.external(w); return; } // 打开桌面窗口的 App：先收起手机，避免两层界面叠在一起
     const body = h('div', { class: 'os-body' });
     const appEl = h('div', { class: 'os-appwin app-' + id + ' opening' }, body);
     if (fromEl && fromEl.getBoundingClientRect) { const r = fromEl.getBoundingClientRect(), s = st.screen.getBoundingClientRect(); appEl.style.transformOrigin = `${r.left - s.left + r.width / 2}px ${r.top - s.top + r.height / 2}px`; }
@@ -19375,6 +19376,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   NX.OS.register('yorkbank', { name: 'York Bank', icon: NX.OSIcons.yorkbank, badge: w => (NX.Ownership && NX.Ownership.repayment(w.clubs[w.userClub])?.arrears ? 1 : 0), open: mountUI((w, c, el, redraw) => NX.OwnershipUI.bank(w, c, el, redraw)) });
   NX.OS.register('business', { name: '商务拓展', icon: NX.OSIcons.business, open: mountUI((w, c, el, redraw) => NX.OwnershipUI.business(w, c, el, redraw)) });
   NX.OS.register('assistant', { name: '智能助理', icon: NX.OSIcons.assistant, external: w => NX.Universe.browser(w, 'assistant') });
+  NX.OS.register('nexusweb', { name: 'Nexus 网站', icon: NX.OSIcons.browser, external: w => NX.Universe.browser(w) }); // 0.5.x：Nexus 新闻、TransferWiki、俱乐部智能助理
   NX.OSTheychat = { openThread(w, id) { pendingThread = id || null; NX.OS.open(w, 'theychat'); } };
 })(globalThis.NX = globalThis.NX || {});
 
@@ -19383,7 +19385,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
 // 周推进后把新邮件、新闻、转会机会等推送为系统通知，并刷新灵动岛。
 (function (NX) {
   'use strict';
-  const MAP = { bank: 'yorkbank', business: 'business', assistant: 'assistant', mail: 'mail', news: 'news', market: 'market', cal: 'calendar', travel: 'air', footloop: 'footloop', web: 'browser', me: 'career', auction: 'auction', rel: 'relations', games: 'games', awards: 'awards', staff: 'staff', spon: 'sponsor', fin: 'bank' };
+  const MAP = { bank: 'yorkbank', business: 'business', assistant: 'assistant', mail: 'mail', news: 'news', market: 'market', cal: 'calendar', travel: 'air', footloop: 'footloop', web: 'nexusweb', me: 'career', auction: 'auction', rel: 'relations', games: 'games', awards: 'awards', staff: 'staff', spon: 'sponsor', fin: 'bank' };
   function open(w, app, threadId) { if (app === 'theychat' && NX.OSTheychat) return NX.OSTheychat.openThread(w, threadId); NX.OS.open(w, app ? (MAP[app] || app) : null); }
   const MARKET_RE = /球探周报|经纪人|挂牌|清仓|租借|传奇|联系你|窗口/;
   // 周推进后：Theychat 新消息、新邮件、转会机会、新闻推送为系统通知，并刷新灵动岛

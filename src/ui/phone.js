@@ -2,7 +2,7 @@
 // 周推进后把新邮件、新闻、转会机会等推送为系统通知，并刷新灵动岛。
 (function (NX) {
   'use strict';
-  const MAP = { bank: 'yorkbank', business: 'business', assistant: 'assistant', mail: 'mail', news: 'news', market: 'market', cal: 'calendar', travel: 'air', footloop: 'footloop', web: 'browser', me: 'career', auction: 'auction', rel: 'relations', games: 'games', awards: 'awards', staff: 'staff', spon: 'sponsor', fin: 'bank' };
+  const MAP = { bank: 'yorkbank', business: 'business', assistant: 'assistant', mail: 'mail', news: 'news', market: 'market', cal: 'calendar', travel: 'air', footloop: 'footloop', web: 'nexusweb', me: 'career', auction: 'auction', rel: 'relations', games: 'games', awards: 'awards', staff: 'staff', spon: 'sponsor', fin: 'bank' };
   function open(w, app, threadId) { if (app === 'theychat' && NX.OSTheychat) return NX.OSTheychat.openThread(w, threadId); NX.OS.open(w, app ? (MAP[app] || app) : null); }
   const MARKET_RE = /球探周报|经纪人|挂牌|清仓|租借|传奇|联系你|窗口/;
   // 周推进后：Theychat 新消息、新邮件、转会机会、新闻推送为系统通知，并刷新灵动岛

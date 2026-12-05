@@ -30,17 +30,16 @@ async def main():
         await page.get_by_role("button", name="生成世界 ▶").click()
         await expect(page.locator(".career")).to_be_visible(timeout=60000)
 
-        await page.locator("#phone-btn").click()
-        await page.locator(".phone .app").filter(has_text="TaoBao").click()
+        # 0.6.0 起手机是 NEXUS OS：TaoBao / Theychat / Nexus 网站都是手机里的 App
+        await page.evaluate("NX.Phone.open(NX.UI.App.w, 'taobao')")
         await expect(page.locator(".tb-grid .tb-card")).to_have_count(42)
         await expect(page.locator(".tb-shop")).not_to_contain_text("[object HTMLElement]")
         await page.get_by_role("button", name="巅峰运动集团").click()
         await expect(page.locator(".tb-grid .tb-card")).to_have_count(6)
         await expect(page.locator(".tb-grid")).to_contain_text("地平线足球城")
-        await page.get_by_role("button", name="✕ 关闭").click()
+        await page.evaluate("NX.OS.close(true)")
 
-        await page.locator("#phone-btn").click()
-        await page.locator(".phone .app").filter(has_text="浏览器").click()
+        await page.evaluate("NX.Phone.open(NX.UI.App.w, 'web')")
         await expect(page.get_by_role("region", name="Nexus 新闻")).to_be_visible()
         await expect(page.locator(".nxn-card").first).to_be_visible()
         await page.get_by_role("button", name="TransferWiki").click()
@@ -64,7 +63,7 @@ async def main():
             await page.get_by_role("button", name="发送").click()
         replies = await page.locator(".tc-line:not(.mine) .tc-bubble").all_inner_texts()
         assert len(set(replies[-3:])) == 3, replies
-        await page.get_by_role("button", name="✕ 关闭").click()
+        await page.evaluate("NX.OS.close(true)")
         await page.evaluate("""() => {
           const w = NX.UI.App.w;
           w.inbox.unshift({id: 'test-unread-mail', type: 'info', title: '验收邮件', body: '请核对周五训练安排。', y: w.year, wk: w.week});
