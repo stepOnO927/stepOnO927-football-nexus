@@ -1,0 +1,193 @@
+/* ===== NEXUS NEWS：报纸风格（米白纸面、衬线标题、红色栏目标签） ===== */
+.app-news { --app-bg: #fbf8f1; --app-fg: #141414; font-family: "Noto Serif SC", "Songti SC", Georgia, serif; }
+.nw { padding: 0 0 12px; color: #141414; }
+.nw-mast { text-align: center; padding: 50px 16px 8px; border-bottom: 3px double #141414; margin: 0 14px; }
+.nw-date { font: 11px/1.2 "Segoe UI", sans-serif; color: #666; letter-spacing: .5px; }
+.nw-logo { font: 900 34px/1 "Playfair Display", "Noto Serif SC", Georgia, serif; letter-spacing: 2px; margin: 6px 0 2px; }
+.nw-motto { font-size: 11px; color: #555; font-style: italic; }
+.nw-cats { display: flex; gap: 2px; padding: 8px 10px; border-bottom: 1px solid #ddd5c4; overflow-x: auto; scrollbar-width: none; }
+.nw-cats button { flex: none; border: 0; background: none; font: 600 13px "Segoe UI", sans-serif; color: #555; padding: 6px 10px; cursor: pointer; border-bottom: 2px solid transparent; }
+.nw-cats button.on { color: #c8102e; border-bottom-color: #c8102e; }
+.nw-lead { margin: 12px 14px; cursor: pointer; }
+.nw-lead .nw-thumb { height: 190px; border-radius: 2px; }
+.nw-lead h1 { font-size: 23px; line-height: 1.22; margin: 6px 0 4px; font-weight: 800; }
+.nw-lead p { font-size: 13.5px; line-height: 1.6; color: #333; margin: 0; }
+.nw-kicker { font: 700 11px "Segoe UI", sans-serif; color: #c8102e; text-transform: uppercase; letter-spacing: .6px; margin-top: 8px; }
+.nw-kicker.big { margin: 10px 18px 0; font-size: 12px; }
+.nw-sec { font: 800 13px "Segoe UI", sans-serif; letter-spacing: 1px; margin: 16px 14px 6px; padding-bottom: 4px; border-bottom: 2px solid #141414; text-transform: uppercase; }
+.nw-hot { margin: 0 0 4px; }
+.nw-hotrow { display: flex; gap: 10px; padding: 8px 14px; cursor: pointer; font-size: 14px; line-height: 1.35; border-bottom: 1px solid #ece5d6; }
+.nw-hotrow b { font: 900 20px Georgia, serif; color: #c8102e; width: 18px; flex: none; }
+.nw-row { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #ece5d6; cursor: pointer; align-items: flex-start; }
+.nw-row .nw-thumb { width: 92px; height: 66px; flex: none; border-radius: 2px; }
+.nw-row .nw-kicker { margin-top: 0; }
+.nw-t { font-size: 15px; font-weight: 700; line-height: 1.32; margin-top: 2px; }
+.nw-src { font: 11px "Segoe UI", sans-serif; color: #777; margin-top: 3px; }
+.nw-art { background: #fff; min-height: 100%; }
+.nw-artbar { position: sticky; top: 0; z-index: 3; display: flex; gap: 8px; align-items: center; padding: 48px 12px 8px; background: rgba(255,255,255,.96); border-bottom: 1px solid #eee; }
+.nw-artbar button { border: 0; background: none; font: 600 14px "Segoe UI", sans-serif; color: #c8102e; cursor: pointer; }
+.nw-h1 { font-size: 26px; line-height: 1.2; margin: 6px 18px 6px; font-weight: 900; }
+.nw-sub { font-size: 15px; color: #444; margin: 0 18px 10px; line-height: 1.5; font-style: italic; }
+.nw-by { font: 12px "Segoe UI", sans-serif; color: #777; margin: 0 18px 10px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+.nw-fig { margin: 0 0 12px; }
+.nw-figimg { height: 220px; }
+.nw-fig figcaption { font: 11.5px "Segoe UI", sans-serif; color: #777; padding: 6px 18px 0; }
+.nw-p { font-size: 15.5px; line-height: 1.85; margin: 0 18px 14px; color: #1d1d1d; }
+.nw-p:first-of-type::first-letter { float: left; font-size: 46px; line-height: .9; font-weight: 900; margin: 4px 6px 0 0; color: #c8102e; }
+.nw-rel { margin-top: 6px; }
+.nw-relrow { padding: 9px 18px; font-weight: 700; font-size: 14px; border-bottom: 1px solid #eee; cursor: pointer; }
+.nw-cm { margin: 0 18px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font: 13.5px/1.5 "Segoe UI", "PingFang SC", sans-serif; }
+.nw-cm b { font-size: 13px; }
+.nw-cm.off { background: #fff8e1; margin: 0 10px; padding: 10px 8px; border-radius: 8px; }
+.nw-offi { font-size: 10.5px; background: #f59e0b; color: #fff; padding: 1px 6px; border-radius: 6px; margin-left: 6px; }
+.nw-like { font-size: 12px; color: #888; }
+.nw-cmbox { display: flex; gap: 8px; padding: 12px 18px 18px; }
+.nw-cmbox input, .nw-searchbar input { flex: 1; border: 1px solid #ddd; border-radius: 20px; padding: 9px 14px; font-size: 14px; background: #fafafa; }
+.nw-cmbox button { border: 0; background: #141414; color: #fff; border-radius: 20px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+.nw-searchbar { padding: 50px 14px 8px; display: flex; }
+.nw-tabs { background: rgba(251,248,241,.96); border-top: 1px solid #ddd5c4; }
+.nw-tabs .k-tab.on { color: #c8102e; }
+
+/* ===== NEXUS SOCIAL：白底卡片、粉紫品牌色 ===== */
+.app-social { --app-bg: #f4f4f8; --app-fg: #111; font-family: "Segoe UI", "PingFang SC", sans-serif; }
+.so-head { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: 46px 16px 10px; background: rgba(255,255,255,.95); backdrop-filter: blur(12px); border-bottom: 1px solid #ececf2; }
+.so-logo { font-size: 23px; font-weight: 300; letter-spacing: -.5px; }
+.so-logo b { font-weight: 900; background: linear-gradient(90deg,#7c3aed,#ff3d8b); -webkit-background-clip: text; background-clip: text; color: transparent; margin-left: 2px; }
+.so-new { width: 34px; height: 34px; border-radius: 50%; border: 0; background: linear-gradient(135deg,#7c3aed,#ff3d8b); color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(124,58,237,.35); }
+.so { padding: 8px 0 12px; }
+.so-post { background: #fff; margin: 0 0 8px; padding: 12px 14px; }
+.so-ph { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.so-ph b { font-size: 14.5px; }
+.so-av0 { border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; flex: none; }
+.so-ph .k-av { border-radius: 50%; }
+.so-ver { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #1d9bf0; color: #fff; font-size: 9px; margin-left: 4px; vertical-align: 1px; }
+.so-handle { color: #8a8a99; font-size: 12.5px; }
+.so-kind { font-size: 11px; color: #a0a0b0; }
+.so-text { font-size: 15px; line-height: 1.55; margin: 8px 0 6px; white-space: pre-wrap; word-break: break-word; }
+.so-tag { color: #7c3aed; font-weight: 600; cursor: pointer; }
+.so-img { height: 200px; border-radius: 14px; margin: 4px 0 6px; }
+.so-link { border: 1px solid #e5e5ee; background: #fafaff; border-radius: 12px; padding: 7px 12px; font-size: 13px; cursor: pointer; margin: 2px 0 6px; }
+.so-reps { background: #f6f6fa; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.6; margin: 4px 0; }
+.so-acts { display: flex; justify-content: space-between; margin-top: 6px; }
+.so-acts button { border: 0; background: none; color: #70707f; font-size: 12.5px; padding: 4px 6px; cursor: pointer; border-radius: 8px; }
+.so-acts button.on.lk { color: #ff3d8b; }
+.so-acts button.on.rp { color: #10b981; }
+.so-acts button.on { color: #7c3aed; }
+.so-trends { background: #fff; margin: 0 0 8px; padding: 6px 0; }
+.so-sec { font-weight: 800; font-size: 16px; padding: 10px 16px 6px; }
+.so-trow { display: flex; gap: 12px; padding: 10px 16px; align-items: center; cursor: pointer; }
+.so-trow > span { font-weight: 900; color: #c4c4d4; width: 18px; }
+.so-trow.on { background: #f5efff; }
+.so-search { padding: 10px 14px; background: #fff; }
+.so-search input { width: 100%; border: 0; background: #f0f0f5; border-radius: 20px; padding: 10px 14px; font-size: 14px; }
+.so-urow { display: flex; gap: 10px; align-items: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid #f0f0f5; cursor: pointer; }
+.so-prof { padding-top: 0; }
+.so-cover { height: 150px; position: relative; }
+.so-back { position: absolute; top: 46px; left: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.4); color: #fff; font-size: 20px; cursor: pointer; }
+.so-pinfo { background: #fff; padding: 0 16px 14px; margin-bottom: 8px; }
+.so-pinfo > .k-av, .so-pinfo > .so-av0 { margin-top: -36px; border: 4px solid #fff; border-radius: 50%; }
+.so-pinfo h2 { margin: 6px 0 0; font-size: 20px; }
+.so-stats { display: flex; gap: 16px; font-size: 13px; color: #555; margin-top: 8px; }
+.so-stats b { color: #111; }
+.so-btn { border: 0; background: linear-gradient(135deg,#7c3aed,#ff3d8b); color: #fff; border-radius: 18px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+.so-btn.ghost { background: #fff; color: #111; border: 1px solid #d6d6e0; }
+.so-compose { display: flex; flex-direction: column; gap: 10px; }
+.so-compose textarea { border: 1px solid #e3e3ec; border-radius: 14px; padding: 12px; font-size: 15px; resize: none; font-family: inherit; }
+.so-tabs { background: rgba(255,255,255,.96); }
+.so-tabs .k-tab.on { color: #7c3aed; }
+
+/* ===== NEXUS BANK：深墨绿金融风格 ===== */
+.app-bank { --app-bg: #f3f6f4; --app-fg: #0e1a16; font-family: "Inter", "Segoe UI", "PingFang SC", sans-serif; }
+.bk { padding-bottom: 14px; }
+.bk-top { background: radial-gradient(120% 90% at 100% 0%, #13836b 0%, #075143 45%, #032c25 100%); color: #eafff7; padding: 52px 18px 16px; border-radius: 0 0 26px 26px; }
+.bk-hi { font-size: 12.5px; opacity: .8; }
+.bk-bal { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.bk-av { font-size: 12px; opacity: .75; margin-bottom: 8px; }
+.bk-chart svg { width: 100%; height: 90px; display: block; }
+.bk-nochart { font-size: 12px; opacity: .7; padding: 18px 0; text-align: center; }
+.bk-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 14px 0; }
+.bk-kpis.three { grid-template-columns: 1fr 1fr 1fr; }
+.bk-kpis > div { background: #fff; border-radius: 16px; padding: 11px 12px; box-shadow: 0 2px 8px rgba(3,44,37,.06); }
+.bk-kpis span { display: block; font-size: 11px; color: #6b7d76; }
+.bk-kpis b { font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.bk-kpis.three b { font-size: 13px; }
+.in { color: #0d9b6c; }
+.out { color: #d4433b; }
+.bk-sec { font-weight: 800; font-size: 15px; margin: 18px 16px 6px; display: flex; align-items: center; justify-content: space-between; }
+.bk-h { font-weight: 800; font-size: 24px; padding: 52px 16px 6px; }
+.bk-bill { display: flex; align-items: center; gap: 10px; background: #fff; margin: 0 14px 6px; padding: 11px 13px; border-radius: 14px; font-size: 13.5px; }
+.bk-bill > span:first-child { flex: 1; }
+.bk-tx { display: flex; gap: 11px; align-items: center; background: #fff; margin: 0 14px 6px; padding: 10px 12px; border-radius: 14px; }
+.bk-tx b { font-size: 13.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-txic { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; flex: none; }
+.bk-txic.in { background: #dcf7ec; color: #0d9b6c; }
+.bk-txic.out { background: #fde8e6; color: #d4433b; }
+.bk-txs { font-size: 11px; color: #8a9a94; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-amt { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-link { border: 0; background: none; color: #0b7a61; font-weight: 700; cursor: pointer; font-size: 13px; }
+.bk-cats { display: flex; gap: 6px; padding: 4px 14px 10px; overflow-x: auto; scrollbar-width: none; }
+.bk-cats .k-chip { flex: none; }
+.app-bank .k-chip.on { background: #075143; color: #fff; border-color: #075143; }
+.bk-bar { background: #fff; margin: 0 14px 6px; padding: 10px 12px; border-radius: 12px; font-size: 13px; }
+.bk-barbg { height: 7px; background: #edf2ef; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.bk-barbg i { display: block; height: 100%; border-radius: 4px; background: #0d9b6c; }
+.bk-barbg i.out { background: #d4433b; }
+.bk-card2 { margin: 6px 14px; padding: 16px; border-radius: 20px; background: linear-gradient(135deg,#0b3d33,#127a62); color: #eafff7; }
+.bk-card2 .dim { color: #b5e6d6; }
+.bk-big { font-size: 28px; font-weight: 800; margin: 4px 0; }
+.bk-loan { display: flex; gap: 10px; align-items: center; background: #fff; margin: 0 14px 6px; padding: 12px; border-radius: 14px; font-size: 13px; }
+.bk-btn { border: 0; background: #075143; color: #fff; border-radius: 12px; padding: 8px 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.bk-tabs { background: rgba(255,255,255,.96); }
+.bk-tabs .k-tab.on { color: #075143; }
+
+/* ===== 日历：白底、红色“今天” ===== */
+.app-calendar { --app-bg: #fff; --app-fg: #111; font-family: "Segoe UI", "PingFang SC", sans-serif; }
+.ca { padding: 46px 0 14px; }
+.ca-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px; }
+.ca-head button { border: 0; background: none; color: #ff3b30; font-size: 26px; width: 36px; cursor: pointer; }
+.ca-mt { font-size: 22px; font-weight: 800; }
+.ca-seg { margin: 4px 14px 10px; }
+.app-calendar .k-seg .on { color: #ff3b30; }
+.ca-wd { display: grid; grid-template-columns: repeat(7,1fr); font-size: 11px; color: #8e8e93; text-align: center; padding: 0 6px 4px; border-bottom: 1px solid #eee; }
+.ca-grid { display: grid; grid-template-columns: repeat(7,1fr); padding: 0 6px; }
+.ca-cell { min-height: 62px; border-bottom: 1px solid #f2f2f2; padding: 4px 2px; cursor: pointer; text-align: center; }
+.ca-cell > b, .ca-cell > span:first-child { font-size: 14px; font-weight: 500; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.ca-cell.today > b, .ca-cell.today > span:first-child { background: #ff3b30; color: #fff; font-weight: 800; }
+.ca-cell.sel { background: #fff3f2; border-radius: 10px; }
+.ca-dots { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.ca-dots i, .ca-dots span { display: block; font-size: 9px; line-height: 1.25; border-radius: 4px; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; text-align: left; }
+.ca-list { padding: 8px 14px; }
+.ca-sec { font-weight: 800; font-size: 14px; margin: 12px 14px 6px; color: #333; }
+.ca-ev { display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; margin: 0 14px 6px; border-left: 4px solid #8e8e93; background: #f7f7f9; }
+.ca-time { font-size: 12px; color: #666; width: 42px; flex: none; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.k-match { border-left-color: #ff3b30 !important; background: #fff1f0 !important; }
+.k-train { border-left-color: #34c759 !important; background: #effbf2 !important; }
+.k-flight { border-left-color: #0a84ff !important; background: #eef6ff !important; }
+.k-hotel { border-left-color: #af52de !important; background: #f7effc !important; }
+.k-meeting { border-left-color: #ff9f0a !important; background: #fff6e8 !important; }
+.k-deadline { border-left-color: #1c1c1e !important; background: #f2f2f4 !important; }
+.ca-wrow { display: flex; gap: 10px; padding: 8px 14px; border-bottom: 1px solid #f2f2f2; }
+.ca-wday { width: 54px; flex: none; font-size: 12px; color: #666; }
+.ca-wday b { display: block; font-size: 18px; color: #111; }
+.ca-free { color: #aaa; font-size: 12px; padding-top: 6px; }
+
+/* ===== 地图 ===== */
+.app-maps { --app-bg: #e8f2e8; --app-fg: #111; font-family: "Segoe UI", "PingFang SC", sans-serif; }
+.mp { position: relative; }
+.mp-map svg { display: block; width: 100%; height: auto; }
+.mp-pin { cursor: pointer; }
+.mp-card { position: relative; margin: -40px 10px 10px; background: #fff; border-radius: 22px; padding: 14px 16px 16px; box-shadow: 0 -4px 24px rgba(0,0,0,.12); }
+.mp-card::before { content: ''; display: block; width: 38px; height: 5px; border-radius: 3px; background: #d1d1d6; margin: -4px auto 10px; }
+.mp-t { font-size: 22px; font-weight: 800; }
+.mp-sec { font-size: 12px; font-weight: 800; color: #8e8e93; text-transform: uppercase; letter-spacing: .5px; margin: 14px 0 4px; }
+.mp-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.mp-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.mp-btn { width: 100%; margin-top: 14px; border: 0; background: #0a84ff; color: #fff; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* Theychat / TaoBao 嵌入 NEXUS OS：Theychat 自己管理滚动，铺满整个 App 区域 */
+.app-theychat .os-body { overflow: hidden !important; padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 16px !important; background: #101b23; }
+.tc-embed { height: 100%; display: flex; flex-direction: column; }
+.tc-embed .tc-app { flex: 1; border-radius: 0; }
+.app-taobao .os-body { background: #1a1110; color: #f6ece6; }
+.tb-embed { padding: 6px 8px 24px; }
+.tb-embed .tb-tabs .btn { color: #f6ece6; }

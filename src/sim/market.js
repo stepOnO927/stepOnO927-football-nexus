@@ -41,6 +41,8 @@
     if (p.mkt && ['legend', 'request'].includes(p.mkt.kind)) wg *= 0.8; // 为出场机会/谢幕而来，愿意降薪
     if (p.age >= 34) wg *= 0.85;
     if (p.real) wg *= 1.2;
+    // 能力底线：高能力球员知道自己的市场价值，不会因为年龄大或者被挂牌就只要很低的薪水
+    if (p.ovr >= 78) { const fl = 20000 * Math.pow(1.12, p.ovr - 80) * (p.age >= 37 ? 0.6 : p.age >= 34 ? 0.75 : 1); wg = Math.max(wg, fl); }
     return Math.max(500, Math.round(wg / 100) * 100);
   }
   // 可承受的周薪上限：现金储备 + 周收入（与玩家能否长期负担这份合同直接相关）
@@ -389,6 +391,33 @@
     }
     return deals;
   }
+  function bargainHunt(w, rng) {
+    const KINDS = ['legend', 'castoff', 'distress', 'request', 'agent', 'deal'];
+    const cands = [];
+    for (const id of w.freeAgents) { const p = w.players[id]; if (p && !p.retired && !p.youth && p.ovr >= 80) cands.push(p); }
+    // 有俱乐部的球员只在转会窗口内被买走；自由球员全年都可以签
+    if (NX.Season.inWindow(w)) for (const p of Object.values(w.players)) if (p.club && p.club !== w.userClub && !p.retired && p.ovr >= 82 && p.mkt && KINDS.includes(p.mkt.kind)) cands.push(p);
+    // 越便宜、越强越容易被盯上
+    const score = p => p.ovr - (p.club ? askingPrice(w, p) / 2e6 : 0) - Math.max(0, p.age - 32) * 1.5;
+    cands.sort((a, b) => score(b) - score(a));
+    let n = 0; const used = new Set();
+    for (const p of cands.slice(0, 12)) {
+      if (n >= 3) break;
+      if (!rng.chance(p.club ? 0.18 : 0.3)) continue; // 不是每周都被抢走：玩家仍然有机会，但要尽快行动
+      const suitors = Object.values(w.clubs).filter(c => c.id !== w.userClub && c.id !== p.club && !used.has(c.id) && NX.Club.strength(w, c) >= p.ovr - 14 && c.squad.length < 30)
+        .map(c => ({ c, fee: p.club ? askingPrice(w, p, c) : signOnNeed(w, p), wage: demandWage(w, p, c) }))
+        .filter(x => x.fee <= x.c.money * 0.6 && x.wage <= wageRoom(w, x.c) * 1.1)
+        .sort((a, b) => b.c.reputation - a.c.reputation).slice(0, 4);
+      for (const s of suitors) {
+        const offer = { fee: p.club ? s.fee : 0, signOn: p.club ? 0 : s.fee, wage: s.wage, years: p.age >= 33 ? 1 : 3, playtime: 'key' };
+        if (!playerVerdict(w, p, s.c, offer).ok) continue;
+        const seller = clubOf(w, p); if (seller && seller.squad.length <= 18) break;
+        const wasFree = !p.club; const r = transfer(w, p, s.c, offer);
+        if (r.ok) { n++; used.add(s.c.id); if (wasFree && p.club) { const rec = (w.history.transfers || []).slice(-1)[0]; if (rec) rec.bargain = true; } break; }
+      }
+    }
+    return n;
+  }
   // AI 日常：确保阵容人数与门将数量合法
   function aiSquadCare(w, rng) {
     for (const c of Object.values(w.clubs)) {
@@ -464,5 +493,5 @@
     c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
     return { ok: true, comp };
   }
-  NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
+  NX.Market = { bargainHunt, signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
 })(globalThis.NX = globalThis.NX || {});

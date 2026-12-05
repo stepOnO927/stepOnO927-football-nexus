@@ -63,7 +63,8 @@
     const w = App.w; const nm = id => (w.clubs[id] || {}).name;
     const myRow = Object.entries(s.tables).map(([lid, t]) => ({ lid, i: t.findIndex(r => r.id === w.userClub) })).find(x => x.i >= 0);
     modal(h('div', { class: 'col', style: { width: '620px' } },
-      h('div', { class: 'grid g2' }, h('div', { class: 'panel' }, stat('超级联赛冠军', nm(s.champions.L0))), h('div', { class: 'panel' }, stat('NEXUS 杯', nm(s.cup) || '—'))),
+      h('div', { class: 'grid g3' }, h('div', { class: 'panel' }, stat(((w.leagues.find(l => l.id === (s.topLeague || 'L0')) || {}).name || '顶级联赛') + '冠军', nm(s.champions[s.topLeague || 'L0']) || '—')), h('div', { class: 'panel' }, stat('国内杯赛', nm(s.cup) || '—')), h('div', { class: 'panel' }, stat('欧冠联赛', nm(s.cl) || '—'))),
+      s.promoted.includes(w.userClub) ? h('div', { class: 'panel good' }, '🎉 你的球队升级了！') : s.relegated.includes(w.userClub) ? h('div', { class: 'panel bad' }, '⬇ 你的球队降级了。') : null,
       myRow ? h('div', { class: 'panel' }, stat('你的排名', `${w.leagues.find(l => l.id === myRow.lid).name} 第 ${myRow.i + 1} 名`, myRow.i < 3 ? 'good' : '')) : null,
       h('div', { class: 'panel' }, h('h3', null, '年度奖项'), Object.entries({ best: '最佳球员', boot: '金靴', young: '最佳年轻球员', gk: '金手套', assist: '助攻王', coach: '最佳教练' }).map(([k, l]) => h('div', { class: 'row between hint' }, h('span', null, l), h('b', null, s.awards[k] ? `${s.awards[k].name}${s.awards[k].v != null ? '（' + s.awards[k].v + '）' : ''}` : '—')))),
       h('div', { class: 'hint' }, `升级：${s.promoted.map(nm).join('、')}　降级：${s.relegated.map(nm).join('、')}`)), { title: `${s.year} 赛季总结` });
@@ -80,7 +81,7 @@
       const hc = w.clubs[f.home], ac = w.clubs[f.away];
       const opp = f.home === c.id ? ac : hc;
       nextBox.appendChild(h('div', { class: 'col' },
-        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, NX.Season.fixtureName(f, w.week)), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
+        h('div', { class: 'row', style: { justifyContent: 'center', gap: '24px', padding: '10px' } }, h('div', { class: 'col', style: { alignItems: 'center' } }, badge(hc, 56), h('b', null, hc.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, hc)}`)), h('div', { class: 'col', style: { alignItems: 'center' } }, h('div', { class: 'mono cyan' }, NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯 · ' + NX.Season.CUP_NAMES[f.round] : '联赛 第' + w.week + '轮')), h('div', { style: { fontSize: '28px', fontWeight: 900 } }, 'VS')), h('div', { class: 'col', style: { alignItems: 'center' } }, badge(ac, 56), h('b', null, ac.name), h('span', { class: 'dim' }, `实力 ${NX.Club.strength(w, ac)}`))),
         NX.Club.sr(w, c, 'analyst') >= 55 || NX.Club.sr(w, c, 'assistant') >= 60 ? h('div', { class: 'hint', style: { textAlign: 'center' } }, `助理/分析报告：${opp.name} 惯用 ${opp.formation} · ${NX.Tactics.TEMPLATES[opp.tactics.template] ? NX.Tactics.TEMPLATES[opp.tactics.template].name : '自定义'}，逼抢 ${opp.tactics.press}/5，防线 ${opp.tactics.line}/5。核心：${(opp.lineup && opp.lineup.slots || []).map(id => w.players[id]).filter(Boolean).sort((a, b) => b.ovr - a.ovr).slice(0, 2).map(p => p.name).join('、')}`) : h('div', { class: 'hint', style: { textAlign: 'center' } }, '聘请评分≥55的数据分析师或≥60的助理教练可获得对手分析。'),
         h('div', { class: 'row', style: { justifyContent: 'center' } },
           h('button', { class: 'btn primary', onclick: () => playUser(f, 'human') }, '⚽ 完整回合制比赛'), h('button', { class: 'btn', onclick: () => playUser(f, 'key') }, '⚡ 关键回合接管'), h('button', { class: 'btn', onclick: () => playUser(f, 'watch') }, '👁 全程观战'), h('button', { class: 'btn', onclick: () => { const S = NX.Season.playFixture(w, f); toast(`快速模拟：${hc.short} ${S.teams[0].score}-${S.teams[1].score} ${ac.short}`); refresh(); } }, '⏩ 快速模拟'))));
@@ -90,7 +91,7 @@
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('联赛排名', pos ? `第 ${pos} 名` : '—')), h('div', { class: 'panel' }, stat('一线队实力', NX.Club.strength(w, c))), h('div', { class: 'panel' }, stat('声望 / 球迷', `${c.reputation} / ${(c.fans / 1000).toFixed(0)}K`)), h('div', { class: 'panel' }, stat('上周净收支', c.fin.week.length ? U.money(c.fin.week[c.fin.week.length - 1].inc - c.fin.week[c.fin.week.length - 1].exp) : '—'))),
       h('div', { class: 'grid g2' }, nextBox,
         h('div', { class: 'col' }, h('div', { class: 'panel' }, h('h3', null, L.name + ' 积分榜（前8）'), miniTable(w, tb.slice(0, 8), c.id)),
-          h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
+          h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cl' ? '欧冠' : r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
       h('div', { class: 'panel' }, h('h3', null, 'NEXUS NEWS 最新'), w.news.slice(0, 6).map(n => h('div', { class: 'hint', style: { padding: '4px 0' } }, h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type), ' ', h('b', null, n.title), ' — ', n.body))),
       App.lastWeekMs ? h('div', { class: 'hint' }, `上次推进一周耗时 ${App.lastWeekMs}ms（含全世界 ${NX.Season.weekFixtures(w, Math.max(1, w.week - 1)).length} 场比赛模拟）`) : null);
   };
@@ -103,7 +104,7 @@
     const homeIsMe = f.home === c.id;
     const ctrl = mode === 'watch' ? 'ai' : mode;
     const spec = NX.Season.matchSpec(w, f, homeIsMe ? ctrl : 'ai', homeIsMe ? 'ai' : ctrl);
-    go('match', { spec, world: w, fixture: f, title: NX.Season.fixtureName(f, w.week), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
+    go('match', { spec, world: w, fixture: f, title: NX.Comps ? NX.Comps.fixtureTitle(w, f) : (f.comp === 'cup' ? 'NEXUS 杯 ' + NX.Season.CUP_NAMES[f.round] : `联赛第 ${w.week} 轮`), onEnd: S => { NX.Season.playFixture(w, f, S); }, back: () => go('career', { tab: 'home' }) });
   }
   TABS_IMPL.squad = (w, c) => {
     const rows = c.squad.map(id => w.players[id]).filter(Boolean);
@@ -261,9 +262,17 @@
     const lid = App.leagueSel || c.league;
     const view = App.leagueView || 'table';
     const L = w.leagues.find(l => l.id === lid);
-    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', 'NEXUS 杯'], ['continental', '洲际冠军联赛'], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
+    // 新世界：先选国家，再选级别；旧世界：NEXUS 四级联赛
+    const ctryOf = l => l.country || '_';
+    const myCtry = ctryOf(w.leagues.find(l => l.id === c.league) || {}); const selCtry = ctryOf(L || {});
+    const ctrys = [...new Set(w.leagues.map(ctryOf))];
+    const ctryRow = ctrys.length > 1 ? h('div', { class: 'row wrap' }, ctrys.map(k => { const D = NX.LeagueDef && NX.LeagueDef.byCode(k); return h('button', { class: 'btn sm ' + (k === selCtry ? 'primary' : ''), onclick: () => { App.leagueSel = (w.leagues.filter(l => ctryOf(l) === k).sort((a, b) => a.tier - b.tier)[0] || {}).id; refresh(); } }, D ? `${D.flag} ${D.cn}${k === myCtry ? '（你）' : ''}` : 'NEXUS'); })) : null;
+    const top = h('div', { class: 'col', style: { gap: '6px' } }, ctryRow, h('div', { class: 'row wrap' }, w.leagues.filter(l => ctryOf(l) === selCtry).sort((a, b) => a.tier - b.tier).map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name + (l.clubs.includes(c.id) ? ' ★' : ''))), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', '国内杯赛'], ['cl', (NX.LeagueDef ? NX.LeagueDef.CL.short : '欧冠')]].concat(w.season.continental ? [['continental', '洲际冠军联赛（旧）']] : [], [['stats', '数据榜']]).map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l))));
     let body;
-    if (view === 'table') { const tb = NX.Season.table(w, lid); body = h('div', { class: 'panel' }, miniTable(w, tb, c.id), h('div', { class: 'hint', style: { marginTop: '6px' } }, L.tier > 0 ? '前 2 名升级' : '冠军加冕', L.tier < 3 ? '，后 2 名降级。' : '。')); }
+    if (view === 'table') { const tb = NX.Season.table(w, lid); const same = w.leagues.filter(l => ctryOf(l) === ctryOf(L)); const hasUp = same.some(l => l.tier === L.tier - 1), hasDown = same.some(l => l.tier === L.tier + 1);
+      const zone = i => i < 2 && hasUp ? 'up' : i >= tb.length - 2 && hasDown ? 'down' : null;
+      const tbl = miniTable(w, tb, c.id); [...tbl.querySelectorAll('tbody tr')].forEach((tr, i) => { const z = zone(i); if (z) tr.style.boxShadow = `inset 4px 0 0 ${z === 'up' ? '#2ecc71' : '#ff4d5e'}`; });
+      body = h('div', { class: 'panel' }, tbl, h('div', { class: 'hint', style: { marginTop: '6px' } }, hasUp ? '🟢 前 2 名升级' : '🏆 冠军加冕', hasDown ? '　🔴 后 2 名降级' : (same.length === 1 && L.country === 'INT' ? '　（单级联赛，没有升降级）' : ''), L.tier === 0 && NX.LeagueDef && L.country ? `　⭐ 前 ${(NX.LeagueDef.byCode(L.country) || {}).cl || 0} 名获得下赛季欧冠资格` : (L.tier === 0 && !L.country ? '　⭐ 前 12 名获得下赛季欧冠资格（次级联赛前 4 名也可参加）' : ''))); }
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
       body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${ri + 1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
@@ -284,8 +293,27 @@
             return h('div', { class: [a, b].includes(c.id) ? 'cyan' : 'hint' }, `${w.clubs[a].name} ${score} ${w.clubs[b].name}`);
           })))));
     } else if (view === 'cup') {
-      const cup = w.season.cup;
-      body = h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, cup.rounds.map((rd, i) => h('div', { class: 'panel', style: { minWidth: '220px' } }, h('h3', null, NX.Season.CUP_NAMES[i] + `（第${NX.Season.CUP_WEEKS[i]}周）`), rd.map(([a, b]) => { const r = cup.results.find(x => x.round === i && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? r.hs + '-' + r.as + (r.pens ? `(${r.pens[0]}-${r.pens[1]})` : '') : 'vs'} ${w.clubs[b].short}`); }))), cup.winner ? h('div', { class: 'panel' }, stat('冠军', w.clubs[cup.winner].name, 'good')) : null);
+      const cups = NX.Comps ? NX.Comps.allCups(w) : [w.season.cup];
+      const pick = cups.find(x => x.id === App.cupSel) || (NX.Comps && NX.Comps.userCup(w)) || cups[0];
+      if (!pick) body = h('div', { class: 'panel dim' }, '本赛季没有国内杯赛。');
+      else {
+        const W = NX.Comps ? NX.Comps.cupWeeks(pick) : NX.Season.CUP_WEEKS;
+        body = h('div', { class: 'col' }, cups.length > 1 ? h('div', { class: 'row wrap' }, cups.map(x => h('button', { class: 'btn sm ' + (x === pick ? 'primary' : ''), onclick: () => { App.cupSel = x.id; refresh(); } }, x.name + (x.winner ? ' 🏆' : '')))) : null,
+          pick.winner ? h('div', { class: 'panel good' }, `🏆 ${pick.name} 冠军：${w.clubs[pick.winner].name}`) : null,
+          h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, pick.rounds.map((rd, i) => h('div', { class: 'panel', style: { minWidth: '220px' } }, h('h3', null, (NX.Comps ? NX.Comps.cupRoundName(pick, i) : NX.Season.CUP_NAMES[i]) + `（第${W[i]}周）`), rd.map(([a, b]) => { const r = pick.results.find(x => x.round === i && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? `${r.hs}-${r.as}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}` : 'vs'} ${w.clubs[b].short}`); })))),
+          pick.byes && pick.byes.length ? h('div', { class: 'hint' }, `首轮轮空：${pick.byes.map(id => w.clubs[id].short).join('、')}`) : null);
+      }
+    } else if (view === 'cl') {
+      const cl = w.season.cl, D = NX.LeagueDef ? NX.LeagueDef.CL : { name: '欧冠联赛', groupWeeks: [], koWeeks: [], koNames: [] };
+      if (!cl) body = h('div', { class: 'panel dim' }, `${D.name}从下个赛季开始（16 队：按上赛季联赛排名获得资格）。`);
+      else {
+        const G = 'ABCD';
+        const groupBox = gi => { const T = NX.Comps.clGroupTable(w, gi); return h('div', { class: 'panel' }, h('h3', null, `${G[gi]} 组`), h('table', { class: 't' }, h('thead', null, h('tr', null, ['', '球队', '赛', '胜', '平', '负', '净', '分'].map(x => h('th', null, x)))), h('tbody', null, T.map((r, i) => h('tr', { style: { color: r.id === c.id ? 'var(--cyan2)' : '', boxShadow: i < 2 ? 'inset 4px 0 0 #2ecc71' : '' } }, h('td', null, i + 1), h('td', null, w.clubs[r.id].name), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gd), h('td', null, h('b', null, r.pts))))))); };
+        const koBox = ki => h('div', { class: 'panel', style: { minWidth: '200px' } }, h('h3', null, `${D.koNames[ki]}（第${D.koWeeks[ki]}周）`), (cl.ko[ki] || []).length ? cl.ko[ki].map(([a, b]) => { const r = cl.results.find(x => x.stage === 'ko' && x.round === ki && x.h === a && x.a === b); return h('div', { class: 'hint', style: { padding: '3px 0', color: [a, b].includes(c.id) ? 'var(--cyan2)' : '' } }, `${w.clubs[a].short} ${r ? `${r.hs}-${r.as}` : 'vs'} ${w.clubs[b].short}${r ? ' → ' + w.clubs[r.winner].short : ''}`); }) : h('div', { class: 'dim' }, '待定'));
+        body = h('div', { class: 'col' }, h('div', { class: 'hint' }, `${D.name}：16 队，4 个小组双循环（第 ${D.groupWeeks.join('、')} 周），每组前 2 名进入单场淘汰赛（小组第一主场，决赛中立场地）。参赛奖金 €15M，小组赛每胜 €2.8M，晋级与夺冠另有奖金。`),
+          cl.winner ? h('div', { class: 'panel good' }, `🏆 ${D.name}冠军：${w.clubs[cl.winner].name}`) : null,
+          h('div', { class: 'grid g2' }, [0, 1, 2, 3].map(groupBox)), h('div', { class: 'row', style: { alignItems: 'flex-start', overflowX: 'auto' } }, [0, 1, 2].map(koBox)));
+      }
     } else {
       const ids = L.clubs.flatMap(id => w.clubs[id].squad).map(id => w.players[id]);
       const board = (title, f, fmt) => h('div', { class: 'panel' }, h('h3', null, title), ids.slice().sort((a, b) => f(b) - f(a)).slice(0, 10).map((p, i) => h('div', { class: 'row between hint', style: { cursor: 'pointer' }, onclick: () => NX.UI.showPlayer(p, w) }, h('span', null, `${i + 1}. ${p.name}`, h('span', { class: 'dim' }, ' ' + (w.clubs[p.club] || {}).short)), h('b', null, fmt(p)))));

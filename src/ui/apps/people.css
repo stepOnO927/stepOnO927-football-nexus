@@ -1,0 +1,156 @@
+/* ===== NEXUS MARKET：深蓝数据平台 + 绿色评分 ===== */
+.app-market { --app-bg: #0e1626; --app-fg: #e6ecf5; font-family: "Roboto Condensed", "Segoe UI", "PingFang SC", sans-serif; }
+.mk { padding-bottom: 14px; color: #e6ecf5; }
+.mk-top { padding: 48px 14px 12px; background: linear-gradient(180deg,#14213a,#0e1626); }
+.mk-top.sm { position: sticky; top: 0; z-index: 4; padding-bottom: 8px; }
+.mk-logo { font-size: 20px; font-weight: 300; letter-spacing: 3px; }
+.mk-logo b { font-weight: 900; color: #3ee28f; margin-left: 6px; }
+.mk-h { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.mk-wallet { margin-top: 10px; background: #18294a; border: 1px solid #22385f; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; }
+.mk-wallet span { font-size: 11.5px; color: #8fa3c4; }
+.mk-wallet b { font-size: 26px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.mk-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 12px; }
+.mk-zones button { text-align: left; border: 1px solid #22385f; background: linear-gradient(135deg,#15243f,#111c31); color: #e6ecf5; border-radius: 14px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.mk-zones b { font-size: 14px; }
+.mk-zones span { font-size: 11px; color: #8fa3c4; }
+.mk-sec { font-size: 13px; font-weight: 800; color: #3ee28f; text-transform: uppercase; letter-spacing: 1px; margin: 16px 14px 6px; }
+.mk-row { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #18263f; cursor: pointer; }
+.mk-row:active { background: #14213a; }
+.mk-avw { position: relative; flex: none; }
+.mk-avw .k-av { border-radius: 12px; overflow: hidden; background: #1c2c4a; }
+.mk-ovr { position: absolute; right: -6px; bottom: -6px; min-width: 24px; height: 20px; border-radius: 6px; font-size: 12px; font-weight: 900; display: grid; place-items: center; color: #0e1626; padding: 0 3px; }
+.g5 { background: #ffd166; color: #3b2a00 !important; } .g4 { background: #3ee28f; } .g3 { background: #a3e635; } .g2 { background: #fbbf24; } .g1 { background: #f87171; }
+b.g5, b.g4, b.g3, b.g2, b.g1 { background: none; } b.g5 { color: #ffd166 !important; } b.g4 { color: #3ee28f; } b.g3 { color: #a3e635; } b.g2 { color: #fbbf24; } b.g1 { color: #f87171; }
+.mk-mid { min-width: 0; }
+.mk-name { display: flex; align-items: center; gap: 5px; }
+.mk-name b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-era { font-size: 10px; background: #2a3e66; color: #b9cdf0; border-radius: 6px; padding: 1px 5px; flex: none; }
+.mk-sub { font-size: 11.5px; color: #8fa3c4; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-crest { display: inline-flex; }
+.mk-tags { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+.mk-tags span { font-size: 10.5px; border-radius: 6px; padding: 2px 6px; }
+.mk-val { background: #1c2c4a; color: #e6ecf5; font-weight: 700; }
+.mk-will.ok { background: #0f3b2a; color: #3ee28f; } .mk-will.no { background: #3b1e1e; color: #f87171; }
+.mk-sig { background: #3a2a63; color: #c4b5fd; }
+.mk-hex { flex: none; opacity: .9; }
+.mk-hex svg { width: 54px; height: 54px; }
+.mk-hex text { display: none; }
+.mk-search input { width: 100%; border: 1px solid #22385f; background: #14213a; color: #e6ecf5; border-radius: 12px; padding: 9px 12px; font-size: 14px; }
+.mk-chips { display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+.mk-chips button { flex: none; border: 1px solid #22385f; background: #111c31; color: #b9c8e2; border-radius: 14px; padding: 6px 11px; font-size: 12px; cursor: pointer; }
+.mk-chips button.on { background: #3ee28f; color: #0e1626; border-color: #3ee28f; font-weight: 800; }
+.mk-count { font-size: 11.5px; color: #8fa3c4; margin: 4px 14px; }
+.mk-prof { padding-top: 0; padding-bottom: 90px; }
+.mk-phero { position: relative; padding: 70px 16px 18px; display: flex; gap: 14px; align-items: flex-end; }
+.mk-back { position: absolute; left: 12px; top: 46px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.35); color: #fff; font-size: 20px; cursor: pointer; }
+.mk-pav .k-av { border-radius: 20px; overflow: hidden; border: 3px solid rgba(255,255,255,.25); }
+.mk-pinfo { min-width: 0; font-size: 12.5px; color: #d6e0f0; display: flex; flex-direction: column; gap: 3px; }
+.mk-pinfo h2 { margin: 2px 0; font-size: 22px; color: #fff; line-height: 1.15; }
+.mk-povr { align-self: flex-start; font-size: 30px; font-weight: 900; border-radius: 10px; padding: 2px 10px; color: #0e1626; display: flex; align-items: baseline; gap: 6px; }
+.mk-povr small { font-size: 10px; font-weight: 700; opacity: .8; }
+.mk-card { margin: 10px 12px; background: #131f36; border: 1px solid #1d2d4d; border-radius: 18px; padding: 12px; }
+.mk-card .mk-radar { display: flex; justify-content: center; }
+.mk-radar text { fill: #b9c8e2 !important; }
+.mk-attrs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 6px; }
+.mk-attrs div { background: #0e1626; border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; color: #8fa3c4; }
+.mk-attrs b { font-size: 14px; }
+.mk-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mk-kv div { background: #0e1626; border-radius: 10px; padding: 7px 9px; font-size: 13px; }
+.mk-kv span { display: block; font-size: 10.5px; color: #8fa3c4; }
+.mk-h3 { font-size: 13px; font-weight: 800; color: #3ee28f; margin-bottom: 8px; }
+.mk-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+.mk-feas { padding: 9px 11px; border-radius: 10px; font-size: 13px; margin-bottom: 6px; }
+.mk-feas.ok { background: #0f3b2a; color: #3ee28f; } .mk-feas.no { background: #3b1e1e; color: #fca5a5; }
+.mk-src { font-size: 11px; color: #6f83a6; margin: 8px 16px; line-height: 1.5; }
+.app-market .dim { color: #8fa3c4; }
+.mk-buy { display: flex; gap: 10px; padding: 10px 14px 26px; background: #0e1626; border-top: 1px solid #1d2d4d; }
+.mk-buy button { flex: 1; border: 0; background: #3ee28f; color: #0e1626; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 15px; cursor: pointer; }
+.mk-buy button.ghost { flex: .6; background: transparent; color: #3ee28f; border: 1.5px solid #3ee28f; }
+.mk-offer { display: flex; flex-direction: column; gap: 8px; color: #111; }
+.mk-fld { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.mk-fld input, .mk-fld select { width: 150px; border: 1px solid #d5dbe5; border-radius: 10px; padding: 8px; font-size: 14px; }
+.mk-out { font-size: 12.5px; color: #555; background: #f4f6fa; border-radius: 10px; padding: 8px; }
+.mk-submit { border: 0; background: #0e1626; color: #3ee28f; border-radius: 14px; padding: 12px; font-weight: 900; cursor: pointer; }
+.mk-tabs { background: rgba(14,22,38,.97); border-top: 1px solid #1d2d4d; } .mk-tabs .k-tab { color: #6f83a6; } .mk-tabs .k-tab.on { color: #3ee28f; }
+.app-market .k-empty-t { color: #e6ecf5; }
+
+/* ===== NEXUS STAFF：职业招聘平台（米白 + 深海军蓝 + 芥末黄） ===== */
+.app-staff { --app-bg: #f5f2ea; --app-fg: #1b2440; font-family: "Source Sans 3", "Segoe UI", "PingFang SC", sans-serif; }
+.stf { padding-bottom: 14px; }
+.stf-top { padding: 48px 16px 10px; }
+.stf-logo { font-size: 21px; letter-spacing: 3px; font-weight: 300; color: #1b2440; }
+.stf-logo b { font-weight: 900; background: #ffd166; padding: 0 6px; border-radius: 4px; margin-left: 6px; }
+.stf-h { font-size: 24px; font-weight: 800; }
+.stf-h2 { font-size: 15px; font-weight: 800; margin: 18px 16px 8px; }
+.stf-sub { font-size: 12.5px; color: #6b6f80; margin-top: 4px; }
+.stf-card { display: flex; gap: 12px; align-items: center; margin: 0 12px 10px; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 2px 10px rgba(27,36,64,.06); cursor: pointer; }
+.stf-card .k-av { border-radius: 14px; overflow: hidden; }
+.stf-name { display: flex; align-items: center; gap: 6px; }
+.stf-name b { font-size: 15px; }
+.stf-real { font-size: 10px; background: #1b2440; color: #ffd166; padding: 1px 6px; border-radius: 6px; }
+.stf-role { font-size: 12px; color: #6b6f80; }
+.stf-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+.stf-meta span { font-size: 11px; background: #f1ede2; border-radius: 6px; padding: 2px 7px; }
+.stf-meta .stf-rt { background: #1b2440; color: #fff; font-weight: 700; }
+.stf-meta .stf-sk { background: #ffd166; font-weight: 700; }
+.stf-busy { font-size: 11.5px; color: #b45309; margin-top: 5px; }
+.stf-hex svg { width: 56px; height: 56px; } .stf-hex text { display: none; }
+.stf-vac { margin: 0 12px 10px; border: 2px dashed #d6cfbd; border-radius: 18px; padding: 14px; display: flex; justify-content: space-between; cursor: pointer; font-size: 13px; color: #6b6f80; }
+.stf-vac b { color: #1b2440; }
+.stf-chips { display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto; scrollbar-width: none; }
+.stf-chips button { flex: none; border: 1px solid #ddd5c2; background: #fff; border-radius: 14px; padding: 6px 11px; font-size: 12px; cursor: pointer; }
+.stf-chips button.on { background: #1b2440; color: #ffd166; border-color: #1b2440; font-weight: 700; }
+.stf-cv { padding-top: 0; padding-bottom: 90px; }
+.stf-cvtop { position: relative; text-align: center; padding: 60px 16px 18px; background: linear-gradient(180deg,#1b2440,#2b3a67); color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; border-radius: 0 0 28px 28px; }
+.stf-cvtop .k-av { border-radius: 50%; overflow: hidden; border: 3px solid #ffd166; }
+.stf-cvtop h2 { margin: 6px 0 0; font-size: 22px; }
+.stf-cvrt { margin-top: 6px; background: #ffd166; color: #1b2440; font-weight: 900; border-radius: 12px; padding: 4px 12px; font-size: 13px; }
+.stf-back { position: absolute; left: 12px; top: 46px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 20px; cursor: pointer; }
+.stf-box { margin: 10px 12px; background: #fff; border-radius: 18px; padding: 14px; font-size: 13.5px; }
+.stf-h3 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: #8a6d1f; margin-bottom: 8px; }
+.stf-attr { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f3efe4; font-size: 12.5px; }
+.stf-job { display: flex; gap: 10px; padding: 8px 0; position: relative; }
+.stf-job i { width: 10px; height: 10px; border-radius: 50%; background: #ffd166; border: 2px solid #1b2440; margin-top: 4px; flex: none; }
+.stf-job span { font-size: 11.5px; color: #8a8f9e; }
+.stf-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stf-kv div { background: #faf8f2; border-radius: 10px; padding: 7px 9px; }
+.stf-kv span { display: block; font-size: 10.5px; color: #8a8f9e; }
+.stf-box blockquote { margin: 6px 0; padding: 8px 12px; background: #faf8f2; border-left: 3px solid #ffd166; border-radius: 0 10px 10px 0; font-size: 13px; color: #44495c; }
+.stf-task { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: 1px solid #e8e2d2; background: #fffdf6; border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; cursor: pointer; }
+.stf-task span { font-size: 11.5px; color: #8a8f9e; }
+.stf-buy { display: flex; gap: 8px; padding: 10px 14px 26px; background: #fff; border-top: 1px solid #ece6d6; }
+.stf-buy button { flex: 1; border: 0; background: #1b2440; color: #ffd166; border-radius: 14px; padding: 12px 6px; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.stf-buy button.ghost { background: #f5f2ea; color: #1b2440; }
+.stf-iv { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.stf-iv .q { font-weight: 700; } .stf-iv .a { background: #f5f2ea; border-radius: 12px; padding: 8px 10px; margin-top: 4px; }
+.stf-ivv { font-weight: 800; color: #8a6d1f; }
+.stf-hire { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.stf-hire label { display: flex; justify-content: space-between; align-items: center; }
+.stf-hire input { width: 140px; border: 1px solid #ddd5c2; border-radius: 10px; padding: 8px; }
+.stf-hire textarea { border: 1px solid #ddd5c2; border-radius: 12px; padding: 10px; font-family: inherit; resize: none; }
+.stf-hire button, .stf-post { border: 0; background: #1b2440; color: #ffd166; border-radius: 14px; padding: 12px; font-weight: 800; cursor: pointer; }
+.stf-post { width: 100%; margin-top: 8px; }
+.stf-box select { flex: 1; border: 1px solid #ddd5c2; border-radius: 10px; padding: 8px; background: #fff; }
+.stf-stars button { border: 0; background: none; font-size: 26px; color: #ddd; cursor: pointer; } .stf-stars button.on { color: #f5b301; }
+.stf-mini { border: 1px solid #ddd5c2; background: #fff; border-radius: 10px; padding: 4px 10px; cursor: pointer; }
+.stf-log { margin: 0 12px 8px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.stf-log span { font-size: 11px; color: #8a8f9e; }
+.stf-tabs { background: rgba(255,255,255,.97); } .stf-tabs .k-tab.on { color: #1b2440; } .stf-tabs .k-tab b { background: #ffd166; color: #1b2440; }
+
+/* ===== 通讯录 ===== */
+.app-phonebook { --app-bg: #fff; --app-fg: #111; font-family: "Segoe UI", "PingFang SC", sans-serif; }
+.pb { padding: 46px 0 16px; }
+.pb-h { font-size: 30px; font-weight: 800; padding: 6px 16px; }
+.pb-s { padding: 4px 16px 8px; } .pb-s input { width: 100%; border: 0; background: #eeeef0; border-radius: 10px; padding: 9px 12px; font-size: 15px; }
+.pb-me { display: flex; gap: 12px; align-items: center; padding: 10px 16px 14px; border-bottom: 1px solid #eee; }
+.pb-mav { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg,#9aa4b2,#5b6573); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+.pb-row { display: flex; gap: 10px; align-items: center; padding: 8px 16px; border-bottom: 1px solid #f2f2f2; font-size: 14px; }
+.pb-row .k-av { border-radius: 50%; overflow: hidden; }
+.pb-row button { border: 0; background: #eef5ff; color: #0a84ff; border-radius: 14px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+
+/* 国旗 */
+.k-flag { display: inline-grid; place-items: center; border-radius: 2px; overflow: hidden; flex: none; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); vertical-align: -1px; }
+.k-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.k-flag.txt { font: 800 8px/1 "Segoe UI", sans-serif; background: #e5e7eb; color: #374151; letter-spacing: -.2px; }
+
+.mk-phcap { margin: 8px 14px 0; font-size: 10.5px; color: #8fa0b8; line-height: 1.4; }

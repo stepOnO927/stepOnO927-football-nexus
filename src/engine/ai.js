@@ -95,13 +95,16 @@
     const util = (p, v, w, lossAt, cost, x, fit) => p * disc(cost, x) * (cur + (v - cur) * wMul(w) * (v > cur ? urg : 1)) - (1 - p) * lossAt * safeMul + (fit || 0);
     // 射门
     if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
-      const header = c.fromCross && T.ap >= 2 && (c.ref.sub.hea || 0) >= (c.ref.sub.fin || 0) - 5;
-      const s = NX.Match.calcShot(S, c, header, null);
-      const noLong = (T.instr || {}).noLong && s.d > 20;
-      let ev = s.d > 35 || (noLong && s.p < 0.12) ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
-      if (late) ev *= 1.4;
-      if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
-      opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
+      // 高空来球：头球攻门和脚下射门（凌空 / 停球后射门）都考虑，取更好的
+      for (const header of c.fromCross ? [true, false] : [false]) {
+        if (!header && T.ap < NX.Match.AP.shot) continue;
+        const s = NX.Match.calcShot(S, c, header, null);
+        const noLong = (T.instr || {}).noLong && s.d > 20;
+        let ev = s.d > 35 || (header && s.d > 18) || (noLong && s.p < 0.12) ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
+        if (late) ev *= 1.4;
+        if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
+        opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
+      }
     }
     const cp = MG.prog(team, c.x);
     // 传球（脚下 / 提前量 / 回做 / 转移 / 传中）
@@ -136,6 +139,8 @@
       if ((ins.left || ins.right) && mp > cp) { const leftSide = team === 0 ? lp.y < W / 2 : lp.y > W / 2; if (ins.left === leftSide || ins.right === !leftSide) fit += 0.006; }
       if (m.request && S.clock - m.request < 8) fit += 0.012; // 队友请求传球
       const lossAt = lossCost(S, team, (c.x + lp.x) / 2, (c.y + lp.y) / 2, cur);
+      // 接到高空球时可以直接头球摆渡给附近队友（不用先停球，对手来不及上抢）
+      if (c.fromCross && kind === 'pass' && Math.hypot(m.x - c.x, m.y - c.y) <= 20 && T.ap >= 1 && (MG.opps(S, c).some(o => Math.hypot(o.x - c.x, o.y - c.y) < 3.5) || MG.inBox(team, c.x, c.y))) { const hp = NX.Match._i.calcHeadPass(S, c, m); opts.push({ a: { type: 'headPass', from: c.id, to: m.id }, ev: util(hp.p, v, w, lossAt, 1, lp.x, fit - 0.002), kind: 'pass', label: '头球摆渡', p: hp.p, to: m }); }
       opts.push({ a: { type: kind === 'cross' ? 'cross' : 'pass', from: c.id, to: m.id }, ev: util(pc.p, v, w, lossAt, cost, lp.x, fit), kind: kind === 'pass' ? 'pass' : 'longPass', label, p: pc.p, to: m, cmp: S.fast ? null : { progress: +((mp - cp) / 105).toFixed(3), chance: +v.toFixed(3), safety: +pc.p.toFixed(2), intercept: +(1 - pc.p).toFixed(2), loss: +lossAt.toFixed(3), fit: +fit.toFixed(3) } });
       // 撞墙配合
       if ((c.bondMates || []).includes(m.id) && T.ap >= 2 && dist(c, m) < 22) {

@@ -8,9 +8,10 @@
     : n.type === 'feature' ? 'feature' : 'club';
   const category = n => n.section || NX.News.TYPE_CN[n.type] || '专题';
   const date = n => n.y == null ? '资料库' : `${n.y} · 第 ${n.wk} 周`;
+  // 新闻示意图使用随游戏发布的本地自由许可图片（不热链外站）；作者与许可证见 assets/img/credits.json
   const photos = {
-    stadium: { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg/960px-Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg', credit: 'ticketsluxury · CC0', source: 'https://commons.wikimedia.org/wiki/File:Stadium_of_Football_Club_FC_Barcelona_-_Camp_Nou.jpg' },
-    balls: { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Ball_on_the_field_%2816584976247%29.jpg/330px-Ball_on_the_field_%2816584976247%29.jpg', credit: 'samuelrodgers752 · CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Ball_on_the_field_(16584976247).jpg' },
+    stadium: { url: 'assets/img/estate/es_stadium_big_0.jpg', credit: 'Dave Price · CC BY-SA 2.0（示意图）', source: 'https://commons.wikimedia.org/wiki/File:Aerial_view_of_Kassam_Stadium%2C_Oxford_-_geograph.org.uk_-_3469436.jpg' },
+    balls: { url: 'assets/img/supply/sp_ball_0.jpg', credit: 'Speedrunz · CC BY 4.0（示意图）', source: 'https://commons.wikimedia.org/wiki/File:Soccer_ball_on_grass.jpg' },
   };
   function photo(key) {
     const item = photos[key];

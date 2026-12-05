@@ -62,6 +62,9 @@ NX.Life.apply(world, away);
 assert.ok(!NX.Life.upcomingAway(world).some(f => f.key === away.key));
 assert.equal(NX.Life.book(world, away.key, 'economy', 'basic').ok, false);
 
+// 0.6.0 起新赛季使用 16 队欧冠联赛（comps.js）；0.5.x 的 8 队洲际冠军联赛只在旧存档里继续踢完。这里构造一份旧存档里的洲际赛来验证它仍然可用
+assert.ok(world.season.cl && world.season.cl.teams.length === 16);
+world.season.continental = NX.Season.continentalInit(world, new NX.RNG('legacy-continental'));
 const cup = world.season.continental;
 assert.equal(cup.groups.flat().length, 8);
 const scheduled = round => NX.Season.weekFixtures(world, NX.Season.CONTINENTAL_WEEKS[round]).filter(f => f.comp === 'continental');

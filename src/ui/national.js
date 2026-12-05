@@ -15,10 +15,16 @@
       root.append(h('div', { class: 'tabs' }, [['', '全部']].concat(confs).map(([k, l]) => h('div', { class: 'tb' + (st.conf === k ? ' on' : ''), onclick: () => { st.conf = k; draw(); } }, l))));
       const list = Nn().RAW.filter(n => !st.conf || n.conf === st.conf).sort((a, b) => b.strength - a.strength);
       root.append(h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))', gap: '8px', display: 'grid' } }, list.map(n => h('div', { class: 'panel click' + (st.code === n.code ? ' sel' : ''), style: { border: st.code === n.code ? '1px solid var(--cyan)' : '' }, onclick: () => { st.code = n.code; draw(); } },
-        h('div', { style: { fontSize: '22px' } }, n.flag, ' ', h('b', { style: { fontSize: '15px' } }, n.name)), h('div', { class: 'hint' }, `${Nn().CONF_CN[n.conf]} · 实力 ${n.strength} · 声望 ${n.rep}`), h('div', { class: 'hint' }, `足球人口 ${n.pop}/10 · 青训 ${n.youth}/10 · 预算 ${n.budget}/10`)))));
+        h('div', { class: 'row', style: { gap: '6px', alignItems: 'center' } }, NX.Kit.flag(n.code, 16), h('b', { style: { fontSize: '15px' } }, n.name)), h('div', { class: 'hint' }, `${Nn().CONF_CN[n.conf]} · 实力 ${n.strength} · 声望 ${n.rep}`), h('div', { class: 'hint' }, `足球人口 ${n.pop}/10 · 青训 ${n.youth}/10 · 预算 ${n.budget}/10`)))));
       const n = Nn().BY[st.code];
       const sel = (k, opts) => h('select', { onchange: e => { st[k] = isNaN(+e.target.value) ? e.target.value : +e.target.value; } }, opts.map(([v, l]) => h('option', { value: v, selected: st[k] === v ? true : null }, l)));
-      root.append(h('div', { class: 'panel col' }, h('h2', null, `${n.flag} ${n.name}`), h('div', { class: 'hint' }, `历史荣誉：${n.honours} · 文化 ${n.culture}/10 · 国内联赛 ${n.league}/10 · 设施 ${n.facilities}/10 · 球迷 ${n.fans}/10 · 协会管理 ${n.admin}/10`),
+      const vers = NX.History ? NX.History.natVersions(st.code) : []; if (st.verCode !== st.code) { st.ver = null; st.verCode = st.code; }
+      const CMP = { wc: '世界杯', euro: '欧洲杯', copa: '美洲杯', asia: '亚洲杯', afcon: '非洲杯', gold: '金杯赛', confed: '联合会杯' };
+      const vp = st.ver ? NX.History.natPreview(st.ver.ti, st.ver.mi) : null;
+      const verBox = vers.length ? h('div', { class: 'panel col' }, h('b', null, `历史国家队版本（${vers.length} 个，来自维基百科大赛名单）`), h('div', { class: 'row wrap', style: { gap: '6px' } }, h('button', { class: 'btn sm' + (!st.ver ? ' primary' : ' ghost'), onclick: () => { st.ver = null; draw(); } }, '当前世界（按年代偏好）'), vers.map(v => h('button', { class: 'btn sm' + (st.ver && st.ver.ti === v.ti && st.ver.mi === v.mi ? ' primary' : ' ghost'), onclick: () => { st.ver = v; draw(); } }, `${v.year} ${CMP[v.comp] || v.comp}`))),
+        vp ? h('div', { class: 'col' }, h('div', { class: 'hint' }, `主教练 ${vp.tm.coach || '—'} · ${vp.squad.length} 人大名单 · 首发平均游戏评分 ${Math.round(vp.xi.reduce((a, e) => a + e.ovr, 0) / Math.max(1, vp.xi.length))} · 资料来源：维基百科《${vp.t.src}》`), h('div', { class: 'row wrap', style: { gap: '4px' } }, vp.xi.map(e => h('span', { class: 'tag' }, `${e.slot} ${e.cn} ${e.ovr}`)))) : null) : h('div', { class: 'hint' }, '这个国家暂时没有可用的历史大赛名单。');
+      root.append(verBox);
+      root.append(h('div', { class: 'panel col' }, h('h2', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, NX.Kit.flag(n.code, 22), n.name), h('div', { class: 'hint' }, `历史荣誉：${n.honours} · 文化 ${n.culture}/10 · 国内联赛 ${n.league}/10 · 设施 ${n.facilities}/10 · 球迷 ${n.fans}/10 · 协会管理 ${n.admin}/10`),
         n.strength < 55 ? h('div', { class: 'good' }, '小国开局：起点很低，但持续的足球建设可以培养出世界级球员。建议从“休闲/标准”难度开始。') : null,
         h('div', { class: 'row wrap' }, h('label', null, '职责 ', sel('role', Object.entries(Nn().ROLES))), h('label', null, '难度 ', sel('diff', [['casual', '休闲'], ['standard', '标准'], ['challenge', '挑战'], ['hardcore', '硬核'], ['sandbox', '沙盒（资格规则可自定义）']])),
           h('label', null, '规则 ', sel('rules', [['modern', '现代规则（VAR）'], ['classic', '历史规则（无 VAR）'], ['sandbox', '自定义架空规则（放宽改投资格）']])),
@@ -31,7 +37,8 @@
             const w = NX.World.create({ seed: 'nat-' + st.code + '-' + Date.now().toString(36), settings: { mode: 'random', era: st.era, diffPreset: st.diff === 'sandbox' ? 'sandbox' : st.diff, rules: st.rules === 'classic' ? 'classic' : 'modern' } });
             const { r, save } = NX.World.rngOf(w);
             Nn().setup(w, r, st); save();
-            w.name = `${n.name} · 国家队生涯`;
+            if (st.ver) { NX.History.applyNational(w, st.ver.ti, st.ver.mi); }
+            w.name = st.ver ? `${st.ver.year} ${n.name} · 国家队生涯` : `${n.name} · 国家队生涯`;
             if (NX.Account.current()?.user !== user) return;
             const record = await NX.Save.save(w, null, w.name);
             App.w = w; App.saveId = record.id;

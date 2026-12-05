@@ -185,11 +185,11 @@ test('U15 关系网络、颁奖典礼、技能进化、特殊拍卖真实影响�
   const star = Object.values(w.players).find(x => W2.evoEligible(x)); star.skillXP = 999; star.evoPending = true; const before = star.skills.slice();
   const ev = W2.evolve(w, star, 'B'); assert(ev.ok && before.every(s => star.skills.includes(s)) && NX.Skills.get(ev.id), '进化失败');
   // 拍卖资产：专用飞机 → 客场免费包机
-  const C = W2.initCollect(w); C.assets.jet = true; const f = NX.Life.upcomingAway(w)[0]; if (f) { NX.Life.apply(w, f); assert(w.travel[f.key].asset === '专用飞机', '飞机资产没有生效'); }
+  const C = W2.initCollect(w); C.assets.jet = true; const f = NX.Life.upcomingAway(w).find(x => !(w.travel || {})[x.key]); if (f) { NX.Life.apply(w, f); assert(w.travel[f.key].asset === '专用飞机', '飞机资产没有生效'); }
   return `好友默契进入比赛；“好友在这支球队”影响转会；金靴 ${boot ? boot.winner.label : '（样本不足）'}；${star.name} 进化为 ${ev.spec.name}；专用飞机生效`;
 });
 test('U16 业余俱乐部签传奇老将：必须出钱多 + 野心不大 + 不骄傲 + 准备养老', () => {
-  const w = world('lg'); const M = NX.Market; const buyer = Object.values(w.clubs).find(c => NX.Club.tierOf(w, c) === 3); w.userClub = buyer.id;
+  const w = NX.World.create({ seed: 'lg', settings: { mode: 'scratch', startTier: 3 } }); const M = NX.Market; const buyer = Object.values(w.clubs).find(c => NX.Club.tierOf(w, c) === 3 && c.id !== w.userClub); w.userClub = buyer.id;
   const vets = Object.values(w.players).filter(p => !p.retired && p.club !== buyer.id && M.isLegendVet(p));
   let normal = 0, rich = 0, bad = 0;
   for (const p of vets) { const need = M.demandWage(w, p, buyer), so = M.signOnNeed(w, p);

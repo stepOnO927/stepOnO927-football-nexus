@@ -47,6 +47,12 @@ jobs:
         run: node tests/run.js
       - name: UPDATE V 验收
         run: node tests/universe.js
+      - name: UPDATE VI 历史数据库验收
+        run: node tests/history.js
+      - name: 0.6.0 联赛 / 欧冠 / 手感验收
+        run: node tests/season6.js
+      - name: 0.5.x 专项（比赛控制 / Theychat / TaoBao / 鞋柜 / Fly3Pro）
+        run: for t in update-vi theychat taobao-players footloop-vault fly3pro-chat; do node tests/$t.js || exit 1; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

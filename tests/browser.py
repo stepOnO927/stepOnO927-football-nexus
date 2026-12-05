@@ -14,7 +14,7 @@ async def main():
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and '404' not in m.text else None)
         await pg.goto(URL); await pg.wait_for_timeout(800)
         # 主菜单 10 项全部可进入
-        items = ['新建足球世界', '存档管理', '传奇拍卖', '快速战术比赛', '历史球队挑战', '沙盒模式', '足球百科', '荣誉殿堂']
+        items = ['CLUB EMPIRE', '存档管理', '传奇拍卖', '快速战术比赛', '历史球队挑战', '沙盒模式', '足球百科', '荣誉殿堂']
         for it in items:
             await pg.click(f'.menu-item:has-text("{it}")'); await pg.wait_for_timeout(400)
             n = await pg.locator('button').count()
@@ -28,7 +28,7 @@ async def main():
         ok('百科页面全部可用', not errs)
         # 新建世界（真实豪门）
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        await pg.click('.menu-item:has-text("新建足球世界")'); await pg.wait_for_timeout(300)
+        await pg.click('.menu-item:has-text("CLUB EMPIRE")'); await pg.wait_for_timeout(300)
         t0 = time.time(); await pg.click('text=生成世界 ▶'); await pg.wait_for_selector('.career', timeout=20000); gen = time.time() - t0
         ok('新建足球世界并写入 IndexedDB', True, f'{gen:.1f}s')
         tabs = ['一线队', '阵容与战术', '球员市场', '管理层', '青训学院', '训练中心', '设施建设', '财政', '联赛与杯赛', 'NEXUS NEWS', '收件箱', '历史档案', '幕后交易', '存档与系统']
