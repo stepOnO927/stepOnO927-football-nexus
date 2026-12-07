@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),NX=require('./load');
+const w=NX.World.create({seed:'competition-ui-073',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}), c=w.clubs[w.userClub],e=w.season.europe;
+const real=ids=>ids.filter(id=>w.clubs[id].real).length;
+assert.ok(real(e.domestic)>=23);assert.ok(real(e.schedule.flatMap(f=>[f.home,f.away]))>=10);
+console.log('Real participants:',real(e.domestic),'/25 domestic;',real(e.schedule.flatMap(f=>[f.home,f.away])),'/14 playoffs');
+const f=e.schedule[0],spec=NX.Season.matchSpec(w,f,'human','key');assert.equal(spec.home.ctrl,'ai');assert.equal(spec.away.ctrl,'ai');
+assert.ok(NX.Classic.appoint(w,'ESP').ok);const n=w.nation,view=NX.Nation.teamClub(w,n.code,n.squad);
+const [a,b]=[view.lineup.slots[0],view.lineup.slots[9]];[view.lineup.slots[0],view.lineup.slots[9]]=[b,a];n.lineup=JSON.parse(JSON.stringify(view.lineup));n.formation=view.formation;
+const national=NX.Nation.matchSpecFor(w,{home:'ESP',away:'FRA',key:'national-check'},'human');assert.equal(national.home.ctrl,'ai');assert.equal(national.away.ctrl,'ai');assert.equal(national.home.players[0].id,b);
+const D=NX.Discipline,pf=D.predictionFixtures(w)[0],cash=c.money;assert.ok(pf);assert.ok(D.predict(w,pf.key,'home').ok);assert.ok(!D.predict(w,pf.key,'away').ok);
+D.settlePrediction(w,pf,{teams:[{score:2},{score:1}]});assert.equal(w.predictions.points,3);D.settlePrediction(w,pf,{teams:[{score:2},{score:1}]});assert.equal(w.predictions.points,3);assert.equal(c.money,cash);
+const restored=NX.Save.restore(NX.Save.makeRecord(w,'competition','competition')).w;assert.deepEqual(restored.predictions,w.predictions);assert.deepEqual(restored.nation.lineup,n.lineup);
+console.log('Simulation-only, national slot persistence, real participants and fictional predictions passed.');

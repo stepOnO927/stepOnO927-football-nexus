@@ -5,7 +5,7 @@
   const knockoutWeeks=[[27,28],[31,32],[36,37],[44]];
   const labels=['十六强','八强','半决赛','决赛'];
   const topCountries=()=>NX.Classic.top.map(x=>x[0]);
-  const ranked=(w,league,prior)=> (prior?.[league.id]||league.clubs.slice().sort((a,b)=>w.clubs[b].reputation-w.clubs[a].reputation||a.localeCompare(b))).filter(id=>w.clubs[id]);
+  const ranked=(w,league,prior)=> (prior?.[league.id]||league.clubs.slice().sort((a,b)=>Number(!!w.clubs[b].real)-Number(!!w.clubs[a].real)||w.clubs[b].reputation-w.clubs[a].reputation||a.localeCompare(b))).filter(id=>w.clubs[id]);
   function qualifiers(w,prior) {
     const tops=w.leagues.filter(l=>l.tier===0&&topCountries().includes(l.country));
     const other=w.leagues.filter(l=>l.tier===0&&NX.Classic.extra.some(x=>x[0]===l.country));

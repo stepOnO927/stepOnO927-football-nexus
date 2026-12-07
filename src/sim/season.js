@@ -131,6 +131,7 @@
     return out;
   }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
+    if(['europe','continental'].includes(f.comp)){ctrlHome='ai';ctrlAway='ai';}
     if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = NX.Classic.clubRotation(w,w.clubs[f.home],f), ac = NX.Classic.clubRotation(w,w.clubs[f.away],f);
     const aggregate=f.comp==='europe'?NX.Europe.aggregate(w.season.europe,f):null;
@@ -158,6 +159,7 @@
     NX.Suspensions.serve(w,f);
     NX.LivingWorld.recordMatch(w, S);
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
+    NX.Discipline?.settlePrediction(w,f,S);
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
