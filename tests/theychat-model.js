@@ -6,7 +6,7 @@ NX.UI = { Settings: { theychatAI: true } };
 
 async function test() {
   const input = '还愿意和我们谈半年租借吗？';
-  const plan = { text: input, contact: '对方代表', role: '俱乐部代表', identity: { type: 'rep' }, previousReplies: [], recent: [] };
+  const plan = { text: input, contact: '对方代表', role: '俱乐部代表', identity: { type: 'rep', pride: 91, confidence: 87 }, player: { injuredWeeks: 2 }, previousReplies: [], recent: [] };
   const example = NX.ChatCoaching.roles.rep.lesson[0][1];
   for (const bad of [input, example, 'I do not know.']) {
     const requests = [];
@@ -18,12 +18,24 @@ async function test() {
     const result = await NX.TheychatUI.interpret(plan, fetch);
     assert.equal(requests.length, 2);
     assert.equal(requests[0].messages.at(-1).content, input);
-    assert.ok(requests[0].messages[0].content.includes('多轮示范'));
+    assert.ok(!requests[0].messages[0].content.includes('多轮示范'), '不得重新塞入长篇训练示例');
+    for(const req of requests) {
+      assert.match(req.messages[0].content, /"pride":91/);
+      assert.match(req.messages[0].content, /"confidence":87/);
+      assert.match(req.messages[0].content, /"injuredWeeks":2/);
+      assert.ok(!req.messages[0].content.includes(example));
+    }
     assert.equal(requests[1].format, undefined);
     assert.equal(result.engine, 'Ollama · ' + (NX.UI.Settings.theychatModel || 'qwen3:4b'));
     assert.equal(requests[0].model, NX.UI.Settings.theychatModel || 'qwen3:4b');
     assert.equal(requests[1].model, requests[0].model);
     assert.match(result.response, /提前召回/);
+  }
+  for(const invalid of ['not JSON', '{}', '{"response":null}']) {
+    let calls=0;
+    const result=await NX.TheychatUI.interpret(plan,async()=>({ok:true,json:async()=>({message:{content:++calls===1?invalid:'我们会评估半年租借以及召回条款。'}})}));
+    assert.equal(calls,2,'无效格式也必须触发重试');
+    assert.match(result.response,/召回/);
   }
   NX.UI.Settings.theychatModel = 'custom-model:latest';
   const switched = await NX.TheychatUI.interpret(plan, async (_, init) => {
