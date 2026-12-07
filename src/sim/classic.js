@@ -52,7 +52,7 @@
       const preserveLower=pool.includes(user)&&!user.real&&previousTier>0&&i<5;
       const leaders=pool.filter(c=>!preserveLower||c!==user).slice(0,max);
       const named=extra.find(row=>row[0]===country)?.[3]||[];
-      for(const brand of named) if(leaders.length<max&&!pool.some(c=>c.name.toLowerCase().includes(brand.toLowerCase()))) leaders.push(makeClub(w,rng,country,0,brand));
+      for(const brand of named) if(leaders.length<max&&!pool.some(c=>[c.name,c.latin].some(s=>s&&s.toLowerCase().includes(brand.toLowerCase())))) leaders.push(makeClub(w,rng,country,0,brand));
       while(leaders.length<max)leaders.push(makeClub(w,rng,country,0));
       assign(i===0?'L0':country+'1',0,country,name,leaders);
       const reserves=pool.filter(c=>!placed.has(c.id));

@@ -86,7 +86,7 @@
       id: nid(w, 'r'), name: e.cn, latin: e.latin, short: e.cn, nat: e.nat, natCn: nat[0], flag: nat[1], birthCity: null,
       age, birthYear: w.year - age, height: null, weight: null, foot: null, weak: null,
       pos: e.pos, alt: e.alt, sub: {}, real: true, realKey: e.key, person: e.person, era: e.year, eraClub: e.club, verified: e.verified, source: e.source,
-      skills: [], club: null, history: [{ year: e.year, club: (NX.REAL.CLUBS[e.club] || {}).name || NX.REAL.OTHER[e.club] || e.club, note: '年代版本来源赛季' }], honors: [],
+      skills: [], club: null, history: [{ year: e.year, club: NX.ClubArchive.club(e.club,e.year)?.name || (NX.REAL.CLUBS[e.club] || {}).name || NX.REAL.OTHER[e.club] || e.club, note: '年代版本来源赛季' }], honors: [],
       morale: 75, form: 7, fitness: 100, injury: 0, contractEnd: w.year + rng.int(1, 4), agent: rng.pick(AGENTS),
       stats: { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0 }, career: { apps: 0, goals: 0, assists: 0 }, xp: {}, trainWeek: 0,
     };
@@ -102,6 +102,7 @@
     if (e.skill) p.skills.push(e.skill);
     else p.skills = NX.Skills.genFor(p, pr);
     p.growth = 'steady';
+    if(e.archive)p.archiveBirth=e.birth;
     p.value = M.value(p); p.wage = M.wageFor(p);
     w.players[p.id] = p;
     return p;
@@ -205,16 +206,22 @@
     const spanish = S.pyramid === 'spain';
     const realOrder = Object.keys(NX.REAL.CLUBS).filter(key => !spanish || NX.REAL.CLUBS[key].country === 'ESP');
     let userRealKey = S.mode === 'real' ? S.realClub : null;
-    if (userRealKey && !realOrder.includes(userRealKey)) userRealKey = realOrder[0];
+    if (userRealKey && !realOrder.includes(userRealKey)) {
+      const requested=NX.ClubArchive.club(userRealKey,S.realEra);
+      if(requested&&(!spanish||requested.country==='ESP'))realOrder.push(userRealKey);
+      else userRealKey=realOrder[0];
+    }
     if (userRealKey) { realOrder.splice(realOrder.indexOf(userRealKey), 1); realOrder.unshift(userRealKey); }
     const realClubs = [];
     for (const key of realOrder) {
-      const RC = key === userRealKey && NX.REAL.eras[key + ':' + S.realEra] || NX.REAL.CLUBS[key];
+      const RC = key === userRealKey ? NX.ClubArchive.club(key,S.realEra) : NX.REAL.CLUBS[key];
       const c = genClub(w, rng.fork('rc' + key), 0, { name: RC.name, short: key, region: RC.country in NX.REGIONS ? RC.country : 'ESP', city: RC.city, colors: RC.colors, stadium: RC.stadium, style: RC.template });
       c.real = true; c.realKey = key; c.era = RC.era; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
+      c.country=RC.country;
+      if(RC.archive){c.reputation=clamp(RC.level+rng.int(-3,6),35,95);c.money=Math.round((RC.level-45)*2e6);c.fans=Math.round((RC.level-45)*140000);c.archiveLevel=RC.level;}
       c.flag = (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
       c.facilities = { stadium: 5, training: 4, youth: 4, medical: 4, commercial: 4 };
-      const roster = NX.REAL.players.filter(e => e.club === key && e.year === RC.era);
+      const roster = NX.ClubArchive.activeRoster(key,RC.era);
       for (const e of roster) {
         if (!S.allowMultiEra && w.realUsed[e.person]) continue;
         w.realUsed[e.person] = e.key;
@@ -260,7 +267,7 @@
     // ---- 填充阵容 ----
     leagueClubs.forEach((arr, t) => arr.forEach(c => {
       let lvl = TIERS[t].ovr * (S.mode === 'sandbox' && S.levelMult ? S.levelMult : 1);
-      if (c.real) lvl = 74;
+      if (c.real) lvl = c.archiveLevel || 74;
       fillSquad(w, rng, c, lvl, c.ageBias || (S.mode === 'sandbox' ? S.ageShift || 0 : 0));
       genYouth(w, rng, c, c.youthBoost ? 14 : 6, TIERS[t].ovr - (c.youthBoost ? -6 : 0));
       if (c.money) c.money = Math.round(c.money * (c === user ? S.moneyMult * (NX.Diff ? (NX.Diff.PRESETS[S.diffPreset || 'standard'] || NX.Diff.PRESETS.standard).startFunds : 1) : 1));
@@ -279,7 +286,7 @@
       const lvl = c.real ? 76 : TIERS[leagueClubs.findIndex(a => a.includes(c))].ovr;
       for (const r of ROLES) {
         let s;
-        if (r.id === 'head' && c.real) { const RC = NX.REAL.eras[c.realKey + ':' + c.era] || NX.REAL.CLUBS[c.realKey]; s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
+        if (r.id === 'head' && c.real && NX.ClubArchive.club(c.realKey,c.era)?.coach) { const RC = NX.ClubArchive.club(c.realKey,c.era); s = genStaff(w, rng, 'head', 90, { cn: RC.coachCn, latin: RC.coach, nat: RC.country, skill: RC.coachSkill }); }
         else s = genStaff(w, rng, r.id, lvl);
         s.club = c.id; c.staff[r.id] = s.id;
       }
@@ -322,3 +329,4 @@
   function rngOf(w) { const r = new NX.RNG(1); r.s = w.rngState >>> 0; return { r, save: () => { w.rngState = r.s; } }; }
   NX.World = { create, genPlayer, makeReal, genStaff, genClub, genYouth, fillSquad, signPlayer, TIERS, SQUAD_TEMPLATE, AGENTS, CULTURES, rngOf, nid };
 })(globalThis.NX = globalThis.NX || {});
+
