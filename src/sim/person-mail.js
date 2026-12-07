@@ -53,6 +53,7 @@ function reply(w,id,model){
  const decision=generated?candidate:v.preferred;
  const strongest=Object.entries(v.factors).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0]?.[0]||'综合情况';
  l.status=decision;l.score=v.score;l.engine=generated?model.engine:'游戏内人物决策';l.response=generated?parsed[2].trim():((decision==='accept'?'我愿意接受这个方向。':decision==='counter'?'我需要先进一步谈清条件。':'目前我不愿意接受。')+'现阶段我最看重'+strongest+'。'+(v.reasons[0]||''));
+ if(decision==='counter'&&['recruit','renew'].includes(l.kind)){const c=w.clubs[w.userClub],p=v.who.entity,need=v.who.kind==='player'?NX.Market.demandWage(w,p,c):NX.Market.staffAsk(w,p,c);l.counterWage=Math.round(Math.max(l.wage,need*(1+Math.max(0,v.profile.pride-50)/350))/100)*100;}
  l.allowed=v.allowed;l.factors=v.factors;
  w.inbox.unshift({id:'person-mail:'+l.id,type:'info',title:l.name+' · '+labels[decision],body:l.response,y:w.year,wk:w.week,read:false,done:false,personMail:l.id,personContact:l.to});
  return l;
@@ -65,6 +66,7 @@ function confirm(w,id){
  else if(l.kind==='task')r=NX.StaffWork.assign(w,p.id,l.task);
  else if(l.kind==='recruit'&&v.who.kind==='staff'){if(l.wage>NX.Market.wageRoom(w,c))return {ok:false,why:'工资超预算'};r=NX.Market.hireStaff(w,c,p,l.wage,l.years);}
  else if(l.kind==='meeting'){(st(w).meetings||=[]).push({id:l.id,to:l.to,year:w.year,week:w.week});r={ok:true};}
+ else if(l.kind==='renew'&&v.who.kind==='player'){if(l.wage>NX.Market.wageRoom(w,c))return {ok:false,why:'工资超预算'};r=NX.Market.renew(w,c,p,{wage:l.wage,years:l.years});if(!r.ok)r.why=r.reasons?.join('；')||'续约条件不足';}
  else if(l.kind==='renew'&&v.who.kind==='staff'){if(l.wage<NX.Market.staffAsk(w,p,c)*.95||l.wage>NX.Market.wageRoom(w,c))return {ok:false,why:'合同待遇或预算不满足'};p.wage=l.wage;p.contractEnd=w.year+l.years;r={ok:true};}
  else return {ok:false,why:'球员合同请进入正式转会或续约界面确认'};
  if(r.ok)l.confirmed=true;return r;
