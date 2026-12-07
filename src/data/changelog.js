@@ -2,7 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
-    { v: '0.6.4', date: '2026-12-07', title: 'Interaction Fixes', save: 4, items: ['修复长国家名单无法滚动，新增搜索与键盘选择；历史俱乐部国家筛选同步有效选择；恢复12组历史羁绊并修正档案姓名匹配。','FootReddit投票评论、FootBay购买、CareerLink签约、RateMyCoach评价与地图搜索实际交互并持久化。'] },
+    { v: '0.6.4', date: '2026-12-07', title: 'Interaction Fixes', save: 4, items: ['修复长国家名单无法滚动，新增搜索与键盘选择；历史俱乐部国家筛选同步有效选择；恢复12组历史羁绊并修正档案姓名匹配；NexusTube保存并播放实际比赛关键事件。','FootReddit投票评论、FootBay购买、CareerLink签约、RateMyCoach评价与地图搜索实际交互并持久化。'] },
     { v: '0.6.3', date: '2026-12-07', title: 'Complete World · Discipline and Club Operations', save: 4, items: ['降低自动犯规与停赛频率，罚牌按赛事累计，停赛按实际比赛执行。','历史自由市场新增132位真实球员，按年龄和位置分层；新增70家有历史国脚记录的混编俱乐部。','复原独立采购、地产、航空酒店与员工任务系统；28 App、历史国家队征召、授权头像和新版手机壳。修复首次读档状态差异。'] },
     { v: '0.6.2', date: '2026-12-07', title: 'Classic · Historic Clubs in the World', save: 4, items: ['新增八家中国历史俱乐部与独立中超，80 家历史俱乐部实际进入经典生涯。','修复伤停阵容空位、真球员自由市场清退与历史队重复问题。'] },
     { v: '0.6.1', date: '2026-12-07', title: 'Integration · Classic, Living World and TheyChat', save: 4, items: ['整合经典模式、全球赞助、AI俱乐部与人物关系、邮件确认和可切换本地模型。', '补齐头球争顶、定位球主罚、断球预览与薪资平衡。', '61 支国家队优先真实名单，340 个历史阵容来源、分层实力与长期人才补位。'] },

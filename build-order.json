@@ -59,7 +59,8 @@
   "src/sim/cloud-saves.js",
   "src/sim/save.js",
   "src/engine/scenarios.js",
-  "src/sim/web-community.js"
+  "src/sim/web-community.js",
+  "src/sim/match-replay.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -76,6 +77,7 @@
   "src/ui/classic.js",
   "src/ui/newsdesk.js",
   "src/ui/web-apps.js",
+  "src/ui/match-replay.js",
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",

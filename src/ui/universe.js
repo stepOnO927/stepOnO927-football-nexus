@@ -116,6 +116,7 @@
       if (st.site === 'news') { NX.NewsDesk.render(w, body); return; }
       if (st.site === 'assistant') { NX.NewsDesk.assistant(w, body); return; }
       if (st.site === 'nexustube') {
+        NX.ReplayUI.section(w,body);
         const H = w.season?.hl || {};
         const clips = NX.News.articles(w).filter(n => n.type === 'match' || n.type === 'club').slice(0, 9);
         body.append(h('h2', null, 'NexusTube'), h('p', { class: 'hint' }, '比赛集锦与赛前简报'),

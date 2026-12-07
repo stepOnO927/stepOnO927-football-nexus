@@ -170,6 +170,7 @@
       NX.Ownership.matchBonus(w, w.clubs[w.userClub], f.comp, won, !knockout && hs === as);
     }
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
+    NX.MatchReplay.record(w,f,S);
     if (w.season.results.length > (w.classic?9000:1200)) w.season.results.shift();
     if (f.comp === 'continental') {
       w.season.continental.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : S.result.winner === 1 ? f.away : null });
