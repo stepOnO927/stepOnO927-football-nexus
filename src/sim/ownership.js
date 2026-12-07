@@ -19,10 +19,11 @@
     const strength = Math.round(NX.U.avg(ratings)) || 0;
     const tier = NX.Club.tierOf(w, c);
     const score = Math.round(strength * .38 + c.reputation * .42 + (3 - tier) * 5 + Math.min(5, c.capacity / 12000));
+    const staff=NX.Club.staffImpact(w,c);
     const limit = Math.floor(Math.max(0, Math.min(120e6,
       strength ** 2 * 370 + c.reputation ** 2 * 1200 + c.capacity * 60 + c.fans * 1.5 +
-      Math.min(15e6, Math.max(0, c.money) * .25) - (c.debt || 0) * .85)) / 10000) * 10000;
-    return { strength, tier, score, limit, rate: Math.max(5, Math.min(14, 16 - Math.floor(score / 8))) };
+      Math.min(15e6, Math.max(0, c.money) * .25) - (c.debt || 0) * .85)*staff.credit) / 10000) * 10000;
+    return { strength, tier, score, limit, rate: Math.max(5, Math.min(14, 16 - Math.floor(score / 8) - staff.bankRate)) };
   }
 
   function quote(w, c, amount, weeks) {
@@ -83,7 +84,8 @@
     const { name, target } = offers(w, c, kind)[record.index];
     const { score, tier } = profile(w, c);
     const commercial = NX.Club.sr(w, c, 'commercial');
-    const chance = NX.U.clamp(.55 + (score - target) / 85 + (commercial - 50) / 160 + (c.formIdx || 0) * .035, .12, .94);
+    const impact=NX.Club.staffImpact(w,c);
+    const chance = NX.U.clamp(.55+impact.business/100 + (score - target) / 85 + (commercial - 50) / 160 + (c.formIdx || 0) * .035, .12, .94);
     const roll = (NX.hashStr([w.seed, c.id, kind, name, s.clock].join(':')) % 10000) / 10000;
     const grantEligible = c.facilities.youth >= 2 && c.youth.length >= 6;
     const approved = kind === 'grant' ? grantEligible && !repayment(c)?.arrears : roll < chance;
@@ -92,12 +94,12 @@
     const scale = Math.max(1, (score + target / 3) / 36);
     let body = kind === 'grant' ? '政府未批准。要求青训设施至少 2 级、至少 6 名青训球员且无逾期款。' : '对方评估了俱乐部体量、战绩与商业能力，决定暂不签约。';
     if (approved && kind === 'grant') {
-      const amount = round((4 - tier) * 90000 + c.facilities.youth * 45000);
+      const amount = round(((4 - tier) * 90000 + c.facilities.youth * 45000)*impact.funding);
       s.grantYear = w.year;
       credit(c, 'government', amount);
       body = `青训发展补贴 ${NX.U.money(amount)} 已进入俱乐部账户。`;
     } else if (approved && kind === 'investor') {
-      const amount = round(380000 * scale);
+      const amount = round(380000 * scale*impact.funding);
       s.contracts[kind] = { name, until: s.clock + 16, share: .1 };
       credit(c, 'partnerInvestment', amount);
       body = `投资 ${NX.U.money(amount)} 已到账。未来 16 周，投资人获得转播、商品和赞助收入的 10%。`;
@@ -150,3 +152,4 @@
 
   NX.Ownership = { TERMS, LABELS, profile, quote, borrow, repay, repayment, debt, offers, pitch, weekly, matchBonus };
 })(globalThis.NX = globalThis.NX || {});
+

@@ -5,23 +5,23 @@
   const M = NX.M;
   // 每个职位都接入了真实的游戏效果（见 effect 字段与引用位置）
   const STAFF_ROLES = [
-    { id: 'chair', cn: '俱乐部主席', w: [.1, .4, .15, .15, .1, .1], effect: '决定赛季目标和拨款幅度' },
-    { id: 'ceo', cn: '首席执行官', w: [.2, .35, .2, .1, .1, .05], effect: '协调赞助合作与商业决策' },
-    { id: 'technical', cn: '技术总监', w: [.45, .1, .1, .2, .1, .05], effect: '协助设计技术体系并研究对手阵型' },
-    { id: 'fieldScout', cn: '球探', w: [.2, .05, .1, .5, .1, .05], effect: '完成现场观察和球员报告' },
-    { id: 'legal', cn: '法律顾问', w: [.3, .15, .12, .13, .1, .2], effect: '协助结构化交易的付款与条款评估' },
+    { id: 'chair', cn: '俱乐部主席', w: [.1, .4, .15, .15, .1, .1], effect: '改善融资额度、投资和青训拨款；AI俱乐部战略预算' },
+    { id: 'ceo', cn: '首席执行官', w: [.2, .35, .2, .1, .1, .05], effect: '提高赞助商适配度与外部合作获批概率' },
+    { id: 'technical', cn: '技术总监', w: [.45, .1, .1, .2, .1, .05], effect: '改善战术执行：传球、拦截与临场决策' },
+    { id: 'fieldScout', cn: '球探', w: [.2, .05, .1, .5, .1, .05], effect: '与首席球探协作，提高球员报告精度及推荐质量' },
+    { id: 'legal', cn: '法律顾问', w: [.3, .15, .12, .13, .1, .2], effect: '降低转会谈判成本和银行贷款利率' },
     { id: 'head', cn: '主教练', w: [.25, .2, .15, .25, .1, .05], effect: '比赛中全队短传/抢断加成；管理技能生效' },
     { id: 'assistant', cn: '助理教练', w: [.3, .1, .2, .3, .05, .05], effect: '赛前提供对手分析与战术建议；评分≥75时全队防守反应点+1' },
     { id: 'director', cn: '体育总监', w: [.15, .25, .2, .3, .05, .05], effect: '转会谈判时对方要价降低（最多-12%）；可授权自动续约' },
     { id: 'attack', cn: '进攻教练', w: [.45, .1, .15, .15, .1, .05], effect: '射门/传球/盘带子属性训练收益提升' },
     { id: 'defense', cn: '防守教练', w: [.45, .1, .15, .15, .1, .05], effect: '防守/身体子属性训练收益提升' },
     { id: 'gk', cn: '门将教练', w: [.5, .05, .1, .2, .1, .05], effect: '门将属性训练收益提升' },
-    { id: 'fitness', cn: '体能教练', w: [.45, .05, .1, .2, .1, .1], effect: '赛后体能恢复速度提升、受伤概率下降' },
+    { id: 'fitness', cn: '体能训练师', w: [.45, .05, .1, .2, .1, .1], effect: '训练收益、体能效率、士气提升；训练和比赛受伤风险下降' },
     { id: 'youthHead', cn: '青训主管', w: [.3, .25, .15, .2, .05, .05], effect: '青训招募数量与质量提升' },
     { id: 'youthCoach', cn: '青训教练', w: [.45, .05, .2, .15, .1, .05], effect: '青训球员每周成长速度提升' },
     { id: 'scout', cn: '首席球探', w: [.2, .05, .1, .5, .1, .05], effect: '球员潜力评估更精准（区间更窄）；发现更多市场人才' },
-    { id: 'analyst', cn: '数据分析师', w: [.4, .05, .1, .35, .05, .05], effect: '解锁对手倾向分析；比赛中全队拦截+2' },
-    { id: 'physio', cn: '队医', w: [.5, .05, .1, .2, .1, .05], effect: '伤病恢复时间缩短' },
+    { id: 'analyst', cn: '数据分析师', w: [.4, .05, .1, .35, .05, .05], effect: '解锁对手倾向分析；能力越高拦截执行越强' },
+    { id: 'physio', cn: '康复师 / 队医', w: [.5, .05, .1, .2, .1, .05], effect: '伤病康复加速、恢复体能和士气；身体训练更安全' },
     { id: 'commercial', cn: '商业总监', w: [.3, .2, .3, .1, .05, .05], effect: '赞助与商品收入提升' },
     { id: 'finance', cn: '财务总监', w: [.3, .3, .1, .2, .05, .05], effect: '债务利息与设施维护费用降低' },
     { id: 'pr', cn: '公关总监', w: [.2, .1, .5, .1, .05, .05], effect: '球迷增长速度提升；负面事件对士气影响降低' },
@@ -32,6 +32,52 @@
   function staffRating(s) { const w = (ROLE[s.role] || STAFF_ROLES[0]).w; return Math.round(ATTR_KEYS.reduce((a, k, i) => a + s.attrs[k] * w[i], 0)); }
   function staffOf(w, c, role) { const id = c.staff && c.staff[role]; return id ? w.staff[id] : null; }
   function sr(w, c, role, dflt = 40) { const s = staffOf(w, c, role); return s ? Math.max(0, s.rating - (NX.Social?.staffFriction(w, c, s) || 0)) : dflt; }
+  // Temporary staff projects never stack, expire on the season clock, and stop on dismissal.
+  function staffProject(w,c,role) {
+    const p=c?.staffProjects?.[role]; return p&&p.sid===c.staff?.[role]&&p.year===w.year&&p.until>=w.week?clamp(p.power,0,1):0;
+  }
+  function staffPower(w,c,role) {return clamp((sr(w,c,role)-40)/55,0,1);}
+  function staffImpact(w,c) {
+    const q=role=>staffPower(w,c,role), t=role=>staffProject(w,c,role);
+    return {
+      credit:1+.08*q('chair')+.04*t('chair'), funding:1+.12*q('chair')+.06*t('chair'),
+      business:6*q('ceo')+3*t('ceo')+3*q('commercial')+3*t('commercial'),
+      legalDiscount:.05*q('legal')+.025*t('legal'), bankRate:1.2*q('legal')+1.3*q('finance')+.5*t('legal'),
+      tactical:2*q('technical')+t('technical'), analyze:2*q('analyst')+t('analyst'),
+      scouting:clamp(sr(w,c,'scout')+.25*Math.max(0,sr(w,c,'fieldScout')-40)+8*t('fieldScout')+5*t('scout'),40,99),
+      lossShield:.30*q('pr')+.10*t('pr'), growthProject:.15*t('youthCoach'), intakeProject:Math.round(2*t('youthHead')),
+      director:.04*t('director'), maintenance:.04*t('finance')
+    };
+  }
+  function staffEffectText(w,c,role) {
+    const x=staffImpact(w,c), e=staffEffects(w,c), r=sr(w,c,role), t=staffProject(w,c,role),pct=n=>Math.round(n*100)+'%';
+    const info={chair:'融资额度 +'+pct(x.credit-1)+'；拨款/投资 +'+pct(x.funding-1),ceo:'赞助与商业适配合计 +'+x.business.toFixed(1),
+      technical:'传球/拦截执行 +'+x.tactical.toFixed(1),fieldScout:'综合球探精度 '+Math.round(x.scouting),legal:'转会费谈判 -'+pct(x.legalDiscount)+'；银行利率合计 -'+x.bankRate.toFixed(1)+'百分点',
+      head:'比赛传球/抢断 '+clamp((r-60)/10,-1,3).toFixed(1),assistant:r>=75?'防守反应点 +1':'达到75分解锁防守反应点 +1',
+      director:'转会费谈判 -'+pct(clamp((r-50)/250,0,.12)+x.director),attack:'进攻训练 ×'+(1+(r-50)/120+.20*t).toFixed(2),defense:'防守/身体训练 ×'+(1+(r-50)/120+.20*t).toFixed(2),gk:'门将训练 ×'+(1+(r-50)/120+.20*t).toFixed(2),
+      fitness:'训练 ×'+e.training.toFixed(2)+'；疲劳 ×'+e.fatigue.toFixed(2),physio:'每周额外康复 '+pct(e.rehab)+'；伤病风险 ×'+e.injurySafety.toFixed(2),
+      youthHead:'额外青训招募 '+Math.round((r-50)/20+x.intakeProject)+'；质量 '+((r-50)/6).toFixed(1),youthCoach:'青训成长系数 +'+pct((r-50)/100+x.growthProject),
+      scout:'综合球探精度 '+Math.round(x.scouting),analyst:'额外拦截 +'+x.analyze.toFixed(1),commercial:'商业适配合计 +'+x.business.toFixed(1)+'；商品收益 ×'+(1+(r-50)/250).toFixed(2),
+      finance:'维护/普通债息 -'+pct(clamp((r-40)/300,0,.18)+x.maintenance)+'；银行利率合计 -'+x.bankRate.toFixed(1)+'百分点',pr:'失利士气损失 -'+pct(x.lossShield)};
+    return (info[role]||'')+(t?' · 专项至第 '+c.staffProjects[role].until+' 周':'');
+  }
+  function staffEffects(w,c) {
+    const f=clamp((sr(w,c,'fitness')-40)/55,0,1), r=clamp((sr(w,c,'physio')-40)/55,0,1);
+    return { training:1+.30*f, physical:1+.15*r, fatigue:1-.32*f, injurySafety:1-.22*f-.25*r,
+      recovery:22+7*f+5*r, rehab:.55*r, morale:Math.round(3*f+2*r) };
+  }
+  function recoverPlayer(w,c,p,e=staffEffects(w,c)) {
+    const injured=p.injury>0;
+    p.fitness=clamp((p.fitness??100)+e.recovery,0,100);
+    if(injured) {
+      p.rehabProgress=(p.rehabProgress||0)+e.rehab;
+      const extra=Math.floor(p.rehabProgress);
+      p.rehabProgress-=extra;
+      p.injury=Math.max(0,p.injury-1-extra);
+      if(!p.injury)p.rehabProgress=0;
+    } else p.rehabProgress=0;
+    if(e.morale && (injured || (p.morale??70)<75)) p.morale=clamp((p.morale??70)+Math.min(e.morale,Math.max(0,90-(p.morale??70))),0,100);
+  }
   const FAC = {
     stadium: { cn: '主球场', base: 6e6, desc: lvl => `容量 +${lvl * 6000}，门票收入提升` },
     training: { cn: '训练基地', base: 4e6, desc: lvl => `全队每周成长 +${lvl * 8}%` },
@@ -85,13 +131,18 @@
   function validateLineup(w, c) {
     const L = c.lineup; if (!L) return autoLineup(w, c);
     const slots = formationSlots(c);
-    if (L.slots.length !== slots.length || L.slots.some(id => !id || !c.squad.includes(id) || !available(w, w.players[id])) || new Set(L.slots).size !== L.slots.length) return autoLineup(w, c);
-    L.bench = L.bench.filter(id => c.squad.includes(id) && available(w, w.players[id]) && !L.slots.includes(id));
+    if (!Array.isArray(L.slots)||L.slots.length!==slots.length) return autoLineup(w,c);
+    const pool=c.squad.map(id=>w.players[id]).filter(p=>available(w,p));
+    const valid=new Set(pool.map(p=>p.id)), used=new Set();
+    L.slots=L.slots.map(id=>valid.has(id)&&!used.has(id)?(used.add(id),id):null);
+    L.slots.forEach((id,i)=>{if(id)return;const p=pool.filter(p=>!used.has(p.id)).sort((a,b)=>M.ratingAt(b,slots[i][0])-M.ratingAt(a,slots[i][0]))[0];if(p){L.slots[i]=p.id;used.add(p.id);}});
+    L.bench=[...new Set([...(L.bench||[]),...pool.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>p.id)])].filter(id=>valid.has(id)&&!used.has(id)).slice(0,9);
+    for(const k of ['captain','pk','fk','ck'])if(!used.has(L[k])) L[k]=L.slots.find(Boolean)||null;
     return L;
   }
   function mgrMods(w, c, opp) {
-    const m = {};
-    if(c.id===w.userClub){m.intercept=(NX.Supply?.effect(w,'analysis')||0)*.5;if(w.oppReport&&w.oppReport.until>=w.week)m.intercept+=w.oppReport.bonus||0;}
+    const impact=staffImpact(w,c); const m = {injurySafety:staffEffects(w,c).injurySafety,pass:impact.tactical,intercept:impact.tactical};
+    if(c.id===w.userClub){m.intercept+=(NX.Supply?.effect(w,'analysis')||0)*.5;if(w.oppReport&&w.oppReport.until>=w.week)m.intercept+=w.oppReport.bonus||0;}
     const h = (c.id === w.userClub && w.discipline && w.discipline.coachBanWeeks > 0) ? null : staffOf(w, c, 'head');
     if (h) { const b = clamp((h.rating - 60) / 10, -1, 3); m.pass = (m.pass || 0) + b; m.tackle = (m.tackle || 0) + b; }
     if (h && h.skill === 'mgr_possession') m.pass = (m.pass || 0) + 3;
@@ -99,7 +150,7 @@
     if (h && h.skill === 'mgr_dressing') m.composure = (m.composure || 0) + 4;
     if (h && h.skill === 'mgr_press') { m.press = (m.press || 0) + 1; m.react = (m.react || 0) + 1; }
     if (sr(w, c, 'assistant') >= 75) m.react = (m.react || 0) + 1;
-    if (sr(w, c, 'analyst') >= 60) m.intercept = (m.intercept || 0) + 2;
+    m.intercept = (m.intercept || 0) + impact.analyze;
     return m;
   }
   const SPONSOR_TARGETS = [3, 8, 15];
@@ -147,7 +198,7 @@
     return { id: c.id, name: c.name, short: c.short, colors: kit ? (opts.away ? kit.away : kit.home) : c.colors, players: matchIds.map(gp), bench: bench.slice(0, 9).map(gp), emergency,
       formation: c.formation, slots, tactics: c.tactics, captain: L.captain, pk: L.pk, fk: L.fk, ck: L.ck, mgr: mgrMods(w, c), ctrl: ctrl || 'ai', reactPolicy: c.reactPolicy || 'balanced' };
   }
-  function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id]?.ovr||0))); }
+  function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map((id,i) => M.ratingAt(w.players[id],formationSlots(c)[i][0])))); }
 
   // ---------- 财政 ----------
   function book(c, kind, key, amt) {
@@ -179,7 +230,7 @@
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
     const staffW = Object.values(c.staff).concat(c.scoutTeam || []).reduce((a, id) => a + ((w.staff[id] || {}).wage || 0), 0);
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
-    const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18);
+    const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18) - staffImpact(w,c).maintenance;
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
     book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed * (1-NX.Boss.benefit(c,'operations'))));
     const stadiumUpkeep = NX.TaoBao.upkeep(c);
@@ -235,7 +286,7 @@
       rate *= 1 + (c.facilities.training - 1) * 0.08;
       if(c.id===w.userClub)rate*=1+(NX.Supply?.effect(w,'train')||0)*.025+(c.estateBoost?.train||0)+(p.youth?(c.estateBoost?.youth||0)*.03:0);
       const h = staffOf(w, c, 'head'); if (h && h.skill === 'mgr_youth' && age <= 21) rate *= 1.35;
-      if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06;
+      if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06 + staffProject(w,c,'youthCoach')*.15;
     }
     const mins = p.stats.minsRecent || 0; rate *= 0.75 + Math.min(1, mins / 90) * 0.5;
     const fam = M.FAMILY[p.pos];
@@ -274,13 +325,16 @@
     const key = w.year * 100 + w.week;
     if (p.trainWeek !== key) { p.trainWeek = key; p.trainCount = 0; }
     if (p.trainCount >= DAILY_LIMIT) return { ok: false, why: `本周训练次数已达上限（${DAILY_LIMIT}次）` };
-    if ((p.fitness || 100) < 35) return { ok: false, why: '体能过低，需要休息' };
+    if (p.injury>0) return {ok:false,why:"正在康复，暂时不能参加高强度训练"};
+    if ((p.fitness ?? 100) < 35) return { ok: false, why: '体能过低，需要休息' };
     if (!TRAIN_MAP[game] || !TRAIN_MAP[game].some(k => p.sub[k] != null)) return { ok: false, why: '该训练项目不适用于此球员的位置' };
     const g = grade(score01);
     const decay = [1, 0.6, 0.35][p.trainCount];
     p.trainCount++;
-    const fatigue = 8 + p.trainCount * 3;
-    p.fitness = clamp((p.fitness || 100) - fatigue, 0, 100);
+    const effects=c?staffEffects(w,c):{training:1,physical:1,fatigue:1,injurySafety:1,morale:0};
+    const fatigue = Math.round((8 + p.trainCount * 3)*effects.fatigue);
+    const beforeFit=p.fitness??100;
+    p.fitness = clamp(beforeFit - fatigue, 0, 100);
     const keys = TRAIN_MAP[game].filter(k => p.sub[k] != null);
     const gains = {};
     const before = p.ovr;
@@ -289,9 +343,14 @@
     if (c && c.id === w.userClub && w.collect && w.collect.assets && w.collect.assets.gym) tk *= 1 + Math.min(2, w.collect.assets.gym) * 0.03; // 拍得的二手训练设备
     if (c) tk *= 1 + NX.TaoBao.training(c, game);
     const gi = NX.Gear && w.gear && NX.Gear.itemOf(w, p); if (gi) { const P = NX.Gear.prod(w, gi.sku); if (P) tk *= P.comfort >= 80 ? 1.05 : P.comfort < 40 ? 0.95 : 1; }
-    for (const k of keys) { const amt = 0.55 * g.mult * decay * tk; const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
+    for (const k of keys) { const amt = 0.55 * g.mult * decay * tk * effects.training * (c?1+.20*staffProject(w,c,COACH_FOR(k)):1) * (PHYS.includes(k)?effects.physical:1) * (p.ovr>=90?.8:1); const d = addXP(w, c, p, k, amt); gains[k] = { amt: Math.round(amt * 100) / 100, up: d }; }
     M.recompute(p); if (p.ovr !== before) afterChange(w, p, new NX.RNG(p.id + key));
-    return { ok: true, grade: g.g, gains, fatigue, decay, left: DAILY_LIMIT - p.trainCount, ovrBefore: before, ovrAfter: p.ovr };
+    const risk=clamp((45-p.fitness)/500,0,.06)*effects.injurySafety;
+    const hurt=new NX.RNG('train-safety:'+p.id+':'+key+':'+p.trainCount).chance(risk);
+    if(hurt){p.injury=1;p.rehabProgress=0;}
+    const moraleGain=hurt?-3:Math.min(effects.morale,Math.max(0,100-(p.morale??70)));
+    p.morale=clamp((p.morale??70)+moraleGain,0,100);
+    return { ok: true, grade: g.g, gains, fatigue, decay, risk, hurt, moraleGain, left: DAILY_LIMIT - p.trainCount, ovrBefore: before, ovrAfter: p.ovr };
   }
   function autoTrain(w, c, p, gameId) { // 自动训练：按 B 级结算，再乘以教练系数（80%–110%）
     const fam = M.FAMILY[p.pos]; const game = gameId || (fam === 'G' ? 'keeper' : fam === 'D' ? 'defend' : fam === 'M' ? 'passnet' : 'shoot');
@@ -311,12 +370,12 @@
     },
     intake(w, c, rng) {
       const t = tierOf(w, c);
-      const n = (c.id === w.userClub ? 3 + c.facilities.youth : 2 + Math.round(c.facilities.youth / 2)) + (c.youthBoost ? 4 : 0) + Math.round((sr(w, c, 'youthHead') - 50) / 20);
+      const n = (c.id === w.userClub ? 3 + c.facilities.youth : 2 + Math.round(c.facilities.youth / 2)) + (c.youthBoost ? 4 : 0) + Math.round((sr(w, c, 'youthHead') - 50) / 20)+staffImpact(w,c).intakeProject;
       const q = NX.World.TIERS[t].ovr + c.facilities.youth * 3 + (sr(w, c, 'youthHead') - 50) / 6 - 6;
       const before = c.youth.length;
       NX.World.genYouth(w, rng, c, Math.max(2, n), q);
       const fresh = c.youth.slice(before).map(id => w.players[id]);
-      fresh.forEach(p => { p.potScout = Youth.scoutRange(p, sr(w, c, 'scout')); });
+      fresh.forEach(p => { p.potScout = Youth.scoutRange(p, staffImpact(w,c).scouting); });
       const star = fresh.sort((a, b) => b.pot - a.pot)[0];
       if (star && star.pot >= 88) NX.News.add(w, 'youth', `青训天才现身：${star.name}`, `${c.name} 的青训营迎来一名备受瞩目的 ${star.age} 岁 ${M.POS_CN[star.pos]}，球探评估潜力区间 ${star.potScout[0]}-${star.potScout[1]}。`, { club: c.id, player: star.id });
       return fresh;
@@ -333,6 +392,6 @@
     release(w, c, pid) { const i = c.youth.indexOf(pid); if (i < 0) return { ok: false }; c.youth.splice(i, 1); const p = w.players[pid]; p.club = null; p.youth = false; w.freeAgents.push(pid); p.contractEnd = null; return { ok: true }; },
   };
   NX.Youth = Youth;
-  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
+  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, staffEffects, staffImpact, staffProject, staffPower, staffEffectText, recoverPlayer, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
 })(globalThis.NX = globalThis.NX || {});
 

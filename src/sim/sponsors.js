@@ -75,7 +75,7 @@
     const weights = {...p.weights,...p.weight};
     const blend=Object.entries(weights).reduce((a,[k,n])=>a+(k==='tier'?(3-stats.tier)*31:stats[k]??50)*n,0)/
       Object.values(weights).reduce((a,b)=>a+b,0);
-    return clamp(blend*.72+stats.trust*.12+relationship(w,p,c.id)*.16+(p.region==='本地'&&stats.tier>=2?10:0),0,100);
+    return clamp(blend*.72+stats.trust*.12+relationship(w,p,c.id)*.16+NX.Club.staffImpact(w,c).business+(p.region==='本地'&&stats.tier>=2?10:0),0,100);
   }
   function quota(p) { return [8,7,5,3,2,1][p.stars-1]; }
   function budget(p) { return Math.round((p.range[0]+p.range[1])*.66*quota(p)); }
@@ -341,7 +341,7 @@
       if(won){record(c,'wins');if(side===0&&!f.neutral)record(c,'homeWins');if(european)record(c,'continental');}
       const young=S.teams[side].startingPlayers||[];
       for (const entry of young) {
-        const p=w.players[typeof entry==='string'?entry:entry.id];
+        const p=w.players[typeof entry==='string'?entry:entry?.id];
         if(p?.age<23){record(c,'youthApps');if(p.nat) record(c,'youth-'+p.nat);}
       }
       if(NX.Club.staffOf(w,c,'analyst')) record(c,'analysis');
@@ -457,3 +457,4 @@
   NX.Boss = { state,day,seasonDays,getActive,profile,openProject,eligible,score,annualRange,capacity,relationship,defaults,apply,counter,note,
     withdraw,read,unread,unreadDeal,accept,record,scout,matchResult,tick,finance,benefit,funds,restricted,project,activities,metric,metrics,market };
 })(globalThis.NX = globalThis.NX || {});
+

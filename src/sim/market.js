@@ -28,6 +28,7 @@
     if (p.form != null) mul(p.form < 6 ? 0.9 : p.form > 7.6 ? 1.1 : 1, p.form < 6 ? '近期状态低迷' : '近期状态火热');
     if (p.mkt && p.mkt.wantsUser && buyer && buyer.id === w.userClub) mul(0.85, '球员希望加盟你');
     if (buyer && buyer.id === w.userClub) mul(1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12), '体育总监谈判');
+    if (buyer) { const i=NX.Club.staffImpact(w,buyer); mul(1-i.legalDiscount,'法律顾问条款谈判'); mul(1-i.director,'体育总监专项谈判'); }
     if (buyer && NX.Diff && buyer.id === w.userClub) mul(NX.Diff.get(w).transfer, '难度：转会要价');
     if (buyer && NX.Social) mul(NX.Social.terms(w, c, buyer).multiplier, '俱乐部外交信任');
     for (const [, k] of F) v *= k;
@@ -462,18 +463,18 @@
     if (offerWage < ask * 0.95) return { ok: false, why: `薪资低于期望（约 ${NX.U.money(ask)}/周）` };
     if (s.rating > c.reputation + 30 && s.ambition > 60 && !(w.discipline && w.discipline.contacts[s.id])) return { ok: false, why: '认为俱乐部平台不足' };
     let comp = 0;
-    if (s.club) { const from = w.clubs[s.club]; comp = Math.round(s.wage * 20); if (c.money < comp) return { ok: false, why: `需支付违约金 ${NX.U.money(comp)}` }; c.money -= comp; from.money += comp; delete from.staff[s.role]; NX.News.add(w, 'staff', `${c.name} 从 ${from.name} 挖来 ${s.name}`, `支付违约金 ${NX.U.money(comp)}，出任${NX.Club.ROLE[s.role].cn}。`, { club: c.id }); }
+    if (s.club) { const from = w.clubs[s.club]; comp = Math.round(s.wage * 20); if (c.money < comp) return { ok: false, why: `需支付违约金 ${NX.U.money(comp)}` }; c.money -= comp; from.money += comp; delete from.staff[s.role]; if(from.staffProjects)delete from.staffProjects[s.role]; NX.News.add(w, 'staff', `${c.name} 从 ${from.name} 挖来 ${s.name}`, `支付违约金 ${NX.U.money(comp)}，出任${NX.Club.ROLE[s.role].cn}。`, { club: c.id }); }
     else { const i = w.staffFree.indexOf(s.id); if (i >= 0) w.staffFree.splice(i, 1); }
     const old = c.staff[s.role] ? w.staff[c.staff[s.role]] : null;
     if (old) { old.club = null; w.staffFree.push(old.id); }
-    s.club = c.id; s.wage = offerWage; s.contractEnd = w.year + years; s.satisfaction = 75; c.staff[s.role] = s.id;
+    if(c.staffProjects)delete c.staffProjects[s.role]; s.club = c.id; s.wage = offerWage; s.contractEnd = w.year + years; s.satisfaction = 75; c.staff[s.role] = s.id;
     return { ok: true, comp };
   }
   function fireStaff(w, c, role) {
     const s = c.staff[role] ? w.staff[c.staff[role]] : null; if (!s) return { ok: false };
     const comp = Math.round(s.wage * 12 * Math.max(1, s.contractEnd - w.year));
     if (c.money < comp) return { ok: false, why: `需支付补偿 ${NX.U.money(comp)}` };
-    c.money -= comp; delete c.staff[role]; s.club = null; w.staffFree.push(s.id);
+    c.money -= comp; delete c.staff[role]; if(c.staffProjects)delete c.staffProjects[role]; s.club = null; w.staffFree.push(s.id);
     return { ok: true, comp };
   }
   NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };

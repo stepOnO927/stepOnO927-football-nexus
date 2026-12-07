@@ -286,7 +286,7 @@
   function recommend(w, c, n = 6) {
     c = c || w.clubs[w.userClub];
     const g = gaps(w, c); const fams = g.length ? g.map(x => x.fam) : ['G', 'D', 'M', 'A'];
-    const scout = NX.Club.sr ? NX.Club.sr(w, c, 'scout') : 60;
+    const scout = NX.Club.staffImpact(w,c).scouting;
     const seedW = wk(w);
     const out = [];
     for (const p of pool(w)) {
@@ -294,7 +294,7 @@
       const fit = squadFit(w, c, p); if (fit < 1) continue;
       const v = viable(w, p, c); if (!v.ok) continue;
       // 球探能力越高越能发现性价比
-      const valueScore = fit * 2 + (p.pot - p.ovr) * (p.age <= 22 ? 0.6 : 0) - v.fee / 4e6 + (scout - 50) / 10 + (NX.hashStr(p.id + seedW) % 7);
+      const valueScore = fit * 2 + (p.pot - p.ovr) * (p.age <= 22 ? 0.6 : 0) - v.fee / 4e6 + (NX.hashStr(p.id + seedW) % 7) * (1+(99-scout)/35);
       out.push({ p, v, fit, score: valueScore });
     }
     return out.sort((a, b) => b.score - a.score).slice(0, n);

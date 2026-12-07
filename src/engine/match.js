@@ -48,7 +48,7 @@
   }
   function pickWeather(rng) { return rng.weighted([{ id: 'clear', cn: '晴朗' }, { id: 'rain', cn: '雨天' }, { id: 'wind', cn: '大风' }, { id: 'snow', cn: '雪天' }, { id: 'night', cn: '夜场灯光' }], w => ({ clear: 6, rain: 2, wind: 1.2, snow: 0.5, night: 2 }[w.id])); }
   function mkMP(S, p, team, slot) {
-    const m = { id: 'm' + team + '_' + p.id, ref: p, team, slot, x: 0, y: 0, stamina: clamp(p.fitness != null ? p.fitness : 100, 30, 100), yellow: 0, off: false, injured: !!(p.injury > 0),
+    const m = { id: 'm' + team + '_' + p.id, ref: NX.M.matchRole(p,S.teams[team].slots[slot]?.[0]||p.pos), naturalRef: p, team, slot, x: 0, y: 0, stamina: clamp(p.fitness != null ? p.fitness : 100, 30, 100), yellow: 0, off: false, injured: !!(p.injury > 0),
       buffs: [], cd: {}, ultUsed: {}, mark: null, moved: false, beaten: -1, skills: (p.skills || []).slice(), fromCross: false,
       st: { passes: 0, passOk: 0, shots: 0, goals: 0, assists: 0, tackles: 0, ints: 0, saves: 0, dribbles: 0, key: 0, losses: 0, rating: 6.0, mins: 0 } };
     if (p.hiddenSkill && p.hiddenAwake) m.skills.push(p.hiddenSkill);
@@ -934,7 +934,7 @@
   }
   function injuryCheck(S, m, base) {
     if (m.injured) return;
-    if (S.rng.chance(base * (m.ref.injuryProne || 30) / 30 * (S.injuryK || 1))) {
+    if (S.rng.chance(base * (m.ref.injuryProne || 30) / 30 * (S.injuryK || 1) * (S.teams[m.team].mgr.injurySafety ?? 1))) {
       m.injured = true; S.add[S.half] += 1;
       log(S, 'injury', `${m.ref.short} 受伤了，状态大幅下降！`, { team: m.team });
       anim(S, { t: 'text', text: '受伤', x: m.x, y: m.y, color: '#ff8a3d' });
@@ -1233,7 +1233,7 @@
     if (T.subsLeft <= 0) return { ok: false, why: '换人名额已用完' };
     const o = S.P[outId], i = S.P[inId];
     if (!o || !i || o.off || !T.on.includes(outId) || !T.bench.includes(inId)) return { ok: false, why: '无效换人' };
-    i.slot = o.slot; i.x = o.x; i.y = o.y;
+    i.slot = o.slot; i.ref = NX.M.matchRole(i.naturalRef||i.ref,T.slots[i.slot]?.[0]||i.ref.pos); i.slotRole=i.ref.pos; i.x = o.x; i.y = o.y;
     T.on[T.on.indexOf(outId)] = inId; T.bench.splice(T.bench.indexOf(inId), 1);
     o.off = true; o.subbedOff = true; T.subsLeft--; T._aura = null;
     if (NX.Brain && S.clock != null) NX.Brain.setup(S, i);
@@ -1262,9 +1262,9 @@
         if (coach >= 68 && shape !== T.formation) {
           const pending = T.on.slice(), lineup = [];
           NX.FORMATIONS[shape].forEach(([pos], slot) => {
-            const id = bestBy(S, pending, m => NX.M.ratingAt(m.ref, pos)) || pending[0];
+            const id = bestBy(S, pending, m => NX.M.ratingAt(m.naturalRef||m.ref, pos)) || pending[0];
             pending.splice(pending.indexOf(id), 1);
-            S.P[id].slot = slot;
+            S.P[id].slot = slot; S.P[id].ref=NX.M.matchRole(S.P[id].naturalRef||S.P[id].ref,pos); S.P[id].slotRole=pos;
             lineup.push(id);
           });
           T.formation = shape;
@@ -1317,7 +1317,7 @@
     S.anim.length = 0;
     return S.result;
   }
-  function playerStats(S) { return Object.values(S.P).filter(m => m.st.mins > 0 || S.teams[m.team].on.includes(m.id)).map(m => ({ pid: m.ref.id, team: m.team, st: m.st, off: m.off, red: !!m.red, injured: m.injured, stamina: m.stamina, yellow: m.yellow })); }
+  function playerStats(S) { return Object.values(S.P).filter(m => m.st.mins > 0 || S.teams[m.team].on.includes(m.id)).map(m => ({ pid: m.ref.id, role: m.ref.pos, team: m.team, st: m.st, off: m.off, red: !!m.red, injured: m.injured, stamina: m.stamina, yellow: m.yellow })); }
 
   // 所有对外接口在调用时绑定当前比赛（引擎是单线程同步执行）
   const bind = f => function (S, ...a) { const prev = CUR; CUR = S; try { return f(S, ...a); } finally { CUR = prev; } };
