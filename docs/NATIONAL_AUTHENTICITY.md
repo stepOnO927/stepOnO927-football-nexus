@@ -23,3 +23,5 @@ Archived players share the club world. Existing real identities are reused. The 
 - Additional checks: legacy standalone era preference and no player ID across multiple national AI squads passed. Legacy universe U09–U12 (independent save, eligibility, full World Cup, youth development) passed. Control 15/15 and phone/gear/chat/offline/cloud-save-mock suites passed. Nine real old save migration fixtures preserved original critical data; six U14 fixture matches also completed.
 
 - Long-season run exposed an injury/suspension roster crash at the second international window. Fixed match-day emergency depth, excluding unavailable and youth players; existing healthy players are prioritized, new original players only fill a genuine minimum XI shortage. Extreme all-eligible-players-injured regression passed without changing the saved squad or the user's club ownership. Full season rerun still pending.
+
+- Same original season seed rerun through week 14: all 14 advances completed; four national matches recorded across the two international windows. Full season beyond week 14 remains pending.
