@@ -4,6 +4,7 @@
   "src/data/changelog.js",
   "src/data/names.js",
   "src/data/realdb.js",
+  "src/data/history-bonds.js",
   "src/data/national-archive.js",
   "src/data/club-archive-data.js",
   "src/data/club-archive-china.js",
@@ -57,7 +58,8 @@
   "src/core/account.js",
   "src/sim/cloud-saves.js",
   "src/sim/save.js",
-  "src/engine/scenarios.js"
+  "src/engine/scenarios.js",
+  "src/sim/web-community.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -73,6 +75,7 @@
   "src/ui/national.js",
   "src/ui/classic.js",
   "src/ui/newsdesk.js",
+  "src/ui/web-apps.js",
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",

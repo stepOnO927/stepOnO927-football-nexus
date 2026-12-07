@@ -5,16 +5,17 @@
   const U = NX.U, M = NX.M;
   const Nn = () => NX.Nation;
   Screens.natnew = () => {
-    const st = { code: 'ISL', role: 'full', diff: 'standard', rules: 'modern', era: 2020, conf: '' };
-    const root = h('div', { class: 'col', style: { padding: '24px', maxWidth: '1200px', margin: '0 auto' } });
+    const st = { code: 'ISL', role: 'full', diff: 'standard', rules: 'modern', era: 2020, conf: '', query:'' };
+    const root = h('div', { class: 'col national-newworld scroll', style: { padding: '24px', maxWidth: '1200px', margin: '0 auto',width:'100%',minHeight:0,flex:'1' } });
     const draw = () => {
       root.innerHTML = '';
       root.append(h('div', { class: 'row between' }, h('h1', null, 'NATIONAL LEGACY · 国家队生涯'), h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单')),
         h('div', { class: 'hint' }, '你将领导一个国家/地区足球协会。国家队不能购买球员，只能从具备参赛资格的球员中征召；球员平时在各自俱乐部效力。国家队生涯是独立存档，不影响你的俱乐部存档。所有国际赛事为架空简化赛制。'));
       const confs = Object.entries(Nn().CONF_CN);
       root.append(h('div', { class: 'tabs' }, [['', '全部']].concat(confs).map(([k, l]) => h('div', { class: 'tb' + (st.conf === k ? ' on' : ''), onclick: () => { st.conf = k; draw(); } }, l))));
-      const list = Nn().RAW.filter(n => !st.conf || n.conf === st.conf).sort((a, b) => b.strength - a.strength);
-      root.append(h('div', { class: 'grid', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))', gap: '8px', display: 'grid' } }, list.map(n => h('div', { class: 'panel click' + (st.code === n.code ? ' sel' : ''), style: { border: st.code === n.code ? '1px solid var(--cyan)' : '' }, onclick: () => { st.code = n.code; draw(); } },
+      root.append(h('input',{type:'search',class:'country-search',placeholder:'搜索国家名称/代码',value:st.query,onchange:e=>{st.query=e.target.value;draw();}}));
+      const list = Nn().RAW.filter(n => (!st.conf || n.conf === st.conf)&&(!st.query||[n.name,n.code].join(' ').toLowerCase().includes(st.query.toLowerCase()))).sort((a, b) => b.strength - a.strength);
+      root.append(h('div', { class: 'grid country-card-list', style: { gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: '8px', display: 'grid' } }, list.map(n => h('div', { class: 'panel click' + (st.code === n.code ? ' sel' : ''), style: { border: st.code === n.code ? '1px solid var(--cyan)' : '' }, onclick: () => { st.code = n.code; draw(); } },
         h('div', { style: { fontSize: '22px' } }, n.flag, ' ', h('b', { style: { fontSize: '15px' } }, n.name)), h('div', { class: 'hint' }, `${Nn().CONF_CN[n.conf]} · 实力 ${n.strength} · 声望 ${n.rep}`), h('div', { class: 'hint' }, `足球人口 ${n.pop}/10 · 青训 ${n.youth}/10 · 预算 ${n.budget}/10`)))));
       const n = Nn().BY[st.code];
       const sel = (k, opts) => h('select', { onchange: e => { st[k] = isNaN(+e.target.value) ? e.target.value : +e.target.value; } }, opts.map(([v, l]) => h('option', { value: v, selected: st[k] === v ? true : null }, l)));

@@ -144,24 +144,12 @@
         paint();
         return;
       }
-      if (st.site === 'reddit') {
-        const uc = w.clubs[w.userClub]; const threads = [];
-        for (const L of (w.leagues || []).slice(0, 2)) { const t = NX.Season.table(w, L.id); if (t[0]) threads.push([`[${L.name}] ${w.clubs[t[0].id].name} 领跑，有人能阻止他们吗？`, 312 + NX.hashStr(t[0].id) % 400]); }
-        (w.history.transfers || []).slice(-3).forEach(x => { const p = w.players[x.pid]; if (p) threads.push([`[转会] ${p.name} 以 ${U.money(x.fee || 0)} 加盟 ${(w.clubs[x.to] || {}).name || '?'}，这笔交易值吗？`, 120 + NX.hashStr(x.pid) % 300]); });
-        if (uc && w.mode !== 'national') threads.push([`[${uc.name}] 球迷讨论帖：本赛季目标到底是什么？`, 88]);
-        if (w.nation) threads.push([`[国家队] ${NX.Nation.BY[w.nation.code].name} 最近 ${w.nation.stats.won} 胜，主帅该留任吗？`, 260]);
-        const viral = ps().filter(p => p.fame > 30).slice(0, 2); viral.forEach(p => threads.push([`[梗图] ${p.name} 的颠球视频已经被做成了表情包`, 999]));
-        body.append(h('h2', null, 'FootReddit'), threads.map(([t, n]) => h('div', { class: 'panel row between' }, h('span', null, t), h('span', { class: 'dim' }, `▲ ${n}`))));
-      }
-      if (st.site === 'bay') { const g = w.gear; body.append(h('h2', null, 'FootBay'), h('div', { class: 'hint' }, '二手球鞋（与 FOOTLOOP 二手区同步）与收藏品。'), (g ? g.used.slice(0, 12) : []).map(u => { const P = NX.Gear.prod(w, u.sku); return P ? h('div', { class: 'panel row between' }, `${P.model} · 耐久 ${u.dur}% · 卖家 ${u.seller}`, h('b', null, U.money(u.price))) : null; }), h('button', { class: 'btn', onclick: () => auction(w) }, '进入特殊拍卖')); }
-      if (st.site === 'maps') { body.append(h('h2', null, 'Nexus Maps'), h('table', { class: 't' }, h('tbody', null, Object.values(w.clubs).slice(0, 40).map(c => h('tr', null, h('td', null, c.name), h('td', null, c.city || ''), h('td', null, c.stadium || '球场'), h('td', null, (c.capacity || 0) + ' 座'), h('td', null, NX.Gear ? NX.Gear.pitchOf(w, c) + ' 草皮' : '')))))); }
-      if (st.site === 'career') { const free = Object.values(w.staff || {}).filter(s => !s.club).sort((a, b) => b.rating - a.rating).slice(0, 15); body.append(h('h2', null, 'CareerLink'), h('div', { class: 'hint' }, '可以在“管理层”页面签约这些员工。'), free.map(s => h('div', { class: 'panel' }, `${s.name} · ${s.role || ''} · 评分 ${s.rating}${s.formerPlayer ? ' · 退役球员转型' : ''}`))); }
+      if(['reddit','bay','maps','career','rmc'].includes(st.site)){NX.WebApps.render(w,st.site,body,draw);return;}
       if (st.site === 'stocks') {
         const P = E().initProfile(w); E().initGroup(w);
         const list = Object.values(w.clubs).sort((a, b) => b.reputation - a.reputation).slice(0, 14);
         body.append(h('h2', null, 'Football Stocks'), h('div', { class: 'hint' }, `仅使用游戏内资产 · 个人财富 ${U.money(P.wealth)}。俱乐部“股票”即足球集团股份（每 1% 为一手）。`), h('table', { class: 't' }, h('tbody', null, list.map(c => { const px = Math.round(E().valuation(w, c) / 100); const hold = (w.group.holdings[c.id] || {}).pct || 0; return h('tr', null, h('td', null, c.name), h('td', null, `每 1%：${U.money(px)}`), h('td', null, (c.formIdx || 0) >= 0 ? h('span', { class: 'good' }, '▲') : h('span', { class: 'bad' }, '▼')), h('td', null, `持有 ${hold}%`), h('td', null, c.id === w.userClub ? '—' : h('button', { class: 'btn sm', onclick: () => { const x = E().buyShares(w, c.id, 1); toast(x.ok ? '买入 1%' : x.why, x.ok ? 'good' : 'bad'); draw(); } }, '买 1%'), hold ? h('button', { class: 'btn sm ghost', onclick: () => { E().sellShares(w, c.id, 1); draw(); } }, '卖 1%') : null)); }))));
       }
-      if (st.site === 'rmc') { const heads = Object.values(w.clubs).map(c => ({ c, s: NX.Club.staffOf(w, c, 'head') })).filter(x => x.s).sort((a, b) => b.s.rating - a.s.rating).slice(0, 15); body.append(h('h2', null, 'RateMyCoach'), heads.map(({ c, s }) => h('div', { class: 'panel' }, `${s.name}（${c.name}）· ${'★'.repeat(Math.max(1, Math.round(s.rating / 20)))} · “${['战术很清楚', '更衣室氛围很好', '换人太保守', '训练强度太大了', '喜欢年轻人'][NX.hashStr(s.name) % 5]}”`))); }
       if (st.site === 'rank') { body.append(h('h2', null, 'Global Rankings'), h('h3', null, '球员 TOP 30'), h('table', { class: 't' }, h('tbody', null, ps().filter(p => !p.youth).sort((a, b) => b.ovr - a.ovr).slice(0, 30).map((p, i) => h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, i + 1), h('td', null, `${p.flag} ${p.name}`), h('td', null, p.ovr), h('td', null, p.club && w.clubs[p.club] ? w.clubs[p.club].name : '自由球员'))))), h('h3', null, '俱乐部'), h('table', { class: 't' }, h('tbody', null, Object.values(w.clubs).sort((a, b) => NX.Club.strength(w, b) - NX.Club.strength(w, a)).slice(0, 15).map((c, i) => h('tr', null, h('td', null, i + 1), h('td', null, c.name), h('td', null, NX.Club.strength(w, c)))))), w.nation ? h('div', null, h('h3', null, '国家队'), NX.Nation.rankList(w).slice(0, 15).map(r => h('div', null, `${r.rank}. ${NX.Nation.BY[r.code].flag} ${NX.Nation.BY[r.code].name} ${r.elo}`))) : null); }
     }
     draw(); modal(root, { title: '🌐 浏览器', wide: true });
@@ -174,3 +162,4 @@
   }
   NX.Universe = { career, auction, relations, ceremony, browser, evoPanel, SITES };
 })(globalThis.NX = globalThis.NX || {});
+

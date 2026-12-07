@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),NX=require('./load');
+const w=NX.World.create({seed:'interaction-064',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}),c=w.clubs[w.userClub],S=NX.WebCommunity;
+assert.ok(S.vote(w,'club',1));assert.equal(S.thread(w,'club').vote,1);assert.ok(S.vote(w,'club',1));assert.equal(S.thread(w,'club').vote,0);assert.ok(S.vote(w,'club',-1));assert.equal(S.thread(w,'club').vote,-1);assert.ok(!S.comment(w,'club','  '));assert.ok(S.comment(w,'club','改善青训和防守'));assert.equal(S.thread(w,'club').comments.length,1);
+const head=c.staff.head;assert.ok(S.review(w,head,4,'战术组织良好'));assert.ok(!S.review(w,head,6,'invalid'));assert.equal(S.state(w).reviews[head].stars,4);
+const staff=Object.values(w.staff).find(s=>!s.club&&!s.retired&&s.rating<c.reputation+15);assert.ok(staff);assert.ok(NX.Market.hireStaff(w,c,staff,NX.Market.staffAsk(w,staff,c),2).ok);assert.equal(c.staff[staff.role],staff.id);
+const g=NX.Gear.init(w),prod=Object.values(NX.Gear.catalog()).find(p=>!p.displayOnly&&p.soles?.length);g.used.push({iid:'test-used',sku:prod.id,sole:prod.soles[0],size:42,dur:80,price:100,seller:'Test'});const bal=c.money;const result=NX.Gear.buyUsed(w,g.used.length-1,null);assert.ok(result.ok);assert.equal(c.money,bal-100);
+const restored=NX.Save.restore(NX.Save.makeRecord(w,'test','interaction')).w;assert.equal(S.state(restored).reviews[head].stars,4);assert.equal(S.thread(restored,'club').comments[0].text,'改善青训和防守');assert.equal(restored.staff[staff.id].club,c.id);
+console.log('Forum vote/comment, coach review, staff signing, used footwear purchase and save round-trip passed.');
