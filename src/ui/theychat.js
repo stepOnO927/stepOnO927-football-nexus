@@ -248,6 +248,7 @@
       shell.append(h('div', { class: 'tc-relationship' }, '关系 ' + (profile.trust > 0 ? '+' : '') + profile.trust + ' · ' + profile.temperament,
         profile.pressure >= 22 ? ' · 关系紧张' : '',
         profile.blockedWeeks ? ' · 暂停联系 ' + profile.blockedWeeks + ' 周，可发送道歉' : ''));
+      if(contact.id.startsWith('player:')||contact.id.startsWith('staff:'))shell.append(h('button',{class:'tc-filter',onclick:()=>NX.PersonMailUI.compose(w,contact.id)},'正式邮件'));
       const history = h('div', { class: 'tc-body tc-history', role: 'log', 'aria-label': '聊天记录' });
       let last = '';
       for (const message of thread?.messages || []) {

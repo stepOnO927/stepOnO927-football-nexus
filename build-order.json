@@ -60,7 +60,8 @@
   "src/sim/save.js",
   "src/engine/scenarios.js",
   "src/sim/web-community.js",
-  "src/sim/match-replay.js"
+  "src/sim/match-replay.js",
+  "src/sim/person-mail.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -81,6 +82,7 @@
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",
+  "src/ui/person-mail.js",
   "src/ui/ownership.js",
   "src/ui/sponsors.js",
   "src/ui/taobao.js",

@@ -399,3 +399,5 @@ body.lowfx *{animation:none!important;transition:none!important}
 
 /* Long country lists must scroll independently, even in short viewports. */
 .country-picker{max-width:100%;min-width:0}.country-search{width:100%;background:#08101f;color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:8px}.country-listbox{display:block;width:100%;max-height:220px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;color-scheme:dark}.country-listbox option{padding:7px 8px}.national-newworld{overflow:auto;overscroll-behavior:contain}.national-newworld>*{flex-shrink:0}.country-card-list{max-height:52dvh;min-height:140px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px}.country-card-list .panel{min-width:0;overflow-wrap:anywhere}
+
+.national-squad-list{min-width:0;max-width:100%}.career .content{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}.national-squad-list .t{width:100%}

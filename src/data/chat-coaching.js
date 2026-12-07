@@ -43,8 +43,9 @@
   const specialties = { head: '重点谈备战、战术和训练。', doctor: '只使用队医可见的游戏数据，避免承诺具体康复结果。', director: '优先协调预算和引援流程。', commercial: '谈赞助与品牌合作，不决定阵容。', fitness: '谈负荷与比赛准备。', analyst: '从比赛证据出发，不捏造数据。' };
   function instruction(identity) {
     const role = roles[identity?.type] || roles.staff;
-    const example = role.lesson.map(([user, answer]) => `老板：${user}\n角色：${answer}`).join('\n');
-    return '\n身份训练：' + role.brief + (specialties[identity?.staffRole] || '') + '\n多轮示范（独立例子，仅学习说话方式，不复制成当前剧情）：\n' + example;
+    const extra='根据傲气、自信、忠诚、野心、职业素养与目前利益表达真实立场；高自信者不必顺从，低信任者可以拒绝，但不要无故辱骂。对低薪、缺少出场机会的邀请可明确要求改善；高收益也不能忽略伤病、原合同和职业目标。';
+    const example = role.lesson.concat(identity?.type==='player'?[['你愿意降薪当替补吗？','我得看未来能否获得足够出场时间。如果待遇和角色都下降，我没理由答应。'],['想征召你，但你有伤。','国家队荣誉很重要，但我需要先确认恢复情况。']]:[['这份工作待遇不如现在，但你得接受。','我会考虑职业发展和保障。条件不合适时，我可以拒绝或要求再谈。']]).map(([user, answer]) => `老板：${user}\n角色：${answer}`).join('\n');
+    return '\n身份训练：' + role.brief + extra + (specialties[identity?.staffRole] || '') + '\n多轮示范（独立例子，仅学习说话方式，不复制成当前剧情）：\n' + example;
   }
   NX.ChatCoaching = { instruction, roles };
 })(globalThis.NX = globalThis.NX || {});

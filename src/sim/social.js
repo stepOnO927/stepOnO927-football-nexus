@@ -56,7 +56,7 @@
     const patience = npc?.loyalty ?? 28 + (hash >>> 7) % 59;
     const influence = p ? Math.round((p.leadership ?? 50) * .55 + ambition * .30 + Math.min(30, p.age || 20) * .5) : npc?.rating ?? 52;
     const type = person.id.startsWith('agent:') ? 'agent' : person.group || 'staff';
-    return { name: person.name, title: person.role, type, staffRole: npc?.role || null, ambition, patience, influence,
+    return { name: person.name, title: person.role, type, staffRole: npc?.role || null, ambition, patience, influence, pride:Math.round((ambition+influence)/2), confidence:Math.round(((p?.ovr??npc?.rating??influence)+(p?.morale??npc?.satisfaction??70))/2), loyalty:p?.loyalty??npc?.loyalty??patience, professionalism:p?.professionalism??npc?.professionalism??55,
       temperament: patience > 67 ? '克制耐心' : patience < 44 ? '直率强硬' : '务实',
       trust: p?.club === w.userClub ? NX.World2.edge(w, 'ME', pid)?.v ?? 0 : existing?.trust ?? 0,
       pressure: existing?.pressure ?? 0, blockedWeeks: Math.max(0, (existing?.blockedUntil || 0) - clock(w)) };

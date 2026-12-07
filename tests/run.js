@@ -49,7 +49,7 @@ test('04 不存在 1995 年以前的真实球员版本', () => {
   assert(!bad.length, '数据库存在：' + bad.map(e => e.key).join(','));
   const wbad = Object.values(W.players).filter(p => p.real && p.era < 1995);
   assert(!wbad.length, '世界中存在 1995 年以前版本');
-  const bonds = NX.REAL.BONDS.flatMap(b => b.members).filter(n => !NX.REAL.players.some(e => e.person === n));
+  const norm=s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const sourceNames=new Set(NX.REAL.players.flatMap(e=>[norm(e.person),norm(e.latin)]));for(const c of Object.values(NX.ClubArchive.eras))for(const p of NX.ClubArchive.roster(c.club,c.era))if(p.year>=1995&&p.source){sourceNames.add(norm(p.person));sourceNames.add(norm(p.latin));}const bonds=NX.REAL.BONDS.flatMap(b=>b.members).filter(n=>!sourceNames.has(norm(n)));
   assert(!bonds.length, '羁绊成员不在数据库（可能违反年代限制）：' + bonds.join(','));
   return `${NX.REAL.players.length} 个年代版本，最早 ${Math.min(...NX.REAL.players.map(e => e.year))} 赛季`;
 });
@@ -282,3 +282,4 @@ const pass = results.filter(r => r.ok).length;
 console.log(`\n${pass}/${results.length} 通过，总耗时 ${((Date.now() - T0) / 1000).toFixed(0)}s`);
 require('fs').writeFileSync(__dirname + '/results.json', JSON.stringify(results, null, 2));
 process.exit(pass === results.length ? 0 : 1);
+

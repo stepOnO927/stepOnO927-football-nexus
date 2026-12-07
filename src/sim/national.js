@@ -292,13 +292,13 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   function autoCallup(w) { const N = w.nation; delete N.historicSelection; N.squad = suggest(w, 26); N.captain = bestXI(w, N.squad).sort((a, b) => (b.age + b.ovr / 5) - (a.age + a.ovr / 5))[0]?.id || null; youthAuto(w); }
   function youthAuto(w) { const N = w.nation; for (const [k, a] of [['u23', 23], ['u20', 20], ['u17', 17]]) N[k] = pool(w, N.code, { youth: true, maxAge: a }).sort((x, y) => (y.pot + y.ovr) - (x.pot + x.ovr)).slice(0, 23).map(p => p.id); }
   // 征召单名球员：球员可能拒绝；受伤球员会引发俱乐部交涉；不改变俱乐部所有权
-  function callUp(w, pid, rng) {
+  function callUp(w, pid, rng, options={}) {
     const N = w.nation; const p = w.players[pid];
     if (!eligible(w, p, N.code)) return { ok: false, why: '该球员不具备本国国家队参赛资格' };
     if (N.squad.includes(pid)) return { ok: false, why: '已在名单中' };
     if (N.squad.length >= 26) return { ok: false, why: '大名单最多 26 人' };
     if (N.retiredNT[pid]) return { ok: false, why: '该球员已从国家队退役（可以尝试劝说复出）' };
-    const r = refusal(w, p, rng);
+    const r = options.approved?null:refusal(w, p, rng);
     if (r) { N.refused[pid] = { reason: r, at: wk(w) }; return { ok: false, refused: true, why: `${p.name} 拒绝了征召：${r}` }; }
     N.squad.push(pid);
     if (p.injury > 0) { const c = w.clubs[p.club]; return { ok: true, warn: `${c ? c.name : '俱乐部'} 表示 ${p.name} 有伤在身（${p.injury} 周），希望他留在俱乐部休息。强行征召会损害与该俱乐部的关系。` }; }
@@ -313,7 +313,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     void n;
     return rng.chance(Math.max(0, pr)) ? rng.pick(REFUSE) : null;
   }
-  function drop(w, pid) { const N = w.nation; N.squad = N.squad.filter(x => x !== pid); if (N.captain === pid) N.captain = null; return { ok: true }; }
+  function drop(w, pid) { const N = w.nation; N.squad = N.squad.filter(x => x !== pid); if (N.captain === pid) N.captain = null; delete N.lineup; return { ok: true }; }
   // 双重国籍：正式邮件 + 面谈介绍国家队计划（不能花钱买球员）
   function persuade(w, pid, rng, pitch = 'plan') {
     const N = w.nation; const p = w.players[pid];
