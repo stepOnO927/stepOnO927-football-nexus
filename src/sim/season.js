@@ -201,7 +201,7 @@
         p.career.apps++; p.career.goals += ps.st.goals; p.career.assists += ps.st.assists;
         if ((ps.role||p.pos) === 'GK' && S.teams[1 - ps.team].score === 0 && ps.st.mins >= 60) p.stats.cs++;
         if (ps.st.goals) w.season.scorers[p.id] = (w.season.scorers[p.id] || 0) + ps.st.goals;
-        p.morale = clamp((p.morale || 70) + (ps.st.rating - 6.5) * 3, 10, 100);
+        p.morale = clamp((p.morale || 70) + (ps.st.rating - 6.5) * 3 * (ps.st.rating<6.5?1-NX.Club.staffImpact(w,club).lossShield:1), 10, 100);
       }
       p.fitness = clamp(Math.round(ps.stamina), 20, 100);
       if (NX.Gear && ps.st.mins > 0 && p.club === w.userClub) NX.Gear.wear(w, p.id, 3 * ps.st.mins / 90); // 比赛磨损

@@ -10,11 +10,27 @@
   const st = w => { const S = w.staffWork = w.staffWork || {}; S.tasks = S.tasks || []; S.posts = S.posts || []; S.history = S.history || []; S.seq = S.seq || 0; S.reviews = S.reviews || {}; return S; };
 
   // ---------- 任务定义：哪个岗位能做、需要几周、完成后的效果 ----------
+  function project(w,s) {
+    const c=w.clubs[w.userClub], power=clamp(NX.Club.sr(w,c,s.role)/95,.20,1);
+    (c.staffProjects||={})[s.role]={sid:s.id,year:w.year,until:w.week+3,power};
+    return '专项方案已执行，未来4周生效（不叠加）：'+NX.Club.staffEffectText(w,c,s.role);
+  }
   const TASKS = {
-    scout_league: { roles: ['scout'], t: '考察一个联赛的潜力新星', weeks: 2, run: (w, s, T) => { const c = w.clubs[w.userClub]; const L = Object.values(w.players).filter(p => !p.retired && p.club !== c.id && p.age <= 23 && p.pot >= 78).sort((a, b) => (b.pot - b.ovr) - (a.pot - a.ovr)).slice(0, 3 + Math.round(s.rating / 30)); w.shortlist = Array.from(new Set((w.shortlist || []).concat(L.map(p => p.id)))); return `老板，考察结束。我把 ${L.length} 个值得关注的年轻人加进了观察名单：${L.map(p => `${p.name}（${p.age} 岁，潜力 ${Math.min(99, p.pot + Math.round((NX.hashStr(p.id) % 7) - 3))}）`).join('、')}。`; } },
+    board_plan:{roles:['chair'],t:'制定融资与拨款方案',weeks:2,run:project},
+    business_plan:{roles:['ceo'],t:'协调商业合作与招商',weeks:2,run:project},
+    tactical_plan:{roles:['technical'],t:'训练战术执行和传控体系',weeks:2,run:project},
+    legal_review:{roles:['legal'],t:'审查转会与融资条款',weeks:1,run:project},
+    specialist_drill:{roles:['attack','defense','gk'],t:'制定专项技术训练计划',weeks:1,run:project},
+    scouting_plan:{roles:['scout','fieldScout'],t:'改进球探报告和数据采集',weeks:1,run:project},
+    academy_plan:{roles:['youthHead','youthCoach'],t:'制定青训专项培养计划',weeks:1,run:project},
+    director_plan:{roles:['director'],t:'拟定转会谈判方案',weeks:1,run:project},
+    analyst_plan:{roles:['analyst'],t:'改进比赛数据分析模型',weeks:1,run:project},
+    finance_plan:{roles:['finance'],t:'优化运营维护预算',weeks:1,run:project},
+    reputation_plan:{roles:['pr'],t:'制定舆情沟通与更衣室支持方案',weeks:1,run:project},
+    scout_league: { roles: ['scout','fieldScout'], t: '考察一个联赛的潜力新星', weeks: 2, run: (w, s, T) => { const c = w.clubs[w.userClub]; const L = Object.values(w.players).filter(p => !p.retired && p.club !== c.id && p.age <= 23 && p.pot >= 78).sort((a, b) => (b.pot - b.ovr) - (a.pot - a.ovr)).slice(0, 3 + Math.round(s.rating / 30)); w.shortlist = Array.from(new Set((w.shortlist || []).concat(L.map(p => p.id)))); return `老板，考察结束。我把 ${L.length} 个值得关注的年轻人加进了观察名单：${L.map(p => `${p.name}（${p.age} 岁，潜力 ${Math.min(99, p.pot + Math.round((NX.hashStr(p.id) % 7) - 3))}）`).join('、')}。`; } },
     analyze_opp: { roles: ['analyst', 'assistant'], t: '分析下一个对手', weeks: 1, run: (w, s) => { const f = NX.Life ? NX.Life.upcoming(w, 1)[0] : null; const opp = f ? w.clubs[f.home === w.userClub ? f.away : f.home] : null; w.oppReport = { club: opp ? opp.id : null, until: w.week + 2, bonus: s.rating >= 75 ? 2 : 1 }; return opp ? `${opp.name} 的报告做好了：他们 ${pick(R(opp.id), ['右路传中很多', '喜欢高位逼抢', '定位球防守有漏洞', '中场转身慢', '门将出击犹豫'])}。下一场比赛全队拦截会更有针对性。` : '最近没有比赛，报告先放着。'; } },
     rehab: { roles: ['physio', 'fitness'], t: '为伤员制定康复计划', weeks: 1, run: (w, s) => { const c = w.clubs[w.userClub]; const inj = c.squad.map(id => w.players[id]).filter(p => p && p.injury > 0); for (const p of inj) p.injury = Math.max(0, p.injury - (s.rating >= 80 ? 2 : 1)); return inj.length ? `康复计划已执行：${inj.map(p => p.name).join('、')} 的伤停时间缩短了。` : '目前没有伤员，我顺便给大家做了一轮预防性拉伸。'; } },
-    find_sponsor: { roles: ['commercial'], t: '寻找新的赞助商', weeks: 3, run: (w, s) => { const n = s.rating >= 75 ? 2 : 1; if (NX.Mail && NX.Mail.compose) { /* 由邮件系统通过 sponsor 线索联系 */ } (w.sponsorLeads = w.sponsorLeads || []).push({ y: w.year, wk: w.week, n }); return `我联系了几家公司，其中 ${n} 家表示有兴趣。你可以在 NEXUS SPONSOR 里直接谈，我已经帮你把门槛谈低了一点。`; } },
+    find_sponsor: { roles: ['commercial','ceo'], t: '寻找新的赞助商', weeks: 2, run: (w,s)=>project(w,s)+'。可在赞助市场查看提升后的适配评分。' },
     renew_talks: { roles: ['director'], t: '和合同即将到期的球员谈续约', weeks: 2, run: (w, s) => { const c = w.clubs[w.userClub]; const L = c.squad.map(id => w.players[id]).filter(p => p && p.contractEnd <= w.year + 1).slice(0, 3); for (const p of L) p.morale = clamp((p.morale || 70) + 6, 0, 100); return L.length ? `和 ${L.map(p => p.name).join('、')} 都聊过了，他们愿意坐下来谈续约，心态也更稳定。` : '目前没有合同快到期的球员。'; } },
     youth_trip: { roles: ['youthHead', 'youthCoach'], t: '去周边学校挑选青训苗子', weeks: 2, run: (w, s) => { const c = w.clubs[w.userClub]; c.youthBoost = (c.youthBoost || 0) + (s.rating >= 75 ? 2 : 1); return `跑了 6 所学校。下次青训招募，候选人会更多、质量也更好。`; } },
     team_talk: { roles: ['head', 'assistant'], t: '召开全队会议，提振士气', weeks: 1, run: (w, s) => { const c = w.clubs[w.userClub]; for (const id of c.squad) { const p = w.players[id]; if (p) p.morale = clamp((p.morale || 70) + (s.rating >= 80 ? 5 : 3), 0, 100); } return '开完会了。大家把话说开了，更衣室气氛好了不少。'; } },
@@ -25,7 +41,7 @@
   function assign(w, sid, k) {
     const S = st(w); const s = w.staff[sid]; const T = TASKS[k]; if (!s || s.club!==w.userClub || !T || !T.roles.includes(s.role)) return { ok: false, why: '无法分配' };
     if (S.tasks.find(t => t.sid === sid && !t.done)) return { ok: false, why: `${s.name} 手上还有任务` };
-    const wk = Math.max(1, T.weeks - (s.rating >= 85 ? 1 : 0));
+    const wk = Math.max(1, T.weeks - (NX.Club.sr(w,w.clubs[w.userClub],s.role) >= 85 ? 1 : 0));
     const t = { id: 'ST' + (++S.seq), sid, k, who: s.name, title: T.t, start: w.week, due: w.week + wk, y: w.year, done: false };
     S.tasks.push(t); w.staffTasks = S.tasks;
     say(w, sid, pick(R(t.id), ['收到，我马上开始。', '好的老板，预计 ' + wk + ' 周内给你结果。', '明白。我会随时汇报进展。']));

@@ -75,7 +75,7 @@
     const weights = {...p.weights,...p.weight};
     const blend=Object.entries(weights).reduce((a,[k,n])=>a+(k==='tier'?(3-stats.tier)*31:stats[k]??50)*n,0)/
       Object.values(weights).reduce((a,b)=>a+b,0);
-    return clamp(blend*.72+stats.trust*.12+relationship(w,p,c.id)*.16+(p.region==='本地'&&stats.tier>=2?10:0),0,100);
+    return clamp(blend*.72+stats.trust*.12+relationship(w,p,c.id)*.16+NX.Club.staffImpact(w,c).business+(p.region==='本地'&&stats.tier>=2?10:0),0,100);
   }
   function quota(p) { return [8,7,5,3,2,1][p.stars-1]; }
   function budget(p) { return Math.round((p.range[0]+p.range[1])*.66*quota(p)); }

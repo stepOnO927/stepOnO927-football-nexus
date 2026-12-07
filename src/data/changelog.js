@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    {v:'0.6.8',date:'2026-12-07',title:'Every Staff Member Matters',save:4,items:['全20岗员工可执行实际工作，主席融资拨款、CEO商业谈判、技术总监战术、球探精度、法律顾问合同条款等进入真实数值。','管理层显示有效能力与已生效加成，专项任务限时、不叠加、离任后失效；教练训练、青训、财务和公关效果进一步联动。']},
     {v:'0.6.7',date:'2026-12-07',title:'Free Positions and Performance Staff',save:4,items:['任何球员可担任任何场上位置，比赛实际属性随位置熟练度变化，支持点击交换首发。','伤停不再重排全部首发；训练师与康复师真实影响训练收益、受伤概率、体能、康复和士气。']},
     {v:'0.6.6',date:'2026-12-07',title:'Legacy Identity and Star Temperament',save:4,items:['旧存档真实身份出生年元数据修复，头像安全匹配与旧经典存档真实自由球员补齐。','80+球员分级头像边框；高评分人物更可能具有模拟的骄傲强势性格，影响谈判与沟通。']},
     {v:'0.6.5',date:'2026-12-07',title:'Personality Mail and National Roster Repair',save:4,items:['修复国家队移除球员后的滚动与阵容缓存。','人物正式邮件支持模型阅读、接受、反提案及拒绝；依据关系、傲气、自信、待遇和职业利益做决策。','修复羁绊数据验收，加强精英球员自然成长平衡。']},
