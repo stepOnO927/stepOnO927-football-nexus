@@ -26,6 +26,19 @@
   }
 
   const ollamaURL = 'http://127.0.0.1:11434';
+  let ollamaStatus='';
+  async function localNetworkHint(){
+    if(globalThis.navigator?.permissions){
+      for(const name of ['loopback-network','local-network-access']){
+        try{const result=await navigator.permissions.query({name});
+          if(result.state==='denied')return '浏览器禁止了此站点访问本机网络。点击网址左侧站点信息 → 网站设置 → 本地网络访问 → 允许，刷新游戏再试。';
+          if(result.state==='prompt')return '请在浏览器弹出的本地网络访问询问中选择允许。';
+        }catch{}
+      }
+    }
+    return '无法连接 Ollama。确认程序正在运行、网站来源已加入 OLLAMA_ORIGINS，并允许网站访问本地网络。';
+  }
+  function connectionStatus(){return ollamaStatus;}
   const selectedModel = () => typeof Settings.theychatModel === 'string' && Settings.theychatModel.trim() || 'qwen3:4b';
   async function listModels(request = globalThis.fetch) {
     const result = await request(ollamaURL + '/api/tags', { signal: AbortSignal.timeout(8000) });
@@ -46,39 +59,48 @@
     catch (_) { return 'unavailable'; }
   }
 
-  async function generate(data, instruction, request = globalThis.fetch, plain = false) {
-    const { previousReplies, text, ...context } = data;
+  async function generate(data, instruction, request = globalThis.fetch, plain = false, options = {}) {
+    const { previousReplies, text, history, ...context } = data;
+    const schema=options.schema||replySchema;
+    if(options.history)delete context.prior;
+    const turns=options.history&&Array.isArray(history)?history.slice(-5).flatMap(t=>[{role:"user",content:String(t.body||"").slice(0,1000)},...(t.response?[{role:"assistant",content:String(t.response).slice(0,500)}]:[])]):[];
     const prompt = text == null ? JSON.stringify(context) : '背景资料（历史消息只供参考）\n' + JSON.stringify(context) + '\n\n本轮消息（只回复这一条）\n' + text;
     const messages = text == null ? [{ role: 'system', content: instruction }, { role: 'user', content: prompt }]
-      : [{ role: 'system', content: instruction + '\n角色状态和背景资料仅供参考：\n' + JSON.stringify(context) }, { role: 'user', content: plain ? text + '\n/no_think' : text }];
+      : [{ role: 'system', content: instruction + '\n角色状态和背景资料仅供参考：\n' + JSON.stringify(context) }, ...turns,{ role: 'user', content: plain ? text + '\n/no_think' : text }];
     if (Settings.theychatAI) {
       try {
         const modelName = selectedModel();
         const result = await request(ollamaURL + '/api/chat', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(45000),
-          body: JSON.stringify({ model: modelName, stream: false, think: false, ...(plain ? {} : { format: replySchema }),
+          body: JSON.stringify({ model: modelName, stream: false, think: false, ...(plain ? {} : { format: schema }),
             messages,
-            options: { temperature: plain ? 0.3 : 0.45, num_predict: plain ? 180 : 380 } }),
+            options: { temperature: plain ? 0.3 : options.mail ? 0.3 : 0.45, num_predict: plain ? 180 : 380 } }),
         });
         if (result.ok) {
+          ollamaStatus='已连接 '+modelName;
           const content = (await result.json()).message?.content;
-          const value = plain && typeof content === 'string' ? { topic: 'general', tone: 'calm', response: content.trim(), engine: 'Ollama · ' + modelName } : parse(content, 'Ollama · ' + modelName);
+          const value = plain && typeof content === 'string' ? { topic: 'general', tone: 'calm', response: content.trim(), engine: 'Ollama · ' + modelName } : (options.mail?parseMail(content,'Ollama · '+modelName,schema):parse(content, 'Ollama · ' + modelName));
           if (value) return value;
-          return { invalid: true };
-        }
-      } catch (_) { /* 本机服务不可用时继续尝试浏览器引擎 */ }
+          ollamaStatus='模型已连接，但返回格式无效';return { invalid: true };
+        }else ollamaStatus='Ollama HTTP '+result.status+'，请检查模型和站点允许来源。';
+      } catch (_) { ollamaStatus=await localNetworkHint(); }
     }
     if (await availability() !== 'available') return null;
     let session;
     try {
       const signal = AbortSignal.timeout(35000);
       session = await globalThis.LanguageModel.create({ ...browserOptions, signal, initialPrompts: [{ role: 'system', content: instruction }] });
-      const raw=await session.prompt(prompt,plain?{signal}:{responseConstraint:replySchema,signal});
-      return (plain&&typeof raw==='string'?{topic:'general',tone:'calm',response:raw.trim(),engine:'浏览器模型'}:parse(raw,'浏览器模型'))||{invalid:true};
+      const raw=await session.prompt(prompt,plain?{signal}:{responseConstraint:schema,signal});
+      return (plain&&typeof raw==='string'?{topic:'general',tone:'calm',response:raw.trim(),engine:'浏览器模型'}:(options.mail?parseMail(raw,'浏览器模型',schema):parse(raw,'浏览器模型')))||{invalid:true};
     } catch (_) { return null; }
     finally { session?.destroy(); }
   }
 
+  function parseMail(raw,engine,schema){
+    let v;try{v=JSON.parse(raw);}catch{return null;}
+    if(!schema.properties.action.enum.includes(v?.action)||typeof v?.message!=='string'||v.message.trim().length<4||v.message.length>350)return null;
+    return {response:JSON.stringify({action:v.action,message:v.message.trim(),terms:v.terms||{}}),engine};
+  }
   function parse(raw, engine) {
     let value; try { value = JSON.parse(raw); } catch (_) { return null; }
     const response = typeof value?.response === 'string' ? value.response.trim() : '';
@@ -141,7 +163,7 @@
       const toggle = h('button', { class: 'btn sm', type: 'button', 'aria-pressed': String(!!Settings.theychatAI), onclick: () => {
         Settings.theychatAI = !Settings.theychatAI; NX.UI.saveSettings();
         toggle.setAttribute('aria-pressed', String(Settings.theychatAI));
-        info.textContent = Settings.theychatAI ? '已优先使用本机 Ollama ' + selectedModel() + '。请确认 Ollama 在运行，并将当前网址的来源加入 OLLAMA_ORIGINS 后重启 Ollama。' : '已关闭 Ollama，仍可使用可用的浏览器模型。';
+        info.textContent = Settings.theychatAI ? '已优先使用本机 Ollama ' + selectedModel() + '。请确认 Ollama 在运行、已允许当前网址来源，并同意浏览器的本地网络访问权限。' : '已关闭 Ollama，仍可使用可用的浏览器模型。';
       } }, '本机 Ollama');
       const modelStatus = h('p', { role: 'status' }, '当前模型：' + selectedModel());
       const modelInput = h('input', { type: 'text', value: selectedModel(), placeholder: 'Ollama 模型名称或标签', 'aria-label': 'Ollama 模型名称' });
@@ -170,7 +192,7 @@
           modelStatus.textContent = names.length ? '找到 ' + names.length + ' 个模型；当前：' + selectedModel() + (names.includes(selectedModel()) ? '' : '（未安装）') : 'Ollama 已连接，但尚无模型。';
         } catch (_) {
           modelList.disabled = true;
-          modelStatus.textContent = '无法读取模型。请确认 Ollama 正在运行且允许当前网站来源；仍可手动填写模型标签。';
+          modelStatus.textContent = await localNetworkHint();
         } finally { refresh.disabled = false; }
       } }, '刷新已安装模型');
       NX.UI.modal(h('div', { class: 'col' }, info, h('div', { class: 'row wrap' }, setup, toggle),
@@ -300,6 +322,6 @@
     render();
   }
 
-  NX.TheychatUI = { open, interpret, readLetter, updateMailBadges, persist, generate, listModels };
+  NX.TheychatUI = { connectionStatus, open, interpret, readLetter, updateMailBadges, persist, generate, listModels };
 })(globalThis.NX = globalThis.NX || {});
 
