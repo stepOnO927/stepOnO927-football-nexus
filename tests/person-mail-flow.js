@@ -27,6 +27,8 @@ const [a,b]=await Promise.all([NX.PersonMailUI.process(w,l),NX.PersonMailUI.proc
 assert.equal(a.id,b.id);assert.equal(calls,1);assert.equal(persisted,1);assert.equal(l.replyCount,1);assert.equal(l.engine,'test model');
 NX.TheychatUI.generate=async()=>{throw Error('model offline');};
 l=send({kind:'message',body:'你最近有什么看法？'});await NX.PersonMailUI.process(w,l);assert.equal(l.status,'respond');assert.equal(l.engine,'游戏内人物决策');
+let attempts=0;NX.TheychatUI.generate=async()=>({response:++attempts===1?'RESPOND: 我愿意和你进一步讨论球队的安排。':'RESPOND: 我想先谈谈训练计划，再交流阵容。',engine:'test model'});
+l=send({kind:'message',body:'训练计划有什么建议？'});await NX.PersonMailUI.process(w,l);assert.equal(attempts,2);assert.equal(l.engine,'test model');assert.match(l.response,/训练计划/);
 const restored=NX.Save.restore(NX.Save.makeRecord(w,'mail flow','mail flow')).w;assert.equal(restored.personMail.letters.length,w.personMail.letters.length);
 console.log('Free-form response, linked question, model-driven non-wage counteroffer, deferred delivery, stale pending and save recovery passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

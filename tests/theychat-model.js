@@ -48,6 +48,14 @@ async function test() {
     return { ok: true, json: async () => ({ models: [{ name: 'z:latest' }, { model: 'a:4b' }, { name: 'z:latest' }] }) };
   }), ['a:4b', 'z:latest']);
   await assert.rejects(NX.TheychatUI.listModels(async () => ({ ok: false, status: 403 })));
+  const schema={type:'object',properties:{action:{enum:['respond','counter']},message:{type:'string'},terms:{type:'object'}},required:['action','message','terms']};
+  let seen;
+  const structured=await NX.TheychatUI.generate({text:'我现在想知道你的下一步安排',history:[{body:'你的伤多久恢复？',response:'还需要两周。'}],prior:[{body:'duplicate context'}],本人:{姓名:'球员'}},'以本人身份回复',async(_,init)=>{
+    seen=JSON.parse(init.body);return {ok:true,json:async()=>({message:{content:JSON.stringify({action:'respond',message:'先康复，再恢复训练。',terms:{}})}})};
+  },false,{schema,mail:true,history:true});
+  assert.deepEqual(seen.format,schema);assert.equal(seen.messages.at(-1).content,'我现在想知道你的下一步安排');
+  assert.equal(seen.messages[1].role,'user');assert.equal(seen.messages[2].role,'assistant');assert.ok(!seen.messages[0].content.includes('duplicate context'));
+  assert.equal(JSON.parse(structured.response).action,'respond');
   console.log('Theychat rejects echo, copied rehearsal and untranslated responses, then retries the latest turn.');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

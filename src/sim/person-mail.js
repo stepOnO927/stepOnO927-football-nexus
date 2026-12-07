@@ -72,7 +72,7 @@ function modelTerms(w,l,v,proposal){
  const p=v.who.entity,c=w.clubs[w.userClub],out={};
  if(['recruit','renew'].includes(l.kind)){
   const need=v.who.kind==='player'?NX.Market.demandWage(w,p,c):NX.Market.staffAsk(w,p,c);
-  if(Number.isFinite(proposal.wage)&&proposal.wage>=need*.85&&proposal.wage<=Math.max(need*1.5,l.wage*1.2)&&proposal.wage!==l.wage)out.wage=Math.round(proposal.wage/100)*100;
+  if(Number.isFinite(proposal.wage)&&proposal.wage>=Math.max(l.wage,need*.85)&&proposal.wage<=Math.max(need*1.5,l.wage*1.2)&&proposal.wage!==l.wage)out.wage=Math.round(proposal.wage/100)*100;
   if(Number.isInteger(proposal.years)&&proposal.years>=1&&proposal.years<=5&&proposal.years!==l.years)out.years=proposal.years;
   if(v.who.kind==='player'&&Object.hasOwn(roles,proposal.playtime)&&proposal.playtime!==l.playtime)out.playtime=proposal.playtime;
  }
@@ -96,16 +96,22 @@ function fallback(w,l,v,d){
  if(l.kind==='recruit'||l.kind==='renew')return v.score<28?'这份待遇与我的预期差距太大，我不打算继续这次谈判。':strong?'目前的条件并不符合我的职业规划。我不会因此改变决定。':'感谢邀请，但我暂时不考虑这份合同。';
  return '我目前无法接受这项安排，请理解。';
 }
-function reply(w,id,model,opts={}){
- const l=st(w).letters.find(x=>x.id===id);if(!l||!(l.status==='pending'||opts.final&&l.status==='defer'))return null;
- const v=evaluate(w,l.to,l);if(!v.ok){l.status='closed';l.response='对方的身份或当前情况已经变化，无法继续此项安排。';return deliver(w,l);}
+function inspectReply(w,l,v,model,opts={}){
  const raw=String(model?.response||'').trim();
  let structured;try{structured=JSON.parse(raw);}catch{}
  const parsed=raw.match(/^(ACCEPT|COUNTER|REFUSE|RESPOND|QUESTION|DEFER)[：:\s]+([\s\S]{4,350})$/i);
  const candidate=typeof structured?.action==='string'?structured.action.toLowerCase():parsed?.[1].toLowerCase()||(l.kind==='message'&&raw&&!raw.startsWith('{')?'respond':null);
  const message=typeof structured?.message==='string'?structured.message.trim():parsed?.[2]?.trim()||(l.kind==='message'?raw:'');
  const previous=st(w).letters.filter(x=>x.to===l.to&&x.id!==l.id&&x.response).slice(0,5).map(x=>x.response);
- const generated=!!(v.allowed.includes(candidate)&&(!opts.final||candidate!=='defer')&&message.length>=4&&message.length<=350&&/[\p{Script=Han}]/u.test(message)&&!/(已经|已为你).{0,5}(签约|完成交易|入队)/.test(message)&&!NX.Theychat.repeatsReply([l.body,...previous],message));
+ const invalidCounter=candidate==='counter'&&structured?.terms&&Number.isFinite(structured.terms.wage)&&structured.terms.wage<l.wage;
+ const earlyReturn=v.who.kind==='player'&&(v.who.entity.injury||0)>1&&/(?:本周|这周|下周|明天).{0,12}(?:复出|重返赛场|正式比赛)/u.test(message)&&!/(?:不能|不会|无法|不可能|尚不能).{0,8}(?:复出|重返赛场|正式比赛)/u.test(message);
+ const generated=!!(!invalidCounter&&!earlyReturn&&v.allowed.includes(candidate)&&(!opts.final||candidate!=='defer')&&message.length>=4&&message.length<=350&&/[\p{Script=Han}]/u.test(message)&&!/(已经|已为你).{0,5}(签约|完成交易|入队)/.test(message)&&!NX.Theychat.repeatsReply([l.body,...previous],message));
+ return {generated,candidate,message,structured};
+}
+function reply(w,id,model,opts={}){
+ const l=st(w).letters.find(x=>x.id===id);if(!l||!(l.status==='pending'||opts.final&&l.status==='defer'))return null;
+ const v=evaluate(w,l.to,l);if(!v.ok){l.status='closed';l.response='对方的身份或当前情况已经变化，无法继续此项安排。';return deliver(w,l);}
+ const {generated,candidate,message,structured}=inspectReply(w,l,v,model,opts);
  let decision=generated?candidate:v.preferred;
  if(opts.final&&decision==='defer')decision=v.allowed.includes('question')?'question':'refuse';
  l.status=decision;l.score=v.score;l.engine=generated?model.engine:'游戏内人物决策';l.allowed=v.allowed;l.factors=v.factors;
@@ -138,5 +144,5 @@ function confirm(w,id){
  else return {ok:false,why:'球员合同请进入正式转会或续约界面确认'};
  if(r.ok)l.confirmed=true;return r;
 }
-NX.PersonMail={st,contact,evaluate,send,reply,confirm,labels,thread,tick,describe,roles};
+NX.PersonMail={st,contact,evaluate,send,reply,confirm,labels,thread,tick,describe,roles,inspectReply};
 })(globalThis.NX=globalThis.NX||{});

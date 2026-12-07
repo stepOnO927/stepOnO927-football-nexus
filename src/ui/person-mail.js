@@ -1,19 +1,23 @@
 (function(NX){'use strict';
 const {h,toast}=NX.UI, M=()=>NX.PersonMail;
 const inflight=new WeakMap();
-async function modelReply(w,l,v){
- const p=v.who.entity,info={role:v.who.role,name:v.who.name,personality:v.profile,factors:v.factors,score:v.score,allowed:v.allowed,kind:l.kind,wage:l.wage,years:l.years,playtime:l.playtime,task:l.task,
-   player:v.who.kind==='player'?{age:p.age,ovr:p.ovr,morale:p.morale,fitness:p.fitness,injuredWeeks:p.injury,contractEnd:p.contractEnd,currentWage:p.wage,position:p.pos}:null,
-   mail:l.body,reference:l.reference||null,prior:M().thread(w,l.to,7).filter(x=>x.id!==l.id).slice(-6),club:w.clubs[w.userClub].name,currentClub:w.clubs[v.who.club]?.name||'自由身'};
+async function modelReply(w,l,v,retry=false){
+ const p=v.who.entity,player=v.who.kind==='player',profile=v.profile;
+ const facts=player?{姓名:p.name,位置:p.pos,年龄:p.age,评分:p.ovr,士气:p.morale,体能:p.fitness,伤停剩余周数:p.injury||0,当前周薪:p.wage,合同到期:p.contractEnd}:{姓名:p.name,职位:v.who.role,能力:p.rating,满意度:p.satisfaction};
+ const history=M().thread(w,l.to,7).filter(x=>x.id!==l.id).slice(-6);
+ const info={text:l.body||'请考虑本封邮件的安排。',history:retry?[]:history,prior:history,上一封来信:retry?history.at(-1)?.body:null,角色:player?'球员本人':'员工本人',本人:facts,性格:{傲气:profile.pride,自信:profile.confidence,忠诚:profile.loyalty,野心:profile.ambition,信任:profile.trust},来信类型:l.kind,允许行动:v.allowed,
+  提议:['renew','recruit'].includes(l.kind)?{周薪:l.wage,合同年数:l.years,出场承诺:M().roles[l.playtime],因素:v.factors}:l.kind==='task'?{任务:l.task}:null,原邮件:l.reference||null,对方俱乐部:w.clubs[w.userClub].name,本人俱乐部:w.clubs[v.who.club]?.name||'自由身'};
+ const schema={type:'object',properties:{action:{enum:v.allowed},message:{type:'string',minLength:4,maxLength:350},terms:{type:'object',properties:{wage:{type:'number',minimum:Math.max(0,l.wage||0)},years:{type:'integer',minimum:1,maximum:5},playtime:{enum:['rotation','key','backup']},review:{type:'string',maxLength:100}},additionalProperties:false}},required:['action','message','terms'],additionalProperties:false};
+ const instruction=(retry?'上一轮输出没有回答当前邮件或者重复了旧话。只答最后的问题，必须提供新信息；不要复读。':'')+'你就是'+p.name+'，'+v.who.role+'。老板的邮件在最后一条 user 消息。用第一人称简体中文直接回答问题，不能称呼自己、复述问题或捏造事实。伤停周数是从现在算起的预计缺阵时间，未恢复前不要承诺提前复出。action 必须符合实际意愿，普通来信优先 respond；有疑问可 question，确需时间可 defer；合同可 accept、counter 或 refuse。terms 必须存在，非反提案使用空对象；counter 时只填写实际要求改变的条件。若工资已满意，不填写 wage，不可把低于报价的工资说成加薪。不知道对手信息就不编造，给一般建议。回复自然简短。只能要求 terms 支持的条件，不另造比赛次数、奖金或未提供的具体条款。不要把尚未确认的提案说成已成交。';
  let timer;
- try{return await Promise.race([NX.TheychatUI.generate(info,'以本人身份自然回复最后一封邮件，结合前文、待遇、个人利益和性格。按 allowed 决定行动。response 可写成 JSON 字符串 {action, message, terms}；terms 仅反提案使用，可包含 wage、years、playtime、review，写实际想改变的条件。也可用英文行动名加冒号及中文正文。普通来信直接回应原问题；可以追问、提条件、推迟决定，不要重复前文或虚构已成交。'),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),18000);})]);}
+ try{return await Promise.race([NX.TheychatUI.generate(info,instruction,undefined,false,{schema,mail:true,history:true}),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),retry?12000:18000);})]);}
  catch{return null;}finally{clearTimeout(timer);}
 }
 function process(w,l){
  let pending=inflight.get(w);if(!pending){pending=new Map();inflight.set(w,pending);}
  if(pending.has(l.id))return pending.get(l.id);
  if(l.status!=='pending')return Promise.resolve(l);
- const promise=(async()=>{const v=M().evaluate(w,l.to,l);let model=null;if(v.ok)model=await modelReply(w,l,v);const reply=M().reply(w,l.id,model)||l;NX.TheychatUI.persist(w);return reply;})().finally(()=>pending.delete(l.id));
+ const promise=(async()=>{const v=M().evaluate(w,l.to,l);let model=null;if(v.ok){model=await modelReply(w,l,v);if(model&&l.status==='pending'){const check=M().inspectReply(w,l,v,model);const needsTerms=check.candidate==='counter'&&check.structured&&!Object.keys(check.structured.terms||{}).length;if(!check.generated||needsTerms){model=await modelReply(w,l,v,true);const again=M().inspectReply(w,l,v,model);if(!again.generated||(again.candidate==='counter'&&again.structured&&!Object.keys(again.structured.terms||{}).length))model=null;}}}const reply=M().reply(w,l.id,model)||l;if(reply.engine==='游戏内人物决策'&&NX.UI.Settings?.theychatAI){const connection=NX.TheychatUI.connectionStatus?.();reply.modelNotice=connection?.startsWith('已连接')?'本机模型已连接，但本次回复未通过校验，已采用游戏内人物决策。':connection||'未收到有效的本机模型回复；请打开 Theychat AI 引擎检查连接。';}NX.TheychatUI.persist(w);return reply;})().finally(()=>pending.delete(l.id));
  pending.set(l.id,promise);return promise;
 }
 function compose(w,initial,previous=null,source=null){
@@ -24,7 +28,7 @@ function compose(w,initial,previous=null,source=null){
   const offer={kind:type.value,wage:+wage.value,years:+years.value,playtime:playtime.value,task:task.value,body:body.value,parentId:previous?.id,sourceMail:source?.id};
   const result=M().send(w,selected,offer);if(!result.ok){status.textContent=result.why;return;}
   send.disabled=true;status.textContent='邮件已送达 · 正在等待对方阅读（可关闭窗口，回信会自动进入收件箱）';NX.TheychatUI.persist(w);
-  try{const reply=await process(w,result.letter);status.textContent=(M().labels[reply.status]||reply.status)+' · '+(reply.engine||'游戏内人物决策')+' · '+(reply.response||'');toast('收到 '+reply.name+' 的回复','good');}
+  try{const reply=await process(w,result.letter);status.textContent=(M().labels[reply.status]||reply.status)+' · '+(reply.engine||'游戏内人物决策')+' · '+(reply.response||'')+(reply.modelNotice?' · '+reply.modelNotice:'');toast('收到 '+reply.name+' 的回复','good');}
   catch{status.textContent='邮件已保存，下次打开邮件或推进游戏时间将自动处理。';}
   finally{send.disabled=false;}
  }},'发送正式邮件');
@@ -43,7 +47,7 @@ function panel(w){
  const pending=rows.filter(l=>l.status==='pending');
  const root=h('div',{class:'panel col'},h('div',{class:'row between'},h('b',null,'人物邮件 · 发件箱'),h('button',{class:'btn primary',onclick:()=>compose(w)},'写 AI 邮件')));
  const render=l=>h('div',{class:'panel col'},h('b',null,l.name+' · '+(M().labels[l.status]||'待回复')),
-   h('div',{class:'hint'},l.engine||'等待处理'),h('div',{class:'dim'},'我：'+(l.body||'（无正文）')),l.response?h('div',null,l.response):null,
+   h('div',{class:'hint'},l.engine||'等待处理'),l.modelNotice?h('div',{class:'warn'},l.modelNotice):null,h('div',{class:'dim'},'我：'+(l.body||'（无正文）')),l.response?h('div',null,l.response):null,
    l.counterTerms?h('div',{class:'warn'},'协商条件：'+M().describe(l.counterTerms)):l.counterWage?h('div',{class:'hint'},'对方建议周薪：'+NX.U.money(l.counterWage)):null,
    l.status==='defer'?h('div',{class:'hint'},'对方将于下一游戏周继续答复，无需重复发送。'):null,
    !['pending','closed'].includes(l.status)?h('button',{class:'btn sm',onclick:()=>compose(w,l.to,l)},l.status==='counter'?'调整条件继续谈':l.status==='question'?'回答对方的问题':'继续回信'):null,
