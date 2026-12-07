@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const NX=require('./load');
-assert.equal(NX.ClubArchive.stats.clubs,72);
-assert.equal(NX.ClubArchive.stats.seasons,324);
+assert.equal(NX.ClubArchive.stats.clubs,80);
+assert.equal(NX.ClubArchive.stats.seasons,335);
 for(const [id,e] of Object.entries(NX.ClubArchive.eras)){
   const rows=NX.ClubArchive.roster(e.club,e.era);
   assert.ok(rows.length>=11,id+' incomplete historical roster');
@@ -26,4 +26,4 @@ for(const [key,year] of [['BAR',2011],['AJA',2019],['LEI',2016],['B04',2024]]){
   assert.equal(restored.clubs[restored.userClub].era,year);
   console.log(key,year,c.name,c.league,c.squad.filter(id=>w.players[id].real).length,'real players');
 }
-console.log('Club archive: all 324 historical source squads and four real career starts verified.');
+console.log('Club archive: all 335 historical source squads and four real career starts verified.');

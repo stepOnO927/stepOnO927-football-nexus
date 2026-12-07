@@ -121,12 +121,32 @@
     validateLineup(w, c);
     const L = c.lineup;
     const slots = formationSlots(c);
+    // A depleted senior roster must not pass undefined players into the match.
+    // Academy cover is temporary; the manager's saved senior XI remains intact.
+    const matchIds=L.slots.slice(),used=new Set(matchIds.filter(Boolean));
+    const owner=w.clubs[c.id], emergency=[];
+    if(owner&&matchIds.some(id=>!id||!w.players[id])){
+      const healthy=(owner.youth||[]).map(id=>w.players[id]).filter(p=>p&&!p.retired&&p.age>=16&&!p.injury&&!p.ban&&!used.has(p.id));
+      const rng=new NX.RNG(w.seed+':academy-cover:'+w.year+':'+w.week+':'+c.id);
+      for(let i=0;i<matchIds.length;i++)if(!matchIds[i]||!w.players[matchIds[i]]){
+        const pos=slots[i][0];
+        let p=healthy.filter(p=>!used.has(p.id)&& (pos==='GK'?p.pos==='GK':p.pos!=='GK')).sort((a,b)=>M.ratingAt(b,pos)-M.ratingAt(a,pos))[0];
+        if(!p){
+          p=NX.World.genPlayer(w,rng,{pos,age:17,ovr:clamp(Math.round((owner.level||owner.reputation||50)-20),30,60),region:owner.country,wonderChance:0});
+          p.club=owner.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+2;
+          (owner.youth ||= []).push(p.id);
+        }
+        used.add(p.id);matchIds[i]=p.id;emergency.push(p.id);
+      }
+      delete w._names;
+    }
+    const bench=L.bench.filter(id=>w.players[id]&&!used.has(id));
     const gp = id => (NX.Gear && opts.gearCtx ? NX.Gear.geared(w, w.players[id], opts.gearCtx) : w.players[id]); // 装备加成只在比赛中临时叠加
     const kit = NX.TaoBao.kit(w, c);
-    return { id: c.id, name: c.name, short: c.short, colors: kit ? (opts.away ? kit.away : kit.home) : c.colors, players: L.slots.map(gp), bench: L.bench.slice(0, 9).map(gp),
+    return { id: c.id, name: c.name, short: c.short, colors: kit ? (opts.away ? kit.away : kit.home) : c.colors, players: matchIds.map(gp), bench: bench.slice(0, 9).map(gp), emergency,
       formation: c.formation, slots, tactics: c.tactics, captain: L.captain, pk: L.pk, fk: L.fk, ck: L.ck, mgr: mgrMods(w, c), ctrl: ctrl || 'ai', reactPolicy: c.reactPolicy || 'balanced' };
   }
-  function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id].ovr))); }
+  function strength(w, c) { const L = validateLineup(w, c); return Math.round(avg(L.slots.map(id => w.players[id]?.ovr||0))); }
 
   // ---------- 财政 ----------
   function book(c, kind, key, amt) {

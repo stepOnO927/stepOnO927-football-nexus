@@ -443,7 +443,11 @@
       for (const r of NX.Club.STAFF_ROLES) if (!c.staff[r.id] && c.id !== w.userClub) { const cand = w.staffFree.map(id => w.staff[id]).filter(s => s.role === r.id)[0]; if (cand) { cand.club = c.id; c.staff[r.id] = cand.id; w.staffFree.splice(w.staffFree.indexOf(cand.id), 1); } }
     }
     // 自由市场容量控制：过多时最弱者离开职业足坛
-    if (w.freeAgents.length > 650) { const extra = w.freeAgents.map(id => w.players[id]).filter(p => p.origin !== 'national').sort((a, b) => a.ovr - b.ovr).slice(0, Math.max(0, w.freeAgents.length - 650)); extra.forEach(p => retire(w, p, rng)); }
+    if (w.freeAgents.length > 650) {
+      const generic=w.freeAgents.map(id=>w.players[id]).filter(p=>p&&!p.real&&p.origin!=='national'&&p.origin!=='national-archive');
+      const extra=generic.sort((a,b)=>a.ovr-b.ovr).slice(0,Math.max(0,generic.length-650));
+      extra.forEach(p=>retire(w,p,rng));
+    }
     // 补充新原创自由球员，保证世界持续拥有新人
     const target = 400;
     let made = 0;
