@@ -80,6 +80,7 @@
   "src/ui/sponsors.js",
   "src/ui/taobao.js",
   "src/ui/operations.js",
+  "src/ui/phone-shell.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/offline.js",

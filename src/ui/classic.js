@@ -153,6 +153,14 @@
       h('div',{class:'grid g3'},[['captain','队长'],['pk','点球'],['fk','任意球'],['ck','角球']].map(([k,label])=>
         NX.UI.field(label,sel(...squad.map(option))(k==='captain'?N.captain:view.lineup[k],v=>{if(k==='captain')N.captain=v;else setup()[k]=v;save();})))));
   }
+  function historicSquad(w){
+    const N=w.nation,rows=NX.Nation.historicVersions(N.code);
+    if(!rows.length)return h('div',{class:'hint'},'尚未收录该国家队历史名单。');
+    const select=h('select',{'aria-label':'历史国家队名单'},rows.map((r,i)=>h('option',{value:i},r.year+' · '+r.rows.length+' 位来源球员')));
+    const status=h('p',{class:'hint'},'');
+    const refresh=()=>{const r=rows[+select.value];status.textContent=r?.source||'';};select.addEventListener('change',refresh);refresh();
+    return h('div',{class:'panel col'},h('h3',null,'历史国家队征召'),h('p',{class:'hint'},'使用真实历史名单；已在世界中的球员保留现有年龄与合同，新增身份只加入自由市场。无法征召者由现有名单补位。'),select,status,button('应用历史阵容',async()=>{const r=rows[+select.value];if(!r||!await NX.UI.confirm('替换国家队征召名单？不会修改俱乐部阵容。','应用历史名单'))return;const x=NX.Nation.selectHistoric(w,r.year,r.source);toast(x.ok?'历史名单匹配 '+x.matched+'/'+x.total+' 位':x.why,x.ok?'good':'bad');if(x.ok){NX.TheychatUI.persist(w);go('career',{tab:'national',nt:'tactics'});}}),N.historicSelection?h('div',{class:'hint'},'当前历史征召：'+N.historicSelection.year+' · '+N.historicSelection.matched+'/'+N.historicSelection.total+' 位来源球员'):null);
+  }
   function national(w,tab='home') {
     if(!w.nation){
       const selector=h('select',{'aria-label':'申请国家队'},NX.Nation.RAW.map(n=>h('option',{value:n.code},n.flag+' '+n.name)));
@@ -172,6 +180,7 @@
       f ? h('div',{class:'row wrap'},f!=='ai'?h('strong',null,nationName(f.home)+' vs '+nationName(f.away)):null,
         f!=='ai'?button('执教国家队比赛',()=>playNation(w,f,true)):null,button('助理模拟本场',()=>playNation(w,f,false))) : null,
       button('辞去国家队职位',async()=>{if(await NX.UI.confirm('保留俱乐部职位并离开国家队？','辞去国家队职位')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
+      historicSquad(w),
       nav([...NX.UI.nationalTabs,['tactics','阵容与战术']],tab,nt=>go('career',{tab:'national',nt})),
       tab==='tactics'?tactics(w):NX.UI.nationalContent(w,tab));
   }

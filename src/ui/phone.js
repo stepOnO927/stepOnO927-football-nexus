@@ -44,7 +44,8 @@
     const show = id => {
       scr.innerHTML = '';
       const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
-      if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : k === 'taobao' ? 'tb-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
+      if(!id){NX.PhoneShell.home(w,scr,APPS(),show);return;}
+      NX.PhoneShell.remember(w,id);
       if (NX.OperationsUI.names[id]) {scr.append(back);NX.OperationsUI.open(w,scr,id,(next,tid)=>{threadId=tid;show(next||null)});return;}
       if (id === 'theychat') {
         NX.TheychatUI.open(w, scr, { id: threadId, home: () => { threadId = null; show(null); }, openMail: mailId => {

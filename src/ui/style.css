@@ -391,3 +391,8 @@ body.lowfx *{animation:none!important;transition:none!important}
 .euro-live{display:grid;gap:3px}.euro-live-rank{display:flex;gap:7px;flex-wrap:wrap}
 .tc-relationship{padding:5px 12px;color:#b7d6d9;background:#173139;font-size:.77rem}
 
+
+/* Responsive original NEXUS phone home */
+.phone{width:min(360px,calc(100vw - 40px));height:min(660px,calc(100dvh - 90px));}
+.phone .nexus-shell .apps .app:focus-visible{outline:2px solid var(--cyan);border-radius:9px;}
+.phone .nexus-shell .apps .app i{color:#e7edf4;}

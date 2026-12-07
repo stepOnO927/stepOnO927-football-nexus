@@ -331,6 +331,7 @@
     if(w.classic) NX.ArchiveMarket.seed(w);
     NX.Season.init(w);
     NX.LivingWorld.init(w);
+    if(w.mode!=='national'){NX.Empire.initProfile(w);NX.Empire.initGroup(w);NX.World2.initCollect(w);NX.Boss.state(w);}
     NX.News.add(w, 'world', `新的足球世界诞生：${w.name}`, `随机种子 ${seed}。${w.leagues.length} 个联赛、${Object.keys(w.clubs).length} 家俱乐部已开始运转。你执掌 ${user.name}。`);
     return w;
   }

@@ -184,6 +184,41 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     w.nationalPoolVersion=1;
     refreshDepth(w,rng);
   }
+  // Select a factual tournament roster without duplicating existing people or modifying club contracts.
+  function historicVersions(code){
+    const own=(NX.NationalArchive?.[code]||[]).map(([year,source,rows])=>({year,source,rows}));
+    const legacy=(NX.LegacyData?.versions||[]).filter(v=>v.code===code).map(v=>({year:v.year,source:v.source,rows:v.rows.map(r=>[r[0],r[1],r[2],({GK:'G',DF:'D',MF:'M',FW:'A'})[r[3]]||'M','',r[6]||0,r[4],r[5]||r[0]])}));
+    return [...new Map([...legacy,...own].map(v=>[v.year+':'+v.source,v])).values()].sort((a,b)=>b.year-a.year||a.source.localeCompare(b.source));
+  }
+  function selectHistoric(w,year,source){
+    const N=w.nation,n=N&&BY[N.code];if(!n)return {ok:false,why:'尚未执教国家队'};
+    const v=historicVersions(N.code).find(x=>x.year===year&&x.source===source);if(!v||v.rows.length<11)return {ok:false,why:'档案没有足够的有效球员'};
+    const known=new Map(),ids=[],counts={G:0,D:0,M:0,A:0};for(const p of Object.values(w.players).filter(p=>p.real)){const b=p.archiveBirth||(p.era-p.age);for(const k of [p.latin,p.name,p.person])if(k)known.set(cleanName(k)+':'+b,p);}
+    const rng=new NX.RNG(w.seed+':historical-selection:'+N.code+':'+year);
+    for(const [latin,cn,birth,family,hint,caps,club,article] of v.rows){
+      if(ids.length>=26||!latin||!birth||year-birth<17||year-birth>40||!archivePos[family])continue;
+      let p=[latin,cn,article].filter(Boolean).map(k=>known.get(cleanName(k)+':'+birth)).find(Boolean);
+      if(p){if(!eligible(w,p,N.code)||N.retiredNT[p.id]||p.age<17||ids.includes(p.id))continue;}
+      else{
+        const pos=M.FAMILY[hint]===family?hint:archivePos[family][counts[family]++%archivePos[family].length];
+        const age=year-birth,target=clamp(Math.round(n.strength-6+Math.min(7,(caps||0)/10)+rng.normal(0,3)-(age<21?2:0)-(age>33?3:0)),28,94);
+        const attrs=(roleShape[pos]||roleShape.CM).map(v=>clamp(target+v+rng.int(-3,3),15,99));
+        const person='archive:'+cleanName(article||latin)+':'+birth;
+        if(w.realUsed?.[person])continue;
+        p=NX.World.makeReal(w,rng,{key:'nt-hist-'+N.code+'-'+NX.hashStr(person).toString(36),person,cn:cn||latin,latin,nat:N.code,birth,year,club:club||n.name,pos,attrs,verified:true,source:v.source});
+        for(let i=0;i<6&&p.ovr!==target;i++){const d=target-p.ovr;for(const k in p.sub)p.sub[k]=clamp(p.sub[k]+d,10,99);M.recompute(p);}
+        p.pot=clamp(p.ovr+Math.max(0,25-age),p.ovr,99);p.value=M.value(p);p.wage=M.wageFor(p);p.archiveBirth=birth;p.nationalArchive={year,source:v.source,positionFamily:family,club:club||null};p.origin='national-archive';p.natChoice=N.code;p.natCn=n.name;p.flag=n.flag;p.contractEnd=null;w.freeAgents.push(p.id);(w.realUsed||={})[person]=p.realKey;
+        for(const k of [latin,cn,article].filter(Boolean))known.set(cleanName(k)+':'+birth,p);
+      }
+      ids.push(p.id);
+    }
+    const matched=ids.length;
+    for(const id of suggest(w,26))if(ids.length<26&&!ids.includes(id))ids.push(id);
+    if(ids.length<11)return {ok:false,why:'现有赛季可用球员不足'};
+    N.squad=ids;N.historicSelection={year,source:v.source,matched,total:ids.length};delete N.lineup;
+    N.captain=bestXI(w,ids).sort((a,b)=>b.age+b.ovr/5-a.age-a.ovr/5)[0]?.id||null;
+    youthAuto(w);return {ok:true,matched,total:ids.length};
+  }
   function refreshDepth(w,rng){
     if(w.nationalDepthYear===w.year)return;
     const clubs=Object.values(w.clubs).filter(c=>c.id!==w.userClub);
@@ -254,7 +289,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const score = p => rosterScore(p,N.code) + (dataLv >= 2 ? 0 : (p.real ? 3 : 0)) + (p.form ? (p.form - 6.5) : 0) - (p.injury > 0 ? 100 : 0);
     return pickBalanced(ps, score, n).map(p => p.id);
   }
-  function autoCallup(w) { const N = w.nation; N.squad = suggest(w, 26); N.captain = bestXI(w, N.squad).sort((a, b) => (b.age + b.ovr / 5) - (a.age + a.ovr / 5))[0]?.id || null; youthAuto(w); }
+  function autoCallup(w) { const N = w.nation; delete N.historicSelection; N.squad = suggest(w, 26); N.captain = bestXI(w, N.squad).sort((a, b) => (b.age + b.ovr / 5) - (a.age + a.ovr / 5))[0]?.id || null; youthAuto(w); }
   function youthAuto(w) { const N = w.nation; for (const [k, a] of [['u23', 23], ['u20', 20], ['u17', 17]]) N[k] = pool(w, N.code, { youth: true, maxAge: a }).sort((x, y) => (y.pot + y.ovr) - (x.pot + x.ovr)).slice(0, 23).map(p => p.id); }
   // 征召单名球员：球员可能拒绝；受伤球员会引发俱乐部交涉；不改变俱乐部所有权
   function callUp(w, pid, rng) {
@@ -666,6 +701,6 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return res;
   }
   function newSeason(w, rng) { const N = w.nation; N.tournament = null; ensurePools(w, rng); newTasks(w, rng); youthAuto(w); scheduleSeason(w, rng); }
-  NX.Nation = { RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, ensurePools, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
+  NX.Nation = { historicVersions, selectHistoric, RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, ensurePools, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
 })(globalThis.NX = globalThis.NX || {});
 
