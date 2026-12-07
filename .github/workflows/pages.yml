@@ -10,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -41,6 +41,7 @@ jobs:
           node tests/sponsors.js
           node tests/living-world.js
           node tests/classic.js
+          node tests/gameplay-completion.js
       - name: Club phone browser smoke test
         run: |
           python3 -m venv "$RUNNER_TEMP/nexus-browser"

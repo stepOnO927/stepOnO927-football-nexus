@@ -2,7 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
-    { v: '0.6.1', date: '2026-12-07', title: 'Integration · Classic, Living World and TheyChat', save: 4, items: ['整合经典模式、全球赞助、AI俱乐部与人物关系、邮件确认和可切换本地模型。'] },
+    { v: '0.6.1', date: '2026-12-07', title: 'Integration · Classic, Living World and TheyChat', save: 4, items: ['整合经典模式、全球赞助、AI俱乐部与人物关系、邮件确认和可切换本地模型。', '补齐头球争顶、定位球主罚、断球预览与薪资平衡。'] },
     { v: '0.6.0', date: '2026-12-04', title: 'ONE WORLD, TWO BENCHES', save: 4, items: [
       '经典模式合并俱乐部和国家队，两个岗位共用球员和赛季日历。',
       '欧洲五大联赛、32 队欧冠、同步赛果与两回合淘汰赛。',

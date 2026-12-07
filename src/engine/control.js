@@ -499,9 +499,30 @@
       c.buffs.push({ stat: 'dribble', value: -12, until: S.turnIdx + 1 }); return { ok: true };
     },
   };
+  // 断球：站到持球人 → 指定接球人的传球线路上，并预判这脚传球。
+  // 预览会给出“对手传给他的成功率：原来 → 封堵后”，让效果看得见；AI 往往会因此放弃这条线路，被迫选择更差的选项。
+  function passP(S, c, t) { const lp = I().leadPoint ? I().leadPoint(S, c, t) : { x: t.x, y: t.y }; return I().calcPass(S, c, lp.x, lp.y, 'pass', t).p; }
   DEFENSE.blockLane = {
-    preview(S, a, m, out) { const t = S.P[a.target], c = carrierOf(S); out.ap = 1; if (!t || !c || t.team !== c.team || t === c) { out.ok = false; out.warn.push('请选择要封堵的接球人'); return; } const pt = laneSpot(c, t); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); } out.line = [c.x, c.y, t.x, t.y]; out.risk.push(`站到 ${c.ref.short} → ${t.ref.short} 的传球线路上（之后由拦截判定生效）`); },
-    run(S, a, m) { const c = carrierOf(S), t = S.P[a.target], pt = laneSpot(c, t); I().setPos(S, m, pt.x, pt.y); NX.Brain.setPlan(S, m, 'blockLane', pt, 8, `封堵 ${c.ref.short} → ${t.ref.short}`, { order: true }); m.buffs.push({ stat: 'intercept', value: 6, until: S.turnIdx + 1 }); return { ok: true }; },
+    preview(S, a, m, out) {
+      const t = S.P[a.target], c = carrierOf(S); out.ap = 1;
+      if (!t || !c || t.team !== c.team || t === c) { out.ok = false; out.warn.push('请点击对方的潜在接球人（断球目标）'); return; }
+      const pt = laneSpot(c, t); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); return; }
+      out.line = [c.x, c.y, t.x, t.y];
+      const before = passP(S, c, t); const ox = m.x, oy = m.y, olb = m.laneBlock;
+      m.x = pt.x; m.y = pt.y; m.laneBlock = { target: t.id, until: S.turnIdx + 1 };
+      const after = passP(S, c, t); m.x = ox; m.y = oy; m.laneBlock = olb;
+      out.p = clamp(1 - after, 0.05, 0.95);
+      out.risk.push(`对手传给 ${t.ref.short} 的成功率：${Math.round(before * 100)}% → ${Math.round(after * 100)}%`);
+      out.risk.push('对手仍可能改传别人；离开原位置后身后会留出空当');
+    },
+    run(S, a, m) {
+      const c = carrierOf(S), t = S.P[a.target], pt = laneSpot(c, t);
+      I().setPos(S, m, pt.x, pt.y); NX.Brain.setPlan(S, m, 'blockLane', pt, 8, `断球：封堵 ${c.ref.short} → ${t.ref.short}`, { order: true });
+      m.laneBlock = { target: t.id, until: S.turnIdx + 1 };
+      m.buffs.push({ stat: 'intercept', value: 10, until: S.turnIdx + 1 });
+      I().log(S, 'react', `${m.ref.short} 卡住 ${c.ref.short} 传给 ${t.ref.short} 的线路，准备断球`, { team: m.team });
+      return { ok: true };
+    },
   };
   DEFENSE.blockShot = {
     preview(S, a, m, out) { const c = carrierOf(S); out.ap = 1; if (!c) { out.ok = false; return; } const pt = shotSpot(S, c); if (Math.hypot(pt.x - m.x, pt.y - m.y) > I().moveRange(S, m) + 3) { out.ok = false; out.warn.push('封堵点超出移动范围'); } out.risk.push('站到射门线路上，提高封堵概率'); },
@@ -635,11 +656,12 @@
     // 战术犯规：对方快速反击且身后无人，按难度/比分/牌况权衡
     const cover = MG.onPitch(S, team).filter(o => o !== m && o.ref.pos !== 'GK' && MG.prog(c.team, o.x) > MG.prog(c.team, c.x)).length;
     const counter = c.team !== team && (S.teams[team].pstate === 'oppCounter' || S.teams[team].pstate === 'lost');
-    if (level >= 2 && counter && cover <= 1 && !m.yellow && MG.prog(c.team, c.x) > 45 && MG.prog(c.team, c.x) < 70 && Math.hypot(m.x - c.x, m.y - c.y) < 3.5 && D.dp >= 1 && S.rng.chance(0.5)) return { type: 'tfoul', id: m.id };
+    if (level >= 2 && counter && cover <= 1 && !m.yellow && MG.prog(c.team, c.x) > 45 && MG.prog(c.team, c.x) < 70 && Math.hypot(m.x - c.x, m.y - c.y) < 3.5 && D.dp >= 1 && S.rng.chance(0.15 + level * 0.03)) return { type: 'tfoul', id: m.id };
     // 滑铲：最后一道防线且对手已经越过
-    if (Math.hypot(m.x - c.x, m.y - c.y) < 6 && danger && cover === 0 && !MG.inBox(c.team, c.x, c.y) && D.dp >= 2 && S.rng.chance(0.4)) return { type: 'slide', id: m.id };
+    if (Math.hypot(m.x - c.x, m.y - c.y) < 6 && danger && cover === 0 && !MG.inBox(c.team, c.x, c.y) && D.dp >= 2 && S.rng.chance(0.25)) return { type: 'slide', id: m.id };
     return null;
   }
 
   NX.Control = { ATTACK, DEFENSE, MOVES, SHOTS, PASS_STYLE, ORDER_CN, ASKILL, KO_CN, smStars, askillInfo, skillLevel, kickoffRelease, aiAttackExtras, aiDefenseExtras, trickP };
 })(globalThis.NX = globalThis.NX || {});
+

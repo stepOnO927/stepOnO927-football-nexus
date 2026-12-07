@@ -533,7 +533,7 @@
       ] },
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
-          { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 25); p.loyalty = Math.max(1, p.loyalty - 10); if (p.ambition > 70) p.unhappy = true; } }] },
+          { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 12); p.loyalty = Math.max(1, p.loyalty - 5); if (p.ambition > 70) p.unhappy = true; } }] },
       { id: 'sponsor', title: () => '新赞助商抛出橄榄枝', body: () => '一家科技企业愿意提供一次性 €1.5M 赞助，但要求一线队本周参加商业活动（全队体能 -15）。',
         choices: [{ label: '接受（+€1.5M，体能-15）', fx: (w, c) => { c.money += 1.5e6; NX.Club.book(c, 'income', 'sponsor', 1.5e6); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 15); }); } },
           { label: '婉拒（球员专注比赛）', fx: (w, c) => { c.squad.forEach(id => { w.players[id].morale = Math.min(100, (w.players[id].morale || 70) + 3); }); } }] },
@@ -551,7 +551,15 @@
     maybe(w, rng) {
       if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && m.def !== 'transferRequest' && !m.done).length >= 2) return;
       const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs.filter(event => !event.manual));
-      const p = d.pickPlayer ? w.players[rng.pick(c.squad)] : null;
+      const ES = w.eventSeen || (w.eventSeen = {}), now = NX.Classic.weekStamp(w);
+      if (['raise','dressing'].includes(d.id) && (!rng.chance(Math.min(1, NX.Diff.get(w).unrest ?? 1)) || (ES[d.id] != null && now - ES[d.id] < 8))) return;
+      let p = null;
+      if (d.pickPlayer) {
+        const starters = new Set(c.lineup?.slots || []);
+        const cand = c.squad.map(id => w.players[id]).filter(x => x && starters.has(x.id) && !x.injury && x.wage < NX.Market.demandWage(w,x,c) * 0.8);
+        if (!cand.length) return; p = rng.pick(cand);
+      }
+      ES[d.id] = now;
       w.inbox.unshift({ id: 'e' + w.year + '_' + w.week + '_' + d.id, type: 'event', def: d.id, pid: p ? p.id : null, title: d.title(p || {}, c), body: d.body(p || c, c), choices: d.choices.map(x => x.label), y: w.year, wk: w.week });
     },
     resolve(w, id, idx) {

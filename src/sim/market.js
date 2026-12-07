@@ -41,6 +41,8 @@
     if (p.mkt && ['legend', 'request'].includes(p.mkt.kind)) wg *= 0.8; // 为出场机会/谢幕而来，愿意降薪
     if (p.age >= 34) wg *= 0.85;
     if (p.real) wg *= 1.2;
+    // 能力底线：高能力球员知道自己的市场价值，不会因为年龄大或者被挂牌就只要很低的薪水
+    if (p.ovr >= 78) { const fl = 20000 * Math.pow(1.12, p.ovr - 80) * (p.age >= 37 ? 0.6 : p.age >= 34 ? 0.75 : 1); wg = Math.max(wg, fl); }
     return Math.max(500, Math.round(wg / 100) * 100);
   }
   // 可承受的周薪上限：现金储备 + 周收入（与玩家能否长期负担这份合同直接相关）

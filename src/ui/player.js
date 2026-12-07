@@ -43,7 +43,7 @@
       h('div', { class: 'panel' }, h('h3', null, '合同与价值'), info('俱乐部', club ? club.name : '自由球员'), info('周薪', U.money(p.wage)), info('合同到期', p.contractEnd || '—'), info('身价', U.money(p.value)), info('解约金', p.releaseClause ? U.money(p.releaseClause) : '无'), info('经纪人', p.agent), p.loan ? info('租借', `来自 ${(w.clubs[p.loan.from] || {}).name}`) : null),
       h('div', { class: 'panel' }, h('h3', null, '本赛季 / 生涯'), info('出场/进球/助攻', `${p.stats.apps} / ${p.stats.goals} / ${p.stats.assists}`), info('平均评分', p.stats.apps ? (p.stats.rsum / p.stats.apps).toFixed(2) : '—'), info('生涯出场/进球', `${p.career.apps} / ${p.career.goals}`), info('荣誉', p.honors.length ? p.honors.slice(-6).join('、') : '—')),
       p.history.length ? h('div', { class: 'panel' }, h('h3', null, '履历'), h('div', { class: 'col', style: { gap: '2px' } }, p.history.slice(-8).reverse().map(x => h('div', { class: 'hint' }, `${x.year} · ${x.club}${x.apps != null ? ` · ${x.apps}场 ${x.goals}球 ${x.assists}助 均分${x.avg}` : ''}${x.note ? ' · ' + x.note : ''}`)))) : null);
-    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}` });
+    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}`, reopen: () => showPlayer(p, w, opts) });
   }
   function actions(p, w) {
     if (!w || !w.userClub) return null;
@@ -95,3 +95,4 @@
   }
   NX.UI.showPlayer = showPlayer; NX.UI.compare = compare; NX.UI.offerModal = (p, w) => NX.DealsUI.compose(w, p, 'buy'); NX.UI.radarEl = radarEl; NX.UI.field = field;
 })(globalThis.NX = globalThis.NX || {});
+

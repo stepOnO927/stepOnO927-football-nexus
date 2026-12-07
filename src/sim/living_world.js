@@ -133,7 +133,7 @@
     const tracking = new Set(tracked.map(t => t.pid));
     const samples = all.filter(p => picks.includes(region(p, w)) || tracking.has(p.id)).map(p => {
       const publicScore = (p.stats?.apps || 0) > 3 ? (p.stats.rsum / p.stats.apps - 6.5) * 4 : 0;
-      const appeal = publicScore + (p.age <= 22 ? d.strategy.youth * 4 : 0) + (p.nat === c.country ? d.strategy.home * 4 : 0) + (!p.club ? d.strategy.bargain * 3 : 0);
+      const appeal = publicScore + (p.age <= 22 ? d.strategy.youth * 4 : 0) + (p.nat === c.country ? d.strategy.home * 4 : 0) + (!p.club ? d.strategy.bargain * 3 + Math.max(0, p.ovr - 80) * 0.9 : 0);
       return { p, score: appeal + r.float(0, 19) + (tracking.has(p.id) ? 16 : 0) };
     }).sort((a, b) => b.score - a.score).slice(0, capacity);
     d.assignments.push({ at: stamp(w), pos: need.pos, markets: picks, staff: scouts.map(x => x.id), count: samples.length });
@@ -721,3 +721,4 @@
 
   NX.LivingWorld = { init, weekly, stamp, liveFor, reserve, validate, playerBid, finishPlayerBid, resolveInbox, resolveStaff, termsText, settle, defer, eligible, phases, registerPrecontracts, recordMatch, prepareMatch, parseRevision, previewReply, confirmReply, intel };
 })(globalThis.NX = globalThis.NX || {});
+
