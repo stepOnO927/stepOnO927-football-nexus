@@ -102,7 +102,7 @@
     if (e.skill) p.skills.push(e.skill);
     else p.skills = NX.Skills.genFor(p, pr);
     p.growth = 'steady';
-    if(e.archive)p.archiveBirth=e.birth;
+    p.archiveBirth=e.birth;
     p.value = M.value(p); p.wage = M.wageFor(p);
     w.players[p.id] = p;
     return p;

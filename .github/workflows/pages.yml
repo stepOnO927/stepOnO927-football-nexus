@@ -53,6 +53,7 @@ jobs:
           node tests/social-career.js
           node tests/theychat-model.js
           node tests/person-mail.js
+          node tests/identity-upgrade.js
       - name: Verify restored licensed history and pictures
         run: node tests/legacy-data.js
       - name: Club phone browser smoke test
@@ -66,6 +67,7 @@ jobs:
           python3 tests/operations-browser.py
           python3 tests/country-web-browser.py
           python3 tests/person-mail-browser.py
+          python3 tests/avatar-identity-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

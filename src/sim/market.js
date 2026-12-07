@@ -106,7 +106,7 @@
     const gap = p.ovr - buyer.reputation - 15;
     if (gap > 0) { const pen = Math.min(18, gap * 0.5) * open * (p.ambition / 60); score -= pen; if (pen > 6) reasons.push('俱乐部声望太低'); }
     if (str + 10 < p.ovr && p.ambition > 60) { const pen = Math.min(10, (p.ovr - str - 10) * 0.6) * open; score -= pen; if (pen > 4) reasons.push('不满意球队实力'); }
-    const promise = offer.playtime || 'rotation';
+    const promise = offer.playtime || 'rotation';const ego=NX.Temperament.profile(w,p);if(ego.arrogant&&promise==='backup'&&p.age<33){score-=8;reasons.push('自信强势，不愿接受长期替补');}if(ego.arrogant&&wr<1){score-=Math.min(12,(1-wr)*20);reasons.push('认为报价低于自身价值');}
     if (promise === 'key' && rank >= start + 1) { score -= 8; reasons.push('不相信主力承诺（阵中有更强竞争者）'); }
     if (promise === 'backup' && p.age < 31 && p.ovr >= str - 3) { score -= 14; reasons.push('无法获得足够出场机会'); }
     if (promise === 'key') score += 8;

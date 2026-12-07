@@ -8,7 +8,7 @@ function evaluate(w,id,offer){
  const kind=offer.kind||'meeting',wage=Math.max(0,Math.round(Number(offer.wage)||0)),years=clamp(Math.round(Number(offer.years)||2),1,5);
  const reasons=[],factors={};let score=55;
  const effect=(k,v)=>{factors[k]=Math.round(v);score+=v};
- effect('关系与信任',profile.trust*.35-profile.pressure*.25);
+ effect('关系与信任',profile.trust*.35-profile.pressure*.25);const memory=w.personMail?.memory?.[id];effect('既往邮件印象',clamp(memory?.rapport||0,-18,18));
  effect('傲气与自信',-(profile.pride-50)*.24-(profile.confidence-50)*.12);
  effect('职业素养',(profile.professionalism-50)*.15);
  if(profile.blockedWeeks)return {ok:true,score:0,allowed:['refuse'],preferred:'refuse',reasons:['对方暂时拒绝联系'],profile,factors,who,kind,wage,years};
@@ -54,7 +54,7 @@ function reply(w,id,model){
  const strongest=Object.entries(v.factors).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0]?.[0]||'综合情况';
  l.status=decision;l.score=v.score;l.engine=generated?model.engine:'游戏内人物决策';l.response=generated?parsed[2].trim():((decision==='accept'?'我愿意接受这个方向。':decision==='counter'?'我需要先进一步谈清条件。':'目前我不愿意接受。')+'现阶段我最看重'+strongest+'。'+(v.reasons[0]||''));
  if(decision==='counter'&&['recruit','renew'].includes(l.kind)){const c=w.clubs[w.userClub],p=v.who.entity,need=v.who.kind==='player'?NX.Market.demandWage(w,p,c):NX.Market.staffAsk(w,p,c);l.counterWage=Math.round(Math.max(l.wage,need*(1+Math.max(0,v.profile.pride-50)/350))/100)*100;}
- l.allowed=v.allowed;l.factors=v.factors;
+ l.allowed=v.allowed;l.factors=v.factors;const memory=(st(w).memory||={})[l.to]||={rapport:0,accepts:0,counters:0,refusals:0,last:null};memory[decision==='accept'?'accepts':decision==='counter'?'counters':'refusals']++;const stamp=w.year+':'+w.week;if(memory.last!==stamp){const delta=decision==='accept'?2:decision==='refuse'?(v.score<30?-5:-2):0;memory.rapport=clamp(memory.rapport+delta,-18,18);memory.last=stamp;}
  w.inbox.unshift({id:'person-mail:'+l.id,type:'info',title:l.name+' · '+labels[decision],body:l.response,y:w.year,wk:w.week,read:false,done:false,personMail:l.id,personContact:l.to});
  return l;
 }

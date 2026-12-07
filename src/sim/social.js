@@ -55,9 +55,9 @@
     const ambition = p?.ambition ?? npc?.ambition ?? 35 + hash % 52;
     const patience = npc?.loyalty ?? 28 + (hash >>> 7) % 59;
     const influence = p ? Math.round((p.leadership ?? 50) * .55 + ambition * .30 + Math.min(30, p.age || 20) * .5) : npc?.rating ?? 52;
-    const type = person.id.startsWith('agent:') ? 'agent' : person.group || 'staff';
-    return { name: person.name, title: person.role, type, staffRole: npc?.role || null, ambition, patience, influence, pride:Math.round((ambition+influence)/2), confidence:Math.round(((p?.ovr??npc?.rating??influence)+(p?.morale??npc?.satisfaction??70))/2), loyalty:p?.loyalty??npc?.loyalty??patience, professionalism:p?.professionalism??npc?.professionalism??55,
-      temperament: patience > 67 ? '克制耐心' : patience < 44 ? '直率强硬' : '务实',
+    const type = person.id.startsWith('agent:') ? 'agent' : person.group || 'staff';const ego=p?NX.Temperament.profile(w,p):null;
+    return { name: person.name, title: person.role, type, staffRole: npc?.role || null, ambition, patience, influence, pride:ego?.pride??Math.round((ambition+influence)/2), confidence:ego?.confidence??Math.round(((p?.ovr??npc?.rating??influence)+(p?.morale??npc?.satisfaction??70))/2), arrogant:ego?.arrogant??false, loyalty:p?.loyalty??npc?.loyalty??patience, professionalism:p?.professionalism??npc?.professionalism??55,
+      temperament: ego?.arrogant?'骄傲强势':patience > 67 ? '克制耐心' : patience < 44 ? '直率强硬' : '务实',
       trust: p?.club === w.userClub ? NX.World2.edge(w, 'ME', pid)?.v ?? 0 : existing?.trust ?? 0,
       pressure: existing?.pressure ?? 0, blockedWeeks: Math.max(0, (existing?.blockedUntil || 0) - clock(w)) };
   }
@@ -94,7 +94,7 @@
     entry.lastText = key;
     entry.lastIntent = intent;
     let delta = 0;
-    if (intent === 'insult') delta = -(abroad ? 20 : 13) - (profile.patience < 45 ? 4 : 0) - Math.min(3, entry.repeated++);
+    if (intent === 'insult') delta = -(abroad ? 20 : 13) - (profile.patience < 45 ? 4 : 0) - (profile.arrogant?4:0) - Math.min(3, entry.repeated++);
     if (intent === 'demand') delta = profile.trust >= 35 && profile.patience > 45 ? 1 : -4;
     if (intent === 'support') delta = entry.lastPositive === at ? 0 : 3;
     if (intent === 'apology') {

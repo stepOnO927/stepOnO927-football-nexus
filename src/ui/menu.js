@@ -74,11 +74,12 @@
     const user = NX.Account.current()?.user;
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
-      const { w, log, backupId } = await NX.Save.load(id);
+      const { w, log, backupId, identityUpgrade } = await NX.Save.load(id);
       if (NX.Account.current()?.user !== user) return;
       App.w = w; App.saveId = id;
       if(w.settings.mode!=='sandbox')NX.Classic.prepare(w);
       go('career', { tab: 'home' });
+      if(identityUpgrade&&(identityUpgrade.restored||identityUpgrade.added))toast('旧档兼容：补齐 '+identityUpgrade.restored+' 位真实球员身份，新增 '+identityUpgrade.added+' 位自由球员','good');
       if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
     } catch (e) {
       busy(false);

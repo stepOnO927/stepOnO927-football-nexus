@@ -65,8 +65,9 @@
       NX.LivingWorld.init(w);
     }
     if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
+    const identityUpgrade=w.version!==NX.VERSION&&NX.Identity?NX.Identity.upgrade(w):null;
     w.version = NX.VERSION;
-    return { w, log };
+    return { w, log, identityUpgrade };
   }
   function makeRecord(w, id, name, kind) {
     const s = serialize(w);
@@ -147,3 +148,4 @@
   };
   NX.Save = Save;
 })(globalThis.NX = globalThis.NX || {});
+
