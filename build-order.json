@@ -6,6 +6,7 @@
   "src/data/realdb.js",
   "src/data/national-archive.js",
   "src/data/club-archive-data.js",
+  "src/data/club-archive-china.js",
   "src/data/club-archive.js",
   "src/data/boots.js",
   "src/data/sponsors.js",

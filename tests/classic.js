@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const NX=require('./load');
 const w=NX.World.create({seed:'two-benches-regression',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
 const c=w.clubs[w.userClub];
-const sizes={ENG:20,ESP:20,GER:18,ITA:20,FRA:18};
+const sizes={ENG:20,ESP:20,GER:18,ITA:20,FRA:18,CHN:16};
 for(const [country,size] of Object.entries(sizes)){
   const L=w.leagues.find(l=>l.tier===0&&l.country===country);
   assert.equal(L.clubs.length,size);
@@ -43,7 +43,7 @@ for(let n=0;n<seasons;n++){
     }
     if(w.week===NX.Classic.lastWeek(w)){
       assert.ok(w.season.europe.winner);
-      assert.equal(Object.keys(w.season.domestic).length,5);
+      assert.equal(Object.keys(w.season.domestic).length,NX.Classic.domestic.length);
       assert.ok(Object.values(w.season.domestic).every(cup=>cup.winner));
       assert.equal(Object.keys(w.season.europe.results).length,132);
       expected=NX.Classic.top.flatMap(([country])=>{

@@ -12,6 +12,9 @@
     ['BEL','Pro League 比甲',8,['Club Brugge','Anderlecht','Genk','Union SG']],
     ['SCO','Premiership 苏超',8,['Celtic','Rangers','Hearts','Aberdeen']],
   ];
+  // Non-European domestic leagues are deliberately excluded from European qualification.
+  const asian = [['CHN','中国超级联赛 · 历史混编',16]];
+  const domestic = [...top,...extra,...asian];
   const intl = [6,12,18,29,39];
   const leagueWeeks = Array.from({length:43},(_,i)=>i+1).filter(n=>!intl.includes(n));
   const cupWeeks = [4,10,16,24,33,41];
@@ -36,6 +39,7 @@
   function install(w) {
     if(w.classic)return;
     const rng=new NX.RNG(w.seed+':classic:'+w.year), savedClubs=Object.values(w.clubs);
+    w._clubNames=new Set(savedClubs.map(c=>c.name));
     const user=w.clubs[w.userClub], previousTier=w.leagues.find(l=>l.id===user.league)?.tier??0;
     const placed=new Set(), leagues=[];
     if(w.nation?.tournament&&!w.nation.tournament.done)w.nation.legacyTournament=w.nation.tournament;
@@ -47,16 +51,17 @@
       for(const c of clubs){placed.add(c.id);c.league=id;}
       leagues.push({id,tier,country,name,short:country,clubs:clubs.map(c=>c.id)});
     };
-    for(const [i,[country,name,max]] of [...top,...extra].entries()){
+    for(const [i,[country,name,max]] of domestic.entries()){
       const pool=savedClubs.filter(c=>countryOf(c)===country).sort((a,b)=>Number(!!b.real)-Number(!!a.real)||rankCountry(a,b));
-      const preserveLower=pool.includes(user)&&!user.real&&previousTier>0&&i<5;
+      const twoTiers=i<5||country==='CHN';
+      const preserveLower=pool.includes(user)&&!user.real&&previousTier>0&&twoTiers;
       const leaders=pool.filter(c=>!preserveLower||c!==user).slice(0,max);
       const named=extra.find(row=>row[0]===country)?.[3]||[];
       for(const brand of named) if(leaders.length<max&&!pool.some(c=>[c.name,c.latin].some(s=>s&&s.toLowerCase().includes(brand.toLowerCase())))) leaders.push(makeClub(w,rng,country,0,brand));
       while(leaders.length<max)leaders.push(makeClub(w,rng,country,0));
       assign(i===0?'L0':country+'1',0,country,name,leaders);
       const reserves=pool.filter(c=>!placed.has(c.id));
-      if(i<5) {
+      if(twoTiers) {
         while(reserves.length<8) reserves.push(makeClub(w,rng,country,1));
         assign(country+'2',1,country,name+' · 第二级',reserves);
       }
@@ -66,7 +71,11 @@
     for(const c of rest)(groups[countryOf(c)] ||= []).push(c);
     const neutral=[];
     for(const [country,clubs] of Object.entries(groups)) {
-      if(leagues.some(l=>l.country===country&&l.tier===0)||clubs.length<4) neutral.push(...clubs);
+      if(leagues.some(l=>l.country===country&&l.tier===0)) neutral.push(...clubs);
+      else if(clubs.some(c=>c.real)){
+        while(clubs.length<8)clubs.push(makeClub(w,rng,country,0));
+        assign('R-'+country,0,country+'', (NX.Nation.BY[country]?.name||country)+' 地区联赛',clubs);
+      }else if(clubs.length<4)neutral.push(...clubs);
       else assign('R-'+country,0,country,country+' 地区联赛',clubs);
     }
     if(neutral.length) {
@@ -77,6 +86,7 @@
     w.leagues=leagues;
     NX.Nation.ensurePools(w,new NX.RNG(w.seed+':national-pool'));
     NX.LivingWorld.init(w,true);
+    delete w._clubNames;
     delete w.classicPending;
   }
   function prepare(w) {
@@ -233,8 +243,9 @@
   }
   function cupInit(w,rng) {
     const cups={};
-    for(const [country] of top){
+    for(const [country] of domestic){
       const clubs=rng.shuffle(w.leagues.filter(l=>l.country===country).flatMap(l=>l.clubs));
+      if(clubs.length<2)continue;
       const power=2**Math.floor(Math.log2(clubs.length));
       const prelim=(clubs.length-power)*2;
       cups[country]={rounds:[pair(clubs.slice(0,prelim))],byes:clubs.slice(prelim),round:0,results:[],winner:null};
@@ -299,7 +310,7 @@
     });
     return S;
   }
-  NX.Classic={top,extra,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
+  NX.Classic={top,extra,asian,domestic,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});
 

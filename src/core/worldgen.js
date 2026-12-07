@@ -204,7 +204,8 @@
       bonds: {}, fixtures: [], inbox: [], events: [], realUsed: {}, _names: new Set(), _clubNames: new Set() };
     // ---- 真实俱乐部 ----
     const spanish = S.pyramid === 'spain';
-    const realOrder = Object.keys(NX.REAL.CLUBS).filter(key => !spanish || NX.REAL.CLUBS[key].country === 'ESP');
+    const realCatalog = S.classic && S.mode !== 'sandbox' ? NX.ClubArchive.clubs : NX.REAL.CLUBS;
+    const realOrder = Object.keys(realCatalog).filter(key => !spanish || realCatalog[key].country === 'ESP');
     let userRealKey = S.mode === 'real' ? S.realClub : null;
     if (userRealKey && !realOrder.includes(userRealKey)) {
       const requested=NX.ClubArchive.club(userRealKey,S.realEra);
@@ -213,27 +214,34 @@
     }
     if (userRealKey) { realOrder.splice(realOrder.indexOf(userRealKey), 1); realOrder.unshift(userRealKey); }
     const realClubs = [];
+    const usedNames = new Set();
+    const claimReal=e=>{
+      const alias=String(e.latin||e.cn).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')+':'+e.birth+':'+e.nat;
+      if(!S.allowMultiEra&&(w.realUsed[e.person]||usedNames.has(alias)))return false;
+      w.realUsed[e.person]=e.key;usedNames.add(alias);return true;
+    };
     for (const key of realOrder) {
-      const RC = key === userRealKey ? NX.ClubArchive.club(key,S.realEra) : NX.REAL.CLUBS[key];
+      const RC = key === userRealKey ? NX.ClubArchive.club(key,S.realEra) : S.classic ? NX.ClubArchive.nearest(key,year) : NX.REAL.CLUBS[key];
       const c = genClub(w, rng.fork('rc' + key), 0, { name: RC.name, short: key, region: RC.country in NX.REGIONS ? RC.country : 'ESP', city: RC.city, colors: RC.colors, stadium: RC.stadium, style: RC.template });
       c.real = true; c.realKey = key; c.era = RC.era; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
       c.country=RC.country;
       if(RC.archive){c.reputation=clamp(RC.level+rng.int(-3,6),35,95);c.money=Math.round((RC.level-45)*2e6);c.fans=Math.round((RC.level-45)*140000);c.archiveLevel=RC.level;}
-      c.flag = (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
+      c.flag = NX.Nation.BY[RC.country]?.flag || (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
       c.facilities = { stadium: 5, training: 4, youth: 4, medical: 4, commercial: 4 };
       const roster = NX.ClubArchive.activeRoster(key,RC.era);
       for (const e of roster) {
-        if (!S.allowMultiEra && w.realUsed[e.person]) continue;
-        w.realUsed[e.person] = e.key;
+        if (!claimReal(e)) continue;
         signPlayer(w, makeReal(w, rng, e), c, rng);
       }
       realClubs.push(c);
     }
     // ---- 原创俱乐部 ----
     const leagueClubs = [[], [], [], []];
-    const tier1Orig = 14 - realClubs.length;
+    const tier1Orig = Math.max(S.classic ? 1 : 0, 14 - realClubs.length);
     realClubs.forEach(c => leagueClubs[0].push(c));
-    const counts = [tier1Orig, 14, 14, 14];
+    // Classic.install fills domestic leagues itself. Avoid creating dozens of
+    // duplicate background clubs before the historical clubs are placed.
+    const counts = [tier1Orig, S.classic?6:14, S.classic?6:14, S.classic?6:14];
     for (let t = 0; t < 4; t++) for (let i = 0; i < counts[t]; i++) leagueClubs[t].push(genClub(w, rng, t, spanish ? { region: 'ESP' } : {}));
     // ---- 开局方式 ----
     let user = null;
@@ -258,8 +266,7 @@
     if (S.era) extras.sort((a, b) => Math.abs(a.year - S.era) - Math.abs(b.year - S.era)); // 年代偏好：同一人物优先使用最接近该年代的版本
     const homes = leagueClubs[0].filter(c => !c.real).concat(leagueClubs[1].filter(c => !c.real).slice(0, 4));
     for (const e of extras) {
-      if (!S.allowMultiEra && w.realUsed[e.person]) continue;
-      w.realUsed[e.person] = e.key;
+      if (!claimReal(e)) continue;
       const p = makeReal(w, rng, e);
       if (rng.chance(0.6) && homes.length) { const c = rng.pick(homes); if (c.squad.length < 25) { signPlayer(w, p, c, rng); continue; } }
       w.freeAgents.push(p.id); p.contractEnd = null;

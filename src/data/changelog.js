@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    { v: '0.6.2', date: '2026-12-07', title: 'Classic · Historic Clubs in the World', save: 4, items: ['新增八家中国历史俱乐部与独立中超，80 家历史俱乐部实际进入经典生涯。','修复伤停阵容空位、真球员自由市场清退与历史队重复问题。'] },
     { v: '0.6.1', date: '2026-12-07', title: 'Integration · Classic, Living World and TheyChat', save: 4, items: ['整合经典模式、全球赞助、AI俱乐部与人物关系、邮件确认和可切换本地模型。', '补齐头球争顶、定位球主罚、断球预览与薪资平衡。', '61 支国家队优先真实名单，340 个历史阵容来源、分层实力与长期人才补位。'] },
     { v: '0.6.0', date: '2026-12-04', title: 'ONE WORLD, TWO BENCHES', save: 4, items: [
       '经典模式合并俱乐部和国家队，两个岗位共用球员和赛季日历。',
@@ -105,4 +106,5 @@
     { v: '0.1.0', date: '2026-12-01', title: 'Genesis Update 第一阶段', save: 1, items: ['经营、回合制比赛、传奇拍卖、训练小游戏、存档系统'] },
   ];
 })(globalThis.NX = globalThis.NX || {});
+
 

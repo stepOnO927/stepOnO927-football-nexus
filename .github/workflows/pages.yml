@@ -42,6 +42,7 @@ jobs:
           node tests/living-world.js
           node tests/boot-catalog-target.js
           node tests/club-archive.js
+          node tests/historical-world.js
           node tests/national-authenticity.js
           node tests/classic.js
           node tests/gameplay-completion.js
