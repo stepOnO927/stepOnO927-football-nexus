@@ -29,8 +29,9 @@ assert.equal(NX.Season.dayFixtures(qualifierDay).filter(f=>f.comp==='europe').le
 assert.ok(NX.Season.dayFixtures(qualifierDay).every(f=>f.comp==='europe'));
 const start=w.year, seasons=Number(process.env.CLASSIC_SEASONS||1);
 for(let n=0;n<seasons;n++){
-  const year=w.year;let expected;
+  const year=w.year;let expected, advanced=0;
   while(w.year===year){
+    assert.ok(++advanced <= finalWeek+2, "season advancement exceeded its calendar");
     if(w.week===44){
       const e=w.season.europe;
       assert.equal(e.entrants.length,32);
@@ -42,6 +43,8 @@ for(let n=0;n<seasons;n++){
     }
     if(w.week===NX.Classic.lastWeek(w)){
       assert.ok(w.season.europe.winner);
+      assert.equal(Object.keys(w.season.domestic).length,5);
+      assert.ok(Object.values(w.season.domestic).every(cup=>cup.winner));
       assert.equal(Object.keys(w.season.europe.results).length,132);
       expected=NX.Classic.top.flatMap(([country])=>{
         const l=w.leagues.find(l=>l.country===country&&l.tier===0);
@@ -51,6 +54,7 @@ for(let n=0;n<seasons;n++){
       });
     }
     NX.Season.advanceWeek(w);
+    if (w.year===year && w.week%10===0) console.log(year+" week "+w.week+" reached.");
   }
   assert.deepEqual(w.season.europe.domestic,expected);
   assert.ok(w.history.seasons.at(-1).europe.winner);
@@ -63,3 +67,4 @@ assert.deepEqual(copy.season.europe,w.season.europe);
 assert.deepEqual(copy.history.seasons,w.history.seasons);
 assert.equal(copy.userClub,w.userClub);
 console.log('Classic save round-trip and shared player identity passed.');
+
