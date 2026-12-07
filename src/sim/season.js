@@ -339,6 +339,7 @@
     NX.Boss.tick(w);
     delete w.weekDay;
     w.week++;
+    NX.PersonMail?.tick(w);
     if(w.classic&&w.week===45){save();NX.Classic.prepareInternational(w);rng.s=w.rngState;}
     NX.Deals.tick(w);
     NX.News.issue(w);

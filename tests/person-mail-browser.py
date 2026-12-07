@@ -21,11 +21,11 @@ async def main():
             assert await content.evaluate("x=>x.scrollTop>0")
             await page.get_by_text("移出",exact=True).nth(2).click()
             assert await page.evaluate("()=>w.nation.squad.length")==before-2
-            await page.evaluate("""()=>{NX.TheychatUI.generate=async()=>({response:'ACCEPT: 我愿意进行面谈。',engine:'test model'});NX.PersonMailUI.compose(w,'staff:'+w.clubs[w.userClub].staff.head);}""")
+            await page.evaluate("""()=>{NX.TheychatUI.generate=async()=>({response:'RESPOND: 我觉得明天训练应先关注恢复和传球。',engine:'test model'});NX.PersonMailUI.compose(w,'staff:'+w.clubs[w.userClub].staff.head);}""")
             await page.locator('[aria-label="邮件正文"]').fill("咱们讨论明天训练")
             await page.get_by_text("发送正式邮件",exact=True).click()
             await expect(page.get_by_text("test model",exact=False)).to_be_visible()
-            assert await page.evaluate("()=>w.inbox.some(m=>m.personMail)")
+            assert await page.evaluate("()=>w.inbox.some(m=>m.personMail)&&NX.PersonMail.st(w).letters[0].status==='respond'")
             assert not errors,errors
             print("National removal scroll and formal mail UI passed with injected model response.")
         finally:await b.close()
