@@ -2,14 +2,14 @@
 (function(NX){'use strict';
  const {h,toast}=NX.UI,U=NX.U;
  const names={air:'NEXUS AIR',stay:'NEXUS STAY',supply:'NEXUS SUPPLY',estate:'NEXUS ESTATE',tasks:'员工任务',contacts:'通讯录',assets:'资源诊断'};
- function open(w,root,id,back){
+ function open(w,root,id,back,initialFixture){
   const c=w.clubs[w.userClub],S=NX.Supply,E=NX.Estate,T=NX.Travel,W=NX.StaffWork;
-  const state={query:'',fixture:null,limit:30,category:'',sub:'market',country:'BRA'};
+  const state={query:'',fixture:initialFixture||null,limit:30,category:'',sub:'market',country:'BRA'};
   const el=h('div',{class:'col',style:{gap:'9px'}});
   const btn=(label,fn,disabled=false)=>h('button',{class:'btn sm',onclick:fn,disabled},label);
   const money=U.money;
   const photo=(key,seed=0)=>{const url=NX.LegacyPics.pick(key,seed);if(!url)return null;return h('img',{src:url,alt:'类别示意实拍',loading:'lazy',style:{width:'100%',height:'96px',objectFit:'cover',borderRadius:'9px'},onerror:e=>e.target.hidden=true});};
-  const act=(f)=>{try{const r=f();toast(r?.ok?'操作成功':r?.why||'无法操作',r?.ok?'good':'bad');}catch(e){toast('操作未完成：'+e.message,'bad');}draw();};
+  const act=(f)=>{try{const r=f();if(r?.ok&&['air','stay'].includes(id)&&NX.UI.App.w===w&&NX.UI.Settings.autosave)NX.UI.saveNow?.(true);toast(r?.ok?'操作成功':r?.why||'无法操作',r?.ok?'good':'bad');}catch(e){toast('操作未完成：'+e.message,'bad');}draw();};
   const panel=(title,desc,...kids)=>h('div',{class:'panel col'},h('b',null,title),h('div',{class:'hint'},desc),...kids);
   const search=drawFn=>h('input',{type:'search',placeholder:'搜索名称或类别',value:state.query,onchange:e=>{state.query=e.target.value.toLowerCase();state.limit=30;drawFn();}});
   function draw(){
@@ -26,13 +26,14 @@
     if(state.sub==='owned'){for(const o of st.owned)el.append(panel(o.name,(o.home?'当前主场 · ':'')+money(o.paid||o.price),btn('出售',()=>{if(confirm('出售 '+o.name+'？'))act(()=>E.sell(w,o.id))}),!o.home?btn(o.leasedOut?'停止出租':'出租',()=>act(()=>E.setLeaseOut(w,o.id,!o.leasedOut))):null));for(const l of st.leases)el.append(panel(l.name,'租金 '+money(l.rent)+'/周',btn('退租',()=>act(()=>E.endLease(w,l.id)))));return;}
     el.append(search(draw));const list=E.listings(w).filter(x=>(x.name+' '+E.TYPES[x.type].cn).toLowerCase().includes(state.query));for(const p of list.slice(0,state.limit))el.append(panel(p.name,E.TYPES[p.type].cn+' · '+money(p.price)+' · '+p.area+' m²',photo(E.TYPES[p.type].photo,NX.hashStr(p.id)),btn('购买',()=>{if(confirm('购买 '+p.name+'？'))act(()=>E.buy(w,p))}),btn('租用 '+money(p.lease)+'/周',()=>act(()=>E.lease(w,p,p.type==='stadium')))));if(list.length>state.limit)el.append(btn('加载更多',()=>{state.limit+=30;draw()}));
    }else if(id==='air'||id==='stay'){
-    const fixtures=NX.Life.upcomingAway(w);if(!fixtures.length){el.append(h('p',{class:'hint'},'近期没有尚未出发的客场。'));return;}const f=fixtures.find(x=>x.key===state.fixture)||fixtures[0];state.fixture=f.key;
-    const select=h('select',{onchange:e=>{state.fixture=e.target.value;draw()}},fixtures.map(x=>h('option',{value:x.key},'第 '+x.week+' 周 · '+w.clubs[x.home].name)));select.value=f.key;el.append(select);
-    const opp=w.clubs[f.home],pax=Math.min(30,c.squad.length+5);
+    el.append(btn('返回出行',()=>back('travel')));const fixtures=NX.Life.upcomingAway(w);if(!fixtures.length){el.append(h('p',{class:'hint'},'近期没有尚未出发的客场。'));return;}const f=fixtures.find(x=>x.key===state.fixture)||fixtures[0];state.fixture=f.key;
+    const select=h('select',{onchange:e=>{state.fixture=e.target.value;draw()}},fixtures.map(x=>h('option',{value:x.key},'第 '+x.week+' 周 · '+(w.clubs[x.home]?.name||'对手'))));select.value=f.key;el.append(select);
+    const opp=w.clubs[f.home];if(!opp){el.append(h('p',{class:'hint'},'该比赛对手暂未确定。'));return;}const pax=Math.min(30,c.squad.length+5);
     if(id==='air'){
      for(const x of Object.values(T.trips(w)).filter(t=>t.fixture===f.key&&t.status==='booked'))el.append(panel(x.flightNo+' · '+x.cabinName,money(x.cost),btn('退票',()=>act(()=>T.cancelTrip(w,x.id)))));
-     for(const x of T.flights(w,c.city,opp.city,f.week,pax).slice(0,20)){const cabins=x.cabins.filter(b=>b.perSeat?b.seats>=pax:x.ac.seats>=pax);if(!cabins.length)continue;el.append(panel(x.no+' · '+x.ac.name,x.from+' → '+x.to+' · '+T.hm(x.dep),photo('cab_econ',NX.hashStr(x.no)),...cabins.map(b=>btn(b.name+' '+money(b.perSeat?b.price*pax:b.price),()=>act(()=>T.bookFlight(w,x,b.cabin,pax,{fixture:f.key}))))));}
-    }else{for(const x of Object.values(T.stays(w)).filter(t=>t.fixture===f.key&&t.status==='booked'))el.append(panel(x.hotelName,money(x.cost),btn('取消',()=>act(()=>T.cancelStay(w,x.id)))));for(const p of T.hotels(w,opp.city)){const rooms=Math.ceil(pax/2);el.append(panel(p.name,'★'.repeat(p.stars)+' · 质量 '+p.quality,photo(p.stars>=5?'ht_lux':'ht_biz',NX.hashStr(p.id)),...p.rooms.filter(r=>r.left>=rooms).map(r=>btn(r.name+' '+money(r.price*rooms)+' / 全队一晚',()=>act(()=>T.bookHotel(w,p,r.id,rooms,1,f.week,{fixture:f.key}))))));}}
+     const flights=T.flights(w,c.city||c.name,opp.city||opp.name,f.week,pax).filter(x=>x.cabins.some(b=>b.perSeat?b.seats>=pax:x.ac.seats>=pax));if(!flights.length)el.append(h('p',{class:'hint'},c.city===opp.city?'同城客场无需航班，请返回出行选择球队大巴。':'当前没有足够全队座位的航班，请返回出行安排交通。'));
+     for(const x of flights.slice(0,20)){const cabins=x.cabins.filter(b=>b.perSeat?b.seats>=pax:x.ac.seats>=pax);if(!cabins.length)continue;el.append(panel(x.no+' · '+x.ac.name,x.from+' → '+x.to+' · '+T.hm(x.dep),photo('cab_econ',NX.hashStr(x.no)),...cabins.map(b=>btn(b.name+' '+money(b.perSeat?b.price*pax:b.price),()=>act(()=>T.bookFlight(w,x,b.cabin,pax,{fixture:f.key}))))));}
+    }else{for(const x of Object.values(T.stays(w)).filter(t=>t.fixture===f.key&&t.status==='booked'))el.append(panel(x.hotelName,money(x.cost),btn('取消',()=>act(()=>T.cancelStay(w,x.id)))));for(const p of T.hotels(w,opp.city||opp.name)){const rooms=Math.ceil(pax/2);el.append(panel(p.name,'★'.repeat(p.stars)+' · 质量 '+p.quality,photo(p.stars>=5?'ht_lux':'ht_biz',NX.hashStr(p.id)),...p.rooms.filter(r=>r.cap>=2&&r.left>=rooms).map(r=>btn(r.name+' '+money(r.price*rooms)+' / 全队一晚',()=>act(()=>T.bookHotel(w,p,r.id,rooms,1,f.week,{fixture:f.key}))))));}}
    }else if(id==='tasks'){
     const st=W.st(w);for(const sid of Object.values(c.staff)){const s=w.staff[sid];if(!s)continue;const ts=W.tasksFor(s.role);if(!ts.length)continue;const busy=st.tasks.find(t=>t.sid===sid&&!t.done);el.append(panel(s.name,(NX.Club.ROLE[s.role]?.cn||s.role)+' · '+s.rating+' · '+NX.Club.staffEffectText(w,c,s.role),busy?h('span',{class:'warn'},busy.title+' · 预计第 '+busy.due+' 周'):ts.map(t=>btn(t.t+' ('+t.weeks+'周)',()=>act(()=>W.assign(w,sid,t.k))))));}for(const t of st.history.slice(0,10))el.append(panel(t.who+' · '+t.title,t.result));
    }else if(id==='contacts'){

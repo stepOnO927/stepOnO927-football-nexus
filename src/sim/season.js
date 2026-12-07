@@ -131,7 +131,6 @@
     return out;
   }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
-    if (f.away===w.userClub) NX.Travel?.preMatch(w,f);
     if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = NX.Classic.clubRotation(w,w.clubs[f.home],f), ac = NX.Classic.clubRotation(w,w.clubs[f.away],f);
     const aggregate=f.comp==='europe'?NX.Europe.aggregate(w.season.europe,f):null;
@@ -472,6 +471,7 @@
     NX.Market.aiSquadCare(w, rng); // 债务重组后再补一次阵容（之前资金为负时签不了人）
     if (NX.Gear && w.gear) { const ups = NX.Gear.brandGrowth(w, rng); for (const id of ups) { const B = NX.BootData.BRANDS.find(x => x.id === id); NX.News.add(w, 'finance', `${B.name} 升级为 Lv${w.gear.brands[id].lv} 品牌`, '推出了全新的鞋款系列，可在 FOOTLOOP 品牌专区查看。', {}); } }
     cleanup(w);
+    NX.Travel?.rollover(w);
     w.year++;
     if(w.classicPending)NX.Classic.install(w);
     init(w);

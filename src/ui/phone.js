@@ -46,7 +46,7 @@
       const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
       if(!id){NX.PhoneShell.home(w,scr,APPS(),show);return;}
       NX.PhoneShell.remember(w,id);
-      if (NX.OperationsUI.names[id]) {scr.append(back);NX.OperationsUI.open(w,scr,id,(next,tid)=>{threadId=tid;show(next||null)});return;}
+      if (NX.OperationsUI.names[id]) {scr.append(back);NX.OperationsUI.open(w,scr,id,(next,tid)=>{threadId=tid;show(next||null)},threadId);return;}
       if (id === 'theychat') {
         NX.TheychatUI.open(w, scr, { id: threadId, home: () => { threadId = null; show(null); }, openMail: mailId => {
           close(); NX.UI.go('career', { tab: 'inbox', mailId });
@@ -86,14 +86,19 @@
         const L = NX.Life; const away = L.upcomingAway(w).slice(0, 4);
         scr.append(h('div', { class: 'hint' }, '为客场比赛安排交通和酒店（游戏内服务）。更好的安排花费更多，但球员赛前体能和士气更好；不预订时球队行政会自动安排经济舱 + 普通酒店。'));
         for (const f of away) {
-          const b = (w.travel || {})[f.key]; const opp = w.clubs[f.home];
-          const box = h('div', { class: 'panel col', style: { padding: '6px' } }, h('b', null, `第 ${f.week} 周 @ ${opp.name}（${opp.city || ''} · ${L.DIST[L.distance(w, f)]}）`), b ? h('div', { class: 'good' }, `已预订：${L.TRANSPORT[b.t].name} + ${L.HOTEL[b.h].name}（体能 ${b.fit >= 0 ? '+' : ''}${b.fit}，士气 ${b.morale >= 0 ? '+' : ''}${b.morale}）`) : null);
+          const b = (w.travel || {})[f.key]; const opp = w.clubs[f.home]||{};
+          const label=b?(b.label||((L.TRANSPORT[b.t]?.name||'自行前往')+' + '+(L.HOTEL[b.h]?.name||'未订酒店'))):'';
+          const box=h('div',{class:'panel col',style:{padding:'6px'}},h('b',null,'第 '+f.week+' 周 @ '+(opp.name||'对手')+'（'+(opp.city||'')+' · '+L.DIST[L.distance(w,f)]+'）'),
+            b?h('div',{class:'good'},'已预订：'+label+'（体能 '+(b.fit>=0?'+':'')+b.fit+'，士气 '+(b.morale>=0?'+':'')+b.morale+'）'):null,
+            h('div',{class:'row wrap'},h('button',{class:'btn sm',onclick:()=>{threadId=f.key;show('air')}},'管理航班'),h('button',{class:'btn sm',onclick:()=>{threadId=f.key;show('stay')}},'管理酒店')));
+          if(b?.src==='apps'){box.append(h('div',{class:'hint'},'该行程由航空/酒店应用管理，可分别退订或改订。'));scr.append(box);continue;}
           const routes = Object.entries(L.TRANSPORT).filter(([key]) => L.quote(w, f, key, 'basic'));
-          let transport = b?.t || (routes.some(([key]) => key === 'economy') ? 'economy' : routes[0][0]);
-          let hotel = b?.h || 'basic';
+          let transport = (routes.some(([key])=>key===b?.t)?b.t:null) || (routes.some(([key]) => key === 'economy') ? 'economy' : routes[0][0]);
+          let hotel = L.HOTEL[b?.h]?b.h:'basic';
           const total = h('div', { class: 'hint' });
           const estimate = () => {
             const q = L.quote(w, f, transport, hotel);
+            if(!q){total.textContent='该交通方式不适用，请重新选择';return;}
             total.textContent = `${U.money(q.cost)} · 体能 ${q.fit >= 0 ? '+' : ''}${q.fit} · 士气 ${q.morale >= 0 ? '+' : ''}${q.morale}`;
           };
           box.append(NX.UI.field('交通', NX.UI.sel(...routes.map(([key, option]) => [key, option.name]))(transport, v => { transport = v; estimate(); })),
@@ -101,6 +106,7 @@
             total, h('button', { class: 'btn sm primary', onclick: () => {
               const result = L.book(w, f.key, transport, hotel);
               toast(result.ok ? '行程已预订' : result.why, result.ok ? 'good' : 'bad');
+              if(result.ok&&App.w===w&&NX.UI.Settings.autosave)NX.UI.saveNow?.(true);
               show('travel');
             } }, b ? '改订行程' : '预订行程'));
           estimate();
