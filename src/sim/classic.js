@@ -295,7 +295,8 @@
     const S = { _quick: true, teams: [{ score: hs }, { score: as }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
     [hc, ac].forEach((c, ti) => {
       NX.Club.validateLineup(w, c);
-      const xi = NX.Club.teamSpec(w,c,'ai').players;
+      const selected=c.lineup.slots.map(id=>w.players[id]).filter(Boolean);
+      const xi=selected.length===11?selected:NX.Club.teamSpec(w,c,'ai').players;
       S.teams[ti].startingPlayers=xi.map(p=>p.id);
       const goals = ti ? as : hs;
       const atk = p => ({ ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3.5, LM: 2.5, RM: 2.5, CM: 1.6, CDM: 0.7, LB: 0.6, RB: 0.6, CB: 0.5, GK: 0 }[p.pos] || 1) * (0.5 + p.ovr / 100);
