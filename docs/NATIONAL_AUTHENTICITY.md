@@ -19,3 +19,5 @@ Archived players share the club world. Existing real identities are reused. The 
 - Full match engine: Brazil vs San Marino 18 wins/20, 2 draws, goals 109:0. Club roster unchanged.
 - Chromium local smoke: Spain 26/26 real, strength visible, source link opens the archived source URL, zero runtime errors.
 - Build succeeded. Long multi-season and all-suite CI are still required before release.
+
+- Additional checks: legacy standalone era preference and no player ID across multiple national AI squads passed. Legacy universe U09–U12 (independent save, eligibility, full World Cup, youth development) passed. Control 15/15 and phone/gear/chat/offline/cloud-save-mock suites passed. Nine real old save migration fixtures preserved original critical data; six U14 fixture matches also completed.

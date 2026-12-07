@@ -148,7 +148,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       for(const name of [p.latin,p.person,p.name,e?.latin])if(name)for(const key of keys(name,birth))existing.set(key,p);
     }
     for(const n of RAW){
-      const rosters=(NX.NationalArchive?.[n.code]||[]).slice().sort((a,b)=>Math.abs(a[0]-w.year)-Math.abs(b[0]-w.year)||b[0]-a[0]);
+      const era=w.settings?.era||w.year;
+      const rosters=(NX.NationalArchive?.[n.code]||[]).slice().sort((a,b)=>Math.abs(a[0]-era)-Math.abs(b[0]-era)||b[0]-a[0]);
       const positionCounts={G:0,D:0,M:0,A:0};
       const primary=rosters[0];
       if(primary){
@@ -238,7 +239,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   function aiSquad(w, code, n = 23) {
     if((w.classic||w.nation)&&(!w.nationalPoolVersion||w.nationalDepthYear!==w.year))ensurePools(w,new NX.RNG(w.seed+':national-depth:'+w.year));
     const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id])
-      && (!w.classic || (p.natChoice || Object.keys(p.capsComp || {})[0] || p.nat) === code));
+      && (p.natChoice || Object.keys(p.capsComp || {}).find(k=>p.capsComp[k]>0) || p.nat) === code
+      && (!w.nation || w.nation.code===code || !w.nation.squad.includes(p.id)));
     return pickBalanced(ps, p => rosterScore(p,code), n).map(p => p.id);
   }
   function rosterScore(p,code) {

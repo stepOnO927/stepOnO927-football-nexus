@@ -3,10 +3,12 @@ const NX = require('./load');
 const summaries=[];
 for(const year of [1995,2005,2024]){
   const w=NX.World.create({seed:'national-archive-'+year,year,settings:{classic:true,mode:'real',realClub:'BAR'}});
+  const globalSquad=new Set();
   const rows=NX.Nation.RAW.map(n=>{
     const ids=NX.Nation.aiSquad(w,n.code);
     assert.equal(ids.length,23,n.code+' roster size');
     assert.equal(new Set(ids).size,23,n.code+' roster duplicates');
+    for(const id of ids){assert.ok(!globalSquad.has(id),'same player selected by two countries');globalSquad.add(id);}
     assert.ok(ids.every(id=>NX.Nation.eligible(w,w.players[id],n.code)),n.code+' eligibility');
     const xi=NX.Nation.bestXI(w,ids);
     assert.equal(xi.length,11,n.code+' incomplete XI');
@@ -58,5 +60,10 @@ for(const year of [1995,2005,2024]){
   }
   summaries.push({year,countries:rows.length,real:total,slots:23*rows.length,fraction:+(fraction*100).toFixed(1),minReal:Math.min(...rows.map(n=>n.real)),strong:by.BRA.strength.toFixed(1),middle:by.CHN.strength.toFixed(1),weak:by.SMR.strength.toFixed(1),wins});
 }
+const standalone=NX.World.create({seed:'standalone-legacy',settings:{mode:'random',era:2005}});
+NX.Nation.setup(standalone,new NX.RNG('legacy-setup'),{code:'ISL',role:'full',diff:'standard'});
+const archived=Object.values(standalone.players).filter(p=>p.nationalArchive&&p.nat==='ESP');
+assert.ok(archived.some(p=>p.nationalArchive.year<=2006),'legacy era selection ignored');
+assert.ok(standalone.nation.squad.filter(id=>standalone.players[id].real).length>=17);
 console.log(JSON.stringify(summaries,null,2));
 console.log('National authenticity, tier balance, duplicate guards, replenishment and save round-trip passed.');
