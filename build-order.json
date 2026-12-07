@@ -30,6 +30,8 @@
   "src/sim/talent.js",
   "src/sim/life.js",
   "src/sim/taobao.js",
+  "src/data/chat-coaching.js",
+  "src/sim/social.js",
   "src/sim/theychat.js",
   "src/sim/gear.js",
   "src/sim/national.js",
@@ -72,3 +74,4 @@
   "src/ui/main.js"
  ]
 }
+

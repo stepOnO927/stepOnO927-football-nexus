@@ -29,6 +29,7 @@
     if (p.mkt && p.mkt.wantsUser && buyer && buyer.id === w.userClub) mul(0.85, '球员希望加盟你');
     if (buyer && buyer.id === w.userClub) mul(1 - clamp((NX.Club.sr(w, buyer, 'director') - 50) / 250, 0, 0.12), '体育总监谈判');
     if (buyer && NX.Diff && buyer.id === w.userClub) mul(NX.Diff.get(w).transfer, '难度：转会要价');
+    if (buyer && NX.Social) mul(NX.Social.terms(w, c, buyer).multiplier, '俱乐部外交信任');
     for (const [, k] of F) v *= k;
     if (p.releaseClause && v > p.releaseClause) { v = p.releaseClause; F.push(['解约金封顶', 1]); }
     return { fee: Math.max(50000, Math.round(v / 10000) * 10000), base: p.value || M.value(p), factors: F };
@@ -139,13 +140,14 @@
   function transfer(w, p, buyer, offer, opts = {}) {
     if (opts.txid && w.txDone && w.txDone[opts.txid]) return { ok: false, why: '该交易已完成' };
     if (!p || p.retired || p.loan) return { ok: false, why: '球员不可转会' };
+    const ban = buyer.id === w.userClub && NX.Discipline.transferBanMessage(w);
+    if (ban) return { ok: false, why: ban };
     const seller = clubOf(w, p);
     const fee = Math.max(0, Math.round(offer.fee || 0)), sign = Math.max(0, Math.round(offer.signOn || 0));
     if (!Number.isFinite(fee + sign + offer.wage + offer.years) || !(offer.wage > 0) || !(offer.years >= 1)) return { ok: false, why: '合同条款无效' };
     if (p.retired || p.loan || NX.LivingWorld && !NX.LivingWorld.eligible(buyer, p)) return { ok: false, why: '球员无法注册' };
     if (w.livingWorld?.precontracts[p.id] && !seller) return { ok: false, why: '球员已签署预备合同' };
     if (!opts.exchange && fee + sign + (opts.deferred ? offer.bonus : 0) > buyer.money - (NX.LivingWorld?.reserve(w, buyer.id, opts.reservation).cash || 0)) return { ok: false, why: '资金不足' };
-    if (buyer.id === w.userClub && NX.Discipline.transferBanned(w)) return { ok: false, why: '俱乐部正处于转会禁令期间' };
     if (buyer.squad.length >= 34) return { ok: false, why: '阵容人数已满' };
     if (seller && seller.id === buyer.id) return { ok: false, why: '已是本队球员' };
     if (w.settings.transferLimit && !NX.Season.inWindow(w) && seller) return { ok: false, why: '转会窗口未开启（自由球员不受限制）' };
@@ -474,3 +476,4 @@
   }
   NX.Market = { signOnNeed, wageRoom, priceInfo, loanFee, strengthOf, askingPrice, demandWage, playerVerdict, legendGate, isLegendVet, clubVerdict, negotiate, transfer, release, releaseToFree, renew, loanIn, endLoan, query, aiWeek, aiSquadCare, resolveInbox, staffAsk, hireStaff, fireStaff, squadRank, needs };
 })(globalThis.NX = globalThis.NX || {});
+

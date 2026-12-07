@@ -13,6 +13,7 @@
     if (!p || p.retired) return toast('球员已离开市场。', 'bad');
     const c = w.clubs[w.userClub], other = w.clubs[p.club], old = previous?.offer || {};
     const loan = kind === 'loan';
+    const ban = !loan && NX.Discipline.transferBanMessage(w);
     const fee = number(previous?.counter ?? old.fee ?? (loan ? NX.Market.loanFee(w, p) : NX.Market.askingPrice(w, p, c)));
     const wage = number(old.wage ?? NX.Market.demandWage(w, p, c));
     const signOn = number(old.signOn ?? NX.Market.signOnNeed(w, p));
@@ -36,7 +37,7 @@
     const playtime = h('select', null, [['rotation', '轮换'], ['key', '核心主力'], ['backup', '替补']].map(([value, label]) =>
       h('option', { value, selected: value === (old.playtime || 'rotation') }, label)));
     const note = h('textarea', { maxlength: 800, rows: 4, placeholder: '说明引援计划、球员角色或租借安排。' }, previous?.note || '');
-    const status = h('p', { class: 'bad', role: 'status' });
+    const status = h('p', { class: 'bad', role: 'status' }, ban || null);
     let close;
     const form = h('form', { class: 'deal-form col', onsubmit: event => {
       event.preventDefault();
@@ -142,3 +143,4 @@
   }
   NX.DealsUI = { compose, reply, outbox };
 })(globalThis.NX = globalThis.NX || {});
+

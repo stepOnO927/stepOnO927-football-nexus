@@ -389,3 +389,5 @@ body.lowfx *{animation:none!important;transition:none!important}
 .euro-match-stage{background:radial-gradient(circle at 75% 14%,#284577,transparent 52%),#0d1934}
 .euro-live-panel{padding:7px;background:#142749;border:1px solid #375884;border-radius:7px;max-width:100%}
 .euro-live{display:grid;gap:3px}.euro-live-rank{display:flex;gap:7px;flex-wrap:wrap}
+.tc-relationship{padding:5px 12px;color:#b7d6d9;background:#173139;font-size:.77rem}
+

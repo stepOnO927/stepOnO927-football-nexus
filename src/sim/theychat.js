@@ -67,6 +67,14 @@
     return true;
   }
 
+  function acknowledgeMail(w, id) {
+    const mail = (w.inbox || []).find(m => m.id === id);
+    if (mail?.type !== 'info' || mail.done) return false;
+    markMail(w, id);
+    mail.done = true;
+    return true;
+  }
+
   function markAllMail(w) {
     let count = 0;
     for (const mail of w.inbox || []) {
@@ -234,10 +242,10 @@
     return true;
   }
 
-  function readAllPlayers(w) {
+  function readAll(w) {
     let count = 0;
     for (const thread of threads(w)) {
-      if (thread.contact.group !== 'player' || !thread.unread) continue;
+      if (!thread.unread) continue;
       count += thread.unread;
       read(w, thread.contact.id);
     }
@@ -245,6 +253,8 @@
   }
 
   const TOPICS = {
+    repair: /别(?:再)?重复|别(?:老)?复读|别(?:老)?说一样|换个说法|换句话|答非所问|没回答我|你在重复/i,
+    checkIn: /(?:今天|最近|这几天)?(?:你|感觉)(?:今天|最近|现在)?(?:怎么样|还好吗|如何)|^今天怎么样[？?。！!]*$/i,
     farewell: /再见|回头见|晚安|拜拜|先走|明天见|bye|good night/i,
     conflict: /你妈的|他妈的|傻[逼比]|滚开|闭嘴|idiot|fuck/i,
     greeting: /^(?:你好|您好|嗨|哈喽|早上好|早安|晚上好|在吗|老板好|hey|hello|hi)(?:啊|呀|啦|嘛|哥|教练|老板|[\s！!？?。])*$/i,
@@ -280,15 +290,41 @@
     return { club, ownPlayers, player, sameClub, recent, topic, repeated };
   }
 
+  const cleanReply = text => String(text || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]/gu, '');
+  function repeatsReply(history, text) {
+    const next = cleanReply(text);
+    if (!next) return false;
+    const pairs = line => new Set(Array.from({ length: line.length - 1 }, (_, i) => line.slice(i, i + 2)));
+    return history.some(line => {
+      const prior = cleanReply(line);
+      if (prior === next) return true;
+      if (Math.min(prior.length, next.length) < 14) return false;
+      const a = pairs(prior), b = pairs(next);
+      let shared = 0;
+      for (const pair of a) if (b.has(pair)) shared++;
+      return (2 * shared) / (a.size + b.size) >= .85;
+    });
+  }
+  function lastReplies(w, id) {
+    return (state(w).threads[id]?.messages || []).filter(m => !m.mine && !m.title).slice(-5).map(m => m.text);
+  }
+
   function replyPlan(w, id, text) {
     const contact = contacts(w).find(p => p.id === id);
     if (!contact) return null;
-    const { club, player, sameClub, recent } = context(w, contact, text);
+    const { club, player, sameClub, recent, topic } = context(w, contact, text);
+    const identity = NX.Social.contactProfile(w, contact);
+    const intent = NX.Social.classify(text, recent.filter(m => m.speaker === '老板'));
+    const previousReplies = lastReplies(w, id);
+    const coachHistory = recent.filter(m => m.speaker === '老板').slice(-4);
+    const lastMessage = state(w).threads[id]?.messages.at(-1);
+    const lastAnswer = lastMessage?.generated && !lastMessage.title && !repeatsReply(previousReplies.slice(0, -1), lastMessage.text) ? lastMessage.text : null;
     const related = sameClub ? (w.inbox || []).find(m => m.pid === player.id && !m.done) : null;
     const fixture = NX.Life.upcoming(w).find(f => f.week >= w.week);
     return { contact: contact.name, role: contact.role, team: w.clubs[contact.club]?.name, managerTeam: club.name,
       matchWeek: w.week, nextOpponent: fixture ? w.clubs[fixture.home === club.id ? fixture.away : fixture.home]?.name : null,
-      recent, text,
+      identity, intent, recent: intent === 'language' ? coachHistory.slice(-1) : coachHistory,
+      lastAnswer: topic === 'repair' || intent === 'language' ? null : lastAnswer, text, previousReplies,
       mail: related ? { subject: related.title, body: related.body?.slice(0, 450) } : null,
       player: sameClub ? { name: player.name, position: NX.M.POS_CN[player.pos], injuredWeeks: player.injury || 0, suspension: player.ban || 0,
         morale: player.morale ?? 70, appearances: player.stats?.apps ?? 0, startsNext: club.lineup?.slots?.includes(player.id) ?? false,
@@ -308,6 +344,10 @@
     const next = NX.Life.upcoming(w).find(f => f.week >= w.week);
     const opponent = next && w.clubs[next.home === club.id ? next.away : next.home];
     const pick = (...options) => options[(NX.hashStr(w.seed + contact.id + text + w.week) + repeated) % options.length];
+    if (selected === 'repair') return { text: pick('刚才绕回老话了。你可以问我具体的训练安排，我会直接回答。', '明白，刚才我答偏了。我们接着聊，你最想问我哪件事？') };
+    if (selected === 'checkIn' && sameClub && isPlayer) return { text: p.injury > 0
+      ? `我还在康复，队医预计还需要 ${p.injury} 周。谢谢你来问。`
+      : (p.morale ?? 70) < 55 ? '坦白说我最近有点低落。和你聊一聊会有帮助。' : pick('我今天状态不错，谢谢你问。你那边怎么样？', '挺好的，老板。刚歇了一会儿，现在精神多了。') };
     if (selected === 'greeting') return { text: isPlayer
       ? friendly ? pick('嗨老板，我刚到训练场。今天找我是聊比赛，还是随便聊聊？', '在呢，老头儿。你也刚到？')
         : direct ? '在。老板，你想聊训练还是我的位置？' : pick('老板好，我在。找我有什么事？', '你好老板，我刚结束训练。怎么了？')
@@ -320,6 +360,16 @@
     if (selected === 'tactics' && sameClub) return { text: p.injury > 0 ? `我还要恢复 ${p.injury} 周，这段时间适合先做低强度项目。`
       : `${opponent ? '下一场对' + opponent.name + '。' : '赛程还没排定。'}${({'G':'我会先练出击和接高球。','D':'我会练防线站位和第一脚出球。','M':'我想多练接球转身和向前找人。','A':'我会练无球前插和最后一脚。'})[NX.M.FAMILY[p.pos]] || '我会按我的位置来练。'}` };
     let body;
+    if (selected === 'tactics' && contact.group === 'staff' && contact.club === club.id) {
+      const role = w.staff[contact.id.slice(6)]?.role;
+      const message = {
+        head: '我建议先做低强度恢复，再把主力和替补分组练转身出球。伤员单独安排。',
+        fitness: '先看今天的负荷。上场时间长的先恢复，没踢够时间的补一组强度。',
+        doctor: '我先复查伤员，能否回到合练由恢复状态决定。',
+        analyst: '我会先把训练里丢球的几个场景标出来，明天可以对着看。',
+      };
+      if (message[role]) return { text: message[role] };
+    }
     if (selected === 'wage' && sameClub) {
       body = `${subject}的周薪目前是 ${NX.U.money(p.wage || 0)}。${mail ? '加薪请求还在待处理，可以打开原邮件确认决定。' : '如果要谈新条件，可以在球员资料里发起续约。'}`;
     } else if (selected === 'injury') {
@@ -372,20 +422,25 @@
     const text = String(raw || '').trim();
     if (!text || text.length > 280) return null;
     const contact = contacts(w).find(p => p.id === id);
-    if (!contact) return null;
-    return append(w, contact, { mine: true, text });
+    if (!contact || !NX.Social.canSend(w, contact, text)) return null;
+    const recent = context(w, contact, text).recent.filter(m => m.speaker === '老板');
+    const social = NX.Social.interact(w, contact, text, recent);
+    return append(w, contact, { mine: true, text, social });
   }
 
   function completeReply(w, id, sent, decision, options = {}) {
     const thread = state(w).threads[id];
     if (!thread || !sent || !thread.messages.includes(sent) || sent.answered) return false;
-    const reply = writeReply(w, thread.contact, sent.text, decision, sent.id);
+    const boundary = NX.Social.boundaryReply(w, thread.contact, sent.social);
+    const reply = boundary ? { text: boundary } : writeReply(w, thread.contact, sent.text, decision, sent.id);
     const original = typeof decision?.response === 'string' ? decision.response.trim() : '';
-    if (original.length >= 4 && original.length <= 360 && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
+    const previous = lastReplies(w, id);
+    if (!boundary && original.length >= 4 && original.length <= 360 && /[\p{Script=Han}]/u.test(original) && !repeatsReply([sent.text, ...previous], original) && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
       reply.text = original;
       reply.generated = true;
     }
     sent.answered = true;
+    sent.replyGenerated = !!reply.generated;
     append(w, thread.contact, { read: options.read !== false, ...reply });
     return true;
   }
@@ -394,5 +449,6 @@
     return completeReply(w, id, recordSend(w, id, raw), decision);
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAllPlayers, mailRead, mailUnread, markMail, markAllMail, recordSend, completeReply, send, replyPlan, notifyInjury, recordMatch, playerMood };
+  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
+

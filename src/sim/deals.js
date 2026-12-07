@@ -45,6 +45,8 @@
   function assess(w, seller, buyer, player, kind, offer, table) {
     if (!seller) return { ok: true, reason: '球员为自由身，可直接评估个人合同。' };
     if (player.untouchable || player.loan) return { ok: false, reason: player.loan ? '该球员已有有效租借合同。' : '董事会将该球员列为非卖品。' };
+    const relationship = NX.Social.terms(w, seller, buyer);
+    if (relationship.refusal && !(kind === 'buy' && player.releaseClause && offer.fee >= player.releaseClause)) return { ok: false, reason: relationship.refusal };
     const plan = strategy(w, seller, table);
     const family = NX.M.FAMILY[player.pos];
     const role = seller.squad.map(id => w.players[id]).filter(p => p && p.id !== player.id && NX.M.FAMILY[p.pos] === family && !p.retired && !p.youth)
@@ -68,7 +70,7 @@
     const fiscal = seller.money < 0 ? -.2 : listed ? -.19 : 0;
     const contract = kind === 'buy' && player.contractEnd <= w.year + 1 ? -.1 : 0;
     const factor = Math.max(.68, 1 + pressure + shortage + extra + fiscal + contract);
-    const base = kind === 'loan' ? NX.Market.loanFee(w, player) : NX.Market.askingPrice(w, player, buyer);
+    const base = kind === 'loan' ? NX.Market.loanFee(w, player) * relationship.multiplier : NX.Market.askingPrice(w, player, buyer);
     const wageRelief = kind === 'loan' ? (1 - offer.share) * (player.wage || 0) * Math.max(0, NX.Classic.lastWeek(w) - w.week) * .075 : 0;
     const floor = Math.max(1000, Math.ceil((base * factor - wageRelief) / 1000) * 1000);
     const enough = role.length >= (family === 'G' ? 1 : 2) && seller.squad.length > 16;
@@ -78,7 +80,8 @@
       plan.depth >= 4 ? replacement ? `${replacement.name}可接替，位置评分 ${NX.M.ratingAt(replacement, player.pos)}。` : '同位置缺少可用替代者。' : '',
       plan.depth >= 7 && rivalClub && starter ? '贵队与我们同联赛，已计入直接竞争风险。' : '',
       horizon > 1 && nextFixtures > 1 && starter ? '未来三周赛程密集，失去主力的成本较高。' : '',
-      seller.money < 0 ? '俱乐部需要缓解财务压力。' : listed ? '球员已进入可谈名单。' : ''].filter(Boolean).join('');
+      seller.money < 0 ? '俱乐部需要缓解财务压力。' : listed ? '球员已进入可谈名单。' : '',
+      relationship.multiplier > 1 ? '双方沟通信任偏低，本轮提高了要价。' : ''].filter(Boolean).join('');
     if (clause) return { ok: true, reason: why + '报价满足合同解约金条款。' };
     if (!enough && starter && !listed) return { ok: false, reason: why + '现阶段无法在失去他之后维持阵容深度。' };
     if (offer.fee < floor) return { ok: false, counter: floor, reason: why + '现有条款未能弥补竞技与财务成本。' };
@@ -88,6 +91,8 @@
   function send(w, pid, kind, terms, note) {
     const p = w.players[pid], buyer = w.clubs[w.userClub];
     if (!p || p.retired || p.club === buyer.id || p.loan || w.mode === 'national' || !['buy', 'loan'].includes(kind) || kind === 'loan' && !p.club) return { why: '该球员当前无法谈判。' };
+    const restriction = NX.Social.terms(w, w.clubs[p.club], buyer);
+    if (restriction.refusal && !(kind === 'buy' && p.releaseClause && terms.fee >= p.releaseClause)) return { why: restriction.refusal };
     const state = ledger(w);
     if (state.offers.some(t => t.pid === pid && t.status === 'waiting')) return { why: '已寄出一封报价，等待对方回复。' };
     const { fee, wage, years, signOn, share, playtime, releaseClause, goalBonus, titleBonus, sellOn } = terms;
@@ -147,3 +152,4 @@
   }
   NX.Deals = { ledger, stamp, strategy, tables, planClubs, assess, send, tick, finalize };
 })(globalThis.NX = globalThis.NX || {});
+
