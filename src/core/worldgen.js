@@ -223,7 +223,7 @@
     for (const key of realOrder) {
       const RC = key === userRealKey ? NX.ClubArchive.club(key,S.realEra) : S.classic ? NX.ClubArchive.nearest(key,year) : NX.REAL.CLUBS[key];
       const c = genClub(w, rng.fork('rc' + key), 0, { name: RC.name, short: key, region: RC.country in NX.REGIONS ? RC.country : 'ESP', city: RC.city, colors: RC.colors, stadium: RC.stadium, style: RC.template });
-      c.real = true; c.realKey = key; c.era = RC.era; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
+      c.real = true; c.realKey = key; c.era = RC.era; c.mixedHistory=!!RC.mixed; c.latin = RC.latin; c.formation = RC.formation; c.reputation = 90 + rng.int(0, 8); c.fans = rng.int(8e6, 2e7); c.money = Math.round(rng.float(80e6, 200e6)); c.capacity = rng.int(55, 90) * 1000;
       c.country=RC.country;
       if(RC.archive){c.reputation=clamp(RC.level+rng.int(-3,6),35,95);c.money=Math.round((RC.level-45)*2e6);c.fans=Math.round((RC.level-45)*140000);c.archiveLevel=RC.level;}
       c.flag = NX.Nation.BY[RC.country]?.flag || (NX.REAL.NAT[RC.country] || ['', '🏳️'])[1];
@@ -328,8 +328,10 @@
     w.rngState = rng.s;
     delete w._names; delete w._clubNames;
     if(S.classic && S.mode!=='sandbox') NX.Classic.install(w);
+    if(w.classic) NX.ArchiveMarket.seed(w);
     NX.Season.init(w);
     NX.LivingWorld.init(w);
+    if(w.mode!=='national'){NX.Empire.initProfile(w);NX.Empire.initGroup(w);NX.World2.initCollect(w);NX.Boss.state(w);}
     NX.News.add(w, 'world', `新的足球世界诞生：${w.name}`, `随机种子 ${seed}。${w.leagues.length} 个联赛、${Object.keys(w.clubs).length} 家俱乐部已开始运转。你执掌 ${user.name}。`);
     return w;
   }

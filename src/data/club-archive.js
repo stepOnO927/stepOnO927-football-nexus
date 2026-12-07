@@ -14,7 +14,7 @@
     const [m]=raw[key], [year,coach,rank,src,players]=row;
     const rankNo=parseInt(rank,10);
     const base=m.level||((['ENG','ESP','FRA','GER','ITA'].includes(m.country)?75:68)+(rankNo&&rankNo<=4?4:0)+(/winner|champion|1st/i.test(rank)?5:0));
-    return {club:key,name:m.cn,latin:m.en,country:m.country,city:m.city,stadium:(m.stadia.find(s=>year<=s[0])||m.stadia.at(-1))[1],colors:m.colors,era:year,coach,coachCn:coach||'暂缺资料',coachSkill:null,formation:'4-3-3',template:m.template||'balanced',archive:true,level:clamp(base,62,85),source:sourceFor(src),challenge:'历史阵容来源：'+src+'；位置、评分与战术为游戏设计值。',count:players.length};
+    return {club:key,name:m.cn,latin:m.en,country:m.country,city:m.city,stadium:(m.stadia.find(s=>year<=s[0])||m.stadia.at(-1))[1],colors:m.colors,era:year,coach,coachCn:coach||'暂缺资料',coachSkill:null,formation:'4-3-3',template:m.template||'balanced',archive:true,mixed:!!m.mixed,level:clamp(base,62,85),source:sourceFor(src),challenge:m.mixed?'历届国家队报名名单中的历史效力记录混编，不是同一赛季的完整俱乐部名单；每位球员保留原始年代与名单来源。':'历史阵容来源：'+src+'；位置、评分与战术为游戏设计值。',count:players.length};
   }
   for(const [key,[m,rows]] of Object.entries(raw)){
     for(const row of rows)if(!eras[key+':'+row[0]])eras[key+':'+row[0]]=meta(key,row);
@@ -32,14 +32,14 @@
     if(!r)return tuned;
     const c=club(key,year),seen=new Set(tuned.map(e=>personKey(e.latin,e.birth))),result=tuned.slice();
     const counts={D:0,M:0,A:0};
-    for(const [latin,cn,birth,nat,position,hint,apps,article,popularity] of r[4]){
+    for(const [latin,cn,birth,nat,position,hint,apps,article,popularity,sourceYear,playerSource] of r[4]){
       if(seen.has(personKey(latin,birth)))continue;
       const old=original.get(personKey(latin,birth))||original.get(personKey(article,birth));
       const g=shape[hint]?hint:(G[position]||G[hint]||'M');
       const pos=shape[g]?g:group[g][counts[g]++%group[g].length];
-      const rng=new NX.RNG('club-archive:'+key+':'+year+':'+article),age=year-birth;
+      const rng=new NX.RNG('club-archive:'+key+':'+year+':'+article),eraYear=sourceYear||year,age=eraYear-birth;
       const rating=clamp(Math.round((c.level||76)-4-(c.country==='CHN'&&nat==='CHN'?12:0)+Math.min(5,Math.max(0,apps)/7)+Math.min(5,popularity/25)+rng.normal(0,3)-(age<21?3:0)-(age>34?2:0)),43,94);
-      result.push({key:'hc-'+key+'-'+year+'-'+NX.hashStr(article+':'+birth).toString(36),person:old?.person||'archive:'+clean(article||latin)+':'+birth,cn,latin,nat,birth,year,club:key,pos,alt:null,attrs:shape[pos].map(v=>clamp(rating+v+rng.int(-3,3),15,99)),skill:old?.skill||null,verified:true,source:sourceFor(r[3]),archive:true,archiveApps:apps});
+      result.push({key:'hc-'+key+'-'+year+'-'+NX.hashStr(article+':'+birth).toString(36),person:old?.person||'archive:'+clean(article||latin)+':'+birth,cn,latin,nat,birth,year:eraYear,club:key,pos,alt:null,attrs:shape[pos].map(v=>clamp(rating+v+rng.int(-3,3),15,99)),skill:old?.skill||null,verified:true,source:sourceFor(playerSource||r[3]),archive:true,archiveApps:apps});
       seen.add(personKey(latin,birth));
     }
     return result;
@@ -54,5 +54,5 @@
     for(const p of sorted)if(out.length<max&&!out.includes(p))out.push(p);
     return out.slice(0,max);
   }
-  NX.ClubArchive={clubs,eras,club,nearest,roster,activeRoster,stats:{clubs:Object.keys(raw).length,seasons:Object.values(raw).reduce((n,x)=>n+x[1].length,0)}};
+  NX.ClubArchive={clubs,eras,club,nearest,roster,activeRoster,stats:{clubs:Object.keys(raw).length,seasons:Object.values(raw).filter(x=>!x[0].mixed).reduce((n,x)=>n+x[1].length,0),mixedClubs:Object.values(raw).filter(x=>x[0].mixed).length}};
 })(globalThis.NX=globalThis.NX||{});

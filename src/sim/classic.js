@@ -295,7 +295,8 @@
     const S = { _quick: true, teams: [{ score: hs }, { score: as }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
     [hc, ac].forEach((c, ti) => {
       NX.Club.validateLineup(w, c);
-      const xi = c.lineup.slots.map(id => w.players[id]).filter(Boolean);
+      const selected=c.lineup.slots.map(id=>w.players[id]).filter(Boolean);
+      const xi=selected.length===11?selected:NX.Club.teamSpec(w,c,'ai').players;
       S.teams[ti].startingPlayers=xi.map(p=>p.id);
       const goals = ti ? as : hs;
       const atk = p => ({ ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3.5, LM: 2.5, RM: 2.5, CM: 1.6, CDM: 0.7, LB: 0.6, RB: 0.6, CB: 0.5, GK: 0 }[p.pos] || 1) * (0.5 + p.ovr / 100);
@@ -306,7 +307,7 @@
         if (rng.next() < 0.75) { const as_ = rng.weighted(xi.filter(x => x !== sc), p => atk(p) + 1.5); if (as_) { st[as_.id].assists++; st[as_.id].rating += 0.5; } }
       }
       const conceded = ti ? hs : as; xi.forEach(p => { if (['GK', 'CB', 'LB', 'RB'].includes(p.pos)) st[p.id].rating += conceded === 0 ? 0.6 : -0.25 * conceded; });
-      const won = winner === ti; xi.forEach(p => { st[p.id].rating = clamp(+(st[p.id].rating + (won ? 0.3 : winner === 1 - ti ? -0.3 : 0)).toFixed(1), 4, 10); S._ps.push({ pid: p.id, team: ti, st: st[p.id], stamina: clamp((p.fitness || 100) - 22 - rng.next() * 8, 30, 100), injured: rng.next() < 0.012, red: rng.next() < 0.006, yellow: rng.next() < 0.11 ? 1 : 0 }); });
+      const won = winner === ti; xi.forEach(p => { st[p.id].rating = clamp(+(st[p.id].rating + (won ? 0.3 : winner === 1 - ti ? -0.3 : 0)).toFixed(1), 4, 10); S._ps.push({ pid: p.id, team: ti, st: st[p.id], stamina: clamp((p.fitness || 100) - 22 - rng.next() * 8, 30, 100), injured: rng.next() < 0.012, red: rng.next() < 0.0025, yellow: rng.next() < 0.07 ? 1 : 0 }); });
     });
     return S;
   }

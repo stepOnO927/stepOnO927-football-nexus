@@ -449,6 +449,7 @@
     return completeReply(w, id, recordSend(w, id, raw), decision);
   }
 
-  NX.Theychat = { sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
+  function notifyStaff(w,sid,text){const c=staffContact(w,sid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
+  NX.Theychat = { notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
 

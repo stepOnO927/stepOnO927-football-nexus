@@ -131,6 +131,7 @@
     return out;
   }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
+    if (f.away===w.userClub) NX.Travel?.preMatch(w,f);
     if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
     const hc = NX.Classic.clubRotation(w,w.clubs[f.home],f), ac = NX.Classic.clubRotation(w,w.clubs[f.away],f);
     const aggregate=f.comp==='europe'?NX.Europe.aggregate(w.season.europe,f):null;
@@ -154,6 +155,8 @@
   // 将一场比赛结果写入世界（积分榜、统计、伤病、停赛、羁绊、纪录、新闻）
   function applyResult(w, f, S, rng) {
     if (w.season.played[f.key]) return;
+    // Consume only suspensions that existed before this fixture. New cards apply to the next match.
+    NX.Suspensions.serve(w,f);
     NX.LivingWorld.recordMatch(w, S);
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
@@ -208,8 +211,7 @@
         if (club.id === w.userClub || p.ovr >= 78) NX.News.add(w, f.comp==='europe'?'europe':'injury', `${p.name} 受伤`, `${club.name} 的 ${p.name} 在对阵中受伤，预计缺阵 ${p.injury} 周。`, { player: p.id, club: club.id });
         if (club.id === w.userClub) NX.Theychat.notifyInjury(w, p);
       }
-      if (ps.red) p.ban = (p.ban || 0) + (ps.yellow >= 2 ? 1 : 2);
-      else if (ps.yellow) { p.stats.yel = (p.stats.yel || 0) + 1; if (p.stats.yel % 5 === 0) p.ban = (p.ban || 0) + 1; }
+      NX.Suspensions.record(p,f,ps,w.year);
     }
     // 动态羁绊：长期成功配合
     for (const key in S.pairs) {
@@ -302,7 +304,7 @@
         const p = w.players[id];
         p.fitness = clamp((p.fitness || 100) + 22 + (fit - 50) / 4, 0, 100);
         if (p.injury > 0) p.injury--;
-        if (p.ban > 0 && fx.some(f => f.home === c.id || f.away === c.id)) p.ban--;
+        // Suspension is served per actual fixture, not at weekly rollover.
         NX.Club.weeklyGrowth(w, p, c, rng);
       }
       if (c.id !== w.userClub) NX.Club.autoLineup(w, c);
@@ -318,6 +320,7 @@
     if (NX.World2) NX.World2.weekly(w, rng);
     NX.Social.weekly(w); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
     if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
+    if(w.mode!=='national'){ NX.Supply.weekly(w); NX.Estate.weekly(w); NX.StaffWork.weekly(w); }
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
     if (w.mode === 'national') {

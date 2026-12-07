@@ -4,6 +4,7 @@ const order = require('./build-order.json');
 const css = fs.readFileSync('src/ui/style.css', 'utf8');
 const js = order.logic.concat(order.ui).map(f => `/* ==== ${f} ==== */\n` + fs.readFileSync(f, 'utf8')).join('\n');
 for (const f of order.logic.concat(order.ui)) { try { new Function(fs.readFileSync(f, 'utf8')); } catch (e) { console.error('语法错误', f, e.message); process.exit(1); } }
+const legacy=JSON.stringify(require('./scripts/legacy-data.cjs').load());
 const tpl = fs.readFileSync('src/index.template.html', 'utf8');
 const crypto = require('crypto');
 const cloudEnabled = process.env.NEXUS_REQUIRE_AUTH !== '0';
@@ -17,12 +18,14 @@ if (cloudUrl || cloudKey || process.env.NEXUS_REQUIRE_AUTH === '1') {
 }
 const publicAuth = JSON.stringify({ url: cloudUrl, key: cloudKey });
 const worker = fs.readFileSync('src/offline-worker.js', 'utf8');
-const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).update(publicAuth).digest('hex').slice(0, 10);
-const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}'; NX.PUBLIC_AUTH = ${publicAuth};\n` + js;
+const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).update(publicAuth).update(legacy).digest('hex').slice(0, 10);
+const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}'; NX.PUBLIC_AUTH = ${publicAuth}; NX.LegacyData = ${legacy};\n` + js;
 const out = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => jsB.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', out);
 fs.writeFileSync('dist/sw.js', worker.replace('__NEXUS_OFFLINE_BUILD__', BUILD));
+// The licensed photos are copied from the exact reviewed legacy commit by CI.
+if(fs.existsSync('assets/img/credits.json'))fs.cpSync('assets/img','dist/assets/img',{recursive:true});
 // 版本清单：线上页面定期读取它来发现新版本
 const ver = (fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.VERSION = '([^']+)'/) || [])[1];
 const sv = +((fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.SAVE_VERSION = (\d+)/) || [])[1]);
@@ -30,3 +33,4 @@ global.NX = {}; eval(fs.readFileSync('src/data/changelog.js', 'utf8')); const la
 if (last.v !== ver || last.save !== sv) { console.error(`发布检查失败：更新公告第一条（${last.v} / 存档 v${last.save}）与 NX.VERSION（${ver}）/ SAVE_VERSION（${sv}）不一致`); process.exit(1); }
 fs.writeFileSync('dist/version.json', JSON.stringify({ version: ver, build: BUILD, saveVersion: sv, date: last.date, title: last.title, notes: last.items || [] }, null, 1));
 console.log('dist/index.html', (out.length / 1024).toFixed(0) + 'KB', 'modules', order.logic.length + order.ui.length);
+
