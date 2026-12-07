@@ -399,3 +399,9 @@ body.lowfx *{animation:none!important;transition:none!important}
 
 /* Long country lists must scroll independently, even in short viewports. */
 .country-picker{max-width:100%;min-width:0}.country-search{width:100%;background:#08101f;color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:8px}.country-listbox{display:block;width:100%;max-height:220px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;color-scheme:dark}.country-listbox option{padding:7px 8px}.national-newworld{overflow:auto;overscroll-behavior:contain}.national-newworld>*{flex-shrink:0}.country-card-list{max-height:52dvh;min-height:140px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px}.country-card-list .panel{min-width:0;overflow-wrap:anywhere}
+
+.national-squad-list{min-width:0;max-width:100%}.career .content{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}.national-squad-list .t{width:100%}
+
+.player-avatar{position:relative;border-radius:12px;isolation:isolate}.player-avatar.avatar-master,.player-avatar.avatar-world,.player-avatar.avatar-legend,.player-avatar.avatar-mythic{border:2px solid var(--avatar-color);padding:2px;background:linear-gradient(145deg,#142139,#09111c);box-shadow:0 0 7px color-mix(in srgb,var(--avatar-color) 48%,transparent)}.player-avatar.avatar-world{border-style:double;border-width:3px}.player-avatar.avatar-legend{border:3px solid #e9bb58;box-shadow:0 0 7px #e9bb5870,inset 0 0 3px #ffe7a3}.player-avatar.avatar-mythic{border:3px double #ff7fa6;box-shadow:0 0 10px #ef6a9870}.player-avatar svg{width:100%;height:100%;border-radius:inherit}
+
+.player-avatar.avatar-world{--avatar-color:#8bd7f7!important;border-color:#8bd7f7}.player-avatar.avatar-mythic{border-color:#ff5fa4}

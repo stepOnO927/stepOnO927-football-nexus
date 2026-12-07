@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),NX=require('./load');
+const w=NX.World.create({seed:'person-mail',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}),c=w.clubs[w.userClub],M=NX.PersonMail;
+const p=Object.values(w.players).find(p=>!p.retired&&p.club!==c.id&&p.ovr>74),id='player:'+p.id,need=NX.Market.demandWage(w,p,c);
+const low=M.evaluate(w,id,{kind:'recruit',wage:1,years:1}),high=M.evaluate(w,id,{kind:'recruit',wage:need*2,years:4});assert.ok(high.score>low.score);assert.ok(!low.allowed.includes('accept'));
+const no=M.send(w,id,{kind:'recruit',wage:1,body:'加入球队'});assert.ok(no.ok);assert.ok(!M.send(w,id,{kind:'recruit',wage:1}).ok);const refused=M.reply(w,no.letter.id,{response:'ACCEPT: 我同意加入球队。',engine:'mock-model'});assert.notEqual(refused.status,'accept');assert.equal(refused.engine,'游戏内人物决策');
+const yes=M.send(w,id,{kind:'recruit',wage:need*2,years:4,body:'提高待遇'});const accept=M.reply(w,yes.letter.id,{response:'ACCEPT: 我愿意考虑这份更好的合同。',engine:'mock-model'});assert.equal(accept.status,'accept');assert.equal(accept.engine,'mock-model');
+const staff=Object.values(c.staff).map(id=>w.staff[id]).find(s=>NX.StaffWork.tasksFor(s.role).length),task=NX.StaffWork.tasksFor(staff.role)[0],letter=M.send(w,'staff:'+staff.id,{kind:'task',task:task.k,body:'请完成任务'});assert.ok(letter.ok);const a=M.reply(w,letter.letter.id,{response:'ACCEPT: 我会负责这项任务。',engine:'mock-model'});assert.equal(a.status,'accept');assert.ok(M.confirm(w,a.id).ok);assert.ok(!M.confirm(w,a.id).ok);
+const res=NX.Save.restore(NX.Save.makeRecord(w,'mail','mail')).w;assert.equal(M.st(res).letters.length,3);assert.ok(res.inbox.some(m=>m.personMail===accept.id));assert.equal(NX.Theychat.sender(res,res.inbox.find(m=>m.personMail===accept.id)).id,id);
+console.log('Personality, wages, valid/invalid model decisions, staff task, real inbox delivery and save passed.');

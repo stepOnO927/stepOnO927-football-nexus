@@ -86,7 +86,7 @@
   }
   async function interpret(plan, request) {
     if (!plan) return null;
-    const rolePrompt = characterPrompt + NX.ChatCoaching.instruction(plan.identity);
+    const rolePrompt = characterPrompt + '\n按当前人物身份和游戏数据自然回复，不替别人做决定。';
     const examples = NX.ChatCoaching.roles[plan.identity?.type]?.lesson.map(turn => turn[1]) || [];
     const good = reply => reply && reply.response.length >= 4 && reply.response.length <= 360 &&
       /[\p{Script=Han}]/u.test(reply.response) && !reply.response.includes(plan.text) && !/^(?:首先|用户(?:说|问)|我的角色是|背景资料|关键点|回复思路|<think>)/.test(reply.response) &&
@@ -116,6 +116,7 @@
     mount.append(shell);
 
     function avatar(p, small = false) {
+      if(p.id?.startsWith('player:')){const player=w.players[p.id.slice(7)];if(player)return NX.UI.face(player,small?30:42,w);}
       const club = w.clubs[p.club];
       return h('span', { class: 'tc-avatar' + (small ? ' small' : ''), 'aria-hidden': 'true',
         style: club?.colors?.[0] ? { borderColor: club.colors[0] } : null }, marks[p.group] || '联');
@@ -248,6 +249,7 @@
       shell.append(h('div', { class: 'tc-relationship' }, '关系 ' + (profile.trust > 0 ? '+' : '') + profile.trust + ' · ' + profile.temperament,
         profile.pressure >= 22 ? ' · 关系紧张' : '',
         profile.blockedWeeks ? ' · 暂停联系 ' + profile.blockedWeeks + ' 周，可发送道歉' : ''));
+      if(contact.id.startsWith('player:')||contact.id.startsWith('staff:'))shell.append(h('button',{class:'tc-filter',onclick:()=>NX.PersonMailUI.compose(w,contact.id)},'正式邮件'));
       const history = h('div', { class: 'tc-body tc-history', role: 'log', 'aria-label': '聊天记录' });
       let last = '';
       for (const message of thread?.messages || []) {

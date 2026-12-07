@@ -105,7 +105,11 @@
     const club = w && p.club ? w.clubs[p.club] : null;
     const span = h('span', { style: { display: 'inline-block', width: size + 'px', height: size + 'px', flex: 'none' }, title: p.real ? '真实球员：替代头像（未使用真实照片）' : '原创程序化头像' });
     span.innerHTML = NX.Avatar.face(p.id + (p.realKey || ''), { age: p.age, region: p.nat, c1: club ? club.colors[0] : '#0b2a4a', c2: club ? club.colors[1] : '#33d1ff', size });
-    if(p.real&&p.latin){const key=String(p.latin).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')+':'+(p.archiveBirth??(p.era-p.age));const ph=NX.LegacyData?.photos?.[key];if(ph){const fallback=span.innerHTML;span.title='真实球员照片（近年影像；授权见资源诊断）';span.replaceChildren(h('img',{src:'assets/img/'+ph,alt:p.name,loading:'lazy',style:{width:'100%',height:'100%',objectFit:'cover',borderRadius:'12px'},onerror:()=>{span.innerHTML=fallback;span.title='真实球员：替代头像';}}));}}
+    const tier=p.ovr>=98?'mythic':p.ovr>=95?'legend':p.ovr>=90?'world':p.ovr>=80?'master':null;
+    span.classList.add('player-avatar');if(tier){span.classList.add('avatar-'+tier);span.style.setProperty('--avatar-color',NX.M.rarityOf(p.ovr).color);}
+    const ph=NX.Identity.photo(p);
+    if(ph){const fallback=span.innerHTML;span.title='真实球员照片（近年影像；授权见资源诊断）';span.replaceChildren(h('img',{src:'assets/img/'+ph,alt:p.name,loading:'lazy',style:{width:'100%',height:'100%',objectFit:'cover',borderRadius:'inherit'},onerror:()=>{span.innerHTML=fallback;span.title='真实球员：替代头像';}}));}
+
     return span;
   }
   function badge(c, size = 30) { const s = h('span', { style: { display: 'inline-block', width: size + 'px', height: size + 'px', flex: 'none' } }); s.innerHTML = NX.Avatar.badge(c.id + c.name, c.colors[0], c.colors[1], c.short, size); return s; }

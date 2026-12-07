@@ -31,6 +31,7 @@
   "src/core/worldgen.js",
   "src/sim/season.js",
   "src/sim/discipline.js",
+  "src/sim/temperament.js",
   "src/sim/market.js",
   "src/sim/deals.js",
   "src/sim/living_world.js",
@@ -57,10 +58,12 @@
   "src/sim/auction.js",
   "src/core/account.js",
   "src/sim/cloud-saves.js",
+  "src/sim/identity-upgrades.js",
   "src/sim/save.js",
   "src/engine/scenarios.js",
   "src/sim/web-community.js",
-  "src/sim/match-replay.js"
+  "src/sim/match-replay.js",
+  "src/sim/person-mail.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -81,6 +84,7 @@
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",
+  "src/ui/person-mail.js",
   "src/ui/ownership.js",
   "src/ui/sponsors.js",
   "src/ui/taobao.js",

@@ -132,9 +132,11 @@
     for (const p of arr) { const b = bandOf(p.ovr); if (!b) continue; have[b.id]++; haveFam[b.id][M.FAMILY[p.pos]]++; }
     const k = (NX.Diff ? clamp(1.25 - NX.Diff.get(w).transfer * 0.25, 0.9, 1.2) : 1); // 难度越低供给越充足
     let made = 0; const log = [];
+    const leaders=w.leagues?.filter(l=>l.tier===0).flatMap(l=>l.clubs)||[];
+    const elitePressure=(w.history?.seasons?.length||0)>0&&leaders.length>0&&NX.U.avg(leaders.map(id=>NX.Club.strength(w,w.clubs[id])))>87;
     for (const b of BANDS) {
       if (b.lo < 65) continue; // 40–64 分段的自由球员本来就过剩
-      const target = Math.round(POOL_TARGET * b.pct / 100 * k);
+      const target = Math.round(POOL_TARGET * b.pct / 100 * k * (elitePressure?(b.lo>=95?.55:b.lo>=90?.75:1):1));
       let need = target - have[b.id];
       while (need > 0 && made < max) {
         // 优先补最缺的位置族群
@@ -416,3 +418,4 @@
   }
   NX.Talent = { integrateReal, BANDS, POOL_TARGET, KIND, MOTIVE, FAM_CN, pool, inPool, distribution, ensureSupply, statusRefresh, markUntouchables, viable, squadFit, bondFit, gaps, emergency, recommend, weekly, opportunity, resolveOffer, seed, rehydrate, spawn, makeSignature, active };
 })(globalThis.NX = globalThis.NX || {});
+

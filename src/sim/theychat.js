@@ -24,6 +24,7 @@
   }
 
   function sender(w, mail) {
+    if(mail.personContact){const c=NX.PersonMail?.contact(w,mail.personContact);if(c){const {entity,kind,...contact}=c;return contact;}}
     const own = w.clubs[w.userClub];
     const p = w.players[mail.pid || mail.pids?.[0]];
     const other = w.clubs[mail.club || p?.club];
@@ -450,6 +451,6 @@
   }
 
   function notifyStaff(w,sid,text){const c=staffContact(w,sid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
-  NX.Theychat = { notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
+  NX.Theychat = { sender, notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
 

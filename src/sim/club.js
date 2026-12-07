@@ -230,7 +230,7 @@
     let rate;
     const a = age - curve;
     if (a <= 21) rate = 0.06 + gap * 0.022; else if (a <= 24) rate = 0.03 + gap * 0.016; else if (a <= 28) rate = gap * 0.01; else rate = 0;
-    rate *= 0.7 + (p.professionalism || 50) / 160;
+    rate *= (0.7 + (p.professionalism || 50) / 160) * (p.ovr>=90?.45:p.ovr>=85?.75:1);
     if (c) {
       rate *= 1 + (c.facilities.training - 1) * 0.08;
       if(c.id===w.userClub)rate*=1+(NX.Supply?.effect(w,'train')||0)*.025+(c.estateBoost?.train||0)+(p.youth?(c.estateBoost?.youth||0)*.03:0);
