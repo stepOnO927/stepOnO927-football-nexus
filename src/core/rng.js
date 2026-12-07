@@ -66,7 +66,7 @@
     esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   };
   NX.RNG = RNG; NX.hashStr = hashStr; NX.U = U;
-  NX.VERSION = '0.6.9';         // 游戏版本（更新公告见 src/data/changelog.js）
+  NX.VERSION = '0.7.0';         // 游戏版本（更新公告见 src/data/changelog.js）
   NX.SAVE_VERSION = 4;           // 存档格式版本：AI 经营、报价与结算
 })(globalThis.NX = globalThis.NX || {});
 
