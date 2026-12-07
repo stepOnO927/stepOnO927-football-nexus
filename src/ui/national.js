@@ -44,7 +44,7 @@
     draw();
     return root;
   };
-  const TABS = [['home', '总览'], ['squad', '国家队征召'], ['youth', '青年国家队'], ['fixtures', '赛程与赛事'], ['rank', '世界排名'], ['dev', '发展科技树'], ['fin', '协会财政与支持机构'], ['staff', '职责与员工'], ['inbox', '邮件与事件']];
+  const TABS = [['home', '总览'], ['tactics','阵容与战术'], ['squad', '国家队征召'], ['youth', '青年国家队'], ['fixtures', '赛程与赛事'], ['rank', '世界排名'], ['dev', '发展科技树'], ['fin', '协会财政与支持机构'], ['staff', '职责与员工'], ['inbox', '邮件与事件']];
   // 本周需要处理的玩家比赛（国际比赛日或正赛）
   function pending(w) {
     if(w.classic)return NX.Classic.nationalFixture(w)==='ai'?'tour-ai':NX.Classic.nationalFixture(w);
@@ -63,8 +63,7 @@
       save();
       return res;
     };
-    const spec = Nn().matchSpecFor(w, f, watch ? 'human' : 'ai');
-    if (watch) { go('match', { spec, world: w, title: `${Nn().COMP[f.comp].short}${f.stage ? ' · ' + f.stage : ''}`, onEnd: S => { after(S); }, back: () => go('national', { tab: 'home' }) }); return; }
+    const spec = Nn().matchSpecFor(w, f, 'ai');
     const S = NX.Match.create(spec); S.fast = true; NX.Match.simulate(S); const res = after(S);
     toast(`${Nn().BY[f.home].name} ${S.teams[0].score}-${S.teams[1].score} ${Nn().BY[f.away].name}`, res.myG > res.opG ? 'good' : res.myG < res.opG ? 'bad' : '');
   }
@@ -106,15 +105,16 @@
     shell.append(side, main);
     return shell;
   };
-  NX.UI.nationalContent=(w,tab)=>(TABS_IMPL[tab]||TABS_IMPL.home)(w,w.nation);
+  NX.UI.nationalContent=(w,tab,opts)=>(TABS_IMPL[tab]||TABS_IMPL.home)(w,w.nation,opts);
   NX.UI.nationalTabs=TABS;
   const pl = (w, id) => w.players[id];
   const row = (w, p, extra) => h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, p.flag + ' ', h('b', null, p.name), p.nat2 ? h('span', { class: 'tag', title: '双重国籍' }, '双籍 ' + p.nat + '/' + p.nat2) : null), h('td', null, p.pos), h('td', null, NX.UI.ovrBadge ? NX.UI.ovrBadge(p.ovr) : p.ovr), h('td', null, p.age), h('td', null, p.club && w.clubs[p.club] ? w.clubs[p.club].name : '自由球员'), h('td', null, p.caps || 0), h('td', null, p.injury > 0 ? h('span', { class: 'bad' }, `伤 ${p.injury} 周`) : '健康'), extra || null);
   const TABS_IMPL = {
-    home(w, N) {
+    tactics(w,N){return NX.ClassicUI.tactics(w);},
+    home(w, N,opts={}) {
       const p = pending(w); const box = h('div', { class: 'col' });
-      if (p && p !== 'tour-ai') box.append(h('div', { class: 'panel col', style: { border: '1px solid var(--cyan)' } }, h('h3', null, `本周比赛：${Nn().COMP[p.comp].short}${p.stage ? ' · ' + p.stage : ''}`), h('div', { style: { fontSize: '18px' } }, `${Nn().BY[p.home].flag} ${Nn().BY[p.home].name}  vs  ${Nn().BY[p.away].name} ${Nn().BY[p.away].flag}`), h('div', { class: 'hint' }, Nn().COMP[p.comp].name),
-        h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => playMatch(w, p, true) }, '⚽ 亲自执教这场比赛'), h('button', { class: 'btn', onclick: () => { playMatch(w, p, false); go('national', { tab: 'home' }); } }, '快速模拟'))));
+      if (!opts.embedded&&p && p !== 'tour-ai') box.append(h('div', { class: 'panel col', style: { border: '1px solid var(--cyan)' } }, h('h3', null, `本周比赛：${Nn().COMP[p.comp].short}${p.stage ? ' · ' + p.stage : ''}`), h('div', { style: { fontSize: '18px' } }, `${Nn().BY[p.home].flag} ${Nn().BY[p.home].name}  vs  ${Nn().BY[p.away].name} ${Nn().BY[p.away].flag}`), h('div', { class: 'hint' }, Nn().COMP[p.comp].name),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { playMatch(w, p, false); if(!w.classic)go('national', { tab: 'home' }); } }, '快速模拟'))));
       if (N.tournament) { const T = N.tournament; box.append(h('div', { class: 'panel col' }, h('h3', null, `${T.name}${T.done ? '（已结束）' : ''}`), T.groups.map((g, i) => h('table', { class: 't' }, h('thead', null, h('tr', null, ['小组 ' + String.fromCharCode(65 + i), '赛', '胜', '平', '负', '进', '失', '分'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, Nn().standings(T.tables[i]).map(r => h('tr', { style: { fontWeight: r.code === N.code ? 800 : 400 } }, h('td', null, Nn().BY[r.code].flag + ' ' + Nn().BY[r.code].name), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gf), h('td', null, r.ga), h('td', null, r.pts)))))), T.ko.length && !T.done ? h('div', null, `${T.koRound}：` + T.ko.map(([a, b]) => `${Nn().BY[a].name} vs ${Nn().BY[b].name}`).join('；')) : null, T.done ? h('div', { class: 'good' }, `冠军：${Nn().BY[T.champion].flag} ${Nn().BY[T.champion].name}${T.inIt ? ' · 我们的成绩：' + T.placing : ''}`) : null, h('div', { class: 'hint' }, T.log.slice(-6).join(' · ')))); }
       const S = N.stats;
       box.append(h('div', { class: 'row wrap' },

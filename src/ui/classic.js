@@ -76,7 +76,7 @@
           return h('article',{class:'euro-card euro-match '+(owned?'mine':'')},h('small',null,E.fixtureName(f)),
             h('div',{class:'row between wrap'},club(w,f.home),h('strong',null,r?r.hs+'–'+r.as:'VS'),club(w,f.away)),
             r?.pens?h('small',null,'点球 '+r.pens.join('–')):null,
-            !r&&owned&&f.week===w.week?button('执教本场',()=>NX.UI.playCareerFixture(f,'human')):null);
+            !r&&owned&&f.week===w.week?button('快速模拟',()=>NX.UI.playCareerFixture(f,'ai')):null);
         }));
       }
       matchday.addEventListener('change',fill);p.append(matchday,rows);fill();
@@ -102,7 +102,11 @@
       }):h('div',{class:'euro-card'},'冠军将永久记录在赛季历史。'));
     }else {
       const final=e.rounds[3]?.[0];
-      const next=e.schedule.find(f=>f.week>=w.week&&!e.results[f.key]);
+      const next=e.schedule.find(f=>f.week>=w.week&&!e.results[f.key]&&(f.home===w.userClub||f.away===w.userClub))||e.schedule.find(f=>f.week>=w.week&&!e.results[f.key]);
+      const played=Object.values(e.results).filter(r=>r.h===w.userClub||r.a===w.userClub),last=played.at(-1);
+      p.append(h('div',{class:'competition-home'},kpi('本队欧冠场次',played.length),kpi('本队胜场',played.filter(r=>r.winner===w.userClub).length),kpi('真实正赛球队',(e.entrants.length?e.entrants:e.domestic).filter(id=>w.clubs[id]?.real).length+'/'+(e.entrants.length||e.domestic.length)),kpi('正赛进度',Object.keys(e.results).length+'/'+e.schedule.length)));
+      if(next)p.append(h('section',{class:'panel col'},h('h3',null,'下一比赛日 · '+E.fixtureName(next)),h('div',{class:'competition-match'},h('div',{class:'team'},club(w,next.home,40)),h('div',{class:'score'},'VS'),h('div',{class:'team'},club(w,next.away,40))),next.week===w.week&&(next.home===w.userClub||next.away===w.userClub)?button('快速模拟',()=>NX.UI.playCareerFixture(next,'ai')):null));
+      if(last)p.append(h('section',{class:'panel col'},h('h3',null,'上一场欧冠赛果'),h('div',{class:'competition-match'},h('div',{class:'team'},club(w,last.h,36)),h('div',{class:'score'},last.hs+' – '+last.as),h('div',{class:'team'},club(w,last.a,36)))));
       p.append(h('section',{class:'euro-card',style:final?{background:finalBackground}:null},h('h3',null,e.winner?'🏆 '+clubName(w,e.winner):final?'决赛 · 中立球场':'欧洲冠军联赛'),
         final?h('div',{class:'row between wrap'},club(w,final.home,36),h('b',null,final.aggregate?.join('–')||'VS'),club(w,final.away,36)):null,
         h('p',null,next?'下一比赛日 '+date(w,next.week,'europe')+' · '+E.fixtureName(next):'本阶段赛果已全部确认。'),
@@ -124,34 +128,30 @@
     }
     return pane;
   }
-  function playNation(w,f,manual) {
-    const back=()=>go('career',{tab:'national',nt:'home'});
-    if(!f||f==='tour-ai'||f==='ai'||!manual){
-      C.playNational(w,f==='tour-ai'?'ai':f);
-      NX.TheychatUI?.persist(w);
-      return back();
-    }
-    go('match',{spec:NX.Nation.matchSpecFor(w,f,'human'),world:w,title:NX.Nation.COMP[f.comp].short+' · '+nationName(f.home)+' vs '+nationName(f.away),
-      onEnd:S=>{C.playNational(w,f,S);NX.TheychatUI.persist(w);},back});
+  function playNation(w,f) {
+    C.playNational(w,f==='tour-ai'?'ai':f);
+    NX.TheychatUI?.persist(w);
+    return go('career',{tab:'national',nt:'home'});
   }
   function tactics(w) {
-    const N=w.nation, squad=N.squad.filter(id=>w.players[id]&&!w.players[id].retired);
-    const save=()=>{NX.TheychatUI.persist(w);go('career',{tab:'national',nt:'tactics'});};
+    const N=w.nation,squad=N.squad.filter(id=>w.players[id]&&!w.players[id].retired);
     const view=NX.Nation.teamClub(w,N.code,squad);
-    const setup=()=>N.lineup||=(JSON.parse(JSON.stringify(view.lineup)));
-    const option=id=>[id,(w.players[id]?.name||id)+' · '+(w.players[id]?.pos||'')];
-    return h('div',{class:'col'},h('h2',null,'国家队阵容与战术'),
-      h('div',{class:'row wrap'},NX.UI.field('阵型',sel(...Object.keys(NX.FORMATIONS).map(k=>[k,k]))(N.formation||'4-3-3',v=>{N.formation=v;delete N.lineup;save();})),
-        NX.UI.field('战术',sel(...Object.entries(NX.Tactics.TEMPLATES).map(([k,t])=>[k,t.name]))(N.tactics?.template||'balanced',v=>{N.tactics=NX.Tactics.fromTemplate(v);save();})),
-        NX.UI.field('集训计划',sel(['recovery','恢复与体能'],['tactical','战术合练'],['technical','技术训练'])(N.training||'tactical',v=>{N.training=v;save();}))),
-      h('div',{class:'grid g3'},view.lineup.slots.map((id,i)=>NX.UI.field('首发 '+(i+1),
-        sel(...squad.map(option))(id,v=>{const l=setup(),other=l.slots.indexOf(v);if(other>=0)l.slots[other]=l.slots[i];l.slots[i]=v;save();})))),
-      h('div',{class:'grid g3'},view.lineup.bench.map((id,i)=>NX.UI.field('替补 '+(i+1),
-        sel(...squad.filter(x=>!view.lineup.slots.includes(x)).map(option))(id,v=>{
-          const l=setup(),other=l.bench.indexOf(v);if(other>=0)l.bench[other]=l.bench[i];l.bench[i]=v;save();
-        })))),
-      h('div',{class:'grid g3'},[['captain','队长'],['pk','点球'],['fk','任意球'],['ck','角球']].map(([k,label])=>
-        NX.UI.field(label,sel(...squad.map(option))(k==='captain'?N.captain:view.lineup[k],v=>{if(k==='captain')N.captain=v;else setup()[k]=v;save();})))));
+    const save=c=>{N.formation=c.formation;N.tactics=JSON.parse(JSON.stringify(c.tactics));N.lineup=JSON.parse(JSON.stringify(c.lineup));N.captain=c.lineup.captain;N.reactPolicy=c.reactPolicy;N.customFormations=JSON.parse(JSON.stringify(c.customFormations||{}));N.tacticsSaved=JSON.parse(JSON.stringify(c.tacticsSaved||[]));NX.TheychatUI?.persist(w);};
+    const refresh=()=>w.classic?go('career',{tab:'national',nt:'tactics'}):go('national',{tab:'tactics'});
+    return h('div',{class:'col'},h('div',{class:'competition-header'},h('h2',null,'国家队阵容与战术'),NX.UI.field('集训计划',sel(['recovery','恢复与体能'],['tactical','战术合练'],['technical','技术训练'])(N.training||'tactical',v=>{N.training=v;NX.TheychatUI?.persist(w);}))),
+      NX.UI.lineupEditor(w,view,null,{onChange:save,onRefresh:refresh}));
+  }
+  const kpi=(label,value)=>h('div',{class:'panel'},h('div',{class:'kpi-l'},label),h('div',{class:'kpi'},String(value)));
+  function nationHome(w,N,f){
+    const S=N.stats||{},last=(N.results||[])[0];
+    const recent=(N.fixtures||[]).filter(x=>x.done).slice(-3).reverse();
+    return h('div',{class:'col'},h('div',{class:'competition-home'},kpi('FIFA 世界排名','#'+NX.Nation.rankOf(w,N.code)),kpi('首发实力',NX.Nation.strengthOf(w,N.squad).toFixed(1)),kpi('胜 / 平 / 负',(S.won||0)+' / '+(S.drawn||0)+' / '+(S.lost||0)),kpi('进球 / 失球',(S.gf||0)+' / '+(S.ga||0))),
+      h('section',{class:'panel col'},h('h3',null,'本周国家队比赛'),f&&typeof f==='object'?h('div',{class:'competition-match'},h('div',{class:'team'},flag(f.home),' ',nationName(f.home)),h('div',{class:'score'},'VS'),h('div',{class:'team'},flag(f.away),' ',nationName(f.away))):h('div',{class:'hint'},f?'国际赛事正在推进':'本周没有待进行的国家队比赛'),
+      f?button('快速模拟国家队比赛',()=>playNation(w,f)):null),
+      last?h('section',{class:'panel col'},h('h3',null,'上一场国家队赛果'),h('div',{class:'competition-match'},h('div',{class:'team'},flag(N.code)+' '+nationName(N.code)),h('div',{class:'score'},last.gf+' – '+last.ga),h('div',{class:'team'},flag(last.opp)+' '+nationName(last.opp)))):null,
+      h('div',{class:'panel col'},h('h3',null,'最新赛程与赛事'),(N.fixtures||[]).filter(x=>!x.done&&x.week>=w.week).slice(0,5).map(x=>h('div',{class:'row between'},h('span',null,week(x.week)),h('b',null,flag(x.home)+' '+nationName(x.home)+' VS '+flag(x.away)+' '+nationName(x.away)))),
+      button('查看完整赛程',()=>go('career',{tab:'national',nt:'fixtures'}),false)),
+      NX.UI.nationalContent(w,'home',{embedded:true}));
   }
   function historicSquad(w){
     const N=w.nation,rows=NX.Nation.historicVersions(N.code);
@@ -175,15 +175,11 @@
         ...Object.values(w.nationalHistory||{}).map(N=>h('div',{class:'panel'},flag(N.code)+' '+nationName(N.code)+' · '+N.stats.played+' 场 · '+N.trophies.length+' 座奖杯')));
     }
     const N=w.nation,f=C.nationalFixture(w);
-    return h('section',{class:'col classical-national'},h('div',{class:'panel col'},h('h2',null,flag(N.code)+' '+nationName(N.code)+'国家队'),
-      h('p',{class:'hint'},`真实球员 ${N.squad.filter(id=>w.players[id]?.real).length}/${N.squad.length} · 首发实力 ${NX.Nation.strengthOf(w,N.squad).toFixed(1)} · 可自动征召或手动调整；跨年代名单已标注来源年份。`),
-      h('p',null,N.contract?`主教练合同至 ${N.contract.until} · 周薪 ${NX.U.money(N.contract.salary)} · 足协目标声望 ${N.contract.target}`:'主教练 · 沿用旧档履历'),
-      f ? h('div',{class:'row wrap'},f!=='ai'?h('strong',null,nationName(f.home)+' vs '+nationName(f.away)):null,
-        f!=='ai'?button('执教国家队比赛',()=>playNation(w,f,true)):null,button('助理模拟本场',()=>playNation(w,f,false))) : null,
-      button('辞去国家队职位',async()=>{if(await NX.UI.confirm('保留俱乐部职位并离开国家队？','辞去国家队职位')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
-      historicSquad(w),
-      nav([...NX.UI.nationalTabs,['tactics','阵容与战术']],tab,nt=>go('career',{tab:'national',nt})),
-      tab==='tactics'?tactics(w):NX.UI.nationalContent(w,tab));
+    return h('section',{class:'col classical-national'},h('div',{class:'panel col'},h('div',{class:'competition-header'},h('h2',null,flag(N.code)+' '+nationName(N.code)+'国家队'),
+      button('辞去职位',async()=>{if(await NX.UI.confirm('保留俱乐部职位并离开国家队？','辞去国家队职位')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
+      h('p',{class:'hint'},'真实球员 '+N.squad.filter(id=>w.players[id]?.real).length+'/'+N.squad.length+' · '+(N.contract?'合同至 '+N.contract.until+' · 周薪 '+NX.U.money(N.contract.salary):'主教练'))),
+      nav(NX.UI.nationalTabs,tab,nt=>go('career',{tab:'national',nt})),
+      tab==='home'?nationHome(w,N,f):tab==='tactics'?tactics(w):h('div',{class:'col'},tab==='squad'?historicSquad(w):null,NX.UI.nationalContent(w,tab)));
   }
   function live(w,f,data,S,mount) {
     const now=Math.floor(S.minute), lines=[];
@@ -221,6 +217,6 @@
     }catch(e){toast('切换失败：'+e.message,'bad');}
     finally{NX.UI.busy(false);}
   }
-  NX.ClassicUI={calendar,euro,national,playNation,live,date,migrate,finalBackground};
+  NX.ClassicUI={calendar,euro,national,tactics,playNation,live,date,migrate,finalBackground};
 })(globalThis.NX = globalThis.NX || {});
 

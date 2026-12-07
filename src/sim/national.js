@@ -396,6 +396,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const c = { id: 'NAT_' + code, name: n.name + '国家队', short: code, colors: natColors(code), squad: ids.slice(), youth: [], staff: {}, formation: '4-3-3', tactics: NX.Tactics ? NX.Tactics.fromTemplate('balanced') : {}, reputation: n.rep, facilities: { stadium: 3, training: 3, youth: 3, medical: 3, commercial: 3 } };
     const nation=w.nation?.code===code?w.nation:null;
     if(nation?.formation)c.formation=nation.formation;
+    if(nation){c.customFormations=JSON.parse(JSON.stringify(nation.customFormations||{}));c.tacticsSaved=JSON.parse(JSON.stringify(nation.tacticsSaved||[]));c.reactPolicy=nation.reactPolicy||'balanced';}
     if(nation?.tactics)c.tactics=JSON.parse(JSON.stringify(nation.tactics));
     NX.Club.autoLineup(w,c,true);
     if(nation?.lineup){
@@ -451,7 +452,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     if(N.training==='technical')own.tactics.tempo=Math.max(1,own.tactics.tempo-1);
     if(N.training==='recovery')own.tactics.press=Math.max(1,own.tactics.press-1);
     const st = N.proj.stadium.lv;
-    return { home: NX.Club.teamSpec(w, hc, f.home === me ? ctrlMe : 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), away: NX.Club.teamSpec(w, ac, f.away === me ? ctrlMe : 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), seed: `${w.seed}:${f.key}`, knockout: !!f.ko, neutral: !!f.neutral, rules: N.rules === 'classic' ? 'classic' : 'modern', difficulty: N.diff === 'hardcore' ? 'expert' : N.diff === 'casual' ? 'casual' : 'normal' };
+    return { home: NX.Club.teamSpec(w, hc, 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), away: NX.Club.teamSpec(w, ac, 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), seed: `${w.seed}:${f.key}`, knockout: !!f.ko, neutral: !!f.neutral, rules: N.rules === 'classic' ? 'classic' : 'modern', difficulty: N.diff === 'hardcore' ? 'expert' : N.diff === 'casual' ? 'casual' : 'normal' };
   }
   // 记录一场有玩家参与的比赛结果
   function recordUser(w, f, S, rng) {

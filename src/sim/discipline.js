@@ -140,6 +140,16 @@
     return `${transferBan}生效中（${banDeadline(d.banUntil)}解除）。原因：${reason}`;
   }
   const fairBonus = w => (w.discipline ? Math.min(6, w.discipline.cleanSeasons * 2) : 0);
-  NX.Discipline = { ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
+  // A separate, non-monetary fictional match-prediction board.
+  const predictionState=w=>w.predictions||={points:0,entries:[]};
+  const predictionFixtures=w=>{const out=[];for(let wk=w.week;wk<=Math.min(NX.Classic.lastWeek(w),w.week+4);wk++)for(const f of NX.Season.weekFixtures(w,wk))if(w.clubs[f.home]&&w.clubs[f.away]&&f.home!==w.userClub&&f.away!==w.userClub&&!w.season.played[f.key])out.push({...f,week:wk});return out;};
+  function predict(w,key,pick){
+    if(!['home','draw','away'].includes(pick))return {ok:false,why:'无效预测'};
+    const f=predictionFixtures(w).find(x=>x.key===key);if(!f)return {ok:false,why:'该场比赛不可预测'};
+    const state=predictionState(w),id=w.year+':'+key;if(state.entries.some(x=>x.id===id))return {ok:false,why:'已提交此场预测'};
+    state.entries.unshift({id,year:w.year,key,home:f.home,away:f.away,pick,status:'pending'});return {ok:true};
+  }
+  function settlePrediction(w,f,S){const state=w.predictions;if(!state)return;const x=state.entries.find(x=>x.id===w.year+':'+f.key&&x.status==='pending');if(!x)return;const h=S.teams[0].score,a=S.teams[1].score;x.result=h>a?'home':h<a?'away':'draw';x.score=[h,a];x.status=x.result===x.pick?'correct':'incorrect';if(x.status==='correct')state.points+=3;}
+  NX.Discipline = { predictionState,predictionFixtures,predict,settlePrediction,ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
 })(globalThis.NX = globalThis.NX || {});
 

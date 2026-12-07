@@ -3,7 +3,9 @@
   'use strict';
   const { h, App, refresh, toast, prompt, ovrBadge, face, sel } = NX.UI;
   const M = NX.M;
-  function lineupEditor(w, c, recruit) {
+  function lineupEditor(w, c, recruit, options={}) {
+    const changed=()=>options.onChange?.(c);
+    const redraw=()=>{changed();if(options.onRefresh)options.onRefresh();else refresh();};
     NX.Club.validateLineup(w, c);
     const L = c.lineup;
     let slots = NX.Club.formationSlots(c).map(s => s.slice());
@@ -46,18 +48,18 @@
             h('div',{class:'lineup-bench-name',title:p.name||p.short},p.short||p.name),
             h('div',{class:'dim lineup-bench-meta'},p.pos+' · 体能 '+Math.round(p.fitness??100)+(p.injury>0?' · 伤':'')+(p.ban>0?' · 停赛':''))),
           actions);
-        actions.append(L.bench.includes(p.id)?h('span',{class:'tag'},'替补'):h('button',{class:'btn sm ghost',type:'button',onclick:e=>{e.stopPropagation();if(unavailable)return toast('该球员无法出场','bad');if(L.bench.length>=9)return toast('替补席最多 9 人','bad');L.bench.push(p.id);draw();}},'+替补'));
-        if(intake.includes(p.id))actions.append(h('span',{class:'tag'},'新援'));
-        if(!unavailable)actions.append(h('button',{class:'btn sm'+(selected===p.id?' primary':''),type:'button','aria-pressed':String(selected===p.id),onclick:e=>{
+        actions.append(L.bench.includes(p.id)?h('span',{class:'tag lineup-bench-state'},'替补'):h('button',{class:'btn sm ghost',type:'button',onclick:e=>{e.stopPropagation();if(unavailable)return toast('该球员无法出场','bad');if(L.bench.length>=9)return toast('替补席最多 9 人','bad');L.bench.push(p.id);draw();}},'+替补'));
+        if(intake.includes(p.id))el.classList.add('new-recruit');
+        actions.append(h('button',{class:'btn sm'+(selected===p.id?' primary':''),type:'button',disabled:unavailable,'aria-pressed':String(selected===p.id),onclick:e=>{
           e.stopPropagation();selected=selected===p.id?null:p.id;draw();
           if(selected)toast('点击球场上的站位，把 '+p.name+' 放进首发。');
         }},selected===p.id?'取消选中':'排入首发'));
-        if(L.bench.includes(p.id))actions.append(h('button',{class:'btn sm ghost',type:'button','aria-label':'移出替补席',onclick:e=>{e.stopPropagation();L.bench.splice(L.bench.indexOf(p.id),1);draw();}},'−'));
+        actions.append(h('button',{class:'btn sm ghost lineup-bench-remove',type:'button','aria-label':'移出替补席',disabled:!L.bench.includes(p.id),onclick:e=>{e.stopPropagation();const i=L.bench.indexOf(p.id);if(i>=0)L.bench.splice(i,1);draw();}},'−'));
         el.addEventListener('dragstart', () => { drag = { from: 'bench', id: p.id }; });
         el.addEventListener('click', () => NX.UI.showPlayer(p, w));
         benchBox.appendChild(el);
       }
-      benchBox.scrollTop=scrollTop;
+      benchBox.scrollTop=scrollTop;changed();
     }
     function dropOnSlot(i) {
       if (!drag) return;
@@ -77,25 +79,25 @@
     });
     draw();
     const tac = c.tactics;
-    const slider = (k) => h('label', { class: 'col', style: { gap: '2px' } }, h('span', { class: 'row between' }, h('span', { class: 'dim' }, NX.Tactics.LABELS[k]), h('b', { id: 'tv_' + k }, tac[k])), h('input', { type: 'range', min: 1, max: 5, value: tac[k], oninput: e => { tac[k] = +e.target.value; tac.template = 'custom'; document.getElementById('tv_' + k).textContent = tac[k]; } }));
+    const slider = (k) => h('label', { class: 'col', style: { gap: '2px' } }, h('span', { class: 'row between' }, h('span', { class: 'dim' }, NX.Tactics.LABELS[k]), h('b', { id: 'tv_' + k }, tac[k])), h('input', { type: 'range', min: 1, max: 5, value: tac[k], oninput: e => { tac[k] = +e.target.value; tac.template = 'custom'; document.getElementById('tv_' + k).textContent = tac[k]; changed(); } }));
     const xi = () => L.slots.map(id => w.players[id]).filter(Boolean);
-    const taker = (k, label) => h('label', { class: 'col', style: { gap: '2px' } }, h('span', { class: 'dim' }, label), sel(...xi().map(p => [p.id, p.short]))(L[k], v => { L[k] = v; }));
+    const taker = (k, label) => h('label', { class: 'col', style: { gap: '2px' } }, h('span', { class: 'dim' }, label), sel(...xi().map(p => [p.id, p.short]))(L[k], v => { L[k] = v; changed(); }));
     const formations = Object.keys(NX.FORMATIONS).concat(Object.keys(c.customFormations || {}));
     return h('div', { class: 'grid lineup-layout' },
-      h('div', { class: 'col lineup-pitch-column' }, h('div', { class: 'row wrap lineup-toolbar' }, h('b', null, '阵型'), sel(...formations.map(f => [f, f]))(c.formation, v => { c.formation = v; NX.Club.autoLineup(w, c); refresh(); }), h('button', { class: 'btn sm', onclick: () => { NX.Club.autoLineup(w, c); refresh(); } }, '自动排阵'),
+      h('div', { class: 'col lineup-pitch-column' }, h('div', { class: 'row wrap lineup-toolbar' }, h('b', null, '阵型'), sel(...formations.map(f => [f, f]))(c.formation, v => { c.formation = v; NX.Club.autoLineup(w, c); redraw(); }), h('button', { class: 'btn sm', onclick: () => { NX.Club.autoLineup(w, c); redraw(); } }, '自动排阵'),
         h('button',{class:'btn sm',type:'button',onclick:e=>{swapMode=!swapMode;selected=null;e.currentTarget.classList.toggle('primary',swapMode);e.currentTarget.textContent=swapMode?'退出自由换位':'自由换位';draw();}},'自由换位'),
         h('button', { class: 'btn sm ' + (editPos ? 'primary' : ''), onclick: e => { editPos = !editPos; e.currentTarget.classList.toggle('primary', editPos); toast(editPos ? '编辑站位：拖动球员到空白处改变位置，双击修改角色' : '已退出站位编辑'); draw(); } }, '编辑站位'),
-        h('button', { class: 'btn sm', onclick: async () => { const n = await prompt('自定义阵型名称', '我的阵型'); if (!n) return; if(slots[0][0]!=='GK'||slots.filter(s=>s[0]==='GK').length!==1)return toast('阵型需保留第一个站位为唯一门将，可让任何球员担任。','bad'); c.customFormations = c.customFormations || {}; c.customFormations[n] = slots.map(s => s.slice()); c.formation = n; toast('已保存自定义阵型', 'good'); refresh(); } }, '保存为自定义阵型')),
+        h('button', { class: 'btn sm', onclick: async () => { const n = await prompt('自定义阵型名称', '我的阵型'); if (!n) return; if(slots[0][0]!=='GK'||slots.filter(s=>s[0]==='GK').length!==1)return toast('阵型需保留第一个站位为唯一门将，可让任何球员担任。','bad'); c.customFormations = c.customFormations || {}; c.customFormations[n] = slots.map(s => s.slice()); c.formation = n; toast('已保存自定义阵型', 'good'); redraw(); } }, '保存为自定义阵型')),
         pitch, h('div', { class: 'hint' }, '任何球员均可担任任何位置。拖动换位，或打开「自由换位」后依次点击两名首发；替补可直接排入首发。黄色边框表示位置不熟悉，数字为比赛实际有效评分。')),
       h('div', { class: 'panel col lineup-bench-panel' }, h('h3', null, '替补与预备'), benchBox),
       h('div', { class: 'col lineup-tactics-column' },
-        h('div', { class: 'panel col' }, h('h3', null, '战术体系'), h('div', { class: 'row wrap' }, Object.entries(NX.Tactics.TEMPLATES).map(([k, t]) => h('button', { class: 'btn sm ' + (tac.template === k ? 'primary' : ''), onclick: () => { c.tactics = NX.Tactics.fromTemplate(k); refresh(); } }, t.name))),
+        h('div', { class: 'panel col' }, h('h3', null, '战术体系'), h('div', { class: 'row wrap' }, Object.entries(NX.Tactics.TEMPLATES).map(([k, t]) => h('button', { class: 'btn sm ' + (tac.template === k ? 'primary' : ''), onclick: () => { c.tactics = NX.Tactics.fromTemplate(k); redraw(); } }, t.name))),
           ['line', 'width', 'defWidth', 'press', 'tempo'].map(slider),
-          h('div', { class: 'grid g2' }, h('label', { class: 'col' }, h('span', { class: 'dim' }, '传球倾向'), sel(['short', '短传渗透'], ['mixed', '混合'], ['long', '长传冲吊'])(tac.passing, v => { tac.passing = v; })), h('label', { class: 'col' }, h('span', { class: 'dim' }, '盯人方式'), sel(['zonal', '区域防守'], ['man', '人盯人'])(tac.marking, v => { tac.marking = v; }))),
-          h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: tac.counter ? true : null, onchange: e => { tac.counter = e.target.checked; } }), '反击策略（断球后首回合 +2 AP）'),
-          h('label', { class: 'col' }, h('span', { class: 'dim' }, '比赛中防守反应策略'), sel(['balanced', '均衡：威胁明显时反应'], ['aggressive', '积极：尽可能反应'], ['conservative', '保守：只在危险区域反应'])(c.reactPolicy || 'balanced', v => { c.reactPolicy = v; })),
+          h('div', { class: 'grid g2' }, h('label', { class: 'col' }, h('span', { class: 'dim' }, '传球倾向'), sel(['short', '短传渗透'], ['mixed', '混合'], ['long', '长传冲吊'])(tac.passing, v => { tac.passing = v; changed(); })), h('label', { class: 'col' }, h('span', { class: 'dim' }, '盯人方式'), sel(['zonal', '区域防守'], ['man', '人盯人'])(tac.marking, v => { tac.marking = v; changed(); }))),
+          h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: tac.counter ? true : null, onchange: e => { tac.counter = e.target.checked; changed(); } }), '反击策略（断球后首回合 +2 AP）'),
+          h('label', { class: 'col' }, h('span', { class: 'dim' }, '比赛中防守反应策略'), sel(['balanced', '均衡：威胁明显时反应'], ['aggressive', '积极：尽可能反应'], ['conservative', '保守：只在危险区域反应'])(c.reactPolicy || 'balanced', v => { c.reactPolicy = v; changed(); })),
           h('div', { class: 'hint' }, '防线高 → 推进更快但身后空当更大；逼抢 ≥4 获得额外反应点但体能消耗更快；节奏 5 额外 +1 AP，节奏 1 −1 AP 但传球更稳。'),
-          h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: async () => { const n = await prompt('战术名称', '我的战术'); if (!n) return; c.tacticsSaved = (c.tacticsSaved || []).filter(t => t.name !== n).concat([{ name: n, tactics: Object.assign({}, tac), formation: c.formation }]); toast('已保存战术', 'good'); refresh(); } }, '保存当前战术'), ...(c.tacticsSaved || []).map(t => h('button', { class: 'btn sm ghost', onclick: () => { c.tactics = Object.assign({}, t.tactics); if (NX.Club.formationSlots(c, t.formation)) c.formation = t.formation; NX.Club.validateLineup(w, c); refresh(); } }, '载入：' + t.name)))),
+          h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: async () => { const n = await prompt('战术名称', '我的战术'); if (!n) return; c.tacticsSaved = (c.tacticsSaved || []).filter(t => t.name !== n).concat([{ name: n, tactics: Object.assign({}, tac), formation: c.formation }]); toast('已保存战术', 'good'); redraw(); } }, '保存当前战术'), ...(c.tacticsSaved || []).map(t => h('button', { class: 'btn sm ghost', onclick: () => { c.tactics = Object.assign({}, t.tactics); if (NX.Club.formationSlots(c, t.formation)) c.formation = t.formation; NX.Club.validateLineup(w, c); redraw(); } }, '载入：' + t.name)))),
         h('div', { class: 'panel grid g2' }, taker('captain', '队长'), taker('pk', '点球手'), taker('fk', '任意球手'), taker('ck', '角球手'))));
   }
   NX.UI.lineupEditor = lineupEditor;

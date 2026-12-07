@@ -71,6 +71,7 @@ jobs:
           python3 tests/avatar-identity-browser.py
           python3 tests/lineup-layout-browser.py
           python3 tests/travel-browser.py
+          python3 tests/competition-ui-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
@@ -100,6 +101,7 @@ jobs:
           node tests/complete-world.js
           node tests/travel-regression.js
           node tests/europe-event-save.js
+          node tests/competition-ui.js
           node tests/web-interactions.js
           node tests/history-bonds.js
           node tests/national-authenticity.js
