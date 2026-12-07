@@ -163,14 +163,15 @@
   }
   function national(w,tab='home') {
     if(!w.nation){
-      const selector=h('select',{'aria-label':'申请国家队'},NX.Nation.RAW.map(n=>h('option',{value:n.code},n.flag+' '+n.name)));
+      const picker=NX.UI.countryPicker(NX.Nation.RAW.map(n=>[n.code,n.flag+' '+n.name,NX.Nation.CONF_CN[n.conf],n.code]),NX.Nation.RAW[0].code,'申请国家队');
+      const selector=picker.select;
       const details=h('p',{class:'hint'});
-      const refresh=()=>{const o=C.position(w,selector.value),ids=NX.Nation.aiSquad(w,selector.value);details.textContent=`足协审核 ${o.score}／要求 ${o.threshold} · 周薪 ${NX.U.money(o.salary)} · 首发实力 ${NX.Nation.strengthOf(w,ids).toFixed(1)} · 真实球员 ${ids.filter(id=>w.players[id].real).length}/${ids.length} · 战术偏好 ${NX.Tactics.TEMPLATES[o.preference]?.name||o.preference}`;};
+      const refresh=()=>{const o=C.position(w,picker.value()),ids=NX.Nation.aiSquad(w,picker.value());details.textContent=`足协审核 ${o.score}／要求 ${o.threshold} · 周薪 ${NX.U.money(o.salary)} · 首发实力 ${NX.Nation.strengthOf(w,ids).toFixed(1)} · 真实球员 ${ids.filter(id=>w.players[id].real).length}/${ids.length} · 战术偏好 ${NX.Tactics.TEMPLATES[o.preference]?.name||o.preference}`;};
       selector.addEventListener('change',refresh);refresh();
       const result=r=>{if(r.why)toast(r.why,'bad');else {NX.TheychatUI.persist(w);go('career',{tab:'national'});}};
       return h('section',{class:'panel col'},h('h2',null,'国家队管理'),h('p',null,'可保留俱乐部职位并申请国家队主教练。'),
         w.nationalInvitation?button('接受 '+nationName(w.nationalInvitation.code)+' 邀请',()=>result(C.appoint(w,w.nationalInvitation.code))):null,
-        selector,details,button('申请国家队职位',()=>result(C.apply(w,selector.value))),
+        picker.root,details,button('申请国家队职位',()=>result(C.apply(w,picker.value()))),
         ...Object.values(w.nationalHistory||{}).map(N=>h('div',{class:'panel'},flag(N.code)+' '+nationName(N.code)+' · '+N.stats.played+' 场 · '+N.trophies.length+' 座奖杯')));
     }
     const N=w.nation,f=C.nationalFixture(w);

@@ -155,6 +155,16 @@
     wrap.appendChild(body); render(); wrap.rerender = render; return wrap;
   }
   function stat(label, value, cls) { return h('div', null, h('div', { class: 'kpi-l' }, label), h('div', { class: 'kpi ' + (cls || '') }, value)); }
-  NX.UI = { h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, skillKind, playerCard, dataTable, stat };
+  function countryPicker(rows,selected,label,onchange){
+    const select=h("select",{size:8,"aria-label":label,class:"country-listbox"});
+    const search=h("input",{type:"search","aria-label":"搜索国家",placeholder:"输入国家名称、洲或缩写",class:"country-search"});
+    const summary=h("div",{class:"hint",role:"status"});
+    let current=String(selected??rows[0]?.[0]??"");
+    const normalize=x=>String(x).normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase();
+    function paint(){const q=normalize(search.value.trim());const list=rows.filter(r=>!q||normalize(r.join(" ")).includes(q));select.replaceChildren(...list.map(([k,v])=>h("option",{value:k},v)));if(list.some(r=>String(r[0])===current))select.value=current;else select.selectedIndex=-1;summary.textContent=list.length+" / "+rows.length+" 个国家；当前选择："+(rows.find(r=>String(r[0])===current)?.[1]||"无")+"；可上下滚动";}
+    select.addEventListener("change",()=>{if(select.selectedIndex>=0){current=select.value;summary.textContent=select.options.length+" / "+rows.length+" 个国家；当前选择："+select.options[select.selectedIndex].textContent+"；可上下滚动";onchange?.(current);}});search.addEventListener("input",paint);paint();
+    return {select,root:h("div",{class:"country-picker col"},search,select,summary),value:()=>current};
+  }
+  NX.UI = { countryPicker, h, $, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, withBtn, Settings, saveSettings, applySettings, sfx, bgfx, radar, rarColor, ovrBadge, face, badge, skillChip, skillTip, skillKind, playerCard, dataTable, stat };
 })(globalThis.NX = globalThis.NX || {});
 

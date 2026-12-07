@@ -59,13 +59,15 @@
   function applyBonds(S, dyn) {
     S.activeBonds = [[], []];
     S.teams.forEach((T, ti) => {
-      const persons = {}; T.on.forEach(id => { const m = S.P[id]; if (m.ref.person) persons[m.ref.person] = m; });
-      for (const B of NX.REAL.BONDS) {
-        const present = B.members.filter(n => persons[n]);
-        const need = Math.min(B.members.length, B.members.length >= 3 ? 3 : 2);
-        if (present.length >= need) {
-          present.forEach(n => { const m = persons[n]; m.skills.push('b_' + B.effect); m.bondMates = (m.bondMates || []).concat(present.filter(x => x !== n).map(x => persons[x].id)); });
-          S.activeBonds[ti].push({ name: B.name, members: present.map(n => persons[n].ref.name), effect: B.effect });
+      const normalize=x=>String(x||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+      const persons=new Map(),ambiguous=new Set();
+      T.on.forEach(id=>{const m=S.P[id];if(!m.ref.person||m.ref.real===false)return;for(const n of [m.ref.person,m.ref.latin]){const k=normalize(n);if(!k)continue;if(persons.has(k)&&persons.get(k)!==m)ambiguous.add(k);else persons.set(k,m);}});
+      for(const B of NX.REAL.BONDS){
+        const present=[...new Set(B.members.map(n=>{const k=normalize(n);return ambiguous.has(k)?null:persons.get(k);}).filter(Boolean))];
+        const need=Math.min(B.members.length,B.members.length>=3?3:2);
+        if(present.length>=need){
+          present.forEach(m=>{const skill='b_'+B.effect;if(!m.skills.includes(skill))m.skills.push(skill);m.bondMates=[...new Set([...(m.bondMates||[]),...present.filter(x=>x!==m).map(x=>x.id)])];});
+          S.activeBonds[ti].push({name:B.name,members:present.map(m=>m.ref.name),effect:B.effect});
         }
       }
       for (const key in dyn) {

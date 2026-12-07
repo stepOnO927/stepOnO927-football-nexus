@@ -52,18 +52,8 @@ jobs:
           node tests/theychat.js
           node tests/social-career.js
           node tests/theychat-model.js
-      - name: Classic, living world and sponsorship checks
-        run: |
-          node tests/sponsors.js
-          node tests/living-world.js
-          node tests/boot-catalog-target.js
-          node tests/club-archive.js
-          node tests/historical-world.js
-          node tests/complete-world.js
-          node tests/legacy-data.js
-          node tests/national-authenticity.js
-          node tests/classic.js
-          node tests/gameplay-completion.js
+      - name: Verify restored licensed history and pictures
+        run: node tests/legacy-data.js
       - name: Club phone browser smoke test
         run: |
           python3 -m venv "$RUNNER_TEMP/nexus-browser"
@@ -73,21 +63,51 @@ jobs:
           python3 tests/club-office-browser.py
           python3 tests/national-browser.py
           python3 tests/operations-browser.py
-      - name: Old-save compatibility + transfer market acceptance (mandatory)
-        run: node tests/compat.js
-      - name: Acceptance tests (logic layer)
-        run: node tests/run.js
-      - name: UPDATE V 验收
-        run: node tests/universe.js
+          python3 tests/country-web-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
           path: dist
+  verify:
+    name: Verify ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [classic, compatibility, acceptance, universe]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Classic, living world, sponsorship and interaction checks
+        if: matrix.suite == 'classic'
+        run: |
+          node tests/sponsors.js
+          node tests/living-world.js
+          node tests/boot-catalog-target.js
+          node tests/club-archive.js
+          node tests/historical-world.js
+          node tests/complete-world.js
+          node tests/web-interactions.js
+          node tests/history-bonds.js
+          node tests/national-authenticity.js
+          node tests/classic.js
+          node tests/gameplay-completion.js
+      - name: Old-save compatibility + transfer market acceptance (mandatory)
+        if: matrix.suite == 'compatibility'
+        run: node tests/compat.js
+      - name: Acceptance tests (logic layer)
+        if: matrix.suite == 'acceptance'
+        run: node tests/run.js
+      - name: UPDATE V 验收
+        if: matrix.suite == 'universe'
+        run: node tests/universe.js
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, verify]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
