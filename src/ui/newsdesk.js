@@ -2,8 +2,8 @@
 (function (NX) {
   'use strict';
   const { h, go } = NX.UI;
-  const sections = [['all', '头条'], ['match', '比赛'], ['market', '转会'], ['club', '俱乐部'], ['feature', '专栏']];
-  const sectionOf = n => n.type === 'match' || n.type === 'title' ? 'match'
+  const sections = [['all', '头条'], ['match', '比赛'], ['europe','欧冠'], ['market', '转会'], ['club', '俱乐部'], ['feature', '专栏']];
+  const sectionOf = n => n.type === 'europe' ? 'europe' : n.type === 'match' || n.type === 'title' ? 'match'
     : ['transfer', 'contract', 'rumor'].includes(n.type) ? 'market'
     : n.type === 'feature' ? 'feature' : 'club';
   const category = n => n.section || NX.News.TYPE_CN[n.type] || '专题';

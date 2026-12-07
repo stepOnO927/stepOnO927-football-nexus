@@ -56,3 +56,4 @@ for (const role of ['player', 'rep', 'owner', 'staff', 'scout', 'agent']) {
   assert.ok(prompt.split('老板：').length >= 4);
 }
 console.log('Social career: language guard, diplomacy, apologies, save roundtrip, factions, training resistance and six identity rehearsals passed.');
+

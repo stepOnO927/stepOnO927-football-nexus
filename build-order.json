@@ -4,7 +4,11 @@
   "src/data/changelog.js",
   "src/data/names.js",
   "src/data/realdb.js",
+  "src/data/national-archive.js",
+  "src/data/club-archive-data.js",
+  "src/data/club-archive.js",
   "src/data/boots.js",
+  "src/data/sponsors.js",
   "src/core/model.js",
   "src/core/skills.js",
   "src/core/avatar.js",
@@ -25,6 +29,7 @@
   "src/sim/discipline.js",
   "src/sim/market.js",
   "src/sim/deals.js",
+  "src/sim/living_world.js",
   "src/sim/talent.js",
   "src/sim/life.js",
   "src/sim/taobao.js",
@@ -35,6 +40,9 @@
   "src/sim/national.js",
   "src/sim/empire.js",
   "src/sim/ownership.js",
+  "src/sim/classic.js",
+  "src/sim/europe.js",
+  "src/sim/sponsors.js",
   "src/sim/world2.js",
   "src/sim/auction.js",
   "src/core/account.js",
@@ -54,11 +62,13 @@
   "src/ui/auctionview.js",
   "src/ui/footloop.js",
   "src/ui/national.js",
+  "src/ui/classic.js",
   "src/ui/newsdesk.js",
   "src/ui/universe.js",
   "src/ui/games.js",
   "src/ui/theychat.js",
   "src/ui/ownership.js",
+  "src/ui/sponsors.js",
   "src/ui/taobao.js",
   "src/ui/phone.js",
   "src/ui/update.js",
@@ -67,3 +77,4 @@
   "src/ui/main.js"
  ]
 }
+

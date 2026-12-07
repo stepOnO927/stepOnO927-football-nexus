@@ -40,12 +40,14 @@
     }
   }
   function fixtureName(f, week) {
+    if(f.comp==='europe')return NX.Europe.fixtureName(f);
+    if(f.domestic)return f.domestic+' 国内杯赛 · 第 '+(f.round+1)+' 轮';
     if (f.comp === 'continental') return '洲际冠军联赛 · ' + CONTINENTAL_ROUNDS[f.round];
     if (f.comp === 'cup') return 'NEXUS 杯 · ' + CUP_NAMES[f.round];
-    return '联赛第 ' + week + ' 轮';
+    return '联赛第 ' + (f.leagueRound ?? week) + ' 轮';
   }
   const WINDOWS = [[0, 4], [13, 15]];
-  function inWindow(w) { return WINDOWS.some(([a, b]) => w.week >= a && w.week <= b); }
+  function inWindow(w) { return NX.Classic.windows(w).some(([a, b]) => w.week >= a && w.week <= b); }
 
   function roundRobin(ids, rng) {
     const t = ids.slice(); rng.shuffle(t);
@@ -71,16 +73,44 @@
     const rest = rng.shuffle(all.filter(id => !seeds.includes(id)));
     const r1 = []; for (let i = 0; i < rest.length; i += 2) r1.push([rest[i], rest[i + 1]]);
     w.season.cup = { name: 'NEXUS 杯', rounds: [r1], byes: seeds, results: [], winner: null };
-    if (w.mode !== 'national') w.season.continental = continentalInit(w, new NX.RNG(w.seed + ':continental:' + w.year));
+    if (w.classic) {
+      w.season.domestic = NX.Classic.cupInit(w,rng);
+      w.season.europe = NX.Europe.init(w);
+    } else if (w.mode !== 'national') w.season.continental = continentalInit(w, new NX.RNG(w.seed + ':continental:' + w.year));
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
   }
   function table(w, lid) {
     const T = w.season.tables[lid];
-    return Object.entries(T).map(([id, r]) => Object.assign({ id, gd: r.gf - r.ga }, r)).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || (w.clubs[a.id].name < w.clubs[b.id].name ? -1 : 1));
+    const rows=Object.entries(T).map(([id,r])=>({id,gd:r.gf-r.ga,...r}));
+    const country=w.leagues.find(l=>l.id===lid)?.country, direct={};
+    if(w.classic&&(country==='ESP'||country==='ITA')){
+      const points={};
+      for(const row of rows)(points[row.pts]||=[]).push(row.id);
+      const buckets=Object.values(points).filter(ids=>ids.length>1).map(ids=>({ids:new Set(ids),pairs:{},score:{}}));
+      for(const m of w.season.results){
+        if(m.comp!=='league')continue;
+        const group=buckets.find(g=>g.ids.has(m.h)&&g.ids.has(m.a));
+        if(!group)continue;
+        const key=[m.h,m.a].sort().join(':');group.pairs[key]=(group.pairs[key]||0)+1;
+        const H=group.score[m.h]||=[0,0],A=group.score[m.a]||=[0,0];
+        H[0]+=m.hs>m.as?3:m.hs===m.as?1:0;A[0]+=m.as>m.hs?3:m.as===m.hs?1:0;
+        H[1]+=m.hs-m.as;A[1]+=m.as-m.hs;
+      }
+      for(const group of buckets)if(Object.values(group.pairs).filter(n=>n===2).length===group.ids.size*(group.ids.size-1)/2)Object.assign(direct,group.score);
+    }
+    return rows.sort((a,b)=>b.pts-a.pts||(direct[b.id]?.[0]||0)-(direct[a.id]?.[0]||0)||
+      (direct[b.id]?.[1]||0)-(direct[a.id]?.[1]||0)||b.gd-a.gd||b.gf-a.gf||w.clubs[a.id].name.localeCompare(w.clubs[b.id].name)||a.id.localeCompare(b.id));
   }
   function weekFixtures(w, week = w.week) {
     const out = [];
+    if(w.classic){
+      out.push(...(w.season.europe?.schedule.filter(f=>f.week===week)||[]),...NX.Classic.cupFixtures(w,week));
+      const round=NX.Classic.leagueWeeks.indexOf(week);
+      if(round>=0)for(const L of w.leagues)(w.season.fixtures[L.id][round]||[]).forEach(([home,away],i)=>
+        out.push({key:`L:${L.id}:${week}:${i}`,comp:'league',lid:L.id,home,away,week,leagueRound:round+1}));
+      return out;
+    }
     if (week >= 1 && week <= LEAGUE_WEEKS) for (const L of w.leagues) (w.season.fixtures[L.id][week - 1] || []).forEach(([h, a], i) => out.push({ key: `L:${L.id}:${week}:${i}`, comp: 'league', lid: L.id, home: h, away: a }));
     const ci = CUP_WEEKS.indexOf(week);
     if (ci >= 0 && w.season.cup.rounds[ci]) w.season.cup.rounds[ci].forEach(([h, a], i) => out.push({ key: `C:${ci}:${i}`, comp: 'cup', round: ci, home: h, away: a }));
@@ -102,7 +132,8 @@
   }
   function matchSpec(w, f, ctrlHome, ctrlAway) {
     if (NX.Life) NX.Life.apply(w, f); // 客场出行与酒店对体能/士气的影响
-    const hc = w.clubs[f.home], ac = w.clubs[f.away];
+    const hc = NX.Classic.clubRotation(w,w.clubs[f.home],f), ac = NX.Classic.clubRotation(w,w.clubs[f.away],f);
+    const aggregate=f.comp==='europe'?NX.Europe.aggregate(w.season.europe,f):null;
     // 天气由比赛决定（确定性），场地类型由主队球场决定；两者共同影响球鞋效果
     const WX = [['clear', '晴朗', 55], ['rain', '雨天', 18], ['wind', '大风', 12], ['snow', '雪天', 5], ['night', '夜场灯光', 10]];
     let hv = NX.hashStr(f.key + ':' + w.year) % 100, wx = WX[0]; for (const x of WX) { if (hv < x[2]) { wx = x; break; } hv -= x[2]; }
@@ -110,7 +141,9 @@
     const gearCtx = { surface: NX.Gear ? NX.Gear.pitchOf(w, hc) : 'FG', weather: weather.id };
     const ref = w.referees[Object.keys(w.referees)[NX.hashStr(f.key + w.year) % Object.keys(w.referees).length]];
     const br = w.discipline && w.discipline.bribes[f.key];
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home: NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }), away: NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx, away: true }), seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
+    const home = NX.LivingWorld.prepareMatch(w, hc, ac, NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }));
+    const away = NX.LivingWorld.prepareMatch(w, ac, hc, NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx, away: true }));
+    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home, away, seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3 || !!f.knockout || !!aggregate, aggregate, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: !!f.neutral || f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -121,18 +154,20 @@
   // 将一场比赛结果写入世界（积分榜、统计、伤病、停赛、羁绊、纪录、新闻）
   function applyResult(w, f, S, rng) {
     if (w.season.played[f.key]) return;
+    NX.LivingWorld.recordMatch(w, S);
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
+    if (w.mode !== 'national') NX.Boss.matchResult(w, f, S);
     if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
     if (userSide >= 0 && w.mode !== 'national') {
-      const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3;
+      const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3 || !!f.knockout || f.comp === 'europe' && f.stage === 'knockout' && f.leg === 1;
       const won = knockout ? S.result.winner === userSide : userSide === 0 ? hs > as : as > hs;
       NX.Ownership.matchBonus(w, w.clubs[w.userClub], f.comp, won, !knockout && hs === as);
     }
     w.season.results.push({ key: f.key, comp: f.comp, wk: w.week, h: f.home, a: f.away, hs, as, pens: S.result.pens });
-    if (w.season.results.length > 1200) w.season.results.shift();
+    if (w.season.results.length > (w.classic?9000:1200)) w.season.results.shift();
     if (f.comp === 'continental') {
       w.season.continental.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : S.result.winner === 1 ? f.away : null });
     }
@@ -144,15 +179,17 @@
       else if (hs < as) { A.w++; H.l++; A.pts += 3; H.form.push('L'); A.form.push('W'); }
       else { H.d++; A.d++; H.pts++; A.pts++; H.form.push('D'); A.form.push('D'); }
       if (H.form.length > 5) H.form.shift(); if (A.form.length > 5) A.form.shift();
+    } else if (f.domestic) {
+      NX.Classic.cupResult(w,f,S);
     } else if (f.comp === 'cup') {
       w.season.cup.results.push({ round: f.round, h: f.home, a: f.away, hs, as, pens: S.result.pens, winner: S.result.winner === 0 ? f.home : f.away });
     }
     [hc, ac].forEach((c, i) => { const won = S.result.winner === i, lost = S.result.winner === 1 - i; c.formIdx = clamp((c.formIdx || 0) * 0.7 + (won ? 1 : lost ? -1 : 0) * 0.3, -1, 1); });
-    if (NX.World2) NX.World2.afterMatchXP(w, S); // 独家技能经验
+    if (NX.World2 && !S._quick) NX.World2.afterMatchXP(w, S); // 独家技能经验
     // 年度颁奖素材：本场最佳进球（距离最远）与最佳扑救（被扑出射门的 xG 最高）
     if (S.hl) { const H = w.season.hl || (w.season.hl = { goal: null, save: null }); for (const g of S.hl.goals) if (!H.goal || g.dist > H.goal.dist) H.goal = Object.assign({ week: w.week, fx: f.key }, g); for (const s of S.hl.saves) if (!H.save || s.xg > H.save.xg) H.save = Object.assign({ week: w.week, fx: f.key }, s); }
     // 球员统计
-    for (const ps of NX.Match.playerStats(S)) {
+    for (const ps of (S._quick?S._ps:NX.Match.playerStats(S))) {
       const p = w.players[ps.pid]; if (!p) continue;
       const club = ps.team === 0 ? hc : ac;
       if (ps.st.mins > 0) {
@@ -168,7 +205,7 @@
       if (ps.injured && !(p.injury > 0)) {
         const med = club.facilities.medical * 0.1 + (NX.Club.sr(w, club, 'physio') - 50) / 200;
         p.injury = Math.max(1, Math.round(rng.int(1, 7) * (1 - clamp(med, 0, 0.6)) * (0.7 + p.injuryProne / 100)));
-        if (club.id === w.userClub || p.ovr >= 78) NX.News.add(w, 'injury', `${p.name} 受伤`, `${club.name} 的 ${p.name} 在对阵中受伤，预计缺阵 ${p.injury} 周。`, { player: p.id, club: club.id });
+        if (club.id === w.userClub || p.ovr >= 78) NX.News.add(w, f.comp==='europe'?'europe':'injury', `${p.name} 受伤`, `${club.name} 的 ${p.name} 在对阵中受伤，预计缺阵 ${p.injury} 周。`, { player: p.id, club: club.id });
         if (club.id === w.userClub) NX.Theychat.notifyInjury(w, p);
       }
       if (ps.red) p.ban = (p.ban || 0) + (ps.yellow >= 2 ? 1 : 2);
@@ -204,7 +241,8 @@
       const ug = f.home === w.userClub ? hs : as, og = f.home === w.userClub ? as : hs;
       const scorers = S.events.filter(e => e.type === 'goal').map(e => `${e.min}' ${w.players[e.scorer] ? w.players[e.scorer].short : ''}`).join('、');
       NX.News.add(w, 'match', `${hc.name} ${hs}-${as} ${ac.name}`, `${fixtureName(f, w.week)}。${scorers ? '进球：' + scorers + '。' : ''}${ug > og ? u.name + ' 取得胜利。' : ug < og ? u.name + ' 遗憾落败。' : '双方战平。'}`, { club: u.id });
-    } else if (diff >= 4 && f.comp === 'league' && w.clubs[f.home].league === 'L0') NX.News.add(w, 'match', `大比分：${hc.name} ${hs}-${as} ${ac.name}`, '顶级联赛出现一场悬殊比分。');
+    } else if (diff >= 4 && f.comp === 'league' && NX.Club.tierOf(w,hc)===0) NX.News.add(w, 'match', `大比分：${hc.name} ${hs}-${as} ${ac.name}`, '顶级联赛出现一场悬殊比分。');
+    if(f.comp==='europe')NX.Europe.complete(w,f,S);
   }
   function advanceCup(w, ci, rng) {
     const cup = w.season.cup;
@@ -218,7 +256,7 @@
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
   function advanceWeek(w, userMatches = {}) {
-    if (w.week > LEAGUE_WEEKS) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
+    if (w.week > NX.Classic.lastWeek(w)) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); if(w.classic&&w.nation)NX.Nation.newSeason(w,r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
     for (const f of fx) playFixture(w, f, userMatches[f.key]);
@@ -226,17 +264,35 @@
     return { ms: Date.now() - t0, results: fx.length };
   }
   function pendingFixtures(w) { return weekFixtures(w).filter(f => !w.season.played[f.key]); }
-  function playFixture(w, f, S) {
+  const fixtureDay = { league: 2, cup: 4, continental: 5, europe: 5 };
+  const classicFixtureDay = { league: 5, cup: 3, europe: 2 };
+  function dayFixtures(w) {
+    const day = w.weekDay ?? 0;
+    const days = w.classic ? classicFixtureDay : fixtureDay;
+    return pendingFixtures(w).filter(f => (days[f.comp] ?? 6) <= day);
+  }
+  function advanceDay(w, userMatches = {}) {
+    if (w.week > NX.Classic.lastWeek(w)) return advanceWeek(w, userMatches);
+    const day = w.weekDay ?? 0;
+    const fixtures = dayFixtures(w);
+    for (const f of fixtures) playFixture(w, f, userMatches[f.key]);
+    if (day === 6) finishWeek(w);
+    else w.weekDay = day + 1;
+    return { results: fixtures.length, weekFinished: day === 6 };
+  }
+  function playFixture(w, f, S, simultaneous) {
     if (w.season.played[f.key]) return null;
     const { r, save } = NX.World.rngOf(w);
-    S = S || simFixture(w, f);
+    const background=w.classic&&f.comp!=='europe'&&f.home!==w.userClub&&f.away!==w.userClub;
+    S = S || (background?NX.Classic.quickSim(w,f,new NX.RNG(w.seed+':'+w.year+':'+f.key)):simFixture(w, f));
     applyResult(w, f, S, r); save();
+    if(f.comp==='europe'&&(f.home===w.userClub||f.away===w.userClub))NX.Europe.sync(w,f,simultaneous);
     return S;
   }
   function finishWeek(w) {
     const { r: rng, save } = NX.World.rngOf(w);
     const fx = weekFixtures(w);
-    const ci = CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
+    const ci = w.classic?-1:CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
     continentalAdvance(w);
     const homes = new Set(fx.map(f => f.home));
     for (const c of Object.values(w.clubs)) {
@@ -252,16 +308,23 @@
       if (c.id !== w.userClub) NX.Club.autoLineup(w, c);
     }
     for (const id of w.freeAgents) { const p = w.players[id]; if (p) NX.Club.weeklyGrowth(w, p, null, rng); }
+    if(w.classic || w.classicPending && w.nation){
+      save();NX.Classic.simulateNation(w);rng.s=w.rngState;
+      NX.Classic.nationalOpponents(w);
+      NX.Classic.invitation(w);
+      if(w.nation?.contract){NX.Nation.weekly(w,rng);NX.Empire.initProfile(w).wealth+=w.nation.contract.salary;}
+    }
     if (NX.Empire) NX.Empire.weekly(w, rng); // 个人薪水、集团分红、企业投资
     if (NX.World2) NX.World2.weekly(w, rng);
     NX.Social.weekly(w); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
     if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售
     if (NX.Talent) NX.Talent.weekly(w, rng); // 动态市场：状态刷新、每 4 周补充与球探周报、窗口特别市场、机会事件
-    if (inWindow(w)) NX.Market.aiWeek(w, rng);
-    else NX.Deals.planClubs(w);
+    if (w.mode === 'national') {
+      if (inWindow(w)) NX.Market.aiWeek(w, rng);
+    } else NX.LivingWorld.weekly(w);
     NX.Market.aiSquadCare(w, rng);
-    if (w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
+    if (w.mode === 'national' && w.week >= 1 && w.week <= LEAGUE_WEEKS) aiCoachChanges(w, rng);
     Events.maybe(w, rng);
     NX.Discipline.weekly(w, rng);
     if (w.week === 20) {
@@ -270,7 +333,10 @@
       if (exp.length) w.inbox.unshift({ id: 'exp' + w.year, type: 'info', title: `${exp.length} 名球员合同将在赛季末到期`, body: `${exp.map(p => p.name).join('、')}。${(uc.delegate || {}).renew !== false ? '已授权体育总监按需自动续约（可在管理层页面关闭）。' : '请及时续约，否则他们将以自由身离队。'}`, y: w.year, wk: w.week });
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
+    NX.Boss.tick(w);
+    delete w.weekDay;
     w.week++;
+    if(w.classic&&w.week===45){save();NX.Classic.prepareInternational(w);rng.s=w.rngState;}
     NX.Deals.tick(w);
     NX.News.issue(w);
     if (w.mode !== 'national') for (const c of Object.values(w.clubs)) NX.TaoBao.tick(w, c);
@@ -300,6 +366,13 @@
     if (NX.World2) { try { NX.World2.holdCeremony(w); } catch (e) { /* 颁奖失败不影响赛季结算 */ } }
     if (NX.Empire) NX.Empire.seasonProfile(w, rng);
     const summary = { year, champions: {}, cup: w.season.cup.winner, continental: w.season.continental?.winner ?? null, awards: {}, promoted: [], relegated: [], tables: {} };
+    if(w.classic){
+      NX.Classic.closeNationalYear(w,rng);
+      NX.Europe.archive(w,summary);
+      summary.domestic=Object.fromEntries(Object.entries(w.season.domestic).map(([code,c])=>[code,c.winner]));
+      summary.cup=summary.domestic[w.leagues.find(l=>l.id===w.clubs[w.userClub].league)?.country]||null;
+    }
+    if(w.classic||w.classicPending)summary.results=w.season.results.slice();
     // 冠军与奖金
     for (const L of w.leagues) {
       const tb = table(w, L.id);
@@ -311,7 +384,7 @@
     }
     if (summary.cup) w.clubs[summary.cup].squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 1) p.honors.push(`${year} NEXUS杯冠军`); });
     // 颁奖（以顶级联赛为主）
-    const topIds = w.leagues[0].clubs.flatMap(id => w.clubs[id].squad);
+    const topIds = (w.classic?w.leagues.filter(l=>l.tier===0):w.leagues.slice(0,1)).flatMap(l=>l.clubs.flatMap(id=>w.clubs[id].squad));
     const ps = topIds.map(id => w.players[id]);
     const boot = ps.slice().sort((a, b) => b.stats.goals - a.stats.goals)[0];
     const best = ps.filter(p => p.stats.apps >= 12).sort((a, b) => b.stats.rsum / b.stats.apps - a.stats.rsum / a.stats.apps)[0];
@@ -332,11 +405,12 @@
     NX.Discipline.seasonEnd(w);
     // 升降级
     for (let t = 0; t < w.leagues.length - 1; t++) {
+      if(w.classic && (!w.leagues[t].country||w.leagues[t].country!==w.leagues[t+1].country||w.leagues[t].tier!==0||w.leagues[t+1].tier!==1))continue;
       const up = table(w, w.leagues[t + 1].id).slice(0, 2).map(r => r.id); let down = table(w, w.leagues[t].id).slice(-2).map(r => r.id);
       const dz = w.discipline; if (dz && dz.forceRelegate && w.leagues[t].clubs.includes(w.userClub) && !down.includes(w.userClub)) { down = [down[0], w.userClub]; dz.forceRelegate = false; NX.News.add(w, 'discipline', `${w.clubs[w.userClub].name} 被强制降级`, '纪律委员会的处罚生效。'); }
       const A = w.leagues[t], B = w.leagues[t + 1];
       A.clubs = A.clubs.filter(id => !down.includes(id)).concat(up); B.clubs = B.clubs.filter(id => !up.includes(id)).concat(down);
-      up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
+      up.forEach(id => { w.clubs[id].league = A.id; summary.promoted.push(id); NX.Boss.record(w.clubs[id], 'promotion'); NX.News.add(w, 'title', `${w.clubs[id].name} 升入 ${A.name}`, '新赛季将在更高级别联赛亮相。', { club: id }); });
       down.forEach(id => { w.clubs[id].league = B.id; summary.relegated.push(id); NX.News.add(w, 'club', `${w.clubs[id].name} 降入 ${B.name}`, '俱乐部将面临收入下降与阵容调整。', { club: id }); });
     }
     w.history.seasons.push(summary);
@@ -355,12 +429,14 @@
     for (const p of retired) retire(w, p, rng);
     for (const s of Object.values(w.staff)) { s.age++; if (s.age >= 70 && rng.chance(0.4)) { if (s.club) { const c = w.clubs[s.club]; if (c.staff[s.role] === s.id) delete c.staff[s.role]; } s.retired = true; s.club = null; const i = w.staffFree.indexOf(s.id); if (i >= 0) w.staffFree.splice(i, 1); } }
     for (const c of Object.values(w.clubs)) contractsAtSeasonEnd(w, c, rng);
+    // Registered free-agent precontracts are protected from emergency signings.
     NX.Market.aiSquadCare(w, rng);
     // 青训：U19 超龄处理 + 新一年招募
     for (const c of Object.values(w.clubs)) {
       for (const id of c.youth.slice()) {
         const p = w.players[id]; if (p.age < 19) { p.level = p.age <= 15 ? 'U15' : p.age <= 16 ? 'U17' : 'U19'; continue; }
-        if (p.pot >= NX.World.TIERS[NX.Club.tierOf(w, c)].ovr - 2 && c.squad.length < 30) NX.Youth.promote(w, c, id); else NX.Youth.release(w, c, id);
+        const range = p.potScout || NX.Youth.scoutRange(p, NX.Club.sr(w, c, 'youthHead'));
+        if ((range[0] + range[1]) / 2 >= NX.World.TIERS[NX.Club.tierOf(w, c)].ovr - 2 && c.squad.length < 30) NX.Youth.promote(w, c, id); else NX.Youth.release(w, c, id);
       }
       NX.Youth.intake(w, c, rng);
       // 空缺岗位自动补招
@@ -380,7 +456,7 @@
     // AI 设施建设
     for (const c of Object.values(w.clubs)) {
       if (c.id === w.userClub) continue;
-      for (const k of ['training', 'youth', 'stadium', 'medical', 'commercial']) { const cost = NX.Club.facilityCost(c, k); if (cost && c.money > cost * 3.5) { c.money -= cost; c.facilities[k]++; if (k === 'stadium') c.capacity += 6000; break; } }
+      if (w.mode === 'national') for (const k of ['training', 'youth', 'stadium', 'medical', 'commercial']) { const cost = NX.Club.facilityCost(c, k); if (cost && c.money > cost * 3.5) { c.money -= cost; c.facilities[k]++; if (k === 'stadium') c.capacity += 6000; break; } }
       if (c.money < -5e6) { c.debt += -c.money + 5e6; c.money = 5e6; NX.News.add(w, 'finance', `${c.name} 陷入财政危机`, `俱乐部通过举债 ${NX.U.money(c.debt)} 维持运营。`, { club: c.id }); }
       if (c.sponsor && c.sponsor.until <= w.year) NX.Club.assignSponsor(w, c, rng);
     }
@@ -389,7 +465,9 @@
     if (NX.Gear && w.gear) { const ups = NX.Gear.brandGrowth(w, rng); for (const id of ups) { const B = NX.BootData.BRANDS.find(x => x.id === id); NX.News.add(w, 'finance', `${B.name} 升级为 Lv${w.gear.brands[id].lv} 品牌`, '推出了全新的鞋款系列，可在 FOOTLOOP 品牌专区查看。', {}); } }
     cleanup(w);
     w.year++;
+    if(w.classicPending)NX.Classic.install(w);
     init(w);
+    NX.LivingWorld.registerPrecontracts(w);
     for (const c of Object.values(w.clubs)) NX.Club.autoLineup(w, c);
     NX.News.add(w, 'world', `${w.year} 赛季开始`, `夏季转会窗口开启（第0-4周）。`);
   }
@@ -416,6 +494,7 @@
       const p = w.players[id];
       if (p.loan && p.loan.until <= w.year) { NX.Market.endLoan(w, p); continue; }
       if (!p.contractEnd || p.contractEnd > w.year) continue;
+      if (w.livingWorld?.precontracts[id]?.old === c.id) { NX.Market.releaseToFree(w, p, '已与其他俱乐部签预备合同'); continue; }
       if (c.id === w.userClub) {
         if (p.renewAgreed) { p.renewAgreed = false; continue; }
         const del = c.delegate || {};
@@ -454,7 +533,7 @@
       ] },
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
-          { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 25); p.loyalty = Math.max(1, p.loyalty - 10); if (p.ambition > 70) p.unhappy = true; } }] },
+          { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 12); p.loyalty = Math.max(1, p.loyalty - 5); if (p.ambition > 70) p.unhappy = true; } }] },
       { id: 'sponsor', title: () => '新赞助商抛出橄榄枝', body: () => '一家科技企业愿意提供一次性 €1.5M 赞助，但要求一线队本周参加商业活动（全队体能 -15）。',
         choices: [{ label: '接受（+€1.5M，体能-15）', fx: (w, c) => { c.money += 1.5e6; NX.Club.book(c, 'income', 'sponsor', 1.5e6); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 15); }); } },
           { label: '婉拒（球员专注比赛）', fx: (w, c) => { c.squad.forEach(id => { w.players[id].morale = Math.min(100, (w.players[id].morale || 70) + 3); }); } }] },
@@ -472,7 +551,15 @@
     maybe(w, rng) {
       if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && m.def !== 'transferRequest' && !m.done).length >= 2) return;
       const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs.filter(event => !event.manual));
-      const p = d.pickPlayer ? w.players[rng.pick(c.squad)] : null;
+      const ES = w.eventSeen || (w.eventSeen = {}), now = NX.Classic.weekStamp(w);
+      if (['raise','dressing'].includes(d.id) && (!rng.chance(Math.min(1, NX.Diff.get(w).unrest ?? 1)) || (ES[d.id] != null && now - ES[d.id] < 8))) return;
+      let p = null;
+      if (d.pickPlayer) {
+        const starters = new Set(c.lineup?.slots || []);
+        const cand = c.squad.map(id => w.players[id]).filter(x => x && starters.has(x.id) && !x.injury && x.wage < NX.Market.demandWage(w,x,c) * 0.8);
+        if (!cand.length) return; p = rng.pick(cand);
+      }
+      ES[d.id] = now;
       w.inbox.unshift({ id: 'e' + w.year + '_' + w.week + '_' + d.id, type: 'event', def: d.id, pid: p ? p.id : null, title: d.title(p || {}, c), body: d.body(p || c, c), choices: d.choices.map(x => x.label), y: w.year, wk: w.week });
     },
     resolve(w, id, idx) {
@@ -483,5 +570,6 @@
       d.choices[idx].fx(w, c, p); m.done = true; m.choice = idx; return true;
     },
   };
-  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, dayFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceDay, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
 })(globalThis.NX = globalThis.NX || {});
+

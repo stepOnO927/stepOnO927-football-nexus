@@ -2,13 +2,15 @@ name: Build, test & deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: true
 jobs:
   build:
@@ -34,6 +36,15 @@ jobs:
           node tests/theychat.js
           node tests/social-career.js
           node tests/theychat-model.js
+      - name: Classic, living world and sponsorship checks
+        run: |
+          node tests/sponsors.js
+          node tests/living-world.js
+          node tests/boot-catalog-target.js
+          node tests/club-archive.js
+          node tests/national-authenticity.js
+          node tests/classic.js
+          node tests/gameplay-completion.js
       - name: Club phone browser smoke test
         run: |
           python3 -m venv "$RUNNER_TEMP/nexus-browser"
@@ -41,6 +52,7 @@ jobs:
           python3 -m pip install --disable-pip-version-check playwright==1.51.0
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
           python3 tests/club-office-browser.py
+          python3 tests/national-browser.py
       - name: Old-save compatibility + transfer market acceptance (mandatory)
         run: node tests/compat.js
       - name: Acceptance tests (logic layer)
@@ -48,10 +60,13 @@ jobs:
       - name: UPDATE V 验收
         run: node tests/universe.js
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -60,3 +75,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

@@ -32,8 +32,7 @@
   Screens.menu = () => {
     if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
-      ['CLUB EMPIRE · 俱乐部生涯', '以老板身份经营俱乐部：白手起家、豪门接管或创建原创球队。', () => go('newworld')],
-      ['NATIONAL LEGACY · 国家队生涯', '领导一个国家足球协会：征召、国际赛事、足球发展（独立存档）', () => go('natnew')],
+      ['CLASSIC MODE — 经典模式', '经营你的俱乐部，执教你的国家队，建立属于你的足球王朝。', () => go('newworld')],
       ['继续生涯', '读取最近的存档', continueCareer],
       ['存档管理', '读取 · 重命名 · 复制 · 管理备份', () => go('saves')],
       ['传奇拍卖', '公开竞拍 / 密封报价 / 盲拍 · 本地多人', () => go('auctionSetup')],
@@ -78,7 +77,8 @@
       const { w, log, backupId } = await NX.Save.load(id);
       if (NX.Account.current()?.user !== user) return;
       App.w = w; App.saveId = id;
-      go(w.mode === 'national' ? 'national' : 'career', { tab: 'home' });
+      if(w.settings.mode!=='sandbox')NX.Classic.prepare(w);
+      go('career', { tab: 'home' });
       if (log.length) { const m = w.market && w.market.migratedV2; modal(h('div', { class: 'col', style: { width: '460px' } }, h('div', null, `存档已从旧版本迁移到 ${NX.VERSION}（${log.join('，')}）。`), h('div', { class: 'good' }, '资金、阵容、合同、赛季进度与历史记录均已保留。'), m ? h('div', { class: 'hint' }, `世界中新增 ${m.made} 名市场人才、${m.realAdded} 名真实年代球员。`) : null, h('div', { class: 'hint' }, backupId ? '原始存档已自动备份，可在“存档管理 → 更新前自动备份”中恢复。' : '')), { title: '存档已更新' }); }
     } catch (e) {
       busy(false);
@@ -108,18 +108,18 @@
         NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
         NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
       body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common,
-        NX.UI.field('联赛体系', sel(['nexus', 'NEXUS 全球联赛'], ['spain', '西甲 / 西乙 · NEXUS'])(st.pyramid || 'nexus', v => { st.pyramid = v; st.realClub = 'BAR'; st.realEra = null; opt(); }), '西班牙模式采用 14 队双循环，历史西班牙球队与原创俱乐部同场，四级联赛升降级。')));
+        st.mode==='sandbox'?NX.UI.field('联赛体系', sel(['nexus', 'NEXUS 全球联赛'], ['spain', '西甲 / 西乙 · NEXUS'])(st.pyramid || 'nexus', v => { st.pyramid = v; st.realClub = 'BAR'; st.realEra = null; opt(); }), '沙盒保留原联赛选择。'):h('p',{class:'hint'},'欧洲五大联赛 · 俱乐部、欧冠和国家队共用赛季日历。')));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
-        for (const k in NX.REAL.CLUBS) { const C = NX.REAL.CLUBS[k]; if (st.pyramid === 'spain' && C.country !== 'ESP') continue; const n = NX.REAL.players.filter(p => p.club === k && p.year === C.era).length; grid.appendChild(h('div', { class: 'facility', style: { cursor: 'pointer', borderColor: st.realClub === k ? 'var(--cyan)' : '' }, onclick: () => { st.realClub = k; st.realEra = null; opt(); } }, h('div', { class: 'row' }, badge({ id: k, name: C.name, colors: C.colors, short: k }, 34), h('div', null, h('b', null, C.name), h('div', { class: 'dim' }, `${C.era} 年代版 · ${C.coachCn}`))), h('div', { class: 'hint' }, `${n} 名真实球员 · ${C.formation} · ${NX.Tactics.TEMPLATES[C.template].name}`))); }
-        const eras = Object.values(NX.REAL.eras).filter(e => e.club === st.realClub);
-        const selected = NX.REAL.eras[st.realClub + ':' + st.realEra] || NX.REAL.CLUBS[st.realClub];
-        body.appendChild(h('div', { class: 'panel' }, h('h3', null, '选择俱乐部与赛季'), grid,
+        for (const k in NX.ClubArchive.clubs) { const C = NX.ClubArchive.clubs[k]; if ((st.pyramid === 'spain' && C.country !== 'ESP') || (st.clubCountry && C.country !== st.clubCountry)) continue; const n = NX.ClubArchive.roster(k,C.era).length; grid.appendChild(h('div', { class: 'facility', style: { cursor: 'pointer', borderColor: st.realClub === k ? 'var(--cyan)' : '' }, onclick: () => { st.realClub = k; st.realEra = null; opt(); } }, h('div', { class: 'row' }, badge({ id: k, name: C.name, colors: C.colors, short: k }, 34), h('div', null, h('b', null, C.name), h('div', { class: 'dim' }, `${C.era} 年代版 · ${C.coachCn}`))), h('div', { class: 'hint' }, `${n} 名真实球员 · ${C.formation} · ${NX.Tactics.TEMPLATES[C.template].name}`))); }
+        const eras = Object.values(NX.ClubArchive.eras).filter(e => e.club === st.realClub).sort((a,b)=>b.era-a.era);
+        const selected = NX.ClubArchive.club(st.realClub,st.realEra);
+        body.appendChild(h('div', { class: 'panel' }, h('h3', null, '选择俱乐部与赛季'), h('p',{class:'hint'},'历史档案：'+NX.ClubArchive.stats.clubs+' 家俱乐部 / '+NX.ClubArchive.stats.seasons+' 个有名单来源的赛季'), NX.UI.field('国家筛选',sel(['','全部'],...Array.from(new Set(Object.values(NX.ClubArchive.clubs).map(c=>c.country))).sort().map(code=>[code,NX.Nation.BY[code]?.name||code]))(st.clubCountry||'',v=>{st.clubCountry=v;opt();})), grid,
           NX.UI.field('赛季阵容', sel(...eras.map(e => [String(e.era), `${e.era - 1}–${e.era} · ${e.coachCn}`]))(String(selected.era), v => { st.realEra = Number(v); opt(); }), selected.challenge || ''), h('div', { class: 'hint', style: { marginTop: '8px' } }, '所选年代决定初始阵容、教练与战术特色。同一真实球员在同一世界中只保留一个年代版本，优先保留你所选阵容的版本。')));
       }
       if (st.mode === 'scratch') {
         const cu = st.custom;
-        const regs = Object.entries(NX.REGIONS).map(([k, r]) => [k, r.flag + ' ' + r.name]);
+        const regs = NX.Classic.top.map(([k,l])=>[k,l]);
         body.appendChild(h('div', { class: 'panel' }, h('h3', null, '创建你的俱乐部'), h('div', { class: 'grid g3' },
           NX.UI.field('俱乐部名称', h('input', { type: 'text', value: cu.name, oninput: e => cu.name = e.target.value })),
           NX.UI.field('国家/地区', sel(...regs)(cu.region, v => { cu.region = v; cu.city = ''; opt(); })),
@@ -148,7 +148,9 @@
       try {
         const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
-        const w = NX.World.create({ seed: st.seed, name: st.name || undefined, settings, now: Date.now() });
+        settings.classic=st.mode!=='sandbox';
+        const year=settings.classic&&st.mode==='real'?(st.realEra||NX.ClubArchive.club(st.realClub).era):undefined;
+        const w = NX.World.create({ seed: st.seed, year, name: st.name || undefined, settings, now: Date.now() });
         busy(true, '写入存档…', 0.8); await nextFrame();
         if (NX.Account.current()?.user !== user) return;
         const rec = await NX.Save.save(w, null, w.name);
@@ -200,10 +202,10 @@
 
   // ---------- 快速比赛 / 历史挑战 ----------
   function buildHistoryTeam(key, w) {
-    const C = NX.REAL.eras[key];
+    const C = NX.ClubArchive.eras[key];
     const rng = new NX.RNG('hist:' + key);
     const club = { id: 'h_' + key, name: `${C.name} ${C.era}`, short: C.club, colors: C.colors, squad: [], formation: C.formation, tactics: NX.Tactics.fromTemplate(C.template), staff: {}, facilities: { training: 1, youth: 1 } };
-    for (const e of NX.REAL.players.filter(p => p.club === C.club && p.year === C.era)) { const p = NX.World.makeReal(w, rng, e); p.club = null; club.squad.push(p.id); }
+    for (const e of NX.ClubArchive.activeRoster(C.club,C.era)) { const p = NX.World.makeReal(w, rng, e); p.club = null; club.squad.push(p.id); }
     const need = ['GK', 'CB', 'CB', 'LB', 'RB', 'CM', 'CM', 'ST', 'LW', 'RW'];
     for (const pos of need) if (club.squad.filter(id => w.players[id].pos === pos).length === 0) { const p = NX.World.genPlayer(w, rng, { pos, ovr: 72, age: 27 }); p.filler = true; club.squad.push(p.id); }
     NX.Club.autoLineup(w, club);
@@ -214,7 +216,7 @@
     const title = params.penalties ? '独立点球大战' : hist ? '历史球队挑战' : '快速战术比赛';
     const w = { players: {}, nextId: 1, year: 2026, _names: new Set(), settings: {}, clubs: {} };
     let options = [];
-    if (hist) options = Object.entries(NX.REAL.eras).map(([key, e]) => ({ key, label: `${e.name} ${e.era - 1}–${e.era}` }));
+    if (hist) options = Object.entries(NX.ClubArchive.eras).map(([key, e]) => ({ key, label: `${e.name} ${e.era - 1}–${e.era}` }));
     else { const qw = NX.World.create({ seed: 'quick-' + (params.seed || 'nexus'), settings: { mode: 'random' } }); Object.assign(w, qw); options = Object.values(qw.clubs).sort((a, b) => NX.Club.strength(qw, b) - NX.Club.strength(qw, a)).map(c => ({ key: c.id, label: `${c.name}（${NX.Club.strength(qw, c)}）` })); }
     const st = { a: options[0].key, b: options[1].key, ctrlA: 'human', ctrlB: 'ai', diff: 'normal', knockout: false };
     const pick = (k, v) => st[k] = v;
@@ -307,3 +309,4 @@
         h('div', { class: 'panel', style: { flex: '1 1 480px' } }, h('h3', null, '门将场景（20）'), h('table', { class: 't' }, h('tbody', null, SC.GKS.map(sc => row(sc, true)))))));
   };
 })(globalThis.NX = globalThis.NX || {});
+

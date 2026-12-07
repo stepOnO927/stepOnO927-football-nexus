@@ -142,3 +142,4 @@
   const fairBonus = w => (w.discipline ? Math.min(6, w.discipline.cleanSeasons * 2) : 0);
   NX.Discipline = { ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
 })(globalThis.NX = globalThis.NX || {});
+

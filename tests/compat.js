@@ -18,7 +18,11 @@ for (const f of FIX) {
     const { w, log } = NX.Save.restore(rec);
     assert(rec.data === dataBefore, '迁移修改了原始存档记录');
     const from = rec.saveVersion || 0;
-    assert(log.length === NX.SAVE_VERSION - from && log[log.length - 1] === `v${NX.SAVE_VERSION - 1}→v${NX.SAVE_VERSION}`, '迁移链不完整：' + log.join(','));
+    const chain = Array.from({ length: NX.SAVE_VERSION - from }, (_, i) => `v${from + i}→v${from + i + 1}`);
+    assert(log.join(',') === chain.join(','), '迁移链不完整：' + log.join(','));
+    if (w.mode !== 'national' && !raw.sponsorship) {
+      assert(w.sponsorship && !Object.keys(w.sponsorship.deals).length && !Object.keys(w.sponsorship.contracts).length, '旧存档招商市场初始化错误');
+    }
     assert(w.saveVersion === NX.SAVE_VERSION, '迁移后存档版本错误');
     const ru = raw.clubs[raw.userClub], uc = w.clubs[w.userClub];
     assert(uc.money === ru.money && uc.debt === ru.debt, `资金被改变 ${ru.money} → ${uc.money}`);
@@ -33,8 +37,13 @@ for (const f of FIX) {
     assert(new Set(persons).size === persons.length, '同一真实人物出现了两次');
     const newIds = Object.keys(w.players).filter(id => !raw.players[id]);
     if (from < 2) assert(newIds.length > 50, '没有补充新人才');
-    // v3：每名本队球员都有一双球鞋，且装备不改变基础属性
-    for (const id of ru.squad) { const p = w.players[id]; assert(p.boot && w.gear.inv[p.boot], '迁移后球员没有球鞋：' + id); assert(JSON.stringify(p.sub) === JSON.stringify(raw.players[id].sub), '迁移改变了球员基础属性'); }
+    // The v2 → v3 migration assigns starter gear. Existing v3 saves retain their equipment selections.
+    for (const id of ru.squad) {
+      const p = w.players[id], original = raw.players[id];
+      if (from < 3) assert(p.boot && w.gear.inv[p.boot], '迁移后球员没有球鞋：' + id);
+      else assert(p.boot === original.boot, '存档原有装备被改变：' + id);
+      assert(JSON.stringify(p.sub) === JSON.stringify(original.sub), '迁移改变了球员基础属性');
+    }
     assert(w.profile && w.group && w.collect, '缺少个人档案/集团/收藏数据');
     for (const id of Object.keys(w.signatures || {})) assert(NX.Skills.get(id), '专属技能未注册：' + id);
     const d = NX.Talent.distribution(w);

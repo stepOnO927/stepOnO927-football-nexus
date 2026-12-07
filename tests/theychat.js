@@ -110,3 +110,4 @@ const repair = chat.replyPlan(w, id, '你别重复');
 assert.equal(repair.lastAnswer, null);
 assert.ok(repair.previousReplies.includes(replay));
 assert.ok(repair.recent.every(m => m.speaker === '老板'));
+

@@ -11,7 +11,7 @@
     w.news.unshift(Object.assign({ id: 'n' + (w.nextNews = (w.nextNews || 0) + 1), y: w.year, wk: w.week, type, title, body: (o.tone && type !== 'world' ? o.tone : '') + body, outlet: o.name }, extra || {}));
     if (w.news.length > 400) w.news.length = 400;
   }
-  const TYPE_CN = { world: '世界', transfer: '转会', rumor: '传闻', contract: '合同', youth: '青训', injury: '伤病', staff: '人事', finance: '财政', retire: '退役', title: '冠军', record: '纪录', match: '赛果', player: '球员', club: '俱乐部', event: '事件', discipline: '纪律' };
+  const TYPE_CN = { world: '世界', transfer: '转会', rumor: '传闻', contract: '合同', youth: '青训', injury: '伤病', staff: '人事', finance: '财政', retire: '退役', title: '冠军', record: '纪录', match: '赛果', player: '球员', club: '俱乐部', event: '事件', discipline: '纪律', europe:'欧冠', national:'国家队' };
   const FEATURES = [
     ['战术', '为什么压迫需要第二名防守者', '持球人被压向边线时，最近的防守队员可以封住向前线路。第二人应该关注回传和横传出口。两人一起冲过去抢同一脚球，往往会把中路让出来。'],
     ['数据', '如何读懂预期进球', '预期进球描述的是类似射门得分的概率。六码区的一次空门可能比几次远射危险。要判断进攻是否有效，可以同时看射门位置、机会类型和比分。'],

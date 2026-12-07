@@ -173,17 +173,33 @@ async function testLocalSaves() {
     },
   };
   const localContext = { indexedDB };
-  for (const path of ['src/core/rng.js', 'src/sim/save.js']) runInNewContext(readFileSync(path, 'utf8'), localContext);
-  const { Save, SAVE_VERSION } = localContext.NX;
-  const w = { saveVersion: SAVE_VERSION, seed: 12, name: 'Browser career', userClub: 'a', clubs: { a: { name: 'Club A' } }, players: {}, leagues: {}, year: 2, week: 5 };
+  // Restore must run the same module graph as the browser, not just RNG and Save.
+  for (const path of require('../build-order.json').logic) runInNewContext(readFileSync(path, 'utf8'), localContext);
+  const { Save, World } = localContext.NX;
+  assert.equal(localContext.NX.CloudSaves, undefined);
+  const w = World.create({ seed: 'browser-career-integration', settings: { classic: true, mode: 'real', realClub: 'BAR' } });
+  w.week = 5;
+  // Pre-business saves can lack these optional fields even when the save version matches.
+  delete w.profile;
+  delete w.group;
+  delete w.collect;
+  delete w.sponsorship;
+  const fingerprint = JSON.stringify(Save.fingerprint(w));
   const rec = await Save.save(w, null, w.name);
   assert.equal(typeof rec.id, 'string');
-  assert.equal((await Save.load(rec.id)).w.week, 5);
+  const loaded = (await Save.load(rec.id)).w;
+  assert.equal(loaded.week, 5);
+  assert.equal(JSON.stringify(Save.fingerprint(loaded)), fingerprint);
+  assert.ok(loaded.profile && loaded.group && loaded.collect && loaded.sponsorship);
+  assert.ok(loaded.classic && loaded.livingWorld);
+  assert.equal(JSON.stringify(loaded.season.europe), JSON.stringify(w.season.europe));
+  assert.equal((await Save.load(rec.id)).w.userClub, w.userClub);
   const backup = await Save.backup(rec, 'compat');
   const restored = await Save.restoreBackup(backup.id);
   assert.equal(typeof restored.id, 'string');
   assert.notEqual(restored.id, rec.id);
-  assert.equal((await Save.load(restored.id)).w.userClub, 'a');
+  assert.equal((await Save.load(restored.id)).w.userClub, w.userClub);
+  assert.equal(JSON.stringify(Save.fingerprint((await Save.load(restored.id)).w)), fingerprint);
   console.log('Browser-only IndexedDB create, reopen and backup restore passed (mock IndexedDB)');
 }
 

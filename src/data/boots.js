@@ -164,6 +164,20 @@ jack|老杰克 传球皮鞋|touch|77|155|0,0,5,3,1,0||为中场短传和停球�
 volc|Volcano Box Crash|striker|80|169|0,4,0,1,0,4||适合在禁区内顶住后卫抢点。
 anvil|Anvil Long Service|control|79|175|1,0,5,0,2,0|heavyDuty|后场长传和门将开球。
 sakura|Sakura Pivot|creator|83|235|1,1,3,5,0,0||擅长在人堆里半转身接球。
+aurora|Aurora Polar Shift AG|speedLight|86|248|6,0,2,4,-1,0|sprintSave|为人造草上的边路加速与回撤设计。
+swift|Swift Switchback TF|agile|73|89|3,0,2,4,0,0||碎钉场地的变向和快速短传。
+anvil|Anvil Half-Space Lock|defender|85|218|1,0,2,0,6,2|heavyDuty|帮助边中卫封堵肋部空间和身体对抗。
+sakura|Sakura Regista SG|control|88|275|0,1,7,2,1,0|rainGrip|偏向湿地后腰的远距离转移。
+volc|Volcano One Touch|striker|84|196|2,5,1,2,-1,2||强调禁区内不停球终结。
+goldenboot|金靴工坊 后点飞翼|striker|87|289|3,5,0,1,-1,3||面向边锋后点包抄与争顶。
+panda|熊猫 Campus IC|touch|58|39|0,1,3,2,0,0||为学生室内训练提供低成本球鞋。
+dune|Dune Quiet Court IC|creator|70|78|1,0,3,4,0,0||室内狭小区域转身和接球。
+jack|老杰克 泥地守门 SG|defender|71|96|0,0,1,0,3,4|rainGrip|稳定软草站位与门前横移。
+qlab|Q-Lab Tempo Relay|creator|89|330|2,1,4,5,0,-1|trickSave|短距离摆脱压迫后快速出球。
+nexus|NEXUS Overlap Engine|speed|91|490|7,0,3,1,1,-1|sprintSave|服务高频套边与反复往返的边后卫。
+bro|兄弟便利店 下班联赛 TF|allround|54|26|2,1,1,1,1,1||工作日下班后碎钉球场的平价选择。
+anvil|Anvil Last Line AG|defender|88|265|2,-1,1,0,7,3|heavyDuty|给高位防线留下最后一道拦截。
+sakura|Sakura Passing Lane|control|82|185|1,0,6,2,1,0||适合中场一脚出球与控制球权。
 `.trim().split('\n').map(l => { const [brand, name, arch, rating, price, stats, special, desc] = l.split('|'); return { brand, name, arch, rating: +rating, price: +price, stats: stats ? stats.split(',').map(Number) : null, special: special || null, desc: desc || '' }; });
   // 精品发售：每个存档有独立库存。属性仍用常规装备计算。
   const VAULT = `
@@ -304,3 +318,4 @@ nexus|NEXUS 创世陨石 001|classic|0|99999999|1|0,0,0,0,0,0||FG|装在带编�
   NX.BootImages = { PHOTOS, photoFor, sources: Object.values(PHOTOS).flatMap(e => Object.values(e).flat()), note: '真实照片来自 Wikimedia Commons（自由许可，逐张核对型号）；没有可用照片的型号使用示意图。旧说明：新增照片需登记：url、作者、许可证、来源页、核实的型号与年份、verified:true。' };
   NX.BootData = { ARCH, REAL, BRANDS, ORIG, SPECIAL, SOLES, SOLE_FIT, COLORS, build, reviewsOf, userScore };
 })(globalThis.NX = globalThis.NX || {});
+

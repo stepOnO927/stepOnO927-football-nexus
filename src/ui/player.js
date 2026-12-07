@@ -38,18 +38,22 @@
         info('姓名', p.name + (p.latin && p.latin !== p.name ? ` (${p.latin})` : '')), info('国籍', `${p.flag || ''} ${p.natCn || p.nat}`), info('出生地', p.birthCity), info('年龄', p.age), info('身高/体重', p.height ? `${p.height}cm / ${p.weight}kg` : '—（真实球员未录入）'), info('惯用脚/弱脚', p.foot ? `${p.foot}脚 / ${'★'.repeat(p.weak)}` : '—'),
         info('位置', `${M.POS_CN[p.pos]}${p.alt ? ' / ' + M.POS_CN[p.alt] : ''}`), info('潜力', pot), info('稀有度', (M.RARITY.find(r => r.id === p.rarity) || {}).cn), info('性格', pers ? pers.cn : '—'),
         info('忠诚/野心', `${p.loyalty} / ${p.ambition}`), info('职业精神/抗压', `${p.professionalism} / ${p.pressure}`), info('领导力/伤病倾向', `${p.leadership} / ${p.injuryProne}`), info('成长曲线', { normal: '标准', early: '早熟', late: '晚熟', steady: '稳定' }[p.growth] || '—'),
-        p.real ? info('年代版本', `${p.era} 赛季 · ${(NX.REAL.CLUBS[p.eraClub] || {}).name || NX.REAL.OTHER[p.eraClub] || p.eraClub}`) : null,
-        p.real ? (p.verified ? h('div', { class: 'tag good', style: { marginTop: '6px' }, title: p.source }, '已核对：该赛季阵容归属已与维基百科赛季页面核对；数值为游戏设计值') : h('div', { class: 'tag warn', style: { marginTop: '6px' } }, '资料待核对：身份信息依据开发者知识整理，数值为游戏设计值')) : null),
+        p.real ? info('年代版本', p.nationalArchive ? `${p.nationalArchive.year} 国家队赛事名单 · ${p.nationalArchive.club || p.natCn}` : `${p.era} 赛季 · ${NX.ClubArchive.club(p.eraClub,p.era)?.name || (NX.REAL.CLUBS[p.eraClub] || {}).name || NX.REAL.OTHER[p.eraClub] || p.eraClub}`) : null,
+        p.nationalArchive ? h('div',{class:'col'},h('div',{class:'tag good'},'真实大赛名单 · 具体位置与评分为游戏设计值'),h('a',{href:p.nationalArchive.source,target:'_blank',rel:'noopener noreferrer'},'查看名单来源')) :
+          p.real ? (p.verified ? h('div', { class: 'tag good', style: { marginTop: '6px' }, title: p.source }, '已核对：该赛季阵容归属已与维基百科赛季页面核对；数值为游戏设计值') : h('div', { class: 'tag warn', style: { marginTop: '6px' } }, '资料待核对：身份信息依据开发者知识整理，数值为游戏设计值')) : null),
       h('div', { class: 'panel' }, h('h3', null, '合同与价值'), info('俱乐部', club ? club.name : '自由球员'), info('周薪', U.money(p.wage)), info('合同到期', p.contractEnd || '—'), info('身价', U.money(p.value)), info('解约金', p.releaseClause ? U.money(p.releaseClause) : '无'), info('经纪人', p.agent), p.loan ? info('租借', `来自 ${(w.clubs[p.loan.from] || {}).name}`) : null),
       h('div', { class: 'panel' }, h('h3', null, '本赛季 / 生涯'), info('出场/进球/助攻', `${p.stats.apps} / ${p.stats.goals} / ${p.stats.assists}`), info('平均评分', p.stats.apps ? (p.stats.rsum / p.stats.apps).toFixed(2) : '—'), info('生涯出场/进球', `${p.career.apps} / ${p.career.goals}`), info('荣誉', p.honors.length ? p.honors.slice(-6).join('、') : '—')),
       p.history.length ? h('div', { class: 'panel' }, h('h3', null, '履历'), h('div', { class: 'col', style: { gap: '2px' } }, p.history.slice(-8).reverse().map(x => h('div', { class: 'hint' }, `${x.year} · ${x.club}${x.apps != null ? ` · ${x.apps}场 ${x.goals}球 ${x.assists}助 均分${x.avg}` : ''}${x.note ? ' · ' + x.note : ''}`)))) : null);
-    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}` });
+    return modal(h('div', { class: 'row', style: { alignItems: 'flex-start', gap: '14px' } }, left, mid, right), { title: `${p.name}　${M.POS_CN[p.pos]}`, reopen: () => showPlayer(p, w, opts) });
   }
   function actions(p, w) {
     if (!w || !w.userClub) return null;
     const uc = w.clubs[w.userClub];
     const mine = p.club === uc.id;
     const box = h('div', { class: 'col', style: { gap: '6px' } });
+    for (const report of NX.LivingWorld.intel(w, p)) {
+      box.appendChild(h('div', { class: 'hint' }, `${report.club} · ${report.state} · ${report.source} · ${report.date}`));
+    }
     box.appendChild(h('button', { class: 'btn', onclick: () => pickCompare(p, w) }, '⇄ 与其他球员对比'));
     if (mine && !p.youth) {
       box.appendChild(h('button', { class: 'btn', onclick: () => { p.listed = !p.listed; toast(p.listed ? '已挂牌出售' : '已撤销挂牌'); NX.UI.refresh(); } }, p.listed ? '撤销挂牌' : '挂牌出售'));
@@ -92,3 +96,4 @@
   }
   NX.UI.showPlayer = showPlayer; NX.UI.compare = compare; NX.UI.offerModal = (p, w) => NX.DealsUI.compose(w, p, 'buy'); NX.UI.radarEl = radarEl; NX.UI.field = field;
 })(globalThis.NX = globalThis.NX || {});
+

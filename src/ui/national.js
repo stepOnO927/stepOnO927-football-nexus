@@ -46,11 +46,13 @@
   const TABS = [['home', '总览'], ['squad', '国家队征召'], ['youth', '青年国家队'], ['fixtures', '赛程与赛事'], ['rank', '世界排名'], ['dev', '发展科技树'], ['fin', '协会财政与支持机构'], ['staff', '职责与员工'], ['inbox', '邮件与事件']];
   // 本周需要处理的玩家比赛（国际比赛日或正赛）
   function pending(w) {
+    if(w.classic)return NX.Classic.nationalFixture(w)==='ai'?'tour-ai':NX.Classic.nationalFixture(w);
     const N = w.nation;
     if (N.tournament && !N.tournament.done) return Nn().tourNextUserMatch(w) || 'tour-ai';
     return N.fixtures.find(f => f.week === w.week && !f.done) || null;
   }
   function playMatch(w, f, watch) {
+    if(w.classic)return NX.ClassicUI.playNation(w,f,watch);
     const N = w.nation; const { r, save } = NX.World.rngOf(w);
     const after = S => {
       const res = Nn().recordUser(w, f, S, r);
@@ -89,6 +91,7 @@
   }
   Screens.national = (params) => {
     const w = App.w; if (!w || !w.nation) return go('menu');
+    if(w.classic)return Screens.career({tab:'national',nt:params.tab||'home'});
     const N = w.nation; const me = Nn().BY[N.code]; const tab = params.tab || 'home';
     const shell = h('div', { class: 'career' });
     const side = h('div', { class: 'side' }, h('div', { style: { fontSize: '28px', textAlign: 'center' } }, me.flag), h('div', { style: { textAlign: 'center', fontWeight: 800 } }, me.name), h('div', { class: 'hint', style: { textAlign: 'center' } }, Nn().ROLES[N.role]),
@@ -102,6 +105,8 @@
     shell.append(side, main);
     return shell;
   };
+  NX.UI.nationalContent=(w,tab)=>(TABS_IMPL[tab]||TABS_IMPL.home)(w,w.nation);
+  NX.UI.nationalTabs=TABS;
   const pl = (w, id) => w.players[id];
   const row = (w, p, extra) => h('tr', { class: 'click', onclick: () => NX.UI.showPlayer(p, w) }, h('td', null, p.flag + ' ', h('b', null, p.name), p.nat2 ? h('span', { class: 'tag', title: '双重国籍' }, '双籍 ' + p.nat + '/' + p.nat2) : null), h('td', null, p.pos), h('td', null, NX.UI.ovrBadge ? NX.UI.ovrBadge(p.ovr) : p.ovr), h('td', null, p.age), h('td', null, p.club && w.clubs[p.club] ? w.clubs[p.club].name : '自由球员'), h('td', null, p.caps || 0), h('td', null, p.injury > 0 ? h('span', { class: 'bad' }, `伤 ${p.injury} 周`) : '健康'), extra || null);
   const TABS_IMPL = {
@@ -112,7 +117,7 @@
       if (N.tournament) { const T = N.tournament; box.append(h('div', { class: 'panel col' }, h('h3', null, `${T.name}${T.done ? '（已结束）' : ''}`), T.groups.map((g, i) => h('table', { class: 't' }, h('thead', null, h('tr', null, ['小组 ' + String.fromCharCode(65 + i), '赛', '胜', '平', '负', '进', '失', '分'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, Nn().standings(T.tables[i]).map(r => h('tr', { style: { fontWeight: r.code === N.code ? 800 : 400 } }, h('td', null, Nn().BY[r.code].flag + ' ' + Nn().BY[r.code].name), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gf), h('td', null, r.ga), h('td', null, r.pts)))))), T.ko.length && !T.done ? h('div', null, `${T.koRound}：` + T.ko.map(([a, b]) => `${Nn().BY[a].name} vs ${Nn().BY[b].name}`).join('；')) : null, T.done ? h('div', { class: 'good' }, `冠军：${Nn().BY[T.champion].flag} ${Nn().BY[T.champion].name}${T.inIt ? ' · 我们的成绩：' + T.placing : ''}`) : null, h('div', { class: 'hint' }, T.log.slice(-6).join(' · ')))); }
       const S = N.stats;
       box.append(h('div', { class: 'row wrap' },
-        h('div', { class: 'panel col grow' }, h('h3', null, '国家队'), h('div', null, `大名单 ${N.squad.length} 人 · 预估首发实力 ${Nn().strengthOf(w, N.squad).toFixed(1)}`), h('div', null, `战绩 ${S.played} 场 ${S.won} 胜 ${S.drawn} 平 ${S.lost} 负 · 进 ${S.gf} 失 ${S.ga}`), h('div', null, '荣誉：' + (N.trophies.length ? N.trophies.map(t => `${t.y} ${t.comp}`).join('、') : '暂无') + `（历史：${me(N).honours}）`)),
+        h('div', { class: 'panel col grow' }, h('h3', null, '国家队'), h('div', null, `大名单 ${N.squad.length} 人 · 真实球员 ${N.squad.filter(id=>w.players[id]?.real).length}/${N.squad.length} · 预估首发实力 ${Nn().strengthOf(w, N.squad).toFixed(1)}`), h('div', null, `战绩 ${S.played} 场 ${S.won} 胜 ${S.drawn} 平 ${S.lost} 负 · 进 ${S.gf} 失 ${S.ga}`), h('div', null, '荣誉：' + (N.trophies.length ? N.trophies.map(t => `${t.y} ${t.comp}`).join('、') : '暂无') + `（历史：${me(N).honours}）`)),
         h('div', { class: 'panel col grow' }, h('h3', null, '近期结果'), N.results.slice(0, 6).map(r => h('div', { class: r.gf > r.ga ? 'good' : r.gf < r.ga ? 'bad' : '' }, `${Nn().COMP[r.comp].short}${r.stage ? '·' + r.stage : ''} ${r.home ? 'vs' : '@'} ${Nn().BY[r.opp].name} ${r.gf}-${r.ga}`)), N.results.length ? null : h('div', { class: 'dim' }, '还没有比赛')),
         h('div', { class: 'panel col grow' }, h('h3', null, '支持机构任务'), N.tasks.map(t => h('div', { class: t.done ? 'good' : '' }, `${'★'.repeat(t.stars)} ${t.name}（${t.org}，奖励 ${U.money(t.reward)}）${t.done ? ' ✓' : ''}`)))));
       box.append(h('div', { class: 'panel' }, h('h3', null, '本赛季国际比赛日'), h('div', { class: 'row wrap' }, N.fixtures.slice().sort((a, b) => a.week - b.week).map(f => h('span', { class: 'tag' + (f.done ? '' : ' warn') }, `W${f.week} ${Nn().COMP[f.comp].short} ${f.home === N.code ? 'vs' : '@'} ${Nn().BY[f.home === N.code ? f.away : f.home].name}${f.done ? ` ${f.score[0]}-${f.score[1]}` : ''}`))), h('div', { class: 'hint' }, `赛季末：${Nn().isWC(w.year) ? '世界杯正赛' : Nn().isCont(w.year) ? Nn().COMP[Nn().CONT[me(N).conf]].short + '正赛' : '无成年正赛'}${w.year % 2 === 1 ? ' · U20 世界杯' : ''}${w.year % 4 === 0 ? ' · 奥运会' : ''}`)));
@@ -175,3 +180,4 @@
   };
   const me = N => Nn().BY[N.code];
 })(globalThis.NX = globalThis.NX || {});
+

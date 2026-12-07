@@ -48,3 +48,4 @@
   }
   NX.ChatCoaching = { instruction, roles };
 })(globalThis.NX = globalThis.NX || {});
+

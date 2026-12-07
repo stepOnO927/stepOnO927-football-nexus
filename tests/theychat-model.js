@@ -20,9 +20,23 @@ async function test() {
     assert.equal(requests[0].messages.at(-1).content, input);
     assert.ok(requests[0].messages[0].content.includes('多轮示范'));
     assert.equal(requests[1].format, undefined);
-    assert.equal(result.engine, 'Ollama');
+    assert.equal(result.engine, 'Ollama · ' + (NX.UI.Settings.theychatModel || 'qwen3:4b'));
+    assert.equal(requests[0].model, NX.UI.Settings.theychatModel || 'qwen3:4b');
+    assert.equal(requests[1].model, requests[0].model);
     assert.match(result.response, /提前召回/);
   }
+  NX.UI.Settings.theychatModel = 'custom-model:latest';
+  const switched = await NX.TheychatUI.interpret(plan, async (_, init) => {
+    assert.equal(JSON.parse(init.body).model, 'custom-model:latest');
+    return { ok: true, json: async () => ({ message: { content: JSON.stringify({ topic: 'transfer', tone: 'calm', response: '我们愿意评估租借条件。' }) } }) };
+  });
+  assert.equal(switched.engine, 'Ollama · custom-model:latest');
+  assert.deepEqual(await NX.TheychatUI.listModels(async (url) => {
+    assert.ok(url.endsWith('/api/tags'));
+    return { ok: true, json: async () => ({ models: [{ name: 'z:latest' }, { model: 'a:4b' }, { name: 'z:latest' }] }) };
+  }), ['a:4b', 'z:latest']);
+  await assert.rejects(NX.TheychatUI.listModels(async () => ({ ok: false, status: 403 })));
   console.log('Theychat rejects echo, copied rehearsal and untranslated responses, then retries the latest turn.');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });
+
