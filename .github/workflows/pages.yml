@@ -40,6 +40,7 @@ jobs:
         run: |
           node tests/sponsors.js
           node tests/living-world.js
+          node tests/boot-catalog-target.js
           node tests/national-authenticity.js
           node tests/classic.js
           node tests/gameplay-completion.js
