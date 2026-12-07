@@ -17,6 +17,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout reviewed legacy photo archive
+        uses: actions/checkout@v4
+        with:
+          ref: f9315320028cc025a8ef6bd78181b8193975a530
+          path: legacy-source
+          sparse-checkout: |
+            assets/img
+            src/data
+          persist-credentials: false
+      - name: Restore licensed assets
+        run: |
+          mkdir -p assets
+          cp -a legacy-source/assets/img assets/
+          test -f assets/img/credits.json
+          test -f legacy-source/src/data/history_db.js
+          echo "Legacy photo files: $(find assets/img -type f | wc -l)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,6 +59,8 @@ jobs:
           node tests/boot-catalog-target.js
           node tests/club-archive.js
           node tests/historical-world.js
+          node tests/complete-world.js
+          node tests/legacy-data.js
           node tests/national-authenticity.js
           node tests/classic.js
           node tests/gameplay-completion.js
@@ -54,6 +72,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
           python3 tests/club-office-browser.py
           python3 tests/national-browser.py
+          python3 tests/operations-browser.py
       - name: Old-save compatibility + transfer market acceptance (mandatory)
         run: node tests/compat.js
       - name: Acceptance tests (logic layer)

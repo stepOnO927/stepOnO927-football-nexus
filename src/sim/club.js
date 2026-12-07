@@ -91,6 +91,7 @@
   }
   function mgrMods(w, c, opp) {
     const m = {};
+    if(c.id===w.userClub){m.intercept=(NX.Supply?.effect(w,'analysis')||0)*.5;if(w.oppReport&&w.oppReport.until>=w.week)m.intercept+=w.oppReport.bonus||0;}
     const h = (c.id === w.userClub && w.discipline && w.discipline.coachBanWeeks > 0) ? null : staffOf(w, c, 'head');
     if (h) { const b = clamp((h.rating - 60) / 10, -1, 3); m.pass = (m.pass || 0) + b; m.tackle = (m.tackle || 0) + b; }
     if (h && h.skill === 'mgr_possession') m.pass = (m.pass || 0) + 3;
@@ -232,6 +233,7 @@
     rate *= 0.7 + (p.professionalism || 50) / 160;
     if (c) {
       rate *= 1 + (c.facilities.training - 1) * 0.08;
+      if(c.id===w.userClub)rate*=1+(NX.Supply?.effect(w,'train')||0)*.025+(c.estateBoost?.train||0)+(p.youth?(c.estateBoost?.youth||0)*.03:0);
       const h = staffOf(w, c, 'head'); if (h && h.skill === 'mgr_youth' && age <= 21) rate *= 1.35;
       if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06;
     }

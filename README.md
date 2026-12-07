@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.6.1**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.6.3**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
@@ -17,6 +17,12 @@
   node --expose-gc tests/perf.js 6  # 性能测试（6 个赛季）
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
+
+## 0.6.3 · Complete World
+- 降低自动犯规和停赛频率；真实市场新增132名球员（新经典生涯）。
+- 手机新增采购、地产、航空、酒店、员工任务、通讯录和资源诊断。
+- 保留旧存档及32队欧冠；旧分支只做兼容移植，不整体覆盖。
+- [迁移与验收说明](docs/COMPLETE_WORLD_063.md)。
 
 ## Theychat AI 与邮件
 

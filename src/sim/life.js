@@ -34,6 +34,7 @@
     const q = quote(w, f, t, hId); if (!q) return { ok: false, why: '这个交通选项不适合该行程' };
     w.travel = w.travel || {};
     const old = w.travel[key]; const c = w.clubs[w.userClub];
+    if(old?.src==='apps')return {ok:false,why:'请在航空/酒店App取消原预订后再更改'};
     if (old && old.applied) return { ok: false, why: '球队已经出发' };
     const refund = old ? old.cost : 0;
     if (c.money + refund < q.cost) return { ok: false, why: '资金不足' };
@@ -58,3 +59,4 @@
   }
   NX.Life = { upcoming, TRANSPORT, HOTEL, DIST, distance, quote, book, apply, upcomingAway };
 })(globalThis.NX = globalThis.NX || {});
+

@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    { v: '0.6.3', date: '2026-12-07', title: 'Complete World · Discipline and Club Operations', save: 4, items: ['降低自动犯规与停赛频率，罚牌按赛事累计，停赛按实际比赛执行。','历史自由市场新增132位真实球员，按年龄和位置分层。','复原独立采购、地产、航空酒店与员工任务系统，保留新版经典模式和商业系统。'] },
     { v: '0.6.2', date: '2026-12-07', title: 'Classic · Historic Clubs in the World', save: 4, items: ['新增八家中国历史俱乐部与独立中超，80 家历史俱乐部实际进入经典生涯。','修复伤停阵容空位、真球员自由市场清退与历史队重复问题。'] },
     { v: '0.6.1', date: '2026-12-07', title: 'Integration · Classic, Living World and TheyChat', save: 4, items: ['整合经典模式、全球赞助、AI俱乐部与人物关系、邮件确认和可切换本地模型。', '补齐头球争顶、定位球主罚、断球预览与薪资平衡。', '61 支国家队优先真实名单，340 个历史阵容来源、分层实力与长期人才补位。'] },
     { v: '0.6.0', date: '2026-12-04', title: 'ONE WORLD, TWO BENCHES', save: 4, items: [

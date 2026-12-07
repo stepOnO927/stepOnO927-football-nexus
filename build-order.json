@@ -8,6 +8,7 @@
   "src/data/club-archive-data.js",
   "src/data/club-archive-china.js",
   "src/data/club-archive.js",
+  "src/data/legacy-pictures.js",
   "src/data/boots.js",
   "src/data/sponsors.js",
   "src/core/model.js",
@@ -33,6 +34,12 @@
   "src/sim/living_world.js",
   "src/sim/talent.js",
   "src/sim/life.js",
+  "src/sim/travel.js",
+  "src/sim/supply.js",
+  "src/sim/estate.js",
+  "src/sim/staffwork.js",
+  "src/sim/suspensions.js",
+  "src/sim/archive-market.js",
   "src/sim/taobao.js",
   "src/data/chat-coaching.js",
   "src/sim/social.js",
@@ -71,6 +78,7 @@
   "src/ui/ownership.js",
   "src/ui/sponsors.js",
   "src/ui/taobao.js",
+  "src/ui/operations.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/offline.js",
@@ -78,4 +86,3 @@
   "src/ui/main.js"
  ]
 }
-

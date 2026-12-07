@@ -868,7 +868,7 @@
     const r = S.rng;
     drain(S, def, 3);
     // 犯规概率（0.6 起下调）：防守意识越高越少犯规；干净的抢断是常态
-    const foulP = clamp(0.13 + (100 - A(def, 'awr')) / 900 + (S.teams[def.team].tactics.press - 3) * 0.015 + mod(S, att, 'foulDraw') / 100, 0.03, 0.28);
+    const foulP = clamp(0.075 + (100 - A(def, 'awr')) / 1400 + (S.teams[def.team].tactics.press - 3) * 0.009 + mod(S, att, 'foulDraw') / 100, 0.03, 0.28);
     // 裁判判罚倾向（仅由虚构存档内的幕后交易产生，效果有限，不保证结果）
     const bias = S.refBias ? (S.refBias.team === att.team ? S.refBias.k : S.refBias.team === def.team ? -S.refBias.k : 0) : 0;
     if (r.chance(clamp(foulP * (MG.inBox(att.team, att.x, att.y) ? 0.3 : 1) * (1 + bias * 0.6), 0, 0.6))) return foul(S, def, att, { kind: 'tackle', severity: 0.3 + r.next() * 0.5 });
@@ -1218,7 +1218,7 @@
         const r = tackleOutcome(S, m, c);
         if (r.lost) { S.phase = 'attack'; S.turnIdx++; startAttack(S); return { ok: true, won: true }; }
         if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; }
-      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(clamp(0.1 + (100 - A(m, 'awr')) / 700, 0.07, 0.18))) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
+      } else { m.beaten = S.turnIdx + 1; log(S, 'press', `${m.ref.short} 上抢落空`, { team: m.team }); if (S.rng.chance(clamp(0.055 + (100 - A(m, 'awr')) / 1100, 0.04, 0.11))) { const r = foul(S, m, c, { kind: 'press', severity: 0.25 + S.rng.next() * 0.45 }); if (r.foul) { S.phase = 'attack'; startAttack(S); return { ok: true, foul: true }; } } }
     }
     if (a.type !== 'dskill' && !S.setPiece) { S.tickAt = 0; NX.Brain.tick(S, 1.2, S._touched); }
     S._touched = null;

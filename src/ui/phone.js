@@ -33,6 +33,7 @@
     const scr = h('div', { class: 'screen-in' });
     const mk = w.inbox.filter(m => !m.done && (m.type === 'offer' || MARKET_RE.test(m.title || ''))).length;
     const APPS = () => [
+      ['air','✈','NEXUS AIR',0], ['stay','▣','NEXUS STAY',0], ['supply','▦','NEXUS SUPPLY',0], ['estate','⌂','NEXUS ESTATE',0], ['tasks','☑','员工任务',0], ['contacts','☏','通讯录',0], ['assets','ⓘ','资源诊断',0],
       ['theychat', '◫', 'Theychat', NX.Theychat.unread(w)],
       ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
       ['mail', '✉️', '邮件', NX.Theychat.mailUnread(w)], ['news', '📰', '新闻', 0], ['assistant', '◈', '智能助理', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
@@ -44,6 +45,7 @@
       scr.innerHTML = '';
       const back = h('button', { class: 'btn ghost sm', onclick: () => show(null) }, '‹ 主屏幕');
       if (!id) { scr.append(h('div', { class: 'dim', style: { textAlign: 'center' } }, `${w.year} 赛季 · 第 ${w.week} 周`), h('div', { class: 'apps' }, APPS().map(([k, ic, l, n]) => h('div', { class: 'app', onclick: () => show(k) }, h('i', { class: k === 'footloop' ? 'fl-icon' : k === 'theychat' ? 'tc-icon' : k === 'taobao' ? 'tb-icon' : '' }, ic, n ? h('b', null, n) : null), l)))); return; }
+      if (NX.OperationsUI.names[id]) {scr.append(back);NX.OperationsUI.open(w,scr,id,(next,tid)=>{threadId=tid;show(next||null)});return;}
       if (id === 'theychat') {
         NX.TheychatUI.open(w, scr, { id: threadId, home: () => { threadId = null; show(null); }, openMail: mailId => {
           close(); NX.UI.go('career', { tab: 'inbox', mailId });
@@ -126,3 +128,4 @@
   }
   NX.Phone = { open, island, afterWeek };
 })(globalThis.NX = globalThis.NX || {});
+
