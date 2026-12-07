@@ -16,4 +16,6 @@ Archived players share the club world. Existing real identities are reused. The 
 - 2024: 1,365/1,403 (97.3%); minimum 19/23.
 - 2024 Brazil XI 91.1, China 66.3, San Marino 38.1. Brazil won 100/100 in a deterministic statistical simulation against San Marino (not guaranteed in interactive matches).
 - All 61 teams had 23 distinct eligible players and functional XI in all three tested starts. Duplicate identity protection, annual retirement depth, shared world and save round-trip passed.
-- Build succeeded. Long multi-season and browser CI are still required before release.
+- Full match engine: Brazil vs San Marino 18 wins/20, 2 draws, goals 109:0. Club roster unchanged.
+- Chromium local smoke: Spain 26/26 real, strength visible, source link opens the archived source URL, zero runtime errors.
+- Build succeeded. Long multi-season and all-suite CI are still required before release.

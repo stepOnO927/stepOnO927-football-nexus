@@ -40,6 +40,16 @@ for(const year of [1995,2005,2024]){
     assert.deepEqual(copy.nation.squad,w.nation.squad);
     assert.deepEqual(copy.clubs[w.userClub].squad,userSquad);
     assert.equal(Object.keys(copy.players).length,Object.keys(w.players).length);
+    const matchWorld=NX.World.create({seed:'nation-match-engine',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
+    assert.ok(NX.Classic.appoint(matchWorld,'BRA').ok);
+    let fullWins=0, fullGF=0, fullGA=0;
+    for(let i=0;i<20;i++){
+      const match=NX.Match.create(NX.Nation.matchSpecFor(matchWorld,{home:'BRA',away:'SMR',key:'national-full-'+i},'ai'));
+      match.fast=true;NX.Match.simulate(match);
+      const a=match.teams[0].score,b=match.teams[1].score;fullWins+=a>b;fullGF+=a;fullGA+=b;
+    }
+    assert.ok(fullWins>=15 && fullGF>fullGA+30,'full match engine did not reflect strength gap');
+    console.log('Full engine Brazil vs San Marino: '+fullWins+'/20 wins, goals '+fullGF+':'+fullGA);
     copy.year++;
     const gk=Object.values(copy.players).filter(p=>p.nat==='SMR'&&p.pos==='GK');
     for(const p of gk)p.retired=true;

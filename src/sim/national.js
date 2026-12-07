@@ -121,6 +121,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   // Archive identities are distinct from generated players. Source roster ages
   // follow the existing cross-era career convention, not the fictional calendar.
   const cleanName = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const clubKey = s => cleanName(String(s||'').replace(/^(?:fc|afc|cf)\.?\s+|\s+(?:fc|afc|cf)\.?$/gi,''));
   const archivePos = { G: ['GK'], D: ['CB','LB','RB','CB'], M: ['CM','CDM','CAM','CM'], A: ['ST','LW','RW','ST'] };
   const roleShape = { GK:[0,2,-2,1,-3,-4], CB:[-5,-26,-7,-12,5,4], LB:[7,-22,0,0,4,0], RB:[7,-22,0,0,4,0],
     CM:[-3,-4,6,3,-8,0], CDM:[-4,-11,5,-2,5,4], CAM:[4,4,7,6,-22,-5], ST:[5,9,-8,1,-25,4],
@@ -172,7 +173,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
           w.realUsed ||= {};w.realUsed[person]=key;
           // Keep the user's existing squad intact. Only a known source club may
           // receive this player; unmatched historical clubs use the shared free market.
-          const c=club&&clubs.find(c=>c.id!==w.userClub&&c.squad.length<30&&cleanName(c.name)===cleanName(club));
+          const c=club&&clubs.find(c=>c.id!==w.userClub&&c.squad.length<30&&[c.name,c.latin,NX.REAL.CLUBS[c.realKey]?.latin].some(name=>name&&clubKey(name)===clubKey(club)));
           if(c){NX.World.signPlayer(w,p,c,rng);NX.Club.autoLineup(w,c);}
           else {p.club=null;p.contractEnd=null;w.freeAgents.push(p.id);}
         }
