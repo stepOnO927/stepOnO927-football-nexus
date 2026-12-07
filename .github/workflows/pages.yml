@@ -70,6 +70,7 @@ jobs:
           python3 tests/person-mail-browser.py
           python3 tests/avatar-identity-browser.py
           python3 tests/lineup-layout-browser.py
+          python3 tests/travel-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
@@ -97,6 +98,7 @@ jobs:
           node tests/club-archive.js
           node tests/historical-world.js
           node tests/complete-world.js
+          node tests/travel-regression.js
           node tests/web-interactions.js
           node tests/history-bonds.js
           node tests/national-authenticity.js

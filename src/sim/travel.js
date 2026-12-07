@@ -88,6 +88,7 @@
   // ---------- 预订 ----------
   function trips(w) { return (w.trips = w.trips || {}); }
   function bookFlight(w, f, cabin, pax, opts = {}) {
+    if(opts.fixture&&(w.season.played[opts.fixture]||w.travel?.[opts.fixture]?.applied))return {ok:false,why:'球队已经出发或比赛已完成'};
     if(!f||!Number.isInteger(pax)||pax<1||pax>60||opts.fixture&&Object.values(trips(w)).some(t=>t.fixture===opts.fixture&&t.status==='booked'))return {ok:false,why:'无效或重复预订'}; const c = w.clubs[w.userClub]; const cb = f.cabins.find(x => x.cabin === cabin); if (!cb) return { ok: false, why: '该航班没有这个舱位' };
     if (cb.perSeat && cb.seats < pax) return { ok: false, why: `该舱位只剩 ${cb.seats} 个座位` };
     if (cabin === 'jet' && pax > f.ac.seats) return { ok: false, why: `这架 ${f.ac.name} 最多坐 ${f.ac.seats} 人，请选择大型包机（A321 / 737）` };
@@ -95,7 +96,7 @@
     if (c.money < cost) return { ok: false, why: '俱乐部资金不足' };
     c.money -= cost; NX.Club.book(c, 'expense', 'travel', cost, `${f.no} ${f.from}→${f.to} · ${cb.name} × ${pax}`);
     const id = 'TR' + (w.tripSeq = (w.tripSeq || 0) + 1);
-    const t = trips(w)[id] = { id, flightNo: f.no, airline: f.airline, type: f.type, from: f.from, to: f.to, fromCity: f.from, toCity: f.to, week: f.week, day: f.day, dep: hm(f.dep), arr: hm(f.arr), cabin, cabinName: cb.name, pax, cost, status: 'booked', fixture: opts.fixture || null, km: f.km };
+    const t = trips(w)[id] = { id, flightNo: f.no, airline: f.airline, type: f.type, from: f.from, to: f.to, fromCity: f.from, toCity: f.to, year:w.year,week: f.week, day: f.day, dep: hm(f.dep), arr: hm(f.arr), cabin, cabinName: cb.name, pax, cost, status: 'booked', fixture: opts.fixture || null, km: f.km };
     if (opts.fixture) link(w, opts.fixture);
     if (NX.OS && NX.OS.notify) NX.OS.notify(w, { app: 'air', title: `已出票：${f.no} ${f.from} → ${f.to}`, body: `${cb.name} × ${pax} · 第 ${f.week} 周 ${hm(f.dep)} 起飞` });
     return { ok: true, trip: t };
@@ -165,12 +166,13 @@
   }
   function stays(w) { return (w.stays = w.stays || {}); }
   function bookHotel(w, h, roomId, rooms, nights, week, opts = {}) {
+    if(opts.fixture&&(w.season.played[opts.fixture]||w.travel?.[opts.fixture]?.applied))return {ok:false,why:'球队已经出发或比赛已完成'};
     if(!h||!Number.isInteger(rooms)||rooms<1||rooms>40||!Number.isInteger(nights)||nights<1||nights>7||opts.fixture&&Object.values(stays(w)).some(t=>t.fixture===opts.fixture&&t.status==='booked'))return {ok:false,why:'无效或重复预订'}; const c = w.clubs[w.userClub]; const rm = h.rooms.find(x => x.id === roomId); if (!rm) return { ok: false, why: '房型不存在' };
     if (rm.left < rooms) return { ok: false, why: `只剩 ${rm.left} 间` };
     const cost = rm.price * rooms * nights; if (c.money < cost) return { ok: false, why: '俱乐部资金不足' };
     c.money -= cost; NX.Club.book(c, 'expense', 'travel', cost, `${h.name} · ${rm.name} × ${rooms} 间 × ${nights} 晚`);
     const id = 'HT' + (w.staySeq = (w.staySeq || 0) + 1);
-    const s = stays(w)[id] = { id, hotelId: h.id, hotelName: h.name, city: h.city, roomName: rm.name, rooms, nights, week, cost, quality: h.quality, status: 'booked', fixture: opts.fixture || null };
+    const s = stays(w)[id] = { id, hotelId: h.id, hotelName: h.name, city: h.city, roomName: rm.name, rooms, nights, year:w.year,week, cost, quality: h.quality, status: 'booked', fixture: opts.fixture || null };
     if (opts.fixture) link(w, opts.fixture);
     if (NX.OS && NX.OS.notify) NX.OS.notify(w, { app: 'stay', title: `预订成功：${h.name}`, body: `${rm.name} × ${rooms} 间 · ${nights} 晚 · 第 ${week} 周入住` });
     return { ok: true, stay: s };
@@ -186,11 +188,11 @@
     const old=w.travel[key];if(old&&!old.src&&!old.applied&&old.cost){const c=w.clubs[w.userClub];c.money+=old.cost;NX.Club.book(c,'income','refund',old.cost); }
     const t = T[0], s = S[0]; const d = t ? band(t.km) : 1;
     const A = t ? AIRLINES[t.airline] : null;
-    let fit = t ? CABINS[t.cabin].fit[d] : -3, morale = t ? CABINS[t.cabin].morale : 0;
+    let fit = t ? (CABINS[t.cabin]?.fit[d]??-3) : -3, morale = t ? (CABINS[t.cabin]?.morale??0) : 0;
     if (A) { morale += A.food >= 4.5 ? 1 : A.food < 2.5 ? -1 : 0; }
     if (s) { fit += s.quality >= 85 ? 1 : s.quality >= 65 ? 0 : s.quality >= 45 ? -1 : -3; morale += s.quality >= 85 ? 2 : s.quality >= 65 ? 0 : s.quality >= 45 ? -1 : -2; } else fit -= 2;
     const cost = T.reduce((a, x) => a + x.cost, 0) + S.reduce((a, x) => a + x.cost, 0);
-    w.travel[key] = { t: t ? 'air:' + t.cabin : 'self', h: s ? 'stay:' + s.hotelId : 'none', cost, fit, morale, src: 'apps', trip: t && t.id, stay: s && s.id, delayRisk: A ? A.delay : 0, label: `${t ? `${t.flightNo} ${t.cabinName}` : '自行前往'} + ${s ? s.hotelName : '未订酒店'}` };
+    w.travel[key] = { year:w.year,t: t ? 'air:' + t.cabin : 'self', h: s ? 'stay:' + s.hotelId : 'none', cost, fit, morale, src: 'apps', trip: t && t.id, stay: s && s.id, delayRisk: A ? A.delay : 0, label: `${t ? `${t.flightNo} ${t.cabinName}` : '自行前往'} + ${s ? s.hotelName : '未订酒店'}` };
   }
   // 航班延误在比赛前结算（Life.apply 之前调用）
   function preMatch(w, f) {
@@ -199,6 +201,16 @@
     if (r < (b.delayRisk || 0)) { b.fit -= 2; b.morale -= 1; b.delayed = true; const t = trips(w)[b.trip]; if (t) t.delayed = true; if (NX.OS && NX.OS.notify) NX.OS.notify(w, { app: 'air', title: `航班延误：${t ? t.flightNo : ''}`, body: '球队晚到了几个小时，赛前体能 −2，士气 −1。' }); }
     for (const t of Object.values(trips(w))) if (t.fixture === f.key && t.status === 'booked') t.status = 'flown';
     for (const s of Object.values(stays(w))) if (s.fixture === f.key && s.status === 'booked') s.status = 'stayed';
+  }
+  // Fixture keys repeat each season. Preserve old booking history, but never block the next season.
+  function rollover(w){
+    const c=w.clubs[w.userClub],played=w.season?.played||{};
+    for(const [rows,used] of [[trips(w),'flown'],[stays(w),'stayed']])for(const item of Object.values(rows)){
+      if(item.status!=='booked'||!item.fixture)continue;
+      if(played[item.fixture]||w.travel?.[item.fixture]?.applied)item.status=used;
+      else {item.status='expired';if(item.year===w.year&&Number.isFinite(item.cost)&&item.cost>0){c.money+=item.cost;NX.Club.book(c,'income','refund',item.cost);}}
+    }
+    w.travel={};
   }
   // 推荐方案（全队快捷预订）：在预算与质量之间取舍
   function quickPlan(w, f, level = 'balanced') {
@@ -212,5 +224,5 @@
     for (const h of hs) { const rm = h.rooms.find(r => r.cap >= 2 && r.left >= rooms) || null; if (!rm) continue; const v = level === 'budget' ? rm.price - h.quality : -h.quality * (level === 'luxury' ? 10 : 3) + rm.price * 0.6; if (!bh || v < bh.v) bh = { h, room: rm.id, v, cost: rm.price * rooms }; }
     return { pax, rooms, flight: best, hotel: bh, total: (best ? best.cost : 0) + (bh ? bh.cost : 0) };
   }
-  NX.Travel = { CABINS, AIRCRAFT, AIRLINES, cities, km, band, flights, hm, airReviews, bookFlight, cancelTrip, hotels, hotelReviews, bookHotel, cancelStay, postReview, link, preMatch, quickPlan, iata, trips, stays };
+  NX.Travel = { CABINS, AIRCRAFT, AIRLINES, cities, km, band, flights, hm, airReviews, bookFlight, cancelTrip, hotels, hotelReviews, bookHotel, cancelStay, postReview, link, preMatch, rollover, quickPlan, iata, trips, stays };
 })(globalThis.NX = globalThis.NX || {});

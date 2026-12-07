@@ -39,7 +39,7 @@
     const refund = old ? old.cost : 0;
     if (c.money + refund < q.cost) return { ok: false, why: '资金不足' };
     c.money += refund - q.cost; NX.Club.book(c, 'expense', 'travel', q.cost - refund);
-    w.travel[key] = { t, h: hId, cost: q.cost, fit: q.fit, morale: q.morale };
+    w.travel[key] = { year:w.year,t, h: hId, cost: q.cost, fit: q.fit, morale: q.morale };
     return { ok: true, q };
   }
   // 比赛开始前调用（Season.matchSpec）：应用出行影响（只对玩家的客场比赛，且只应用一次）
@@ -52,6 +52,7 @@
     else if (!b && A.bus && distance(w, f) < 2) { b = w.travel[f.key] = { t: 'bus', h: 'good', cost: 0, fit: -2, morale: 1, auto: true, asset: '豪华球队大巴' }; }
     if (!b) { const r = book(w, f.key, distance(w, f) === 0 ? 'bus' : 'economy', 'basic'); b = r.ok ? w.travel[f.key] : null; if (b) b.auto = true; }
     if (!b || b.applied) return;
+    NX.Travel?.preMatch(w,f);
     b.applied = true;
     const c = w.clubs[w.userClub];
     for (const id of c.squad) { const p = w.players[id]; if (!p) continue; p.fitness = clamp((p.fitness || 100) + b.fit, 20, 100); p.morale = clamp((p.morale || 70) + b.morale, 0, 100); }

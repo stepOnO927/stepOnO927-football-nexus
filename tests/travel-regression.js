@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),NX=require('./load');
+const w=NX.World.create({seed:'travel-regression',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}),c=w.clubs[w.userClub],T=NX.Travel; c.money=1e9;
+const f=NX.Life.upcomingAway(w).find(f=>w.clubs[f.home].city!==c.city),opp=w.clubs[f.home],pax=Math.min(30,c.squad.length+5),rooms=Math.ceil(pax/2);
+const hotel=T.hotels(w,opp.city).find(x=>x.rooms.some(r=>r.cap>=2&&r.left>=rooms)),room=hotel.rooms.find(r=>r.cap>=2&&r.left>=rooms);
+const flight=T.flights(w,c.city,opp.city,f.week,pax).find(x=>x.cabins.some(r=>r.perSeat&&r.seats>=pax)),cabin=flight.cabins.find(r=>r.perSeat&&r.seats>=pax);
+const initial=c.money;const stay=T.bookHotel(w,hotel,room.id,rooms,1,f.week,{fixture:f.key});assert.ok(stay.ok);const trip=T.bookFlight(w,flight,cabin.cabin,pax,{fixture:f.key});assert.ok(trip.ok);
+assert.equal(w.travel[f.key].src,'apps');assert.ok(w.travel[f.key].label.includes(hotel.name));assert.equal(c.money,initial-stay.stay.cost-trip.trip.cost);
+assert.ok(!T.bookFlight(w,flight,cabin.cabin,pax,{fixture:f.key}).ok);
+const restored=NX.Save.restore(NX.Save.makeRecord(w,'travel','travel')).w;assert.equal(restored.travel[f.key].label,w.travel[f.key].label);
+NX.Life.apply(w,f);assert.equal(trip.trip.status,'flown');assert.equal(stay.stay.status,'stayed');assert.ok(w.travel[f.key].applied);const fit=w.players[c.squad[0]].fitness;NX.Life.apply(w,f);assert.equal(w.players[c.squad[0]].fitness,fit);
+assert.ok(!T.cancelTrip(w,trip.trip.id).ok);assert.ok(!T.bookFlight(w,flight,cabin.cabin,pax,{fixture:f.key}).ok);
+T.rollover(w);assert.deepEqual(w.travel,{});assert.equal(trip.trip.status,'flown');assert.equal(stay.stay.status,'stayed');
+console.log('Travel: combined booking, funds, save, status transitions, single effects and season rollover passed.');

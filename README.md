@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.7.1**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.7.2**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
