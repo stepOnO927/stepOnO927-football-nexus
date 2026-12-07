@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),NX=require('./load');
+const w=NX.World.create({seed:'euro-null-goal-regression',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
+const f=w.season.europe.schedule.find(x=>x.stage==='qualifier');
+assert.ok(f);
+const S={teams:[{score:2},{score:0}],events:[{type:'goal',team:0,min:15},{type:'goal',team:0,minute:57,scorer:'test-player',assist:null}],result:{winner:0,pens:null}};
+assert.ok(NX.Europe.complete(w,f,S));
+const result=w.season.europe.results[f.key];
+assert.deepEqual(result.events,[{side:0,minute:15,scorer:null,assist:null},{side:0,minute:57,scorer:'test-player',assist:null}]);
+w.history.seasons.push({year:w.year,europe:w.season.europe});
+const restored=NX.Save.restore(NX.Save.makeRecord(w,'europe','europe')).w;
+assert.deepEqual(restored.season.europe,w.season.europe);
+assert.deepEqual(restored.history.seasons,w.history.seasons);
+console.log('European match events with missing scorers and assists survive current-season and history saves.');

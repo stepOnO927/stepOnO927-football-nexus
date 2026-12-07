@@ -113,7 +113,7 @@
   function complete(w,f,S) {
     const e=w.season.europe;if(!e||e.results[f.key])return false;
     const hs=S.teams[0].score,as=S.teams[1].score;
-    const events=S.events.filter(g=>g.type==='goal').map(g=>({side:g.team,minute:g.minute??g.min,scorer:g.scorer,assist:g.assist}));
+    const events=S.events.filter(g=>g.type==='goal').map(g=>({side:g.team??null,minute:g.minute??g.min??null,scorer:g.scorer??null,assist:g.assist??null}));
     const winner=S.result.winner===0?f.home:S.result.winner===1?f.away:null;
     const result=e.results[f.key]={h:f.home,a:f.away,week:f.week,hs,as,winner,events,pens:S.result.pens};
     if(f.stage!=='qualifier')for(const ps of NX.Match.playerStats(S)){
@@ -221,3 +221,4 @@
   }
   NX.Europe={init,qualifiers,table,aggregate,complete,preview,sync,liveTable,archive,bestXI,fixtureName,labels,groupWeeks,knockoutWeeks};
 })(globalThis.NX = globalThis.NX || {});
+
