@@ -65,5 +65,22 @@ NX.Nation.setup(standalone,new NX.RNG('legacy-setup'),{code:'ISL',role:'full',di
 const archived=Object.values(standalone.players).filter(p=>p.nationalArchive&&p.nat==='ESP');
 assert.ok(archived.some(p=>p.nationalArchive.year<=2006),'legacy era selection ignored');
 assert.ok(standalone.nation.squad.filter(id=>standalone.players[id].real).length>=17);
+// Reproduce the long-season injury/suspension crash: a saved squad may become
+// unusable between two international windows. Actual match must still have XI.
+const crisis=NX.World.create({seed:'national-injury-crisis',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
+assert.ok(NX.Classic.appoint(crisis,'ESP').ok);
+const saved=crisis.nation.squad.slice(), before=crisis.clubs[crisis.userClub].squad.slice();
+for(const p of NX.Nation.pool(crisis,'ESP')){p.injury=4;}
+const spec=NX.Nation.matchSpecFor(crisis,{home:'ESP',away:'FRA',key:'injury-crisis'},'ai');
+for(const side of [spec.home,spec.away]){
+  assert.equal(side.players.length,11);
+  assert.ok(side.players.every(Boolean));
+  assert.equal(new Set(side.players.map(p=>p.id)).size,11);
+  assert.ok(side.players.some(p=>p.pos==='GK'));
+}
+assert.deepEqual(crisis.nation.squad,saved);
+assert.deepEqual(crisis.clubs[crisis.userClub].squad,before);
+const crisisMatch=NX.Match.create(spec);crisisMatch.fast=true;NX.Match.simulate(crisisMatch);
+assert.ok(crisisMatch.ended);
 console.log(JSON.stringify(summaries,null,2));
 console.log('National authenticity, tier balance, duplicate guards, replenishment and save round-trip passed.');

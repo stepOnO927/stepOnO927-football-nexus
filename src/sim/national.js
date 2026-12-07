@@ -238,7 +238,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   }
   function aiSquad(w, code, n = 23) {
     if((w.classic||w.nation)&&(!w.nationalPoolVersion||w.nationalDepthYear!==w.year))ensurePools(w,new NX.RNG(w.seed+':national-depth:'+w.year));
-    const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id])
+    const ps = pool(w, code).filter(p => p.age >= 17 && NX.Club.available(w,p) && !(w.nation && w.nation.retiredNT[p.id])
       && (p.natChoice || Object.keys(p.capsComp || {}).find(k=>p.capsComp[k]>0) || p.nat) === code
       && (!w.nation || w.nation.code===code || !w.nation.squad.includes(p.id)));
     return pickBalanced(ps, p => rosterScore(p,code), n).map(p => p.id);
@@ -381,9 +381,36 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return c;
   }
   function natColors(code) { const h = NX.hashStr(code); const pal = ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#ffffff', '#212121', '#ef6c00', '#6a1b9a', '#00838f']; return [pal[h % pal.length], pal[(h >> 4) % pal.length] === pal[h % pal.length] ? '#ffffff' : pal[(h >> 4) % pal.length]]; }
+  // A national window can start with several long-term injuries and suspensions.
+  // Repair the match-day roster, not the player's saved selection or club ownership.
+  function matchReady(w,code,requested){
+    ensurePools(w,new NX.RNG(w.seed+':national-depth:'+w.year));
+    const N=w.nation, own=N?.code===code;
+    const valid=p=>NX.Club.available(w,p)&&p.age>=17&&eligible(w,p,code)&&!N?.retiredNT[p.id]&&(own||!N?.squad.includes(p.id))&&
+      (own||(p.natChoice||Object.keys(p.capsComp||{}).find(k=>p.capsComp[k]>0)||p.nat)===code);
+    const ids=[...new Set(requested)].filter(id=>valid(w.players[id]));
+    const reserves=pool(w,code).filter(p=>valid(p)&&!ids.includes(p.id)).sort((a,b)=>rosterScore(b,code)-rosterScore(a,code));
+    const gk=()=>ids.some(id=>w.players[id].pos==='GK');
+    if(!gk()){
+      if(ids.length>=26)ids.pop();
+      const backup=reserves.find(p=>p.pos==='GK');
+      if(backup)ids.push(backup.id);
+    }
+    for(const p of reserves){if(ids.length>=18)break;if(!ids.includes(p.id))ids.push(p.id);}
+    // Only if every eligible senior is unavailable do we create emergency depth.
+    const rng=new NX.RNG(w.seed+':emergency:'+w.year+':'+w.week+':'+code);
+    const clubs=Object.values(w.clubs).filter(c=>c.id!==w.userClub);
+    if(!gk())ids.push(spawnNational(w,rng,BY[code],rng.int(19,25),false,clubs,'GK').id);
+    while(ids.length<11){
+      const pos=['CB','LB','RB','CM','CDM','ST','LW','RW'][ids.length%8];
+      ids.push(spawnNational(w,rng,BY[code],rng.int(19,25),false,clubs,pos).id);
+    }
+    delete w._names;
+    return ids.slice(0,26);
+  }
   function matchSpecFor(w, f, ctrlMe) {
     const N = w.nation; const me = N.code;
-    const ids = c => (c === me ? N.squad : aiSquad(w, c, 23));
+    const ids = c => matchReady(w,c,c === me ? N.squad : aiSquad(w, c, 23));
     const hc = teamClub(w, f.home, ids(f.home)), ac = teamClub(w, f.away, ids(f.away));
     const own=f.home===me?hc:ac;
     if(N.training==='technical')own.tactics.tempo=Math.max(1,own.tactics.tempo-1);

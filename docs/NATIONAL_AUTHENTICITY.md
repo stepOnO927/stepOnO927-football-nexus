@@ -12,7 +12,7 @@ Archived players share the club world. Existing real identities are reused. The 
 
 ## Local checks
 - 1995: 1,321/1,403 real squad slots (94.2%); smallest real roster 17/23.
-- 2005: 1,320/1,403 (94.1%); minimum 18/23.
+- 2005: 1,321/1,403 (94.2%); minimum 18/23.
 - 2024: 1,365/1,403 (97.3%); minimum 19/23.
 - 2024 Brazil XI 91.1, China 66.3, San Marino 38.1. Brazil won 100/100 in a deterministic statistical simulation against San Marino (not guaranteed in interactive matches).
 - All 61 teams had 23 distinct eligible players and functional XI in all three tested starts. Duplicate identity protection, annual retirement depth, shared world and save round-trip passed.
@@ -21,3 +21,5 @@ Archived players share the club world. Existing real identities are reused. The 
 - Build succeeded. Long multi-season and all-suite CI are still required before release.
 
 - Additional checks: legacy standalone era preference and no player ID across multiple national AI squads passed. Legacy universe U09–U12 (independent save, eligibility, full World Cup, youth development) passed. Control 15/15 and phone/gear/chat/offline/cloud-save-mock suites passed. Nine real old save migration fixtures preserved original critical data; six U14 fixture matches also completed.
+
+- Long-season run exposed an injury/suspension roster crash at the second international window. Fixed match-day emergency depth, excluding unavailable and youth players; existing healthy players are prioritized, new original players only fill a genuine minimum XI shortage. Extreme all-eligible-players-injured regression passed without changing the saved squad or the user's club ownership. Full season rerun still pending.
