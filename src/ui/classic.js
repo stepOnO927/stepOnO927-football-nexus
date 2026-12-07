@@ -157,7 +157,7 @@
     if(!w.nation){
       const selector=h('select',{'aria-label':'申请国家队'},NX.Nation.RAW.map(n=>h('option',{value:n.code},n.flag+' '+n.name)));
       const details=h('p',{class:'hint'});
-      const refresh=()=>{const o=C.position(w,selector.value);details.textContent=`足协审核 ${o.score}／要求 ${o.threshold} · 周薪 ${NX.U.money(o.salary)} · 战术偏好 ${NX.Tactics.TEMPLATES[o.preference]?.name||o.preference}`;};
+      const refresh=()=>{const o=C.position(w,selector.value),ids=NX.Nation.aiSquad(w,selector.value);details.textContent=`足协审核 ${o.score}／要求 ${o.threshold} · 周薪 ${NX.U.money(o.salary)} · 首发实力 ${NX.Nation.strengthOf(w,ids).toFixed(1)} · 真实球员 ${ids.filter(id=>w.players[id].real).length}/${ids.length} · 战术偏好 ${NX.Tactics.TEMPLATES[o.preference]?.name||o.preference}`;};
       selector.addEventListener('change',refresh);refresh();
       const result=r=>{if(r.why)toast(r.why,'bad');else {NX.TheychatUI.persist(w);go('career',{tab:'national'});}};
       return h('section',{class:'panel col'},h('h2',null,'国家队管理'),h('p',null,'可保留俱乐部职位并申请国家队主教练。'),
@@ -167,6 +167,7 @@
     }
     const N=w.nation,f=C.nationalFixture(w);
     return h('section',{class:'col classical-national'},h('div',{class:'panel col'},h('h2',null,flag(N.code)+' '+nationName(N.code)+'国家队'),
+      h('p',{class:'hint'},`真实球员 ${N.squad.filter(id=>w.players[id]?.real).length}/${N.squad.length} · 首发实力 ${NX.Nation.strengthOf(w,N.squad).toFixed(1)} · 可自动征召或手动调整；跨年代名单已标注来源年份。`),
       h('p',null,N.contract?`主教练合同至 ${N.contract.until} · 周薪 ${NX.U.money(N.contract.salary)} · 足协目标声望 ${N.contract.target}`:'主教练 · 沿用旧档履历'),
       f ? h('div',{class:'row wrap'},f!=='ai'?h('strong',null,nationName(f.home)+' vs '+nationName(f.away)):null,
         f!=='ai'?button('执教国家队比赛',()=>playNation(w,f,true)):null,button('助理模拟本场',()=>playNation(w,f,false))) : null,
@@ -212,3 +213,4 @@
   }
   NX.ClassicUI={calendar,euro,national,playNation,live,date,migrate,finalBackground};
 })(globalThis.NX = globalThis.NX || {});
+

@@ -72,7 +72,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   const BY = Object.fromEntries(RAW.map(n => [n.code, n]));
   const CONF_CN = { UEFA: '欧洲足联', CONMEBOL: '南美足联', CONCACAF: '中北美及加勒比足联', AFC: '亚足联', CAF: '非足联', OFC: '大洋洲足联' };
   // 原创球员的“地区”编码 → 具体国家（只在国家队存档中细分）
-  const REGION_SPLIT = { SCA: ['SWE', 'NOR', 'DEN', 'FIN'], CRO: ['CRO', 'SRB'], GHA: ['GHA', 'CIV'] };
+  const REGION_SPLIT = { SCA: ['SWE', 'NOR', 'DEN'], CRO: ['CRO', 'SRB'], GHA: ['GHA', 'CIV'] };
   const ROLES = { president: '国家足球协会主席', coach: '国家队主教练', director: '国家足球发展总监', full: '全权管理' };
   const PROJECTS = [
     ['school', '校园足球', 'grow'], ['region', '地区青训中心', 'grow'], ['academy', '国家足球学院', 'pot'], ['stadium', '国家体育场', 'home'], ['coach', '教练培养', 'pot'], ['gk', '门将专项训练', 'gk'],
@@ -97,12 +97,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   }
   // ---------- 创建国家队存档 ----------
   function setup(w, rng, opt) {
-    // 细分地区编码
-    for (const p of Object.values(w.players)) if (REGION_SPLIT[p.nat]) p.nat = REGION_SPLIT[p.nat][NX.hashStr(p.id + 'nat') % REGION_SPLIT[p.nat].length];
-    // 每个国家至少 30 名成年 + 12 名青年可征召球员（不足时生成本国原创球员，放入世界各级俱乐部或青训）
     ensurePools(w, rng);
-    // 双重国籍：约 6% 原创球员拥有第二国籍
-    for (const p of Object.values(w.players)) if (!p.real && !p.nat2 && NX.hashStr(p.id + 'dual') % 100 < 6) { const n = RAW[NX.hashStr(p.id + 'n2') % RAW.length]; if (n.code !== p.nat) p.nat2 = n.code; }
     const me = BY[opt.code];
     const diffK = { casual: 1.6, standard: 1.25, challenge: 1, hardcore: 0.8, sandbox: 3 }[opt.diff || 'standard'] || 1.25;
     if(!opt.combined)w.mode = 'national';
@@ -123,20 +118,90 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     w.inbox.unshift({ id: 'nat0', type: 'info', y: w.year, wk: w.week, title: `欢迎就任 ${me.flag} ${me.name} ${ROLES[w.nation.role]}`, body: `协会预算 ${NX.U.money(w.nation.money)}。员工已按你的职责自动负责其他部门，可在“职责与员工”中调整。所有国际赛事均为架空简化赛制。` });
     return w.nation;
   }
-  function ensurePools(w, rng) {
-    const clubs = Object.values(w.clubs);
-    for (const n of RAW) {
-      const have = pool(w, n.code).filter(p => p.age >= 18).length;
-      for (let i = have; i < 30; i++) spawnNational(w, rng, n, rng.int(19, 33), false, clubs);
-      const youth = pool(w, n.code, { youth: true }).filter(p => p.age <= 20).length;
-      for (let i = youth; i < 12; i++) spawnNational(w, rng, n, rng.int(15, 20), true, clubs);
+  // Archive identities are distinct from generated players. Source roster ages
+  // follow the existing cross-era career convention, not the fictional calendar.
+  const cleanName = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const archivePos = { G: ['GK'], D: ['CB','LB','RB','CB'], M: ['CM','CDM','CAM','CM'], A: ['ST','LW','RW','ST'] };
+  const roleShape = { GK:[0,2,-2,1,-3,-4], CB:[-5,-26,-7,-12,5,4], LB:[7,-22,0,0,4,0], RB:[7,-22,0,0,4,0],
+    CM:[-3,-4,6,3,-8,0], CDM:[-4,-11,5,-2,5,4], CAM:[4,4,7,6,-22,-5], ST:[5,9,-8,1,-25,4],
+    LW:[9,3,0,8,-26,-5], RW:[9,3,0,8,-26,-5] };
+  function ensurePools(w, rng = new NX.RNG(w.seed+':national-archive')) {
+    if(w.nationalPoolVersion===1){
+      if(w.nationalDepthYear!==w.year)refreshDepth(w,rng);
+      return;
     }
+    if(!w.nationalRegionsNormalized){
+      for(const p of Object.values(w.players))if(!p.real&&p.origin!=='national'&&REGION_SPLIT[p.nat]){
+        p.nat=REGION_SPLIT[p.nat][NX.hashStr(p.id+'nat')%REGION_SPLIT[p.nat].length];
+        p.natCn=BY[p.nat].name;p.flag=BY[p.nat].flag;
+      }
+      for(const p of Object.values(w.players))if(!p.real&&!p.nat2&&p.origin!=='national'&&NX.hashStr(p.id+'dual')%100<6){
+        const n=RAW[NX.hashStr(p.id+'n2')%RAW.length];if(n.code!==p.nat)p.nat2=n.code;
+      }
+      w.nationalRegionsNormalized=true;
+    }
+    const clubs=Object.values(w.clubs), existing=new Map(), realDB=new Map(NX.REAL.players.map(p=>[p.key,p]));
+    const keys=(name,birth)=>[cleanName(name)+':'+birth];
+    for(const p of Object.values(w.players).filter(p=>p.real)){
+      const e=realDB.get(p.realKey), birth=p.archiveBirth||e?.birth||(p.era-p.age);
+      for(const name of [p.latin,p.person,p.name,e?.latin])if(name)for(const key of keys(name,birth))existing.set(key,p);
+    }
+    for(const n of RAW){
+      const rosters=(NX.NationalArchive?.[n.code]||[]).slice().sort((a,b)=>Math.abs(a[0]-w.year)-Math.abs(b[0]-w.year)||b[0]-a[0]);
+      const positionCounts={G:0,D:0,M:0,A:0};
+      const primary=rosters[0];
+      if(primary){
+        const [year,source,rows]=primary;
+        for(const [latin,cn,birth,family,posHint,caps,club,article] of rows){
+          const known=[latin,cn,article].map(name=>existing.get(cleanName(name)+':'+birth)).find(Boolean);
+          const index=positionCounts[family]++;
+          if(known)continue;
+          const pos=M.FAMILY[posHint]===family?posHint:archivePos[family][index%archivePos[family].length];
+          const r=new NX.RNG('archive:'+cleanName(latin)+':'+birth+':'+year), age=year-birth;
+          const target=clamp(Math.round(n.strength-6+Math.min(7,caps/10)+r.normal(0,3.6)-(age<21?2:0)-(age>33?3:0)),28,94);
+          const attrs=(roleShape[pos]||roleShape.CM).map(v=>clamp(target+v+r.int(-3,3),15,99));
+          // Two different real people may share a name (e.g. Emiliano Martínez).
+          const person='archive:'+cleanName(article||latin)+':'+birth, key='nt-'+n.code+'-'+NX.hashStr(cleanName(latin)+':'+birth).toString(36);
+          const p=NX.World.makeReal(w,r,{key,person,latin,cn,nat:n.code,birth,year,club:club||n.name,pos,alt:null,attrs,verified:true,source});
+          for(let i=0;i<6&&p.ovr!==target;i++){const diff=target-p.ovr;for(const k in p.sub)p.sub[k]=clamp(p.sub[k]+diff,10,99);M.recompute(p);}
+          p.pot=clamp(p.ovr+Math.max(0,25-age),p.ovr,99);p.rarity=M.rarityOf(p.ovr).id;p.maxRarity=p.rarity;p.value=M.value(p);p.wage=M.wageFor(p);
+          p.archiveBirth=birth;p.nationalArchive={year,source,positionFamily:family,club:club||null};
+          p.history[0].note='国家队大赛名单来源年份（跨年代存档）';
+          p.natCn=n.name;p.flag=n.flag;p.origin='national-archive';p.natChoice=n.code;
+          for(const name of [latin,cn,article])if(name)existing.set(cleanName(name)+':'+birth,p);
+          w.realUsed ||= {};w.realUsed[person]=key;
+          // Keep the user's existing squad intact. Only a known source club may
+          // receive this player; unmatched historical clubs use the shared free market.
+          const c=club&&clubs.find(c=>c.id!==w.userClub&&c.squad.length<30&&cleanName(c.name)===cleanName(club));
+          if(c){NX.World.signPlayer(w,p,c,rng);NX.Club.autoLineup(w,c);}
+          else {p.club=null;p.contractEnd=null;w.freeAgents.push(p.id);}
+        }
+      }
+    }
+    // No mass youth generation: regens continue through normal club and national development.
+    w.nationalPoolVersion=1;
+    refreshDepth(w,rng);
   }
-  function spawnNational(w, rng, n, age, youth, clubs) {
+  function refreshDepth(w,rng){
+    if(w.nationalDepthYear===w.year)return;
+    const clubs=Object.values(w.clubs).filter(c=>c.id!==w.userClub);
+    for(const n of RAW){
+      const senior=()=>pool(w,n.code).filter(p=>p.age>=17&&!p.youth&&(p.natChoice||p.nat)===n.code);
+      const required={G:2,D:5,M:4,A:4};
+      for(const [family,min] of Object.entries(required)){
+        const count=senior().filter(p=>M.FAMILY[p.pos]===family).length;
+        for(let i=count;i<min;i++)spawnNational(w,rng,n,rng.int(19,25),false,clubs,archivePos[family][i%archivePos[family].length]);
+      }
+      for(let i=senior().length;i<23;i++)spawnNational(w,rng,n,rng.int(19,25),false,clubs);
+    }
+    w.nationalDepthYear=w.year;
+    delete w._names;
+  }
+  function spawnNational(w, rng, n, age, youth, clubs, forcedPos) {
     const mean = clamp(n.strength - 8 - (youth ? 18 : 0) + (age >= 24 && age <= 30 ? 4 : 0), 32, 86);
-    const pos = rng.pick(M.POS);
+    const pos = forcedPos || rng.pick(M.POS);
     const p = NX.World.genPlayer(w, rng, { pos, ovr: clamp(Math.round(rng.normal ? rng.normal(mean, 6) : mean + rng.int(-6, 6)), 30, 90), age, wonderChance: 0 });
-    p.nat = n.code; p.flag = n.flag; p.origin = 'national';
+    p.nat = n.code; p.natCn=n.name; p.flag = n.flag; p.origin = 'national';
     if (youth) { const c = rng.pick(clubs); p.club = c.id; p.youth = true; c.youth.push(p.id); p.pot = Math.max(p.pot, clamp(p.ovr + rng.int(8, 25), 40, 92)); }
     else { const lowTier = clubs.filter(c => c.squad.length < 32 && NX.Club.tierOf(w, c) >= (n.strength > 70 ? 0 : 2)); const any = clubs.filter(c => c.squad.length < 32); const c = rng.pick(lowTier.length ? lowTier : any.length ? any : [null]);
       if (c) { p.club = c.id; c.squad.push(p.id); p.contractEnd = w.year + rng.int(1, 3); p.joined = w.year; } else { p.club = null; p.contractEnd = null; w.freeAgents.push(p.id); } } // 业余/半职业球员（没有职业合同）
@@ -170,15 +235,20 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return out;
   }
   function aiSquad(w, code, n = 23) {
+    if((w.classic||w.nation)&&(!w.nationalPoolVersion||w.nationalDepthYear!==w.year))ensurePools(w,new NX.RNG(w.seed+':national-depth:'+w.year));
     const ps = pool(w, code).filter(p => p.age >= 17 && !(p.injury > 0) && !(w.nation && w.nation.retiredNT[p.id])
       && (!w.classic || (p.natChoice || Object.keys(p.capsComp || {})[0] || p.nat) === code));
-    return pickBalanced(ps, p => p.ovr, n).map(p => p.id);
+    return pickBalanced(ps, p => rosterScore(p,code), n).map(p => p.id);
+  }
+  function rosterScore(p,code) {
+    const base=BY[code]?.strength||65;
+    return p.ovr+(p.real?25:0)-(p.real?0:Math.max(0,p.ovr-base)*0.65);
   }
   // 征召建议（数据分析项目越高越准确：低等级时会受“名气”干扰）
   function suggest(w, n = 26) {
     const N = w.nation; const dataLv = N.proj.data.lv;
     const ps = pool(w, N.code).filter(p => p.age >= 17 && !N.retiredNT[p.id]);
-    const score = p => p.ovr + (dataLv >= 2 ? 0 : (p.real ? 3 : 0)) + (p.form ? (p.form - 6.5) : 0) - (p.injury > 0 ? 30 : 0);
+    const score = p => rosterScore(p,N.code) + (dataLv >= 2 ? 0 : (p.real ? 3 : 0)) + (p.form ? (p.form - 6.5) : 0) - (p.injury > 0 ? 100 : 0);
     return pickBalanced(ps, score, n).map(p => p.id);
   }
   function autoCallup(w) { const N = w.nation; N.squad = suggest(w, 26); N.captain = bestXI(w, N.squad).sort((a, b) => (b.age + b.ovr / 5) - (a.age + a.ovr / 5))[0]?.id || null; youthAuto(w); }
@@ -566,5 +636,6 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     return res;
   }
   function newSeason(w, rng) { const N = w.nation; N.tournament = null; ensurePools(w, rng); newTasks(w, rng); youthAuto(w); scheduleSeason(w, rng); }
-  NX.Nation = { RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
+  NX.Nation = { RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, ensurePools, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
 })(globalThis.NX = globalThis.NX || {});
+

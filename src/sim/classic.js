@@ -75,6 +75,7 @@
       for(let i=0;i<count;i++)assign('INT'+(i+1),2,'INT','NEXUS 国际联赛 '+(i+1),neutral.filter((_,n)=>n%count===i));
     }
     w.leagues=leagues;
+    NX.Nation.ensurePools(w,new NX.RNG(w.seed+':national-pool'));
     NX.LivingWorld.init(w,true);
     delete w.classicPending;
   }
@@ -190,6 +191,7 @@
   }
   function nationalOpponents(w) {
     if(!w.classic||!intl.includes(w.week))return;
+    NX.Nation.ensurePools(w);
     const key=w.year+':'+w.week;
     if(w.classic.lastNationalOpponents===key)return;
     w.classic.lastNationalOpponents=key;
@@ -300,3 +302,4 @@
   NX.Classic={top,extra,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});
+

@@ -1,0 +1,19 @@
+# National authenticity — real rosters and differentiated strength
+
+61 existing national teams, 340 source-linked squad snapshots, 7,967 roster records. Imported from the repository's #9 historical tournament archive; additional 2024 data covers SMR, AND, LIE, FIJ and SOL. Each new career picks a source roster nearest its opening year, following the existing cross-era rules (not a reconstruction of exact current-year membership). Ages and roles use the recorded source era; broad competition positions are mapped to game positions. Ratings are fictional.
+
+Additional roster sources:
+- San Marino federation: https://www.fsgc.sm/en/single-news/nazionale-ufficiali-le-convocazioni-per-il-liechtenstein/1352
+- Liechtenstein federation: https://www.lfv.li/fileadmin/user_upload/Dateien/Nationalmannschaften/A-Nationalmannschaft/Aufgebote-Nationalmannschaft/2024/Aufgebot-WOF-November2024.pdf
+- Andorra 2023/24 qualifying: https://datencenter.dfb.de/en/competitions/uefa-european-championship-qualifying/seasons/18722/teams/andorra?datacenter_name=data-center
+- Fiji and Solomon Islands: https://en.wikipedia.org/wiki/2024_OFC_Men%27s_Nations_Cup_squads
+
+Archived players share the club world. Existing real identities are reused. The user's club is never automatically assigned players. Unmatched source clubs use the game's free-agent market. Youth and adult original players remain for genuine shortages/retirement; no mass youth generation when first appointed. Annual depth repair is idempotent. Historical snapshots are not presented as verified contemporary club affiliations.
+
+## Local checks
+- 1995: 1,321/1,403 real squad slots (94.2%); smallest real roster 17/23.
+- 2005: 1,320/1,403 (94.1%); minimum 18/23.
+- 2024: 1,365/1,403 (97.3%); minimum 19/23.
+- 2024 Brazil XI 91.1, China 66.3, San Marino 38.1. Brazil won 100/100 in a deterministic statistical simulation against San Marino (not guaranteed in interactive matches).
+- All 61 teams had 23 distinct eligible players and functional XI in all three tested starts. Duplicate identity protection, annual retirement depth, shared world and save round-trip passed.
+- Build succeeded. Long multi-season and browser CI are still required before release.
