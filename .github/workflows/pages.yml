@@ -68,6 +68,7 @@ jobs:
           python3 tests/country-web-browser.py
           python3 tests/person-mail-browser.py
           python3 tests/avatar-identity-browser.py
+          python3 tests/lineup-layout-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
