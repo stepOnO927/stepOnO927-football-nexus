@@ -46,20 +46,40 @@
     p.ovr = ratingAt(p, p.pos);
     return p;
   }
+  // Match-only projection: player identity and saved attributes remain unchanged.
+  function roleFactor(p, pos) {
+    if (pos===p.pos) return 1;
+    if ((pos==='GK') !== isGK(p)) return 0.40;
+    if (pos===p.alt || (Array.isArray(p.alt) && p.alt.includes(pos))) return 1;
+    return FAMILY[pos]===FAMILY[p.pos] ? 0.86 : 0.69;
+  }
+  function matchRole(p, pos) {
+    if (!p || !W[pos] || pos===p.pos) return p;
+    const factor=roleFactor(p,pos), cross=(pos==='GK')!==isGK(p);
+    const sub={};
+    const src=p.sub||{};
+    const mean=(...ks)=>ks.reduce((n,k)=>n+(Number.isFinite(src[k])?src[k]:p.ovr||50),0)/ks.length;
+    const emergency=pos==='GK'?{div:mean('agi','bal'),ref:mean('agi','cmp'),han:mean('ctl','bal'),gpo:mean('awr','cmp'),out:mean('acc','str'),kic:mean('lpa','pow')}:{acc:mean('out','ref'),spd:mean('out','ref'),sta:mean('out','gpo'),str:mean('div','han'),bal:mean('ref','han'),spa:mean('kic'),lpa:mean('kic'),awr:mean('gpo'),cmp:mean('ref','gpo')};
+    for (const k of new Set([...Object.values(SUB).flat().map(a=>a[0]),...Object.keys(src)])) {
+      if (!cross && !Number.isFinite(src[k])) continue;
+      const v=cross?(emergency[k]??(Number.isFinite(src[k])?src[k]:p.ovr||50)):src[k];
+      sub[k]=clamp(Math.round(v*factor),1,p.cap||99);
+    }
+    return recompute({...p,pos,sub,naturalPos:p.pos});
+  }
+  const roleRatings = new WeakMap();
   function ratingAt(p, pos) {
-    let wavg;
-    if (pos === 'GK') {
-      if (!isGK(p)) return 25;
-      wavg = GK_MAIN.reduce((a, k, i) => a + p.main[k] * W.GK[i], 0);
-    } else {
-      if (isGK(p)) return 25;
-      wavg = MAIN.reduce((a, k, i) => a + p.main[k] * W[pos][i], 0);
+    if (!p || !W[pos]) return 0;
+    if (pos!==p.pos) {
+      let cache=roleRatings.get(p);
+      if(!cache||cache.main!==p.main||cache.pos!==p.pos||cache.alt!==p.alt||cache.cap!==p.cap){
+        cache={main:p.main,pos:p.pos,alt:p.alt,cap:p.cap,ratings:{}};roleRatings.set(p,cache);
+      }
+      return cache.ratings[pos]??(cache.ratings[pos]=matchRole(p,pos).ovr);
     }
-    let o = wavg + Math.max(0, wavg - 60) * 0.15;
-    if (pos !== p.pos && pos !== p.alt) {
-      o -= FAMILY[pos] === FAMILY[p.pos] ? 6 : 18;
-    }
-    return clamp(Math.round(o), 1, p.cap || 99);
+    const keys=isGK(p)?GK_MAIN:MAIN;
+    const wavg=keys.reduce((a,k,i)=>a+(p.main?.[k]||0)*W[pos][i],0);
+    return clamp(Math.round(wavg+Math.max(0,wavg-60)*0.15),1,p.cap||99);
   }
   // 设置主属性并生成子属性（带位置风格的随机偏差）
   function setMains(p, vals, rng) {
@@ -85,7 +105,7 @@
     return Math.round(v / 1000) * 1000;
   }
   function wageFor(p) { return Math.max(500, Math.round(value(p) * 0.0015 / 100) * 100); }
-  NX.M = { MAIN, MAIN_CN, GK_MAIN, GK_CN, SUB, POS, POS_CN, W, FAMILY, RARITY, rarityOf, isGK, mains, recompute, ratingAt, setMains, value, wageFor };
+  NX.M = { MAIN, MAIN_CN, GK_MAIN, GK_CN, SUB, POS, POS_CN, W, FAMILY, RARITY, rarityOf, isGK, mains, recompute, ratingAt, matchRole, roleFactor, setMains, value, wageFor };
   NX.PERSONALITIES = [
     { id: 'leader', cn: '天生领袖', mods: { leadership: 25, pressure: 10 } },
     { id: 'model', cn: '职业典范', mods: { professionalism: 25, injury: -5 } },
@@ -98,3 +118,4 @@
     { id: 'balanced', cn: '稳健型', mods: {} },
   ];
 })(globalThis.NX = globalThis.NX || {});
+

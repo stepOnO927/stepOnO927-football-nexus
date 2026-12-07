@@ -2,6 +2,7 @@
 (function (NX) {
   'use strict';
   NX.CHANGELOG = [
+    {v:'0.6.7',date:'2026-12-07',title:'Free Positions and Performance Staff',save:4,items:['任何球员可担任任何场上位置，比赛实际属性随位置熟练度变化，支持点击交换首发。','伤停不再重排全部首发；训练师与康复师真实影响训练收益、受伤概率、体能、康复和士气。']},
     {v:'0.6.6',date:'2026-12-07',title:'Legacy Identity and Star Temperament',save:4,items:['旧存档真实身份出生年元数据修复，头像安全匹配与旧经典存档真实自由球员补齐。','80+球员分级头像边框；高评分人物更可能具有模拟的骄傲强势性格，影响谈判与沟通。']},
     {v:'0.6.5',date:'2026-12-07',title:'Personality Mail and National Roster Repair',save:4,items:['修复国家队移除球员后的滚动与阵容缓存。','人物正式邮件支持模型阅读、接受、反提案及拒绝；依据关系、傲气、自信、待遇和职业利益做决策。','修复羁绊数据验收，加强精英球员自然成长平衡。']},
     { v: '0.6.4', date: '2026-12-07', title: 'Interaction Fixes', save: 4, items: ['修复长国家名单无法滚动，新增搜索与键盘选择；历史俱乐部国家筛选同步有效选择；恢复12组历史羁绊并修正档案姓名匹配；NexusTube保存并播放实际比赛关键事件。','FootReddit投票评论、FootBay购买、CareerLink签约、RateMyCoach评价与地图搜索实际交互并持久化。'] },

@@ -199,7 +199,7 @@
       if (ps.st.mins > 0) {
         p.stats.apps++; p.stats.goals += ps.st.goals; p.stats.assists += ps.st.assists; p.stats.rsum += ps.st.rating; p.stats.minsRecent = (p.stats.minsRecent || 0) + ps.st.mins;
         p.career.apps++; p.career.goals += ps.st.goals; p.career.assists += ps.st.assists;
-        if (p.pos === 'GK' && S.teams[1 - ps.team].score === 0 && ps.st.mins >= 60) p.stats.cs++;
+        if ((ps.role||p.pos) === 'GK' && S.teams[1 - ps.team].score === 0 && ps.st.mins >= 60) p.stats.cs++;
         if (ps.st.goals) w.season.scorers[p.id] = (w.season.scorers[p.id] || 0) + ps.st.goals;
         p.morale = clamp((p.morale || 70) + (ps.st.rating - 6.5) * 3, 10, 100);
       }
@@ -300,11 +300,10 @@
     const homes = new Set(fx.map(f => f.home));
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
-      const fit = NX.Club.sr(w, c, 'fitness');
+      const staff = NX.Club.staffEffects(w,c);
       for (const id of c.squad.concat(c.youth)) {
         const p = w.players[id];
-        p.fitness = clamp((p.fitness || 100) + 22 + (fit - 50) / 4, 0, 100);
-        if (p.injury > 0) p.injury--;
+        NX.Club.recoverPlayer(w,c,p,staff);
         // Suspension is served per actual fixture, not at weekly rollover.
         NX.Club.weeklyGrowth(w, p, c, rng);
       }

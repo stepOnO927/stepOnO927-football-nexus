@@ -341,7 +341,7 @@
       if(won){record(c,'wins');if(side===0&&!f.neutral)record(c,'homeWins');if(european)record(c,'continental');}
       const young=S.teams[side].startingPlayers||[];
       for (const entry of young) {
-        const p=w.players[typeof entry==='string'?entry:entry.id];
+        const p=w.players[typeof entry==='string'?entry:entry?.id];
         if(p?.age<23){record(c,'youthApps');if(p.nat) record(c,'youth-'+p.nat);}
       }
       if(NX.Club.staffOf(w,c,'analyst')) record(c,'analysis');
@@ -457,3 +457,4 @@
   NX.Boss = { state,day,seasonDays,getActive,profile,openProject,eligible,score,annualRange,capacity,relationship,defaults,apply,counter,note,
     withdraw,read,unread,unreadDeal,accept,record,scout,matchResult,tick,finance,benefit,funds,restricted,project,activities,metric,metrics,market };
 })(globalThis.NX = globalThis.NX || {});
+

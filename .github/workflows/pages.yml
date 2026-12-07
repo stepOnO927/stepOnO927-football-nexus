@@ -99,6 +99,7 @@ jobs:
           node tests/history-bonds.js
           node tests/national-authenticity.js
           node tests/classic.js
+          node tests/free-position-staff.js
           node tests/gameplay-completion.js
       - name: Old-save compatibility + transfer market acceptance (mandatory)
         if: matrix.suite == 'compatibility'

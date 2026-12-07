@@ -273,6 +273,8 @@
     const left = h('div', { class: 'panel col scroll', style: { maxHeight: 'calc(100vh - 160px)', minWidth: '260px' } }, h('h3', null, '选择球员'), players.map(p => { const used = p.trainWeek === key ? p.trainCount : 0; return h('div', { class: 'benchp', style: { borderColor: sel && p.id === sel.id ? 'var(--cyan)' : '' }, onclick: () => NX.UI.go('career', { tab: 'training', pid: p.id }) }, face(p, 26, w), ovrBadge(p.ovr), h('div', { class: 'grow' }, h('div', null, p.short + (p.youth ? '（青训）' : '')), h('div', { class: 'dim', style: { fontSize: '11px' } }, `${p.pos} · 体能 ${Math.round(p.fitness)} · 本周 ${used}/${NX.Club.DAILY_LIMIT}`))); }));
     const rec = w.trainingRecords || (w.trainingRecords = {});
     const right = h('div', { class: 'col grow' });
+    const e=NX.Club.staffEffects(w,c);
+    right.appendChild(h('div',{class:'panel col'},h('b',null,'训练与康复团队'),h('div',{class:'hint'},'训练收益 ×'+e.training.toFixed(2)+' · 身体训练 ×'+e.physical.toFixed(2)+' · 疲劳 ×'+e.fatigue.toFixed(2)+' · 伤病风险 ×'+e.injurySafety.toFixed(2)),h('div',{class:'hint'},'每周恢复体能 +'+Math.round(e.recovery)+' · 康复额外进度 '+Math.round(e.rehab*100)+'% · 士气最多 +'+e.morale)));
     if (sel) {
       const used = sel.trainWeek === key ? sel.trainCount : 0;
       right.appendChild(h('div', { class: 'panel row' }, NX.UI.playerCard(sel, w, { mini: true }), h('div', { class: 'col grow' }, h('b', null, `${sel.name} 的训练`), h('div', { class: 'hint' }, `本周已训练 ${used}/${NX.Club.DAILY_LIMIT} 次（游戏日程以“周”为单位）。同周第2、3次训练收益分别衰减至 60%、35%；每次训练消耗体能；达到潜力上限后几乎不再成长；进攻/防守/门将教练评分会放大收益。`), NX.UI.radarEl(sel, null, 190))));
@@ -300,7 +302,7 @@
       sfx(r.grade.startsWith('S') ? 'WORLD' : r.grade === 'A' ? 'MASTER' : 'click');
       modal(h('div', { class: 'col', style: { width: '420px', alignItems: 'center' } }, h('div', { class: 'gradebig', style: { color: col } }, r.grade), score != null ? h('div', null, '得分 ' + score) : h('div', { class: 'dim' }, '自动训练'),
         h('div', { class: 'col', style: { width: '100%' } }, Object.entries(r.gains).map(([k, g]) => h('div', { class: 'row between hint' }, h('span', null, (Object.values(M.SUB).flat().find(x => x[0] === k) || [k, k])[1]), h('span', null, `经验 +${g.amt}${g.up ? `　→ 属性 +${g.up}` : ''}`)))),
-        h('div', { class: 'hint' }, `收益系数 ${Math.round(r.decay * 100)}% · 体能 -${r.fatigue} · 本周剩余 ${r.left} 次`), r.ovrAfter !== r.ovrBefore ? h('div', { class: 'good' }, `总评 ${r.ovrBefore} → ${r.ovrAfter}`) : null,
+        h('div', { class: 'hint' }, `收益系数 ${Math.round(r.decay * 100)}% · 体能 -${r.fatigue} · 本周剩余 ${r.left} 次`), h('div',{class:r.hurt?'bad':'good'},r.hurt?'训练中受伤（预计缺阵1周）':'士气 +'+r.moraleGain+' · 受伤风险 '+(r.risk*100).toFixed(1)+'%'), r.ovrAfter !== r.ovrBefore ? h('div', { class: 'good' }, `总评 ${r.ovrBefore} → ${r.ovrAfter}`) : null,
         h('button', { class: 'btn primary', onclick: () => { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); refresh(); } }, '确定')), { title: '训练结果' });
     }
     return h('div', { class: 'row', style: { alignItems: 'flex-start' } }, left, right);
@@ -308,3 +310,4 @@
   NX.UI.trainingCenter = trainingCenter;
   NX.UI.TRAIN_GAMES = GAMES;
 })(globalThis.NX = globalThis.NX || {});
+
