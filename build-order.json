@@ -11,6 +11,7 @@
   "src/data/club-archive-affiliations.js",
   "src/data/club-archive.js",
   "src/data/legacy-pictures.js",
+  "src/data/obey-catalog.js",
   "src/data/boots.js",
   "src/data/sponsors.js",
   "src/core/model.js",

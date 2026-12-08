@@ -264,3 +264,7 @@ tests/    run.js(逻辑验收) browser.py(浏览器验收) perf.js(性能) fixtu
 7. 更丰富的比赛动画（球员动作帧、完整回放录像）、战术解谜与任意球小游戏。
 8. TypeScript 迁移与模块化构建（esbuild）。
 
+
+### 0.8.1 · European Heritage & Obey Festival
+- European groups contain at least 20 real clubs where the expanded top-five league pool permits it. Prior sporting results determine qualification first; the lowest-ranked fictional direct qualifiers may be replaced by the best-ranked real reserves to meet the 20-seat quota. The player club retains earned qualification. Sparse legacy worlds add named historical clubs at a new, unplayed season (simulated squads); completed fixtures and save history remain intact.
+- Obey: 121 virtual catalogue entries, including cars, houses, private aircraft, fragrance and lifestyle goods, with labelled product/category photos and fallbacks. Seven holiday weeks follow the simulated August-to-July calendar, actual sale prices are booked to personal wealth; no real commerce or club-fund charges.

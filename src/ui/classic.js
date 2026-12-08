@@ -111,6 +111,7 @@
         final?h('div',{class:'row between wrap'},club(w,final.home,36),h('b',null,final.aggregate?.join('–')||'VS'),club(w,final.away,36)):null,
         h('p',null,next?'下一比赛日 '+date(w,next.week,'europe')+' · '+E.fixtureName(next):'本阶段赛果已全部确认。'),
         h('p',null,`联赛直通 ${e.domestic.length} 队 · 正赛名单 ${e.entrants.length||'待资格赛'}`),
+        h('p',{class:'hint'},E.realCount(w,e.entrants.length?e.entrants:e.domestic)<20?'旧赛季保留已开始的赛事；下一新赛季启用真实球队20席保障。':'真实球队至少20席 · 成绩优先，必要时按排名补足；自建球队正常竞争。'),
         button('查看全部比赛日',()=>go('career',{tab:'europe',euro:'fixtures'}))));
       if(e.winner)p.append(h('section',{class:'euro-card',style:{background:finalBackground}},h('h3',null,'赛季欧冠最佳阵容'),
         h('ol',{style:{columns:'2',columnGap:'24px'}},E.bestXI(w,e).map(id=>h('li',null,w.players[id].name,' · ',w.players[id].pos)))));
