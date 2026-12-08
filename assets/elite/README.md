@@ -1,2 +1,2 @@
 # Elite portrait atlas
-Six generated portrait atlases (A–F), each 7 rows × 7 columns. These depict entirely fictional players; no photographs or claimed likenesses of real athletes. All images generated for this project. UI slices the atlas in CSS without downloading remote imagery.
+Seven original AI-generated photo atlases (A–G), each 7×7. A–F contain fictional adult men, G fictional adult women; all portraits are original and do not depict actual people or actors. No copied movie/game artwork. UI slices images in CSS.

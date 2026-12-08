@@ -9,8 +9,20 @@ const defs=[
  {key:'liberty',name:'土耳其自由',latin:'Turkish Liberty FC',short:'TLF',country:'TUR',city:'Istanbul',stadium:'Liberty Bosphorus Arena',colors:['#a12943','#eeeeee'],mark:'bird',level:83,rep:81,style:'counter',formation:'4-3-3',culture:'attack',strategy:[1.05,1.25,0.7,1.55,1.0],budget:145000000},
  {key:'roxes',name:'骆克赛斯马赖顿',latin:'Roxes Marighton FC',short:'RMF',country:'ENG',city:'Brighton',stadium:'Marighton Crown Park',colors:['#34285e','#d3b5ff'],mark:'crown',level:86,rep:84,style:'totalfootball',formation:'4-2-3-1',culture:'attack',strategy:[1.0,1.6,1.0,1.2,0.4],budget:200000000},
  {key:'portugal-union',name:'葡萄牙联盟',latin:'Portuguese Alliance FC',short:'PAF',country:'POR',city:'Lisbon',stadium:'Atlantic Union Arena',colors:['#125945','#eba956'],mark:'compass',level:84,rep:82,style:'tikitaka',formation:'4-3-3',culture:'youth',strategy:[1.8,1.3,0.4,1.4,0.8],budget:150000000},
- {key:'stockholm-city',name:'斯德哥尔摩城',latin:'Stockholm City Nexus',short:'SCN',country:'SWE',city:'Stockholm',stadium:'Nordic Light Stadium',colors:['#164f86','#f0d377'],mark:'aurora',level:80,rep:76,style:'highpress',formation:'4-4-2',culture:'community',strategy:[1.25,1.6,0.2,1.3,1.25],budget:95000000}
+ {key:'stockholm-city',name:'斯德哥尔摩城',latin:'Stockholm City Nexus',short:'SCN',country:'SWE',city:'Stockholm',stadium:'Nordic Light Stadium',colors:['#164f86','#f0d377'],mark:'aurora',level:80,rep:76,style:'highpress',formation:'4-4-2',culture:'community',strategy:[1.25,1.6,0.2,1.3,1.25],budget:95000000},
+ {key:'hogwarts',name:'霍格沃茨',latin:'Hogwarts Football XI',short:'HGW',country:'SCO',city:'Edinburgh',stadium:'Starlight Academy Arena',colors:['#382e5d','#e2be65'],mark:'bookstar',level:55,rep:44,style:'balanced',formation:'4-3-3',culture:'youth',strategy:[0.2,0.2,0.1,0.4,1.2],budget:65000000,sleeper:true}
 ];
 const by=Object.fromEntries(defs.map(d=>[d.key,d]));
-NX.EliteData={defs,by,atlasCount:6,cells:7,portraitCount:294};
+// Fictional crossover name labels; all football biographies, statistics and portraits are original game content.
+const hogwarts=[
+ ['阿不思·邓布利多','Albus Dumbledore','m',30,94],['罗恩·韦斯莱','Ron Weasley','m',21,84],
+ ['小天狼星·布莱克','Sirius Black','m',26,90],['莱姆斯·卢平','Remus Lupin','m',27,88],['鲁伯·海格','Rubeus Hagrid','m',29,89],['阿拉斯托·穆迪','Alastor Moody','m',28,86],
+ ['金妮·韦斯莱','Ginny Weasley','f',21,88],['尼法朵拉·唐克斯','Nymphadora Tonks','f',23,87],['塞德里克·迪戈里','Cedric Diggory','m',22,86],['弗雷德·韦斯莱','Fred Weasley','m',23,85],
+ ['西弗勒斯·斯内普','Severus Snape','m',29,93],['米勒娃·麦格','Minerva McGonagall','f',30,90],['赫敏·格兰杰','Hermione Granger','f',21,94],['纳威·隆巴顿','Neville Longbottom','m',21,84],['卢娜·洛夫古德','Luna Lovegood','f',20,88],
+ ['德拉科·马尔福','Draco Malfoy','m',22,89],['乔治·韦斯莱','George Weasley','m',23,86],['秋·张','Cho Chang','f',22,85],['威克多尔·克鲁姆','Viktor Krum','m',25,91],['芙蓉·德拉库尔','Fleur Delacour','f',23,90],
+ ['哈利·波特','Harry Potter','m',21,96],['汤姆·里德尔','Tom Riddle','m',26,95],['海拉','Hela','f',26,91],
+ ['詹姆·波特','James Potter','m',18,88],['莉莉·波特','Lily Potter','f',18,89],['奥利弗·伍德','Oliver Wood','m',18,86],['迪安·托马斯','Dean Thomas','m',18,82],['西莫·斐尼甘','Seamus Finnigan','m',18,82],
+ ['帕德玛·佩蒂尔','Padma Patil','f',18,83],['帕瓦蒂·佩蒂尔','Parvati Patil','f',18,84],['拉文德·布朗','Lavender Brown','f',18,82],['汉娜·艾博','Hannah Abbott','f',18,81],['苏珊·博恩斯','Susan Bones','f',18,82],['厄尼·麦克米兰','Ernie Macmillan','m',18,82],['贾斯廷·芬列里','Justin Finch-Fletchley','m',18,82],['安吉利娜·约翰逊','Angelina Johnson','f',18,88],['凯蒂·贝尔','Katie Bell','f',18,85],['艾丽娅·斯平内特','Alicia Spinnet','f',18,84],['李·乔丹','Lee Jordan','m',18,82],['科林·克里维','Colin Creevey','m',18,81],['丹尼斯·克里维','Dennis Creevey','m',18,80],['潘西·帕金森','Pansy Parkinson','f',18,84],['布雷斯·扎比尼','Blaise Zabini','m',18,84],['西奥多·诺特','Theodore Nott','m',18,83],['格雷戈里·高尔','Gregory Goyle','m',18,83],['文森特·克拉布','Vincent Crabbe','m',18,82],['珀西·韦斯莱','Percy Weasley','m',18,83],['比尔·韦斯莱','Bill Weasley','m',18,86],['查理·韦斯莱','Charlie Weasley','m',18,86],['加布丽·德拉库尔','Gabrielle Delacour','f',18,85],['罗米达·万尼','Romilda Vane','f',18,82],['科马克·麦克拉根','Cormac McLaggen','m',18,83],['迈克尔·科纳','Michael Corner','m',18,82],['安东尼·戈德斯坦','Anthony Goldstein','m',18,82],['泰瑞·布特','Terry Boot','m',18,83],['扎卡赖斯·史密斯','Zacharias Smith','m',18,82],['马库斯·弗林特','Marcus Flint','m',18,86],['罗杰·戴维斯','Roger Davies','m',18,84],['佩内洛普·克里瓦特','Penelope Clearwater','f',18,84],['玛丽埃塔·艾克莫','Marietta Edgecombe','f',18,81]
+];
+NX.EliteData={defs,by,hogwarts,atlasCount:7,cells:7,malePortraitCount:294,portraitCount:343};
 })(globalThis.NX=globalThis.NX||{});
