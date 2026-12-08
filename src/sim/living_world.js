@@ -738,7 +738,7 @@
     if (c.id === w.userClub || !w.livingWorld?.clubs[c.id]) return spec;
     const coach = sr(w, c, 'head'), analyst = sr(w, c, 'analyst'), technical = sr(w, c, 'technical');
     const history = (opp.matchScouting || []).slice(-(2 + Math.floor(analyst / 20)));
-    const tactics = { ...spec.tactics };
+    const learned=NX.Dynasty?.record(w,c), tactics = {...spec.tactics,...(learned?.matches>=5?NX.Dynasty.report(w,c,opp).tactics:{})};
     const average = field => history.reduce((n, h) => n + (h.tendency[field] || 0), 0);
     const press = history.reduce((n, h) => n + h.press, 0) / (history.length || 1);
     const left = average('left'), right = average('right');

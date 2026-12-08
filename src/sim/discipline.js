@@ -147,7 +147,7 @@
     if(!['home','draw','away'].includes(pick))return {ok:false,why:'无效预测'};
     const f=predictionFixtures(w).find(x=>x.key===key);if(!f)return {ok:false,why:'该场比赛不可预测'};
     const state=predictionState(w),id=w.year+':'+key;if(state.entries.some(x=>x.id===id))return {ok:false,why:'已提交此场预测'};
-    state.entries.unshift({id,year:w.year,key,home:f.home,away:f.away,pick,status:'pending'});return {ok:true};
+    state.entries.unshift({id,year:w.year,key,home:f.home,away:f.away,pick,probabilities:NX.Dynasty.probabilities(w,f),status:'pending'});return {ok:true};
   }
   function settlePrediction(w,f,S){const state=w.predictions;if(!state)return;const x=state.entries.find(x=>x.id===w.year+':'+f.key&&x.status==='pending');if(!x)return;const h=S.teams[0].score,a=S.teams[1].score;x.result=h>a?'home':h<a?'away':'draw';x.score=[h,a];x.status=x.result===x.pick?'correct':'incorrect';if(x.status==='correct')state.points+=3;}
   NX.Discipline = { predictionState,predictionFixtures,predict,settlePrediction,ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
