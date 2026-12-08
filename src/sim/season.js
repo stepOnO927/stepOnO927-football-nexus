@@ -353,7 +353,7 @@
     for (const L of w.leagues) {
       const tb = table(w, L.id);
       tb.slice(-2).forEach(row => {
-        const c = w.clubs[row.id]; if (c.id === w.userClub || row.p < 8) return;
+        const c = w.clubs[row.id]; if (c.id === w.userClub || row.p < 8 || c.eliteKey==='hogwarts'&&c.hogwartsPhase==='dormant') return;
         const lost = row.form.filter(x => x === 'L').length;
         if (lost >= 4 && rng.chance(0.25)) {
           const old = NX.Club.staffOf(w, c, 'head');
@@ -443,7 +443,7 @@
       for (const id of c.youth.slice()) {
         const p = w.players[id]; if (p.age < 19) { p.level = p.age <= 15 ? 'U15' : p.age <= 16 ? 'U17' : 'U19'; continue; }
         const range = p.potScout || NX.Youth.scoutRange(p, NX.Club.sr(w, c, 'youthHead'));
-        if ((range[0] + range[1]) / 2 >= NX.World.TIERS[NX.Club.tierOf(w, c)].ovr - 2 && c.squad.length < 30) NX.Youth.promote(w, c, id); else NX.Youth.release(w, c, id);
+        if ((c.eliteKey==='hogwarts'||(range[0] + range[1]) / 2 >= NX.World.TIERS[NX.Club.tierOf(w, c)].ovr - 2) && c.squad.length < 30) NX.Youth.promote(w, c, id); else NX.Youth.release(w, c, id);
       }
       NX.Youth.intake(w, c, rng);
       // 空缺岗位自动补招

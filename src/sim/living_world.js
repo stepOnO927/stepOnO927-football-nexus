@@ -22,7 +22,7 @@
   const coreRoles = ['head', 'assistant', 'chair', 'ceo', 'director', 'technical', 'finance', 'scout', 'fieldScout', 'youthHead', 'analyst', 'physio', 'commercial', 'legal'];
   const phases = ['长期观察', '感兴趣', '重点关注', '准备报价', '正式谈判'];
   const basque = c => /毕尔巴鄂竞技|Athletic (?:Club|Bilbao)/i.test(c.name);
-  const eligible = (c, p) => (!c.eliteAI||!p.real) && (!basque(c) || p.basqueEligible === true || p.youth && p.club === c.id || /^(Bilbao|Bilbo|Barakaldo|Vitoria-Gasteiz|Donostia|San Sebastián|Pamplona|Iruña|Bayonne|Biarritz|毕尔巴鄂|潘普洛纳|圣塞瓦斯蒂安)$/i.test(p.birthCity || ''));
+  const eligible = (c, p) => (c.eliteKey!=='hogwarts'||!!p.hogwartsKey) && (!c.eliteAI||!p.real) && (!basque(c) || p.basqueEligible === true || p.youth && p.club === c.id || /^(Bilbao|Bilbo|Barakaldo|Vitoria-Gasteiz|Donostia|San Sebastián|Pamplona|Iruña|Bayonne|Biarritz|毕尔巴鄂|潘普洛纳|圣塞瓦斯蒂安)$/i.test(p.birthCity || ''));
 
   function staffProfile(w, s) {
     const r = seeded(w, 'staff', s.id);
@@ -630,6 +630,7 @@
     return { ok: true };
   }
   function staffMarket(w, c) {
+    if(c.eliteKey==='hogwarts'&&c.hogwartsPhase==='dormant')return;
     const roles = coreRoles.filter(role => !['chair', 'ceo'].includes(role));
     const role = roles.find(r => !NX.Club.staffOf(w, c, r)) || roles[(stamp(w) + NX.hashStr(c.id)) % roles.length];
     const old = NX.Club.staffOf(w, c, role);
