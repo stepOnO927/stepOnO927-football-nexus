@@ -20,7 +20,7 @@ async def main():
             # Select bench first, then the goalkeeper. Confirm role penalty preview.
             await modal.locator(".grid > .col").nth(1).locator("button").first.click()
             await modal.locator(".grid > .col").nth(0).locator("button").first.click()
-            await expect(modal.get_by_text("有效评分",exact=False)).to_be_visible()
+            await expect(modal.locator(".panel > b").filter(has_text="有效评分")).to_be_visible()
             await modal.get_by_role("button",name="确认换人").click()
             assert await page.evaluate("NX.UI.App.matchS.teams[0].subsLeft")==4
             await modal.get_by_role("button",name="场上自由换位").click()
