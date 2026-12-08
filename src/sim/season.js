@@ -160,6 +160,7 @@
     const userClub=w.clubs[w.userClub],unavailable=userClub?.squad.filter(id=>w.players[id]?.injury>0||w.players[id]?.ban>0)||[];
     NX.Suspensions.serve(w,f);
     NX.LivingWorld.recordMatch(w, S);
+    NX.Dynasty?.recordMatch(w,f,S);
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
     NX.Discipline?.settlePrediction(w,f,S);
     const hc = w.clubs[f.home], ac = w.clubs[f.away];

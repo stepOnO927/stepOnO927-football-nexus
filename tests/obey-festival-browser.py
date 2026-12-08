@@ -16,7 +16,7 @@ async def main():
             await page.route(url,lambda r:r.fulfill(status=200,content_type="text/html; charset=utf-8",body=fixture))
             await page.goto(url)
             await page.evaluate("""()=>{window.w=NX.World.create({seed:'obey-081-ui',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});NX.UI.App.w=w;NX.UI.Settings.theychatAI=false;w.week=14;NX.Empire.initProfile(w).wealth=10000000;NX.Phone.open(w,'obey');}""")
-            await expect(page.locator(".obey-card")).to_have_count(121)
+            await expect(page.locator(".obey-card")).to_have_count(421)
             await expect(page.get_by_text("双11 · 节日特惠",exact=True)).to_be_visible()
             await page.get_by_role("searchbox",name="搜索 Obey 商品").fill("兰博基尼")
             await expect(page.locator(".obey-card")).to_have_count(3)
@@ -31,7 +31,7 @@ async def main():
             await page.get_by_text("赠送礼物",exact=True).click()
             assert await page.evaluate("()=>NX.Obey.state(w).gifts.length") == 1
             assert not errors,errors
-            print("Mobile Obey 121 entries, search/sorting, discount checkout, inventory and gift passed.")
+            print("Mobile Obey 421 entries, search/sorting, discount checkout, inventory and gift passed.")
         finally:
             await b.close()
 if __name__=="__main__":asyncio.run(main())

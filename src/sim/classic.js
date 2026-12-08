@@ -294,13 +294,14 @@
     const hc = clubRotation(w,w.clubs[f.home],f), ac = clubRotation(w,w.clubs[f.away],f);
     const strength = c => NX.Club.strength(w,c) + (NX.Club.sr(w,c,'head')-50)/12 +
       NX.U.avg(c.lineup.slots.map(id=>w.players[id]?.fitness||60))/12 + (c.formIdx||0)*2;
-    const sh = strength(hc), sa = strength(ac);
+    const plan=(c,o)=>{const r=NX.Dynasty.record(w,c);if(!r||r.matches<5)return 0;const p=NX.Dynasty.report(w,c,o);return Math.min(1.2,Math.max(0,p.notes.length-1)*.4+(r.matches>=20?.4:0));};
+    const sh = strength(hc)+plan(hc,ac), sa = strength(ac)+plan(ac,hc);
     const lh = clamp(1.4 * Math.exp((sh - sa) / 14) + (f.final ? 0 : 0.18), 0.2, 4.5), la = clamp(1.15 * Math.exp((sa - sh) / 14), 0.15, 4.2);
     let hs = poisson(rng, lh), as = poisson(rng, la);
     let pens = null, winner = hs > as ? 0 : hs < as ? 1 : -1;
     const ko = f.comp === 'cup';
     if (winner < 0 && ko) { const ph = 3 + Math.round(rng.next() * 2), pa = 3 + Math.round(rng.next() * 2); pens = ph === pa ? [ph + 1, pa] : [ph, pa]; winner = pens[0] > pens[1] ? 0 : 1; }
-    const S = { _quick: true, teams: [{ score: hs }, { score: as }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
+    const S = { _quick: true, teams: [{ score: hs,id:hc.id,idx:0,formation:hc.formation,tactics:NX.Dynasty.report(w,hc,ac).tactics,tendency:{} }, { score: as,id:ac.id,idx:1,formation:ac.formation,tactics:NX.Dynasty.report(w,ac,hc).tactics,tendency:{} }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
     [hc, ac].forEach((c, ti) => {
       NX.Club.validateLineup(w, c);
       const selected=c.lineup.slots.map(id=>w.players[id]).filter(Boolean);

@@ -3,7 +3,7 @@ const w=NX.World.create({seed:'heritage-and-sales',year:2024,settings:{classic:t
 const c=w.clubs[w.userClub],P=NX.Empire.initProfile(w),cash=c.money;
 assert.ok(O.catalog.length>=100);
 assert.equal(new Set(O.catalog.map(p=>p.id)).size,O.catalog.length);
-assert.ok(O.catalog.every(p=>Number.isFinite(p.price)&&p.price>0&&p.name&&p.cat&&(p.image||p.photo)&&(!p.photo||NX.LegacyPics.IDX[p.photo])&&(!p.image||/^https:\/\//.test(p.image)&&p.source)));
+assert.ok(O.catalog.every(p=>Number.isFinite(p.price)&&p.price>0&&p.name&&p.cat&&(p.image||p.photo||p.illustration&&p.kind&&p.variant)&&(!p.photo||NX.LegacyPics.IDX[p.photo])&&(!p.image||/^https:\/\//.test(p.image)&&p.source)));
 for(const id of ['revuelto','urus','monaco-penthouse','algarve-villa','g650-private'])assert.ok(O.product(id));
 const events=new Map();for(let week=0;week<52;week++){const f=O.festival({year:2024,week});if(f)for(const name of f.names)events.set(name,week);}
 for(const name of ['双11','黑色星期五','网络星期一','圣诞节','元旦','情人节','618'])assert.ok(events.has(name),name);
@@ -36,4 +36,4 @@ assert.ok([...originalIds].every(id=>!!legacy.clubs[id]));assert.equal(legacy.us
 assert.equal(new Set(legacy.leagues.flatMap(l=>l.clubs)).size,Object.keys(legacy.clubs).length);
 assert.ok(legacy.leagues.every(l=>l.clubs.every(id=>legacy.clubs[id].league===l.id)));
 assert.ok(Object.values(legacy.clubs).filter(x=>x.rosterSimulated).every(x=>x.squad.length>=11&&x.realKey));
-console.log('121-item catalogue, 7 holidays, luxury limits, actual charges, gifts, reload, 32 entrants, legacy 10-team retrofit and preservation passed.');
+console.log('421-item catalogue, 7 holidays, luxury limits, actual charges, gifts, reload, 32 entrants, legacy 10-team retrofit and preservation passed.');

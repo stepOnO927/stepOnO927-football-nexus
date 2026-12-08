@@ -77,6 +77,7 @@ jobs:
           python3 tests/competition-ui-browser.py
           python3 tests/dressing-browser.py
           python3 tests/obey-festival-browser.py
+          python3 tests/dynasty-browser.py
           python3 tests/elite-browser.py
           python3 tests/match-economy-browser.py
       - uses: actions/configure-pages@v5
@@ -113,6 +114,7 @@ jobs:
           node tests/europe-event-save.js
           node tests/competition-ui.js
           node tests/dressing-obey.js
+          node tests/dynasty.js
           node tests/heritage-obey.js
           node tests/europe-heritage.js
           node tests/real-career-generations.js

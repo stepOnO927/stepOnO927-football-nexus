@@ -14,6 +14,7 @@
   "src/data/elite-clubs.js",
   "src/data/legacy-pictures.js",
   "src/data/obey-catalog.js",
+  "src/data/obey-home.js",
   "src/data/boots.js",
   "src/data/sponsors.js",
   "src/core/model.js",
@@ -69,7 +70,8 @@
   "src/sim/web-community.js",
   "src/sim/match-replay.js",
   "src/sim/person-mail.js",
-  "src/sim/dressing.js"
+  "src/sim/dressing.js",
+  "src/sim/dynasty.js"
  ],
  "ui": [
   "src/ui/core.js",
