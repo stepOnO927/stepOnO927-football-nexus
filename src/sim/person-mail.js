@@ -87,6 +87,7 @@ function fallback(w,l,v,d){
  if(d==='counter')return (strong?'我不打算在目前的条件上直接点头。':'谢谢你的提议，我希望先把条件谈清楚。')+'我的条件是：'+describe(l.counterTerms)+'。';
  if(d==='accept')return l.kind==='task'?'这个任务符合我的职责。我愿意接手，确认后我会安排工作。':l.kind==='national'?'我愿意为国家队出战。请在正式名单中确认征召。':l.kind==='meeting'?'可以，我们安排一次面谈吧。':strong?'这个方案值得我认真考虑，我愿意进入正式合同阶段。':'谢谢认可，我愿意按目前的方向进入正式谈判。';
  if(d==='respond'){
+  if(l.kind==='message'&&l.body)return NX.Theychat.fallbackReply(w,v.who,l.body);
   if(who&&p.injury)return '谢谢你联系我。我目前还需要 '+p.injury+' 周左右处理伤病，等恢复后我希望能重新参与球队安排。';
   if(who&&p.club===c.id&&p.morale<55)return '我最近在队里的状态不太好。如果你愿意的话，我想谈谈接下来的出场和训练安排。';
   if(!who)return '收到你的来信。我会根据'+v.who.role+'的职责认真考虑，你可以继续告诉我具体想讨论的内容。';
@@ -101,7 +102,7 @@ function inspectReply(w,l,v,model,opts={}){
  let structured;try{structured=JSON.parse(raw);}catch{}
  const parsed=raw.match(/^(ACCEPT|COUNTER|REFUSE|RESPOND|QUESTION|DEFER)[：:\s]+([\s\S]{4,350})$/i);
  const candidate=typeof structured?.action==='string'?structured.action.toLowerCase():parsed?.[1].toLowerCase()||(l.kind==='message'&&raw&&!raw.startsWith('{')?'respond':null);
- const message=typeof structured?.message==='string'?structured.message.trim():parsed?.[2]?.trim()||(l.kind==='message'?raw:'');
+ const original=typeof structured?.message==='string'?structured.message:parsed?.[2]||(l.kind==='message'?raw:'');const message=NX.Theychat.cleanDialogue(original,350)||'';
  const previous=st(w).letters.filter(x=>x.to===l.to&&x.id!==l.id&&x.response).slice(0,5).map(x=>x.response);
  const invalidCounter=candidate==='counter'&&structured?.terms&&Number.isFinite(structured.terms.wage)&&structured.terms.wage<l.wage;
  const earlyReturn=v.who.kind==='player'&&(v.who.entity.injury||0)>1&&/(?:本周|这周|下周|明天).{0,12}(?:复出|重返赛场|正式比赛)/u.test(message)&&!/(?:不能|不会|无法|不可能|尚不能).{0,8}(?:复出|重返赛场|正式比赛)/u.test(message);

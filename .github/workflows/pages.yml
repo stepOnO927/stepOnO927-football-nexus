@@ -53,6 +53,7 @@ jobs:
           node tests/theychat.js
           node tests/social-career.js
           node tests/theychat-model.js
+          node tests/dialogue-final.js
           node tests/person-mail.js
           node tests/person-mail-flow.js
           node tests/identity-upgrade.js

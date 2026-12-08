@@ -23,7 +23,7 @@ async function question(w,s,f){
  const schema={type:'object',properties:{action:{enum:['question']},message:{type:'string',minLength:8,maxLength:200},terms:{type:'object',properties:{choices:{type:'array',minItems:3,maxItems:3,items:{type:'string',maxLength:180}}},required:['choices']}},required:['action','message','terms']};
  const r=await model({text:'向俱乐部老板发问并给三个不同回答角度。',游戏内事实:f.text,原问题:f.question,难度:f.difficulty,已回答:s.rounds.slice(-2)},'你是虚构足球存档的记者，依据提供的游戏内事实提出一条问题，不得编造现实人物事件。难度高时针对矛盾追问。choices依次为支持、承担责任、保守回避，各自写完整中文回答。',schema);
  const target=f.target?(f.target.startsWith('player:')?w.players[f.target.slice(7)]:w.staff[f.target.slice(6)]):null;
- if(r?.action==='question'&&typeof r.message==='string'&&r.message.length<=200&&(!target||r.message.includes(target.name))){f.question=r.message;f.model=true;const choices=r.terms?.choices;if(Array.isArray(choices)&&choices.length===3&&choices.every(x=>typeof x==='string'&&x.length>=4&&x.length<=180)&&new Set(choices).size===3)f.choices=f.choices.map((x,i)=>({...x,text:choices[i]}));}
+ if(r?.action==='question'&&typeof r.message==='string'&&r.message.length<=200&&(!target||r.message.includes(target.name))){f.question=r.message;f.model=true;const choices=r.terms?.choices;if(Array.isArray(choices)&&choices.length===3&&choices.every(x=>typeof x==='string'&&x.length>=4&&!!NX.Theychat.cleanDialogue(x,180))&&new Set(choices).size===3)f.choices=f.choices.map((x,i)=>({...x,text:NX.Theychat.cleanDialogue(choices[i],180)}));}
 }
 async function evaluate(w,s,f,text){
  const schema={type:'object',properties:{action:{enum:['support','accountability','deflect','attack']},message:{type:'string'}},required:['action','message']};
