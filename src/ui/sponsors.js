@@ -2,7 +2,6 @@
 (function (NX) {
   'use strict';
   const { h, toast }=NX.UI, { list,byId,rights,benefits }=NX.SponsorCatalog, B=NX.Boss;
-  const modelAttempts=new WeakSet();
   const money=n=>new Intl.NumberFormat('zh-CN',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
   const stars=p=>p.country?'国家战略级':'★'.repeat(p.stars);
   const source=p=>p.image?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.image.replaceAll(' ','_')):'';
@@ -53,7 +52,6 @@
     const card=(...children)=>h('article',{class:'boss-card'},children);
     const dim=text=>h('p',{class:'boss-help'},text);
     const select=(name,choices,value)=>h('select',{'aria-label':name},choices.map(([k,l])=>h('option',{value:k,selected:String(k)===String(value)},l)));
-    const label=(text,input)=>h('label',null,text,input);
     const deals=()=>Object.values(s.deals).filter(d=>d.club===c.id).sort((a,b)=>(b.messages.at(-1)?.id||0)-(a.messages.at(-1)?.id||0));
     const contracts=()=>Object.values(s.contracts).filter(x=>x.club===c.id).sort((a,b)=>b.starts-a.starts);
     const done=(result,text)=>{
@@ -99,7 +97,7 @@
         tier.addEventListener('change',()=>{filter=tier.value;count=12;fill();});
         fill();
       } else if(tab==='消息') {
-        if(!deals().length)content.append(dim('提交招商申请后，品牌代表的答复会在这里和收件箱出现。'));
+        if(!deals().length)content.append(dim('选择赞助项目即可查看正式报价；主动邀请和续约也会在这里出现。'));
         if(B.unread(w))content.append(button('全部消息已读',()=>{
           for(const d of deals())B.read(w,d);
           save();render();
@@ -109,7 +107,7 @@
           const unread=B.unreadDeal(w,d);
           content.append(card(h('div',{class:'boss-row'},emblem(w,p),h('div',null,h('h3',null,p.name),
             dim(B.market[d.status]+' · '+(d.messages.at(-1)?.text.slice(0,62)||'等待商务团队审核')+(unread?' · '+unread+' 未读':'')))),
-            button('打开会话',()=>{picked=d.id;render();})));
+            button('查看报价',()=>{picked=d.id;render();})));
         }
       } else if(tab==='合同') {
         const offers=deals().filter(d=>d.status==='offer');
@@ -163,7 +161,7 @@
         h('strong',{class:'boss-value'},money(a)+'–'+money(b)+' / 季'),
         dim(p.focus+' · '+benefits[p.benefit]),
         dim(`${p.representative} · ${!opened?'本周期暂停招商':pool.places?'开放申请':'席位已满'} · ${p.stars===6?'11–25':p.stars===5?'3–10':'1–3'} 游戏日`),
-        profileId?null:button('查看项目与条件',()=>{profileId=p.id;render();}));
+        profileId?null:button('查看合同报价',()=>{const existing=deals().find(d=>d.sponsor===p.id&&['review','offer','counter'].includes(d.status));if(existing){tab='消息';picked=existing.id;render();}else if(opened&&pool.places&&B.eligible(w,p,c,stats)){const result=B.quote(w,p.id);if(done(result)){tab='消息';picked=result.deal.id;render();}}else{profileId=p.id;render();}}));
     }
     function detail(content,p) {
       content.append(listing(p));
@@ -178,72 +176,78 @@
       if(['led','screen','stadium'].includes(p.right)&&w.year>=2019)content.append(photo('Barcelona Olympic Stadium (48189741667).jpg',
         '体育场广告场景参考','Ronnie Macdonald','by/2.0'));
       const existing=deals().find(d=>d.sponsor===p.id&&['review','offer','counter'].includes(d.status));
-      if(existing)content.append(button('继续当前谈判',()=>{tab='消息';profileId=null;picked=existing.id;render();}));
+      if(existing)content.append(button('查看当前合同报价',()=>{tab='消息';profileId=null;picked=existing.id;render();}));
       else if(!eligible||!B.openProject(w,p)||!pool.places)content.append(dim('当前无法提交申请。项目会随游戏推进重新开放。'));
-      else content.append(form(p,B.defaults(w,p,c),'提交合作申请',terms=>{
-        const result=B.apply(w,p.id,terms);
-        if(done(result,'申请已提交')){picked=result.deal.id;profileId=null;tab='消息';render();}
-      }));
+      else content.append(button('查看正式报价',()=>{
+        const result=B.quote(w,p.id);
+        if(done(result,'赞助商报价已返回')){picked=result.deal.id;profileId=null;tab='消息';render();}
+      },false,'primary'));
     }
-    function form(p,t,submit,onSubmit,reply=false) {
+    function table(rows) {
+      const style={width:'100%',tableLayout:'fixed',borderCollapse:'collapse',fontSize:'inherit'};
+      const cell={padding:'10px 6px',verticalAlign:'top',borderBottom:'1px solid rgba(130,165,185,.22)',overflowWrap:'anywhere',whiteSpace:'normal'};
+      return h('table',{style,'aria-label':'赞助合同条款'},h('tbody',null,rows.map(([key,value])=>
+        h('tr',null,h('th',{scope:'row',style:{...cell,width:'36%',textAlign:'left',fontWeight:'600'}},key),h('td',{style:cell},value)))));
+    }
+    const exposureNames={local:'本地活动',national:'全国宣传',global:'全球宣传'};
+    const targetNames={balanced:'常规指标',ambitious:'挑战指标'};
+    function contractRows(p,t) {
+      return [['每季赞助费',money(t.annual)],['合同年限',t.years+' 年'],['合同总金额',money(t.annual*t.years)],
+        ['付款方式','每周分期到账'+(p.country?'（35% 为设施专项）':'')],['广告权益',rights[t.right]],
+        ['同业排他',t.exclusive?'是':'否'],['商业曝光',exposureNames[t.exposure]],['任务难度',targetNames[t.target]],
+        ['设施建设',t.build?NX.Club.FAC[t.build]?.cn||t.build:'无'],['特殊资源',benefits[p.benefit]],
+        ['任务方向',p.metrics.map(k=>B.metrics[k]).join('、')],
+        ...(t.extra?[['历史备注（非额外承诺）',t.extra]]:[]),
+        ...(p.country?[['专项用途',p.facilities.map(k=>NX.Club.FAC[k].cn).join('、')]]:[])];
+    }
+    function form(p,t,onSubmit) {
       const f=h('form',{class:'boss-card boss-form'});
-      const annual=h('input',{type:'number',min:1000,step:1,required:true,value:t.annual});
+      const annual=h('input',{type:'number',min:1000,max:Math.floor(B.annualRange(w,p,c)[1]*1.3),step:1,required:true,value:t.annual,'aria-label':'每季报价'});
       const years=select('合同年限',[[1,'1 年'],[2,'2 年'],[3,'3 年']],t.years);
       const right=select('广告位置',Object.entries(rights),t.right);
-      const exposure=select('商业曝光',[['local','本地活动'],['national','全国宣传'],['global','全球宣传']],t.exposure);
-      const target=select('可接受任务',[['balanced','常规指标'],['ambitious','挑战指标']],t.target);
-      const build=select('建设计划',[['','暂无'],...Object.entries(NX.Club.FAC).map(([k,f])=>[k,f.cn])],t.build);
-      const exclusive=h('input',{type:'checkbox',checked:t.exclusive});
-      const extra=h('textarea',{maxlength:280,placeholder:'额外资源需求'},t.extra||'');
-      const letter=reply?h('textarea',{maxlength:1000,placeholder:'向品牌代表说明反提案'},''):null;
-      f.append(h('h3',null,p.name+' · 合作条款'),label('每季报价 (€)',annual),label('合同年限',years),label('广告位置',right),
-        label('商业曝光',exposure),label('任务目标',target),label('设施建设',build),label('同业排他',exclusive),label('额外资源需求',extra),
-        letter?label('还价说明',letter):null,h('button',{class:'boss-button primary',type:'submit'},submit));
+      const exposure=select('商业曝光',Object.entries(exposureNames),t.exposure);
+      const target=select('任务目标',Object.entries(targetNames),t.target);
+      const build=select('建设计划',[['','无'],...Object.entries(NX.Club.FAC).map(([k,f])=>[k,f.cn])],t.build);
+      const exclusive=h('input',{type:'checkbox',checked:t.exclusive,'aria-label':'同业排他'});
+      const controls=[annual,years,right,exposure,target,build,exclusive];
+      for(const control of controls){control.style.maxWidth='100%';control.style.minWidth='0';}
+      f.append(h('h3',null,'修改合同'),
+        table([['每季报价 (€)',annual],['合同年限',years],['广告位置',right],['商业曝光',exposure],['任务目标',target],['设施建设',build],['同业排他',exclusive]]),
+        h('button',{class:'boss-button primary',type:'submit'},'提交修改'));
       f.addEventListener('submit',event=>{
         event.preventDefault();
-        onSubmit({annual:+annual.value,years:+years.value,right:right.value,exposure:exposure.value,target:target.value,
-          exclusive:exclusive.checked,build:build.value,extra:extra.value},letter?.value);
+        onSubmit({annual:+annual.value,years:+years.value,right:right.value,exposure:exposure.value,target:target.value,exclusive:exclusive.checked,build:build.value,extra:t.extra||''});
       });
       return f;
     }
     function conversation(content,d) {
       if(!d||d.club!==c.id){content.append(dim('这笔谈判目前不可见。'));return;}
       if(B.read(w,d))save();
-      const p=byId[d.sponsor];
-      const pending=['review','counter'].includes(d.status);
-      content.append(card(h('div',{class:'boss-row'},emblem(w,p),h('div',null,h('h3',null,p.name),dim(B.market[d.status]))),
-        pending?dim('预计回复：'+time(d.due)+'。游戏每周结算一次。'):null,
-        dim('报价与签约由商业模拟器按预算、条款和候选状态决定。')));
-      async function withModel(m,status) {
-        modelAttempts.add(m);
-        if(status){status.disabled=true;status.textContent='正在读取完整谈判…';}
-        const answer=await NX.TheychatUI.generate({partner:p.name,club:c.name,terms:d.offer||d.terms,
-          status:B.market[d.status],history:d.messages.slice(-10).map(x=>({speaker:x.mine?'老板':p.representative,text:x.text})),
-          facts:m.text},'你是足球俱乐部招商项目的品牌代表。结合报价、历史和老板的最新问题写自然中文。facts 是已经确认的约束，只能用其中的金额、时限和权限。不得承诺额外资金或擅自修改审批结果。只返回结构化 response，topic 和 tone 用 general 和 calm。');
-        if(answer){m.generated=answer.engine;m.modelText=answer.response;save();if(shell.isConnected)render();}
-        else if(status?.isConnected){status.disabled=false;status.textContent='模型未连接 · 重试';}
-      }
-      const mostRecent=d.messages.at(-1);
-      if(mostRecent?.question&&!mostRecent.generated&&!modelAttempts.has(mostRecent)&&
-        (NX.UI.Settings.theychatAI||globalThis.LanguageModel)) withModel(mostRecent);
-      for(const m of d.messages)content.append(card(h('b',null,m.mine?'你 · 俱乐部老板':p.representative),
-        h('p',{class:'boss-message'},m.text),m.generated?dim(m.generated+' · '+m.modelText):null,
-        !m.mine&&m.question&&!m.generated?button('用本机 AI 解读并回信',e=>withModel(m,e.currentTarget)):null));
-      if(d.status==='offer'){
+      const p=byId[d.sponsor],pending=['review','counter'].includes(d.status);
+      content.append(card(h('div',{class:'boss-row'},emblem(w,p),h('div',null,h('h3',null,p.name),dim(B.market[d.status])))));
+      if(d.status==='offer'&&d.offer){
         const o=d.offer;
-        content.append(card(h('h3',null,'正式报价'),h('strong',null,money(o.annual)+' / 季'),
-          dim(`${o.years} 年 · ${rights[o.right]} · ${o.exclusive?'同业排他':'非同业排他'} · ${time(o.expires)}后失效`),
-          button('确认签署',()=>{if(done(B.accept(w,d.id),'合同已签署'))render();},false,'primary'),
-          d.round<3?button(edit?'收起还价表':'提交结构化还价',()=>{edit=!edit;render();}):null));
-        if(edit)content.append(form(p,o,'发送还价',(terms,text)=>{
-          if(done(B.counter(w,d.id,terms,text))){edit=false;render();}
-        },true));
-      }
-      if(['review','counter','offer'].includes(d.status)){
-        const message=h('textarea',{maxlength:1000,'aria-label':'发给品牌代表',placeholder:'向品牌代表询问条款或说明计划'});
-        const topic=select('咨询方向',[['overview','综合方案'],['finance','预算与付款'],['rights','广告与排他'],['goals','任务与建设'],['resources','特殊资源']],'overview');
-        content.append(card(topic,message,button('发送消息',()=>{if(done(B.note(w,d.id,message.value,topic.value),'消息已发送'))render();},!!d.question),
-          button('撤回申请',()=>{if(B.withdraw(w,d.id)){save();render();}})));
+        content.append(card(h('h3',null,'正式合同报价'),h('strong',{class:'boss-value'},money(o.annual)+' / 季'),
+          dim('第 '+(d.round+1)+' 轮 · '+time(o.expires)+'后失效'),table(contractRows(p,o)),
+          h('details',null,h('summary',null,'查看任务目标与奖励（签约生效）'),
+            table(B.missions(w,c,p,o,B.day(w)).filter(m=>m.category!=='隐藏').map(m=>[m.name,m.objectives.map(x=>B.metrics[x.key]+' +'+x.target).join('、')+' · '+money(m.reward)]))),
+          dim(d.messages.filter(m=>!m.mine&&!m.question).at(-1)?.text||'请确认合同条款。'),
+          h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(85px,1fr))',gap:'8px'}},
+            button('拒绝',()=>{if(B.withdraw(w,d.id)){edit=false;save();render();}}),
+            button('同意',()=>{if(done(B.accept(w,d.id),'合同已签署')){edit=false;render();}},false,'primary'),
+            button(edit?'取消修改':'修改合同',()=>{edit=!edit;render();},d.round>=3)),
+          d.round>=3?dim('已达最终报价，请同意或拒绝。'):null));
+        if(edit&&d.round<3)content.append(form(p,o,terms=>{
+          const result=B.revise(w,d.id,terms);
+          if(done(result,'赞助商已重新评估合同')){edit=false;render();}
+        }));
+      } else if(pending){
+        content.append(card(h('h3',null,'等待正式报价'),dim('预计回复：'+time(d.due)+'。旧版申请、主动邀请或续约将随游戏结算返回合同。'),
+          button('拒绝',()=>{if(B.withdraw(w,d.id)){save();render();}})));
+      } else {
+        const x=d.contract&&s.contracts[d.contract];
+        content.append(card(h('h3',null,B.market[d.status]),x?table(contractRows(p,x)):null,
+          dim(d.messages.filter(m=>!m.mine&&!m.question).at(-1)?.text||'本轮谈判已结束。')));
       }
     }
     render();

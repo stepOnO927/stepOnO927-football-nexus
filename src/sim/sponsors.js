@@ -28,7 +28,7 @@
     music:['组织球场音乐节',210000,'music'], tour:['安排国际商业巡回赛',340000,'tours'],
   };
   const market = {
-    review:'审核中', counter:'对方评估还价', offer:'待确认报价', signed:'已签署', rejected:'未入选', withdrawn:'已撤回', expired:'报价过期',
+    review:'审核中', counter:'对方评估还价', offer:'待确认报价', signed:'已签署', rejected:'未入选', withdrawn:'已拒绝 / 撤回', expired:'报价过期',
   };
   function profile(w,c) {
     const league = w.leagues.find(l=>l.id===c.league);
@@ -149,6 +149,26 @@
     if (existing) return {why:'该品牌已有一笔进行中的谈判'};
     return {ok:true,deal:create(w,p,c,terms,day(w),'application')};
   }
+  // Player-facing table negotiation: request a concrete offer directly, no interview.
+  function quote(w,id) {
+    const p=byId[id],c=w.clubs[w.userClub];
+    if(!p||!c)return {why:'赞助项目不存在'};
+    const t=defaults(w,p,c);
+    const available=[p.right,...Object.keys(rights).filter(k=>k!==p.right)].find(right=>!termConflict(w,p,c,{...t,right},day(w)));
+    if(available)t.right=available;
+    const result=apply(w,id,t);
+    if(!result.ok)return result;
+    reconsider(w,result.deal,day(w));
+    return result;
+  }
+  function revise(w,id,terms) {
+    const d=state(w).deals[id],previous=d?.offer?{...d.offer}:null;
+    const result=counter(w,id,terms);
+    if(!result.ok)return result;
+    d.question=null;
+    reconsider(w,d,day(w),previous);
+    return {ok:true,deal:d};
+  }
   function counter(w,id,terms,text) {
     const d=state(w).deals[id],c=w.clubs[w.userClub],p=d&&byId[d.sponsor];
     if (!p||d.club!==c.id||d.status!=='offer'||d.offer.expires<=day(w)) return {why:'这份报价已不可还价'};
@@ -172,7 +192,7 @@
     d.status='withdrawn';d.offer=null;d.question=null;return true;
   }
   function credit(c,key,n) { if(n>0){c.money+=n;NX.Club.book(c,'income',key,n);} }
-  function reconsider(w,d,at) {
+  function reconsider(w,d,at,previous=null) {
     const p=byId[d.sponsor],c=w.clubs[d.club],s=state(w),t=d.terms;
     const fit=score(w,p,c);
     const rival=Object.values(s.deals).filter(x=>x.id!==d.id&&x.sponsor===p.id&&ongoing(x.status)&&x.club!==d.club).length;
@@ -181,19 +201,25 @@
     const exposure={local:0,national:2,global:5}[t.exposure];
     const matchRight=t.right===p.right?5:0;
     const buildFit=(p.facilities?.includes(t.build)||(p.sector==='tech'&&t.build==='training')||(p.sector==='youth'&&t.build==='youth'))?3:0;
-    const value=fit+exposure+matchRight+buildFit+(t.target==='ambitious'?3:0)+(t.exclusive?2:0)-Math.max(0,(t.annual/high-.7)*22);
+    const commitment=previous?(t.years-1)*2.5:0;
+    const value=fit+exposure+matchRight+buildFit+(t.target==='ambitious'?3:0)+(t.exclusive?2:0)-Math.max(0,(t.annual/high-.7)*22)-commitment;
     const floor=[37,42,48,54,63,72][p.stars-1];
     const conflict=termConflict(w,p,c,t,at);
     const stateInfo=`同轮另有 ${rival} 家俱乐部洽谈。项目剩余预算 ${money(funding.available)}。`;
     const annual=Math.min(t.annual,round(low+(high-low)*clamp((value-floor)/38,.05,.92)),Math.floor(funding.available/1.35/1000)*1000);
     if (conflict||fit<0||value<floor||!funding.places||annual<low*.72) {
+      if(previous&&previous.expires>at&&fit>=0&&funding.places&&funding.available>=Math.ceil(previous.annual*1.35)&&!termConflict(w,p,c,previous,at)){
+        d.status='offer';d.offer=previous;d.terms=clean(previous);
+        tell(w,d,'修改未获批准：'+(conflict?'新广告权益与现有合同冲突。':'新条款的预算或权益回报不足。')+'原报价仍然有效，可同意或拒绝。',at);
+        return;
+      }
       d.status='rejected';d.offer=null;
       tell(w,d,`本轮未入选。${conflict?'申请权益和现有合同冲突。':!funding.places?'合作席位已满。':fit<0?'俱乐部未达到项目准入条件。':'该报价的权益回报或预算未达到委员会要求。'} ${stateInfo}`,at);
       return;
     }
     d.status='offer';
     d.offer={...t,annual,expires:at+20,fit:Math.round(fit),rival};
-    tell(w,d,`第 ${d.round+1} 轮报价为每季 ${money(annual)}，${t.years} 年，${rights[t.right]}${t.exclusive?'，行业独家':''}。${stateInfo}`,at);
+    tell(w,d,`${previous?(annual===t.annual?'已同意修改条件，请确认新合同。':'部分同意修改：金额按预算与权益回报调整，请查看新报价。'):'正式报价已生成。'} 第 ${d.round+1} 轮：每季 ${money(annual)}，${t.years} 年，${rights[t.right]}${t.exclusive?'，行业独家':''}。${stateInfo}`,at);
     if(c.id!==w.userClub) sign(w,d,at);
   }
   function metric(c,key,p) {
@@ -259,6 +285,7 @@
     if (relationship(w,p,c.id)>=62&&eligible(w,p,c)&&!termConflict(w,p,c,x,at)) {
       const d=create(w,p,c,defaults(w,p,c),at,'renewal');
       tell(w,d,'旧合同已到期。根据此前任务表现，我们邀请你评估下一季续约条件。',at);
+      if(c.id===w.userClub)reconsider(w,d,at);
     }
   }
   function terminate(w,x,at) {
@@ -411,7 +438,8 @@
       const player=options.find(x=>x.c.id===w.userClub);
       if(player&&hash(w.seed,p.id,at)%5===0){
         const d=create(w,p,player.c,defaults(w,p,player.c),at,'invitation');
-        tell(w,d,`我是 ${p.representative}。我们正在筛选 ${p.focus} 伙伴；贵队商业适配 ${Math.round(player.fit)}/100，欢迎讨论 ${rights[p.right]} 合作。`,at);
+        tell(w,d,`我是 ${p.representative}。我们正在筛选 ${p.focus} 伙伴；贵队商业适配 ${Math.round(player.fit)}/100。`,at);
+        reconsider(w,d,at);
       }
     }
   }
@@ -454,7 +482,7 @@
     for(const d of Object.values(s.deals)) if(d.club!==w.userClub&&!ongoing(d.status)&&at-d.due>seasonDays()*2) delete s.deals[d.id];
     for(const x of Object.values(s.contracts)) if(x.club!==w.userClub&&x.status!=='active'&&at-x.ends>seasonDays()) delete s.contracts[x.id];
   }
-  NX.Boss = { state,day,seasonDays,getActive,profile,openProject,eligible,score,annualRange,capacity,relationship,defaults,apply,counter,note,
+  NX.Boss = { state,day,seasonDays,getActive,profile,openProject,eligible,score,annualRange,capacity,relationship,defaults,apply,quote,revise,counter,note,missions,
     withdraw,read,unread,unreadDeal,accept,record,scout,matchResult,tick,finance,benefit,funds,restricted,project,activities,metric,metrics,market };
 })(globalThis.NX = globalThis.NX || {});
 
