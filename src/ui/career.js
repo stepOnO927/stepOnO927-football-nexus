@@ -85,6 +85,33 @@
     else if (w.week > NX.Classic.lastWeek(w)) await advance();
     else refresh();
   }
+  async function advanceToNational(){
+    const w=App.w;
+    if(!w?.nation||NX.Classic.nationalFixture(w))return;
+    if(w.week>NX.Classic.lastWeek(w))return advance();
+    if(!await confirm('将正常模拟期间的俱乐部比赛并推进日期，遇到需要处理的合同邮件或下一国家队比赛时停止。','下一国家队比赛日'))return;
+    const required=()=>w.inbox.find(m=>!m.done&&(m.staffDeal||(['confirmation','offer'].includes(m.dealKind)&&NX.LivingWorld.liveFor(w,m.pid).some(o=>o.id===m.deal&&o.version===m.revision))));
+    let stop=required();
+    busy(true,'推进至国际比赛日…',0);
+    await nextFrame();
+    try{
+      for(let i=0;i<=NX.Classic.lastWeek(w)&&w.nation&&w.week<=NX.Classic.lastWeek(w)&&!stop;i++){
+        NX.Classic.prepareInternational(w);
+        if(NX.Classic.nationalFixture(w))break;
+        const before=w.week;
+        await simulateFixtures(w,NX.Season.pendingFixtures(w));
+        NX.Season.finishWeek(w);
+        stop=required();
+        if(w.week===before)break;
+        await nextFrame();
+      }
+    }catch(e){console.error(e);toast('推进失败：'+e.message,'bad');}
+    finally{busy(false);}
+    await autosave();
+    if(stop)go('career',{tab:'inbox',mailId:stop.id});
+    else go('career',{tab:'national',nt:'home'});
+  }
+  NX.UI.advanceToNational=advanceToNational;
   async function advance(btn) {
     const w = App.w;
     if (w.week > NX.Classic.lastWeek(w)) {
@@ -103,9 +130,8 @@
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
     const t0 = performance.now();
-    try { await simulateFixtures(w, fx); }
+    try { await simulateFixtures(w, fx); NX.Season.finishWeek(w); }
     catch (error) { busy(false); toast(error.message, 'bad'); return; }
-    NX.Season.finishWeek(w);
     App.lastWeekMs = Math.round(performance.now() - t0);
     busy(false);
     await autosave();

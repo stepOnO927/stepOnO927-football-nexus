@@ -129,10 +129,18 @@
     }
     return pane;
   }
-  function playNation(w,f) {
-    C.playNational(w,f==='tour-ai'?'ai':f);
-    NX.TheychatUI?.persist(w);
-    return go('career',{tab:'national',nt:'home'});
+  let nationalBusy=false;
+  async function playNation(w,f) {
+    if(nationalBusy)return;
+    nationalBusy=true; NX.UI.busy(true,'正在模拟国家队比赛…');
+    await new Promise(r=>setTimeout(r,20));
+    try{
+      const result=C.playNational(w,f==='tour-ai'?'ai':f);
+      NX.TheychatUI?.persist(w);
+      if(result)toast('比赛结束：'+result.myG+' – '+result.opG,result.myG>result.opG?'good':'');
+      go('career',{tab:'national',nt:'home'});
+    }catch(e){console.error(e);toast('国家队比赛失败：'+e.message,'bad');}
+    finally{nationalBusy=false;NX.UI.busy(false);}
   }
   function tactics(w) {
     const N=w.nation,squad=N.squad.filter(id=>w.players[id]&&!w.players[id].retired);
@@ -148,7 +156,7 @@
     const recent=(N.fixtures||[]).filter(x=>x.done).slice(-3).reverse();
     return h('div',{class:'col'},h('div',{class:'competition-home'},kpi('FIFA 世界排名','#'+NX.Nation.rankOf(w,N.code)),kpi('首发实力',NX.Nation.strengthOf(w,N.squad).toFixed(1)),kpi('胜 / 平 / 负',(S.won||0)+' / '+(S.drawn||0)+' / '+(S.lost||0)),kpi('进球 / 失球',(S.gf||0)+' / '+(S.ga||0))),
       h('section',{class:'panel col'},h('h3',null,'本周国家队比赛'),f&&typeof f==='object'?h('div',{class:'competition-match'},h('div',{class:'team'},flag(f.home),' ',nationName(f.home)),h('div',{class:'score'},'VS'),h('div',{class:'team'},flag(f.away),' ',nationName(f.away))):h('div',{class:'hint'},f?'国际赛事正在推进':'本周没有待进行的国家队比赛'),
-      f?button('快速模拟国家队比赛',()=>playNation(w,f)):null),
+      f?button('快速模拟国家队比赛',()=>playNation(w,f)):button('推进至下一国家队比赛日',()=>NX.UI.advanceToNational())),
       last?h('section',{class:'panel col'},h('h3',null,'上一场国家队赛果'),h('div',{class:'competition-match'},h('div',{class:'team'},flag(N.code)+' '+nationName(N.code)),h('div',{class:'score'},last.gf+' – '+last.ga),h('div',{class:'team'},flag(last.opp)+' '+nationName(last.opp)))):null,
       h('div',{class:'panel col'},h('h3',null,'最新赛程与赛事'),(N.fixtures||[]).filter(x=>!x.done&&x.week>=w.week).slice(0,5).map(x=>h('div',{class:'row between'},h('span',null,week(x.week)),h('b',null,flag(x.home)+' '+nationName(x.home)+' VS '+flag(x.away)+' '+nationName(x.away)))),
       button('查看完整赛程',()=>go('career',{tab:'national',nt:'fixtures'}),false)),
@@ -175,7 +183,7 @@
         picker.root,details,button('申请国家队职位',()=>result(C.apply(w,picker.value()))),
         ...Object.values(w.nationalHistory||{}).map(N=>h('div',{class:'panel'},flag(N.code)+' '+nationName(N.code)+' · '+N.stats.played+' 场 · '+N.trophies.length+' 座奖杯')));
     }
-    const N=w.nation,f=C.nationalFixture(w);
+    const N=w.nation; C.prepareInternational(w); const f=C.nationalFixture(w);
     return h('section',{class:'col classical-national'},h('div',{class:'panel col'},h('div',{class:'competition-header'},h('h2',null,flag(N.code)+' '+nationName(N.code)+'国家队'),
       button('辞去职位',async()=>{if(await NX.UI.confirm('保留俱乐部职位并离开国家队？','辞去国家队职位')){C.leave(w,'你辞去国家队职位');NX.TheychatUI.persist(w);go('career',{tab:'national'});}},false)),
       h('p',{class:'hint'},'真实球员 '+N.squad.filter(id=>w.players[id]?.real).length+'/'+N.squad.length+' · '+(N.contract?'合同至 '+N.contract.until+' · 周薪 '+NX.U.money(N.contract.salary):'主教练'))),
