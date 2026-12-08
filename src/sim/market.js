@@ -170,7 +170,7 @@
     } else { const i = w.freeAgents.indexOf(p.id); if (i >= 0) w.freeAgents.splice(i, 1); }
     p.sellOn = offer.sellOn && seller ? { club: seller.id, pct: offer.sellOn } : null;
     p.buyback = offer.buyback && seller ? { club: seller.id, fee: offer.buyback, until: w.year + 2 } : null;
-    p.club = buyer.id; buyer.squad.push(p.id); p.listed = false; p.mkt = null; p.youth = false; p.joined = w.year; p.loan = null;
+    p.club = buyer.id; buyer.squad.push(p.id);NX.Elite?.tag(w,p,buyer); p.listed = false; p.mkt = null; p.youth = false; p.joined = w.year; p.loan = null;
     p.wage = Math.round(offer.wage); p.contractEnd = w.year + Math.round(offer.years); p.releaseClause = offer.releaseClause || null;
     p.promise = offer.playtime || null; p.goalBonus = offer.goalBonus || 0; p.titleBonus = offer.titleBonus || 0;
     p.morale = clamp((p.morale || 70) + 10, 0, 100);
@@ -232,7 +232,7 @@
     c.squad = c.squad.filter(id => id !== p.id); c.youth = (c.youth || []).filter(id => id !== p.id); buyer.squad.push(p.id);
     p.youth = false;
     if (c.lineup) { c.lineup.slots = c.lineup.slots.map(id => (id === p.id ? null : id)); c.lineup.bench = c.lineup.bench.filter(id => id !== p.id); }
-    p.loan = { from: c.id, to: buyer.id, until: w.year, share }; p.club = buyer.id; p.mkt = null; p.listed = false;
+    p.loan = { from: c.id, to: buyer.id, until: w.year, share }; p.club = buyer.id;NX.Elite?.tag(w,p,buyer); p.mkt = null; p.listed = false;
     c.loanOut = (c.loanOut || []).concat(p.id);
     NX.Club.autoLineup(w, c); registerRecruit(w, buyer, p);
     NX.News.add(w, 'transfer', `${p.name} 租借加盟 ${buyer.name}`, `租期至本赛季结束，租借费 ${NX.U.money(fee)}${share ? `，原俱乐部承担 ${Math.round(share * 100)}% 工资` : ''}。`, { player: p.id });

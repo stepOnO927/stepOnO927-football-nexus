@@ -154,7 +154,7 @@
   };
   function miniTable(w, rows, me) {
     return h('table', { class: 't' }, h('thead', null, h('tr', null, ['#', '球队', '赛', '胜', '平', '负', '进', '失', '净', '分', '近况'].map(x => h('th', { class: 'nosort' }, x)))),
-      h('tbody', null, rows.map((r, i) => h('tr', { class: r.id === me ? 'me' : '' }, h('td', null, r.rank || i + 1), h('td', null, h('span', { class: 'row', style: { gap: '6px' } }, badge(w.clubs[r.id], 18), w.clubs[r.id].name)), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gf), h('td', null, r.ga), h('td', null, r.gd), h('td', null, h('b', null, r.pts)), h('td', { class: 'mono' }, r.form.join(''))))));
+      h('tbody', null, rows.map((r, i) => h('tr', { class: r.id === me ? 'me' : '' }, h('td', null, r.rank || i + 1), h('td', null, h('span', { class: 'row', style: { gap: '6px' } }, badge(w.clubs[r.id], 18), w.clubs[r.id].name,w.clubs[r.id].eliteAI?h('span',{class:'tag'},'精英AI'):null)), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gf), h('td', null, r.ga), h('td', null, r.gd), h('td', null, h('b', null, r.pts)), h('td', { class: 'mono' }, r.form.join(''))))));
   }
   function playUser(f, mode) {
     const w = App.w; const c = uc();
@@ -328,9 +328,16 @@
     const lid = w.leagues.some(l=>l.id===App.leagueSel)?App.leagueSel:c.league;
     const view = App.leagueView || 'table';
     const L = w.leagues.find(l => l.id === lid);
-    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', w.classic?'国内杯赛':'NEXUS 杯'], ['continental', w.classic?'欧冠':'洲际冠军联赛'], ['stats', '数据榜']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
+    const top = h('div', { class: 'row wrap' }, w.leagues.map(l => h('button', { class: 'btn sm ' + (l.id === lid ? 'primary' : ''), onclick: () => { App.leagueSel = l.id; refresh(); } }, l.name)), h('div', { class: 'grow' }), [['table', '积分榜'], ['fixtures', '赛程赛果'], ['cup', w.classic?'国内杯赛':'NEXUS 杯'], ['continental', w.classic?'欧冠':'洲际冠军联赛'], ['stats', '数据榜'],['elite','精英AI球队']].map(([k, l]) => h('button', { class: 'btn sm ' + (view === k ? 'primary' : ''), onclick: () => { App.leagueView = k; refresh(); } }, l)));
     let body;
     if (view === 'table') { const tb = NX.Season.table(w, lid); body = h('div', { class: 'panel' }, miniTable(w, tb, c.id), h('div', { class: 'hint', style: { marginTop: '6px' } }, L.tier > 0 ? '前 2 名升级' : '冠军加冕', L.tier < 3 ? '，后 2 名降级。' : '。')); }
+    else if(view==='elite'){
+      const elite=Object.values(w.clubs).filter(x=>x.eliteAI);
+      body=h('div',{class:'col'},h('h2',null,'精英 AI 俱乐部'),h('p',{class:'hint'},elite.length?'所有俱乐部均为原创身份，球员为虚构人物并使用 AI 生成仿真头像。球队按实际联赛结果竞争。':'旧存档将在下个赛季加入精英 AI 球队。'),h('div',{class:'grid g2'},elite.map(x=>{
+        const Lx=w.leagues.find(l=>l.id===x.league),ds=NX.EliteData.by[x.eliteKey];
+        return h('section',{class:'panel col elite-club-card'},h('div',{class:'row'},badge(x,64),h('div',{class:'grow'},h('h3',null,x.name),h('p',{class:'hint'},x.latin+' · '+(Lx?.name||'地区联赛'))),h('div',null,h('div',{class:'kpi'},NX.Club.strength(w,x)),h('div',{class:'hint'},'首发实力'))),h('div',{class:'row wrap'},h('span',{class:'tag'},'精英AI'),h('span',{class:'tag'},x.formation),h('span',{class:'tag'},NX.Tactics.TEMPLATES[x.tactics.template]?.name||'自定义'),h('span',{class:'hint'},'球员 '+x.squad.length+' · 青训 '+x.youth.length)),h('details',null,h('summary',null,'查看完整球员阵容'),h('div',{class:'grid g2'},[...x.squad,...x.youth].map(id=>w.players[id]).filter(p=>p&&!p.retired).map(p=>h('div',{class:'row',style:{minWidth:'0',padding:'5px',gap:'6px'}},face(p,42,w),h('div',{class:'grow',style:{minWidth:'0',overflowWrap:'anywhere'}},h('b',null,p.name),h('div',{class:'hint'},p.pos+' · '+p.age+'岁')),ovrBadge(p.ovr))))));
+      })));
+    }
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
       body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${w.classic?NX.Classic.leagueWeeks[ri]:ri+1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));

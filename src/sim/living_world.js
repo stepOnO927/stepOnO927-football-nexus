@@ -22,7 +22,7 @@
   const coreRoles = ['head', 'assistant', 'chair', 'ceo', 'director', 'technical', 'finance', 'scout', 'fieldScout', 'youthHead', 'analyst', 'physio', 'commercial', 'legal'];
   const phases = ['长期观察', '感兴趣', '重点关注', '准备报价', '正式谈判'];
   const basque = c => /毕尔巴鄂竞技|Athletic (?:Club|Bilbao)/i.test(c.name);
-  const eligible = (c, p) => !basque(c) || p.basqueEligible === true || p.youth && p.club === c.id || /^(Bilbao|Bilbo|Barakaldo|Vitoria-Gasteiz|Donostia|San Sebastián|Pamplona|Iruña|Bayonne|Biarritz|毕尔巴鄂|潘普洛纳|圣塞瓦斯蒂安)$/i.test(p.birthCity || '');
+  const eligible = (c, p) => (!c.eliteAI||!p.real) && (!basque(c) || p.basqueEligible === true || p.youth && p.club === c.id || /^(Bilbao|Bilbo|Barakaldo|Vitoria-Gasteiz|Donostia|San Sebastián|Pamplona|Iruña|Bayonne|Biarritz|毕尔巴鄂|潘普洛纳|圣塞瓦斯蒂安)$/i.test(p.birthCity || ''));
 
   function staffProfile(w, s) {
     const r = seeded(w, 'staff', s.id);
@@ -41,7 +41,7 @@
     return s;
   }
   function strategy(w, c) {
-    const preset = profiles.find(([pattern]) => pattern.test(c.name));
+    const preset = c.eliteAI&&NX.EliteData.by[c.eliteKey]?[null,...NX.EliteData.by[c.eliteKey].strategy]:profiles.find(([pattern]) => pattern.test(c.name));
     const tier = NX.Club.tierOf(w, c);
     const [, youth, data, stars, fit, home] = preset || [null, 0.8, 0.85, 0.45, 0.7, tier >= 2 ? 1.35 : 0.65];
     const dir = NX.Club.staffOf(w, c, 'director');

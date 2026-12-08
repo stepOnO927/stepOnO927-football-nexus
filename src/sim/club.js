@@ -187,7 +187,7 @@
         if(!p){
           p=NX.World.genPlayer(w,rng,{pos,age:17,ovr:clamp(Math.round((owner.level||owner.reputation||50)-20),30,60),region:owner.country,wonderChance:0});
           p.club=owner.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+2;
-          (owner.youth ||= []).push(p.id);
+          (owner.youth ||= []).push(p.id);NX.Elite?.tag(w,p,owner);
         }
         used.add(p.id);matchIds[i]=p.id;emergency.push(p.id);
       }

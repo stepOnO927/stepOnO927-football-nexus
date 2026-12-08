@@ -271,3 +271,6 @@ tests/    run.js(逻辑验收) browser.py(浏览器验收) perf.js(性能) fixtu
 
 ### 0.8.2 · European Football Heritage
 163 historical Champions League group/league-phase identities, 1992/93–2026/27, plus the prior archive of 150 clubs (including Crystal Palace). 77 additional identities use simulated squads, not fictional historical records. European playoff qualification includes additional associations. All European career match entry points are fast simulation only. Older saves import missing identities before any new season, never erase completed match results.
+
+### 0.8.3 · Elite AI clubs
+Six fictional elite AI clubs feature original symbolic SVG crests, distinct formations, tactical preferences and autonomous recruiting strategies. Each starts with 23 fictional senior and five fictional academy players (168 unique assigned AI-generated headshots from four 7×7 sprite atlases, 196 total). The portraits are synthetic and bundled locally; future signings retain assigned faces. The English elite enters through the second tier rather than displacing existing real top-flight clubs. Other elites compete in appropriate regional leagues. Old in-progress seasons remain unchanged until rollover.

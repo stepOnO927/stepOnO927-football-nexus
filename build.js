@@ -26,6 +26,7 @@ fs.writeFileSync('dist/index.html', out);
 fs.writeFileSync('dist/sw.js', worker.replace('__NEXUS_OFFLINE_BUILD__', BUILD));
 // The licensed photos are copied from the exact reviewed legacy commit by CI.
 if(fs.existsSync('assets/img/credits.json'))fs.cpSync('assets/img','dist/assets/img',{recursive:true});
+if(fs.existsSync('assets/elite'))fs.cpSync('assets/elite','dist/assets/elite',{recursive:true});
 // 版本清单：线上页面定期读取它来发现新版本
 const ver = (fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.VERSION = '([^']+)'/) || [])[1];
 const sv = +((fs.readFileSync('src/core/rng.js', 'utf8').match(/NX\.SAVE_VERSION = (\d+)/) || [])[1]);

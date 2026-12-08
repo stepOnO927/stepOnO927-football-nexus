@@ -63,7 +63,7 @@
   }
   function newTable(ids) { const t = {}; ids.forEach(id => { t[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; }); return t; }
   function init(w) {
-    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);}
+    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);}
     const rng = new NX.RNG(w.seed + ':season:' + w.year);
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };

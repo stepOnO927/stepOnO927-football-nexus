@@ -107,12 +107,13 @@
     span.innerHTML = NX.Avatar.face(p.id + (p.realKey || ''), { age: p.age, region: p.nat, c1: club ? club.colors[0] : '#0b2a4a', c2: club ? club.colors[1] : '#33d1ff', size });
     const tier=p.ovr>=98?'mythic':p.ovr>=95?'legend':p.ovr>=90?'world':p.ovr>=80?'master':null;
     span.classList.add('player-avatar');if(tier){span.classList.add('avatar-'+tier);span.style.setProperty('--avatar-color',NX.M.rarityOf(p.ovr).color);}
+    if(!p.real&&Number.isInteger(p.aiPortrait)){const pic=NX.Elite.portrait(p.aiPortrait);if(pic){const fallback=span.innerHTML;const clip=h('span',{style:{position:'relative',display:'block',overflow:'hidden',width:'100%',height:'100%',borderRadius:'inherit'}});clip.append(h('img',{src:pic.url,alt:p.name+' · AI生成虚拟球员头像',loading:'lazy',style:{position:'absolute',width:'700%',height:'700%',maxWidth:'none',maxHeight:'none',left:(-pic.col*100)+'%',top:(-pic.row*100)+'%'},onerror:()=>{span.innerHTML=fallback;span.title='原创程序化头像（图片不可用）';}}));span.replaceChildren(clip);span.title='AI生成仿真头像 · 虚构球员';}}
     const ph=NX.Identity.photo(p);
     if(ph){const fallback=span.innerHTML;span.title='真实球员照片（近年影像；授权见资源诊断）';span.replaceChildren(h('img',{src:'assets/img/'+ph,alt:p.name,loading:'lazy',style:{width:'100%',height:'100%',objectFit:'cover',borderRadius:'inherit'},onerror:()=>{span.innerHTML=fallback;span.title='真实球员：替代头像';}}));}
 
     return span;
   }
-  function badge(c, size = 30) { const s = h('span', { style: { display: 'inline-block', width: size + 'px', height: size + 'px', flex: 'none' } }); s.innerHTML = NX.Avatar.badge(c.id + c.name, c.colors[0], c.colors[1], c.short, size); return s; }
+  function badge(c, size = 30) { const s = h('span', { style: { display: 'inline-block', width: size + 'px', height: size + 'px', flex: 'none' } }); s.innerHTML = c.eliteAI&&NX.EliteData.by[c.eliteKey]?NX.Elite.crest(c.eliteKey,size):NX.Avatar.badge(c.id + c.name, c.colors[0], c.colors[1], c.short, size);if(c.eliteAI)s.title='高级AI原创俱乐部 · '+c.name; return s; }
   function skillTip(d) {
     return `${d.name}【${NX.Skills.CAT_CN[d.cat]}】\n${d.desc}\n触发：${NX.Skills.TRIG_CN[d.trigger] || d.trigger}${d.active ? `\n消耗：${d.ap} AP / ${d.sta} 体力　冷却：${d.ult ? '每场一次' : d.cd + ' 回合'}` : ''}\n范围：${d.scope === 'team' ? '全队' : d.scope === 'area' ? '半径' + d.radius + '米' : '自身'}\n反制：${NX.Skills.COUNTER_CN[d.counter]}${d.flavor ? '\n设计：' + d.flavor : ''}`;
   }
