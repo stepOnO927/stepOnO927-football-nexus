@@ -52,7 +52,7 @@
       leagues.push({id,tier,country,name,short:country,clubs:clubs.map(c=>c.id)});
     };
     for(const [i,[country,name,max]] of domestic.entries()){
-      const pool=savedClubs.filter(c=>countryOf(c)===country).sort((a,b)=>Number(!!b.real)-Number(!!a.real)||rankCountry(a,b));
+      const pool=savedClubs.filter(c=>countryOf(c)===country).sort((a,b)=>Number(!!b.real)-Number(!!a.real)||NX.HeritageData.priority(b)-NX.HeritageData.priority(a)||rankCountry(a,b));
       const twoTiers=i<5||country==='CHN';
       const preserveLower=pool.includes(user)&&!user.real&&previousTier>0&&twoTiers;
       const leaders=pool.filter(c=>!preserveLower||c!==user).slice(0,max);
@@ -69,15 +69,18 @@
     const rest=savedClubs.filter(c=>!placed.has(c.id));
     const groups={};
     for(const c of rest)(groups[countryOf(c)] ||= []).push(c);
-    const neutral=[];
+    const neutral=[],smallEurope=[];
     for(const [country,clubs] of Object.entries(groups)) {
       if(leagues.some(l=>l.country===country&&l.tier===0)) neutral.push(...clubs);
       else if(clubs.some(c=>c.real)){
-        while(clubs.length<8)clubs.push(makeClub(w,rng,country,0));
+        if(NX.HeritageData.countries.has(country)&&clubs.length<2){smallEurope.push(...clubs);continue;}
+        if(!NX.HeritageData.countries.has(country))while(clubs.length<8)clubs.push(makeClub(w,rng,country,0));
         assign('R-'+country,0,country+'', (NX.Nation.BY[country]?.name||country)+' 地区联赛',clubs);
       }else if(clubs.length<4)neutral.push(...clubs);
       else assign('R-'+country,0,country,country+' 地区联赛',clubs);
     }
+    if(smallEurope.length===1){const c=smallEurope.pop();const l=leagues.find(l=>l.id.startsWith('R-')&&NX.HeritageData.countries.has(l.country)&&l.clubs.length<20);if(l){l.clubs.push(c.id);c.league=l.id;placed.add(c.id);}else smallEurope.push(c);}
+    if(smallEurope.length)assign('EU-REG',0,'EUR','欧洲地区联赛',smallEurope);
     if(neutral.length) {
       while(neutral.length<4)neutral.push(makeClub(w,rng,'INT',2));
       const count=Math.ceil(neutral.length/20);

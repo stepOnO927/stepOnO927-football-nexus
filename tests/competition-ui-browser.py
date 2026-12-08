@@ -28,7 +28,13 @@ async def main():
             assert after["national"][0]!=before["national"][0] and after["club"]==before["club"]
             await page.evaluate("()=>NX.UI.go('career',{tab:'europe',euro:'overview'})")
             assert await page.locator(".competition-home .kpi").count()==4
-            await page.evaluate("()=>NX.UI.go('career',{tab:'backroom'})")
+            await page.evaluate("""()=>{const e=w.season.europe;for(const f of e.schedule.slice())NX.Europe.complete(w,f,{teams:[{score:1},{score:0}],events:[],result:{winner:0,pens:null}});window.euroFixture=e.schedule.find(f=>f.stage==='group'&&(f.home===w.userClub||f.away===w.userClub));w.week=euroFixture.week;NX.UI.go('match',{world:w,fixture:euroFixture});}""")
+            assert await page.get_by_text("欧洲赛事 · 仅快速模拟",exact=True).count()==1
+            assert await page.locator("#pitch").count()==0
+            await page.get_by_text("快速模拟",exact=True).click(timeout=60000)
+            assert await page.evaluate("()=>!!w.season.europe.results[euroFixture.key]")
+            assert await page.locator("#pitch").count()==0
+            await page.evaluate("()=>{w.week++;NX.UI.go('career',{tab:'backroom'})}")
             await page.get_by_text("主胜",exact=True).first.click()
             assert await page.evaluate("()=>w.predictions.entries.length")==1
             assert not errors,errors

@@ -158,7 +158,7 @@
   }
   function playUser(f, mode) {
     const w = App.w; const c = uc();
-    if(['europe','continental'].includes(f.comp)){const S=NX.Season.playFixture(w,f);if(S)toast('模拟赛果：'+S.teams[0].score+'–'+S.teams[1].score);NX.TheychatUI.persist(w);go('career',f.comp==='europe'?{tab:'europe',euro:'fixtures'}:{tab:'home'});return;}
+    if(['europe','continental'].includes(f.comp)){if((f.week!=null&&f.week!==w.week)||w.season.played[f.key]){toast('该比赛尚未开始或已完成');return;}const S=NX.Season.playFixture(w,f);if(S)toast('模拟赛果：'+S.teams[0].score+'–'+S.teams[1].score);NX.TheychatUI.persist(w);go('career',f.comp==='europe'?{tab:'europe',euro:'fixtures'}:{tab:'home'});return;}
     const homeIsMe = f.home === c.id;
     const ctrl = mode === 'watch' ? 'ai' : mode;
     const spec = NX.Season.matchSpec(w, f, homeIsMe ? ctrl : 'ai', homeIsMe ? 'ai' : ctrl);

@@ -27,7 +27,7 @@ const legacy=NX.World.create({seed:'legacy-10-real',year:2010,settings:{mode:'re
 NX.Classic.install(legacy);
 assert.ok(Object.values(legacy.clubs).filter(x=>x.real).length===10);
 const originalIds=new Set(Object.keys(legacy.clubs)),user=legacy.userClub;
-const ensure=E.ensureRealClubs;E.ensureRealClubs=()=>0;NX.Season.init(legacy);E.ensureRealClubs=ensure;
+const ensure=E.ensureRealClubs,heritage=NX.Heritage.ensure;E.ensureRealClubs=()=>0;NX.Heritage.ensure=()=>0;NX.Season.init(legacy);E.ensureRealClubs=ensure;NX.Heritage.ensure=heritage;
 legacy.version="0.8.0";const legacyCash=legacy.clubs[user].money,legacyWealth=legacy.profile.wealth;const upgraded=NX.Save.restore(NX.Save.makeRecord(legacy,"legacy","legacy")).w;
 assert.ok(E.realCount(upgraded,upgraded.season.europe.domestic)>=20);assert.equal(upgraded.clubs[user].money,legacyCash);assert.equal(upgraded.profile.wealth,legacyWealth);
 NX.Season.init(legacy);

@@ -20,6 +20,11 @@
     for(const row of rows)if(!eras[key+':'+row[0]])eras[key+':'+row[0]]=meta(key,row);
     if(!clubs[key])clubs[key]=eras[key+':'+Math.max(...rows.map(r=>r[0]))];
   }
+  // Identity-only entries deliberately have no fabricated historic squads or coaches.
+  for(const e of NX.HeritageData.entries)if(!clubs[e.key]){
+    const level=clamp(58+Math.round(Math.sqrt(e.apps)*5)+(['GER','ESP','ITA','FRA','ENG'].includes(e.country)?6:0),59,85);
+    clubs[e.key]={club:e.key,name:e.name,latin:e.latin,country:e.country,city:e.city||e.name,stadium:e.name+' 主场',colors:['#284f85','#d9e2f2'],era:Math.min(2026,Math.max(2000,e.last+1)),formation:'4-3-3',template:'balanced',archive:true,identityOnly:true,level,source:NX.HeritageData.source,coachCn:'模拟教练',challenge:'真实俱乐部身份及历史欧冠参赛记录；没有已核实年代阵容，本队使用模拟球员和比赛参数。'};
+  }
   function club(key,year){return eras[key+':'+year]||clubs[key]||null;}
   function nearest(key,year){
     const variants=Object.values(eras).filter(e=>e.club===key);
@@ -54,5 +59,5 @@
     for(const p of sorted)if(out.length<max&&!out.includes(p))out.push(p);
     return out.slice(0,max);
   }
-  NX.ClubArchive={clubs,eras,club,nearest,roster,activeRoster,stats:{clubs:Object.keys(raw).length,seasons:Object.values(raw).filter(x=>!x[0].mixed).reduce((n,x)=>n+x[1].length,0),mixedClubs:Object.values(raw).filter(x=>x[0].mixed).length}};
+  NX.ClubArchive={clubs,eras,club,nearest,roster,activeRoster,stats:{identities:Object.keys(clubs).length,clubs:Object.keys(raw).length,seasons:Object.values(raw).filter(x=>!x[0].mixed).reduce((n,x)=>n+x[1].length,0),mixedClubs:Object.values(raw).filter(x=>x[0].mixed).length}};
 })(globalThis.NX=globalThis.NX||{});

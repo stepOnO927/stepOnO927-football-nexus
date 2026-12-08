@@ -44,7 +44,7 @@
   }
   function qualifiers(w,prior) {
     const tops=w.leagues.filter(l=>l.tier===0&&topCountries().includes(l.country));
-    const other=w.leagues.filter(l=>l.tier===0&&NX.Classic.extra.some(x=>x[0]===l.country));
+    const other=w.leagues.filter(l=>l.tier===0&&!topCountries().includes(l.country)&&(NX.HeritageData.countries.has(l.country)||l.country==='EUR'||NX.Classic.extra.some(x=>x[0]===l.country)));
     const lists=tops.map(l=>ranked(w,l,prior)),selections=lists.map(ids=>ids.slice(0,5));
     let domestic=selections.flat();
     // Retain normal league qualifiers whenever possible. If under 20, replace the lowest-ranked
@@ -57,8 +57,13 @@
       const {i,to,from}=options[0];selections[i][from]=lists[i][to];domestic=selections.flat();
     }
     const pools=other.map(l=>ranked(w,l,prior));
-    const playoff=[];
-    for(let i=0;playoff.length<14&&i<8;i++)for(const pool of pools)if(pool[i]&&playoff.length<14)playoff.push(pool[i]);
+    // Seven playoff slots; rotating draw across historical European associations, weighted
+    // by league finishing rank, with a qualified player club kept in the draw.
+    const r=new NX.RNG(w.seed+':heritage-preview:'+w.year);
+    const candidates=pools.flatMap(ids=>ids.slice(0,4).map((id,rank)=>({id,rank,score:100-rank*24+Number(real(w,id))*24+r.float(0,36)}))).filter(x=>!domestic.includes(x.id));
+    candidates.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+    const playoff=candidates.slice(0,14).map(x=>x.id);
+    if(candidates.some(x=>x.id===w.userClub&&x.rank===0)&&!playoff.includes(w.userClub)&&playoff.length===14)playoff[13]=w.userClub;
     return {domestic,playoff};
   }
   const row=()=>({p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
@@ -83,7 +88,7 @@
     const seeded=e.entrants.slice().sort((a,b)=>w.clubs[b].reputation+(w.clubs[b].continentalTitles||0)*2-w.clubs[a].reputation-(w.clubs[a].continentalTitles||0)*2);
     const r=new NX.RNG(w.seed+':euro-group:'+w.year);
     let best=null, coll=Infinity;
-    const country=id=>w.leagues.find(l=>l.id===w.clubs[id].league)?.country;
+    const country=id=>w.clubs[id].country;
     for(let attempt=0;attempt<192;attempt++){
       const groups=Array.from({length:8},()=>[]);
       let penalty=0;
