@@ -73,7 +73,11 @@
     if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
     for(const p of Object.values(w.players))if(!p.short)p.short=NX.M.displayName(p);
     NX.Theychat?.sanitizeExisting(w);
-    NX.Theychat?.repairPlaytime(w);
+    // Requests are historical statements, not a live view of today's lineup.
+    // Only migrate unverified complaints from before the v2 match-evidence release.
+    const [major=0,minor=0,patch=0]=String(w.version||'0.0.0').split('.').map(Number);
+    const oldPlaytime=major===0&&(minor<8||minor===8&&patch<8);
+    NX.Theychat?.repairPlaytime(w,oldPlaytime);
     NX.PersonMail?.recoverContracts(w);
     if(w.version!==NX.VERSION)NX.LivingWorld?.recoverPlayerBids(w);
     if(w.nation)NX.Nation?.repair(w);

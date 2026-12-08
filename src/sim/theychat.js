@@ -172,9 +172,9 @@
     if(/[？?]|希望|想要|接下来|下场|下周|伤|停赛|恢复/.test(s))return true;
     return mood.withoutStart>0;
   }
-  function repairPlaytime(w){
+  function repairPlaytime(w,legacyRequests=true){
     for(const p of Object.values(w.players))if(p.chatStarts&&p.chatStarts.v!==2)delete p.chatStarts;
-    for(const m of w.inbox||[])if(!m.done&&m.def==='transferRequest'&&String(m.id).startsWith('playtime:')&&w.players[m.pid]&&playerMood(w,w.players[m.pid]).withoutStart<5){m.done=true;m.read=true;m.body+='（旧版首发记录不足，已撤销此项请求；不影响球员关系。）';m.choice=null;}
+    if(legacyRequests)for(const m of w.inbox||[])if(!m.done&&m.playtimeEvidence?.v!==2&&m.def==='transferRequest'&&String(m.id).startsWith('playtime:')&&w.players[m.pid]&&playerMood(w,w.players[m.pid]).withoutStart<5){m.done=true;m.read=true;m.body+='（旧版首发记录不足，已撤销此项请求；不影响球员关系。）';m.choice=null;}
   }
 
   function playerMessages(w, players) {
@@ -193,7 +193,7 @@
           `经理，我连续 ${withoutStart} 场没有首发。如果短期内很难安排出场，希望俱乐部考虑让我转会。`;
       p.chatLastRequest = week;
       w.inbox.unshift({ id: 'playtime:' + p.id + ':' + week, type: 'event', def: 'transferRequest', pid: p.id,
-        title: p.name + ' 请求转会', body: text, choices: ['同意挂牌', '暂时留队'], y: w.year, wk: w.week });
+        playtimeEvidence:{v:2,club:p.club,count:withoutStart,at:week},title: p.name + ' 请求转会', body: text, choices: ['同意挂牌', '暂时留队'], y: w.year, wk: w.week });
       return;
     }
     const frustrated = candidates.find(x => (x.p.morale ?? 70) < 58 || x.ambition >= 75);

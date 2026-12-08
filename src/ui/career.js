@@ -184,6 +184,8 @@
   }
   function playUser(f, mode) {
     const w = App.w; const c = uc();
+    if(!f||w.season.played[f.key]||!NX.Season.pendingFixtures(w).some(x=>x.key===f.key)){toast('该比赛尚未开始或已完成');return;}
+    try{
     if(['europe','continental'].includes(f.comp)){if((f.week!=null&&f.week!==w.week)||w.season.played[f.key]){toast('该比赛尚未开始或已完成');return;}const S=NX.Season.playFixture(w,f);if(S)toast('模拟赛果：'+S.teams[0].score+'–'+S.teams[1].score);NX.TheychatUI.persist(w);go('career',f.comp==='europe'?{tab:'europe',euro:'fixtures'}:{tab:'home'});return;}
     const homeIsMe = f.home === c.id;
     const ctrl = mode === 'watch' ? 'ai' : mode;
@@ -191,8 +193,9 @@
     const simultaneous=NX.Europe.preview(w,f);
     go('match', { spec, world: w, fixture: f, otherMatches:simultaneous, title: NX.Season.fixtureName(f,w.week), onEnd: S => {
       NX.Season.playFixture(w,f,S,simultaneous);
-      if(f.comp==='europe')NX.TheychatUI.persist(w);
+      NX.TheychatUI.persist(w);
     }, back: () => go('career', f.comp==='europe'?{tab:'europe',euro:'fixtures'}:{tab:'home'}) });
+    }catch(e){console.error(e);toast('无法开始比赛：'+e.message,'bad');}
   }
   NX.UI.playCareerFixture=playUser;
   TABS_IMPL.europe=(w,c,params)=>NX.ClassicUI.euro(w,params.euro);

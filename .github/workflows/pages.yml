@@ -103,6 +103,7 @@ jobs:
           node tests/sponsors.js
           node tests/sponsor-contract-table.js
           node tests/economy-match-regression.js
+          node tests/match-roster-regression.js
           node tests/living-world.js
           node tests/boot-catalog-target.js
           node tests/club-archive.js

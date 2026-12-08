@@ -33,6 +33,7 @@
     allout: { name: '全员进攻', line: 5, width: 5, defWidth: 4, press: 5, tempo: 5, passing: 'mixed', counter: false, marking: 'man', style: 'allout' },
   };
   function fromTemplate(id) { return Object.assign({ template: id }, TEMPLATES[id] || TEMPLATES.balanced); }
+  NX.validFormation = slots => Array.isArray(slots)&&slots.length===11&&slots[0]?.[0]==='GK'&&slots.filter(r=>r?.[0]==='GK').length===1&&slots.every(r=>Array.isArray(r)&&NX.M.POS.includes(r[0])&&Number.isFinite(r[1])&&Number.isFinite(r[2])&&r[1]>=0&&r[1]<=1&&r[2]>=0&&r[2]<=1);
   NX.FORMATIONS = F;
   NX.Tactics = { INSTR: { push: '全队前压', drop: '全队回撤', left: '左路集中进攻', right: '右路集中进攻', fast: '加快节奏', slow: '降低节奏', pressMore: '加强逼抢', protect: '保护领先优势', cbJoin: '中后卫参与进攻', fbOverlap: '边后卫套边', dmDrop: '后腰回撤补位', wingIn: '边锋内切', stDrop: '中锋回撤', noLong: '禁止轻易远射' }, TEMPLATES, fromTemplate, LABELS: { line: '防线高度', width: '进攻宽度', defWidth: '防守宽度', press: '逼抢强度', tempo: '比赛节奏' } };
 })(globalThis.NX = globalThis.NX || {});
