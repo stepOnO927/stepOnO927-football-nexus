@@ -196,9 +196,9 @@
   }
 
   function staffFriction(w, club, staff) {
-    if (club.id !== w.userClub || !w.social || !staff) return 0;
-    const entry = w.social.people['staff:' + staff.id];
-    return entry && entry.trust <= -25 ? Math.min(8, Math.floor(entry.pressure / 10)) : 0;
+    if (club.id !== w.userClub || !staff) return 0;
+    const entry = w.social?.people?.['staff:' + staff.id];
+    return (entry && entry.trust <= -25 ? Math.min(8, Math.floor(entry.pressure / 10)) : 0)+(NX.Dressing?.boardFriction(w,club,staff)||0);
   }
 
   NX.Social = { staffFriction, classify, contactProfile, terms, canSend, interact, boundaryReply, weekly };

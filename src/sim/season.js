@@ -319,7 +319,7 @@
     }
     if (NX.Empire) NX.Empire.weekly(w, rng); // 个人薪水、集团分红、企业投资
     if (NX.World2) NX.World2.weekly(w, rng);
-    NX.Social.weekly(w); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
+    NX.Social.weekly(w); NX.Dressing?.weekly(w); // 收藏拍卖、人物关系、网络知名度、AI 技能进化
     if (w.mode === 'national' && NX.Nation) NX.Nation.weekly(w, rng); // 国家队生涯：协会财政、发展项目、任务、事件
     if(w.mode!=='national'){ NX.Supply.weekly(w); NX.Estate.weekly(w); NX.StaffWork.weekly(w); }
     if (NX.Gear) NX.Gear.weekly(w, rng); // 装备：配送、磨损、自动补充、赞助、联名销售、限量发售

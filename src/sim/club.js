@@ -151,6 +151,7 @@
     if (h && h.skill === 'mgr_press') { m.press = (m.press || 0) + 1; m.react = (m.react || 0) + 1; }
     if (sr(w, c, 'assistant') >= 75) m.react = (m.react || 0) + 1;
     m.intercept = (m.intercept || 0) + impact.analyze;
+    const cohesion=NX.Dressing?.modifiers(w,c)||0;m.pass=(m.pass||0)+cohesion;m.tackle=(m.tackle||0)+cohesion;
     return m;
   }
   const SPONSOR_TARGETS = [3, 8, 15];

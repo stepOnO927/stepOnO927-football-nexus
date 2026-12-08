@@ -35,7 +35,7 @@
     const APPS = () => [
       ['air','✈','NEXUS AIR',0], ['stay','▣','NEXUS STAY',0], ['supply','▦','NEXUS SUPPLY',0], ['estate','⌂','NEXUS ESTATE',0], ['tasks','☑','员工任务',0], ['contacts','☏','通讯录',0], ['assets','ⓘ','资源诊断',0],
       ['theychat', '◫', 'Theychat', NX.Theychat.unread(w)],
-      ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
+      ['obey','O','Obey',0], ['taobao', '购', 'TaoBao', c.taobao?.orders.filter(o => o.status === 'shipping').length || 0],
       ['mail', '✉️', '邮件', NX.Theychat.mailUnread(w)], ['news', '📰', '新闻', 0], ['assistant', '◈', '智能助理', 0], ['market', '🔁', '转会', mk], ['cal', '📅', '日程', 0],
       ['bank', 'Y', 'York Bank', NX.Ownership.repayment(c)?.arrears ? 1 : 0], ['business', '◇', '商务拓展', 0],
       ['boss', 'B', 'BOSS直聘', NX.Boss.unread(w)],
@@ -65,6 +65,7 @@
       scr.append(back);
       if (id === 'bank') { NX.OwnershipUI.bank(w, c, scr, () => show(id)); return; }
       if (id === 'business') { NX.OwnershipUI.business(w, c, scr, () => show(id)); return; }
+      if (id === 'obey') { NX.DressingUI.shop(w,scr); return; }
       if (id === 'taobao') { NX.TaoBaoUI.open(w, scr); return; }
       if (id === 'mail') {
         scr.append(h('button', { class: 'btn sm', disabled: !NX.Theychat.mailUnread(w), onclick: () => {
