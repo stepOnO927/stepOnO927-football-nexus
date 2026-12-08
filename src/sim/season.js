@@ -63,7 +63,7 @@
   }
   function newTable(ids) { const t = {}; ids.forEach(id => { t[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; }); return t; }
   function init(w) {
-    if(w.classic)NX.Europe.ensureRealClubs(w);
+    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);}
     const rng = new NX.RNG(w.seed + ':season:' + w.year);
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };
@@ -289,6 +289,7 @@
     if (w.season.played[f.key]) return null;
     const { r, save } = NX.World.rngOf(w);
     const background=w.classic&&f.comp!=='europe'&&f.home!==w.userClub&&f.away!==w.userClub;
+    if(['europe','continental'].includes(f.comp)&&S&&(!S.fast||S.teams.some(t=>t.ctrl!=='ai')))S=null;
     S = S || (background?NX.Classic.quickSim(w,f,new NX.RNG(w.seed+':'+w.year+':'+f.key)):simFixture(w, f));
     applyResult(w, f, S, r); save();
     if(f.comp==='europe'&&(f.home===w.userClub||f.away===w.userClub))NX.Europe.sync(w,f,simultaneous);

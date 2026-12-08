@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const NX=require('./load');
 function career(key,year){return NX.World.create({seed:'historical-world-'+key,year,settings:{mode:'real',classic:true,realClub:key,realEra:year}});}
 const w=career('SHS',2018), all=Object.values(w.clubs), by=Object.fromEntries(all.filter(c=>c.realKey).map(c=>[c.realKey,c]));
-assert.equal(Object.keys(by).length,150);
-assert.equal(all.filter(c=>c.realKey).length,150);
+assert.equal(Object.keys(by).length,NX.ClubArchive.stats.identities);
+assert.equal(all.filter(c=>c.realKey).length,NX.ClubArchive.stats.identities);
 assert.equal(all.filter(c=>c.mixedHistory).length,70);
 for(const c of all.filter(c=>c.mixedHistory)){assert.ok(c.squad.filter(id=>w.players[id].real).length>=8,c.realKey+' mixed team lacks real players');assert.ok(NX.ClubArchive.roster(c.realKey,c.era).every(p=>p.source.startsWith('https://')&&p.year>=1995&&p.year-p.birth>=17));}
 for(const key of ['SHS','SHP','BGO','SDT','GZE','JSU','DLY','TJT']){
@@ -31,7 +31,7 @@ assert.equal(spec.emergency.length,11);assert.deepEqual(c.squad,before);
 const again=NX.Club.teamSpec(w,c,'ai');assert.deepEqual(again.players.map(p=>p.id),spec.players.map(p=>p.id));
 const match=NX.Match.create({home:spec,away:NX.Club.teamSpec(w,by.SHP,'ai'),seed:'injury-cover'});match.fast=true;NX.Match.simulate(match);assert.ok(match.ended&&!match.forced);
 assert.ok(Number.isFinite(NX.Club.strength(w,c)));
-console.log('150 real clubs, Chinese league and cup, unique identities, emergency academy match passed.');
+console.log('Expanded real clubs, Chinese league and cup, unique identities, emergency academy match passed.');
 const p=career('SHP',2018); const port=p.clubs[p.userClub];assert.equal(port.era,2018);assert.equal(port.league,'CHN1');
 assert.ok(port.squad.map(id=>p.players[id]).some(x=>x.latin==='Wu Lei'));
 assert.ok(port.squad.map(id=>p.players[id]).some(x=>/Oscar/i.test(x.latin)));

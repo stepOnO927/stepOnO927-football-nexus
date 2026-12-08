@@ -212,6 +212,9 @@
   function lum(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
   // ---------------- 比赛界面 ----------------
   Screens.match = (params) => {
+    if(params.world&&['europe','continental'].includes(params.fixture?.comp)){
+      return h('div',{class:'panel col'},h('h2',null,'欧洲赛事 · 仅快速模拟'),h('p',null,'该赛事不开放手动比赛、关键接管或全程操作。'),h('button',{class:'btn primary',onclick:()=>NX.UI.playCareerFixture(params.fixture,'ai')},'快速模拟'),h('button',{class:'btn',onclick:()=>go('career',{tab:params.fixture.comp==='europe'?'europe':'home'})},'返回赛事'));
+    }
     let S;
     if (params.lab) {
       // 实验室：用场景库搭建比赛与站位；双方由 AI 控制

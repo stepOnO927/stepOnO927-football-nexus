@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const NX=require('./load');
-assert.equal(NX.ClubArchive.stats.clubs,150);
+assert.equal(NX.ClubArchive.stats.clubs,150);assert.equal(NX.ClubArchive.stats.identities,227);
 assert.equal(NX.ClubArchive.stats.seasons,335);assert.equal(NX.ClubArchive.stats.mixedClubs,70);
 for(const [id,e] of Object.entries(NX.ClubArchive.eras)){
   const rows=NX.ClubArchive.roster(e.club,e.era);
