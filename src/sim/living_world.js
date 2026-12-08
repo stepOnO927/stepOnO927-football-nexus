@@ -633,6 +633,7 @@
     const roles = coreRoles.filter(role => !['chair', 'ceo'].includes(role));
     const role = roles.find(r => !NX.Club.staffOf(w, c, r)) || roles[(stamp(w) + NX.hashStr(c.id)) % roles.length];
     const old = NX.Club.staffOf(w, c, role);
+    if(old?.elitePersonKey==='troy'&&old.loyalty>=95){if(old.contractEnd<=w.year)old.contractEnd=w.year+5;return;}
     if (old && old.contractEnd <= w.year) old.contractEnd = w.year + (old.loyalty >= 55 ? 3 : 1);
     const standings = role === 'head' ? NX.Season.table(w, c.league) : [];
     const row = standings.find(r => r.id === c.id);

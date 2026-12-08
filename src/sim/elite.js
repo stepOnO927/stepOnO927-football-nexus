@@ -23,15 +23,38 @@ function crest(key,size=48){
   bridge:'<path d="M18 63H82V68H18ZM27 60V27H35V60M65 60V27H73V60M35 35Q50 17 65 35M18 48Q27 42 35 35Q50 47 65 35Q73 42 82 48" stroke="currentColor" stroke-width="4" fill="none"/><path d="M42 63V42M50 63V32M58 63V42" stroke="currentColor" stroke-width="3"/>',
   star:'<path d="M50 19 60 39 83 42 66 57 70 80 50 69 30 80 34 57 17 42 40 39Z" fill="currentColor"/><circle cx="50" cy="52" r="9" fill="'+base+'"/>',
   horse:'<path d="M23 72 35 51 38 28 52 18 65 27 70 38 83 48 65 59 54 53 50 70 71 74 71 80 23 80Z" fill="currentColor"/><circle cx="62" cy="35" r="3.5" fill="'+base+'"/>',
-  bird:'<path d="M50 53 19 26 14 39 28 56 22 63 44 75 50 83 56 75 78 63 72 56 86 39 81 26Z" fill="currentColor"/><path d="M25 41 46 62M75 41 54 62" stroke="'+base+'" stroke-width="3"/>'
+  bird:'<path d="M50 53 19 26 14 39 28 56 22 63 44 75 50 83 56 75 78 63 72 56 86 39 81 26Z" fill="currentColor"/><path d="M25 41 46 62M75 41 54 62" stroke="'+base+'" stroke-width="3"/>',
+  crown:'<path d="M20 35 34 47 50 23 66 47 80 35 74 70H26Z" fill="currentColor"/><path d="M27 76H73" stroke="currentColor" stroke-width="4"/>',
+  compass:'<circle cx="50" cy="48" r="29" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 18 59 39 80 48 59 57 50 78 41 57 20 48 41 39Z" fill="currentColor"/><circle cx="50" cy="48" r="6" fill="'+base+'"/>',
+  aurora:'<path d="M18 58Q38 17 82 33L72 43Q42 26 25 61ZM17 69Q42 46 83 51L76 61Q44 51 19 76Z" fill="currentColor"/><circle cx="64" cy="22" r="4" fill="currentColor"/>'
  };
  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="'+NX.U.esc(d.name)+'"><path d="M50 3 94 22 88 65Q50 97 50 97Q12 65 12 65L6 22Z" fill="'+base+'" stroke="'+ink+'" stroke-width="4"/><path d="M50 10 85 26 80 62 50 86 20 62 15 26Z" fill="none" stroke="'+ink+'" stroke-width="1.5" opacity=".65"/><g style="color:'+ink+'">'+marks[d.mark]+'</g><path d="M20 78H80L75 91H25Z" fill="'+base+'" stroke="'+ink+'" stroke-width="1.5"/><text x="50" y="87" text-anchor="middle" font-size="10" font-weight="bold" fill="'+ink+'">'+d.short+'</text></svg>';
 }
+function nameOdysseus(p){Object.assign(p,{name:'奥德修斯',short:'奥德修斯',latin:'Odysseus',elitePersonKey:'odysseus',loyalty:90,ambition:74,pot:Math.max(96,p.pot||0)});p.value=NX.M.value(p);}
+function installLegends(w,c,r,fresh){
+ let changed=0;
+ const stars=[{key:'troy',name:'特洛伊',latin:'Troy',role:'head',rating:97,loyalty:99,age:46,nat:'GRE',skill:'mgr_mind'},{key:'hannibal',name:'拔卡汉尼拔',latin:'Barka Hannibal',role:'scout',rating:96,loyalty:93,age:44,nat:'TUN'}];
+ for(const d of stars){
+  if(Object.values(w.staff).some(s=>s.elitePersonKey===d.key))continue;
+  const old=w.staff[c.staff[d.role]],s=fresh&&old?old:NX.World.genStaff(w,r,d.role,d.rating);
+  if(old&&old!==s){old.club=null;if(!w.staffFree.includes(old.id))w.staffFree.push(old.id);}
+  Object.assign(s,{name:d.name,latin:d.latin,elitePersonKey:d.key,club:c.id,role:d.role,age:d.age,nat:d.nat,flag:NX.Nation.BY[d.nat]?.flag||s.flag,loyalty:d.loyalty,ambition:20,satisfaction:99,contractEnd:w.year+8,skill:d.skill||null,preferences:'本地工作'});
+  for(const k of Object.keys(s.attrs))s.attrs[k]=d.rating;
+  s.rating=NX.Club.staffRating(s);s.wage=Math.round(800*Math.pow(1.06,s.rating-40)/100)*100;
+  if(d.role==='scout')s.scoutSkills={ability:98,potential:97,fit:96,personality:95,value:96,intelligence:97};
+  c.staff[d.role]=s.id;changed++;
+ }
+ if(!Object.values(w.players).some(p=>p.elitePersonKey==='odysseus')){
+  const p=NX.World.genPlayer(w,r,{pos:'ST',age:26,ovr:94,region:'GRE',wonderChance:0});nameOdysseus(p);NX.World.signPlayer(w,p,c,r);changed++;
+ }
+ NX.Club.autoLineup(w,c);
+ return changed;
+}
 function ensure(w){
- if(!w.classic||w.classic.elite083)return 0;
+ if(!w.classic||w.classic.elite084)return 0;
  const r=new NX.RNG(w.seed+':elite083:'+w.year),names=w._clubNames;
  w._clubNames=new Set(Object.values(w.clubs).map(c=>c.name));
- let count=0;
+ let count=0;const created=new Set();
  function unique(name){let out=name,n=2;const used=s=>Object.values(w.clubs).some(c=>norm(c.name)===norm(s)||norm(c.latin)===norm(s));while(used(out))out=name+' '+n++;return out;}
  function make(d,elite){
    const name=unique(d.name),latin=unique(d.latin),level=d.level;
@@ -39,11 +62,11 @@ function ensure(w){
    const c=NX.World.genClub(w,r,0,{name,short,region:d.country in NX.REGIONS?d.country:'ENG',city:d.city,stadium:d.stadium,colors:d.colors,style:d.style,culture:d.culture});
    Object.assign(c,{country:d.country,latin,level,real:false,reputation:d.rep,money:d.budget,formation:d.formation||'4-3-3',eliteAI:!!elite,flag:NX.Nation.BY[d.country]?.flag||c.flag});
    if(elite){
-     c.eliteKey=d.key;c.eliteName=d.name;c.rosterSimulated=true;c.facilities={stadium:4,training:4,youth:4,medical:4,commercial:3};
+     c.eliteKey=d.key;c.eliteName=d.name;c.eliteRoster=true;created.add(d.key);c.facilities={stadium:4,training:4,youth:4,medical:4,commercial:3};
      for(const [i,pos] of NX.World.SQUAD_TEMPLATE.entries()){
        const age=i===0?31:i===3?19:i===20?26:i===22?20:r.int(18,35);
        const target=NX.U.clamp(Math.round(level+(i===0||i===20?7:0)+r.normal(0,4)-(i>16&&i!==20?2:0)),68,95);
-       const p=NX.World.genPlayer(w,r,{pos,age,ovr:target,region:r.chance(.58)?d.country:null,wonderChance:.06});
+       const hero=d.key==='arcadia'&&i===20;const p=NX.World.genPlayer(w,r,{pos,age,ovr:hero?94:target,region:hero?'GRE':r.chance(.58)?d.country:null,wonderChance:.06});if(hero)nameOdysseus(p);
        NX.World.signPlayer(w,p,c,r);
      }
      for(let i=0;i<5;i++){const p=NX.World.genPlayer(w,r,{pos:['GK','CB','CM','RW','ST'][i],age:18,ovr:NX.U.clamp(level-13+r.int(-5,4),56,76),region:d.country,wonderChance:.08});p.club=c.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+3;p.potScout=NX.Youth.scoutRange(p,60,r);c.youth.push(p.id);tag(w,p,c);}
@@ -64,13 +87,15 @@ function ensure(w){
    const fillers=[['卡斯卡迪亚潮汐','Cascadia Tides FC','Seattle'],['阿巴拉契亚铁塔','Appalachian Iron Towers','Pittsburgh'],['大湖极光','Great Lakes Aurora FC','Detroit'],['索诺兰日冕','Sonoran Corona FC','Phoenix']];
    for(const [i,[name,latin,city]] of fillers.entries()){if(usa.clubs.length>=6)break;const c=make({name,latin,city,country:'USA',short:'NA'+i,stadium:city+' Nexus Arena',colors:['#283c52','#abbfd3'],level:63+i,rep:53+i,style:'balanced',budget:18000000},false);usa.clubs.push(c.id);c.league=usa.id;}
  }
+ for(const c of Object.values(w.clubs).filter(x=>x.eliteAI)){c.eliteRoster=true;delete c.rosterSimulated;}
+ const arcadia=Object.values(w.clubs).find(c=>c.eliteKey==='arcadia');if(arcadia)count+=installLegends(w,arcadia,r,created.has('arcadia'));
  if(names)w._clubNames=names;else delete w._clubNames;
- w.classic.elite083=true;NX.LivingWorld.init(w,true);
- if(count)NX.News.add(w,'world','精英AI俱乐部加入足球世界','六家独立原创球队拥有专属战术、仿真球员和管理团队。');
+ w.classic.elite083=true;w.classic.elite084=true;NX.LivingWorld.init(w,true);
+ if(count)NX.News.add(w,'world','精英AI俱乐部加入足球世界','九家独立原创球队拥有专属战术、仿真球员和管理团队；阿卡迪亚传奇人物已加入。');
  return count;
 }
 function upgrade(w){
- if(!w.classic||w.classic.elite083||w.week!==0||w.season?.results?.length||Object.keys(w.season?.played||{}).length||Object.keys(w.season?.europe?.results||{}).length)return false;
+ if(!w.classic||w.classic.elite084||w.week!==0||w.season?.results?.length||Object.keys(w.season?.played||{}).length||Object.keys(w.season?.europe?.results||{}).length)return false;
  const finances=Object.fromEntries(Object.values(w.clubs).map(c=>[c.id,c.fin.season])),stats=Object.fromEntries(Object.values(w.players).map(p=>[p.id,p.stats]));
  if(!ensure(w))return false;NX.Season.init(w);
  for(const [id,v] of Object.entries(finances))w.clubs[id].fin.season=v;for(const [id,v] of Object.entries(stats))w.players[id].stats=v;return true;

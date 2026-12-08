@@ -274,3 +274,6 @@ tests/    run.js(逻辑验收) browser.py(浏览器验收) perf.js(性能) fixtu
 
 ### 0.8.3 · Elite AI clubs
 Six fictional elite AI clubs feature original symbolic SVG crests, distinct formations, tactical preferences and autonomous recruiting strategies. Each starts with 23 fictional senior and five fictional academy players (168 unique assigned AI-generated headshots from four 7×7 sprite atlases, 196 total). The portraits are synthetic and bundled locally; future signings retain assigned faces. The English elite enters through the second tier rather than displacing existing real top-flight clubs. Other elites compete in appropriate regional leagues. Old in-progress seasons remain unchanged until rollover.
+
+### 0.8.4 · Arcadian legends
+Nine elite AI clubs now compete, with 294 generated portraits. Arcadia has a 97-rated loyal Troy (head coach), a 96-rated Barka Hannibal (scout), and elite striker Odysseus. The three new clubs have original crests and differentiated tactics. An explicit long-term staff profile prevents automatic dismissal of Troy for short losing streaks. Versioned migration preserves existing personnel records and matches.
