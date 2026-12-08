@@ -131,24 +131,50 @@
   function playerMood(w, p) {
     const relationship = NX.World2.edge(w, 'ME', p.id)?.v ?? 0;
     const ambition = p.ambition ?? 50;
-    const starts = p.chatStarts?.club === p.club ? p.chatStarts.games : [];
+    const starts = p.chatStarts?.club === p.club && p.chatStarts.v===2 && Array.isArray(p.chatStarts.games) ? p.chatStarts.games : [];
     let withoutStart = 0;
-    for (let i = starts.length - 1; i >= 0 && !starts[i]; i--) withoutStart++;
+    for(let i=starts.length-1;i>=0&&starts[i].started===false&&starts[i].minutes<60;i--)withoutStart++;
+    const verifiedGames=starts.filter(x=>typeof x.started==='boolean').length;
+    const recentStarts=starts.filter(x=>x.started===true).length,recentMinutes=starts.reduce((n,x)=>n+(x.minutes||0),0);
     const style = relationship >= 55 ? 'friendly' : relationship <= -15 || ambition >= 78 ? 'direct' : 'respectful';
-    return { relationship, ambition, withoutStart, style, personality: p.personality || null };
+    return { relationship, ambition, withoutStart, verifiedGames, recentStarts, recentMinutes, style, personality: p.personality || null };
   }
 
-  function recordMatch(w, starters, weather) {
+  function recordMatch(w, starters, weather, evidence={}) {
     if (w.mode === 'national' || !Array.isArray(starters)) return;
-    const club = w.clubs[w.userClub], xi = new Set(starters);
-    if (weather?.id) state(w).lastWeather = { week: timestamp(w), id: weather.id };
-    for (const id of club.squad) {
-      const p = w.players[id];
-      if (!p || (!xi.has(id) && (p.injury > 0 || p.ban > 0))) continue;
-      if (p.chatStarts?.club !== club.id) p.chatStarts = { club: club.id, games: [] };
-      p.chatStarts.games.push(xi.has(id));
-      if (p.chatStarts.games.length > 8) p.chatStarts.games.shift();
+    const club=w.clubs[w.userClub],known=new Set([...club.squad,...(club.youth||[])].map(String));
+    const pid=x=>typeof x==='object'&&x!==null?x.pid??x.ref?.id??x.id:x;
+    const normalize=x=>{const id=String(pid(x));if(known.has(id))return id;const m=id.match(/^m[01]_(.+)$/);return m&&known.has(m[1])?m[1]:null;};
+    const xi=new Set(starters.map(normalize).filter(Boolean)),complete=xi.size===11;
+    const played=new Map((evidence.stats||[]).map(ps=>[normalize(ps.pid),Math.max(0,Number(ps.st?.mins)||0)]).filter(([id])=>id));
+    if(weather?.id)state(w).lastWeather={week:timestamp(w),id:weather.id};
+    for(const id of club.squad){
+      const p=w.players[id];if(!p)continue;
+      const start=xi.has(String(id)),minutes=played.get(String(id))||0;
+      // Do not infer a benching from missing or incomplete match metadata.
+      const available=!(p.injury>0||p.ban>0||evidence.unavailable?.includes(id));
+      if(!start&&!minutes&&!available)continue;
+      if(p.chatStarts?.club!==club.id||p.chatStarts.v!==2)p.chatStarts={v:2,club:club.id,games:[]};
+      const games=p.chatStarts.games,key=evidence.key||null;
+      if(key&&games.some(g=>g.key===key))continue;
+      games.push({key,started:start?true:complete?false:null,minutes});
+      if(games.length>8)games.shift();
     }
+  }
+  function groundedPlaytime(w,p,text){
+    if(!p)return true;
+    const s=String(text||'');
+    if(!/(?:没(?:有|打过|打)?|未(?:能)?|不曾|无法).{0,5}(?:首发|上场|出场)|(?:首发|上场|出场).{0,4}(?:机会|次数).{0,4}(?:很少|不足|太少)/.test(s))return true;
+    const mood=playerMood(w,p),n=s.match(/(?:连续|已经|最近|有|都)?\s*([0-9]+|[一二两三四五六七八九十]+)\s*场.{0,8}(?:没|未|不曾)/);
+    const cn={一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
+    if(n){const count=Number(n[1])||cn[n[1]];return !!count&&count<=mood.withoutStart;}
+    // Queries, future plans and genuine injuries are not factual claims of past benching.
+    if(/[？?]|希望|想要|接下来|下场|下周|伤|停赛|恢复/.test(s))return true;
+    return mood.withoutStart>0;
+  }
+  function repairPlaytime(w){
+    for(const p of Object.values(w.players))if(p.chatStarts&&p.chatStarts.v!==2)delete p.chatStarts;
+    for(const m of w.inbox||[])if(!m.done&&m.def==='transferRequest'&&String(m.id).startsWith('playtime:')&&w.players[m.pid]&&playerMood(w,w.players[m.pid]).withoutStart<5){m.done=true;m.read=true;m.body+='（旧版首发记录不足，已撤销此项请求；不影响球员关系。）';m.choice=null;}
   }
 
   function playerMessages(w, players) {
@@ -187,7 +213,7 @@
     const sunny = chat.lastWeather?.week === week && chat.lastWeather.id === 'clear';
     const text = p.injury > 0 ? '老板，我还在恢复，队医说先别急着加量。' : social.length ?
       (sunny ? '老头儿，今天天气真好，要不要出去走走？' : '老板，今天训练完有空吗？要不要出去走两圈？') :
-      (p.ambition >= 70 ? '老板，这周我想加练，有没有什么能让我离首发更近一点？' : '老板，我训练结束了。下次训练见！');
+      (p.ambition >= 70 && playerMood(w,p).withoutStart>0 ? '老板，这周我想加练，有没有什么能让我离首发更近一点？' : '老板，我训练结束了。下次训练见！');
     append(w, playerContact(w, p.id), { text });
   }
 
@@ -487,7 +513,7 @@
     const reply = boundary ? { text: boundary } : writeReply(w, thread.contact, sent.text, decision, sent.id);
     const original = cleanDialogue(decision?.response)||'';
     const previous = lastReplies(w, id);
-    if (!boundary && original.length >= 2 && original.length <= 360 && /[\p{Script=Han}]/u.test(original) && !repeatsReply([sent.text,...(original.length>=8?previous:[])], original) && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original)) {
+    if (!boundary && original.length >= 2 && original.length <= 360 && /[\p{Script=Han}]/u.test(original) && !repeatsReply([sent.text,...(original.length>=8?previous:[])], original) && !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(original) && (!id.startsWith('player:')||!w.players[id.slice(7)]||groundedPlaytime(w,w.players[id.slice(7)],original))) {
       reply.text = original;
       reply.generated = true;
     }
@@ -503,6 +529,6 @@
 
   function notifyStaff(w,sid,text){const c=staffContact(w,sid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
   function notifyPlayer(w,pid,text){const c=playerContact(w,pid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
-  NX.Theychat = { sender, notifyPlayer, notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, cleanDialogue,sanitizeExisting,namedFacts,fallbackReply:(w,c,text)=>writeReply(w,c,text,null).text, notifyInjury, recordMatch, playerMood };
+  NX.Theychat = { sender, notifyPlayer, notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, cleanDialogue,sanitizeExisting,namedFacts,fallbackReply:(w,c,text)=>writeReply(w,c,text,null).text, notifyInjury, recordMatch, playerMood, groundedPlaytime, repairPlaytime };
 })(globalThis.NX = globalThis.NX || {});
 

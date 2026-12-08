@@ -56,6 +56,7 @@ jobs:
           node tests/dialogue-final.js
           node tests/person-mail.js
           node tests/person-mail-flow.js
+          node tests/player-contract-starts.js
           node tests/identity-upgrade.js
       - name: Verify restored licensed history and pictures
         run: node tests/legacy-data.js

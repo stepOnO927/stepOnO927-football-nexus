@@ -46,11 +46,12 @@
           releaseClause: +releaseClause.value, goalBonus: +goalBonus.value, titleBonus: +titleBonus.value, playtime: playtime.value,
           ...(other ? { upfront: +upfront.value / 100, installments: +installments.value, bonus: +bonus.value, buyback: +buyback.value, loanBack: loanBack.checked, exchange: exchange.value || null } : {}) };
       if (note.value.trim()) offer.note = note.value.trim();
-      const result = NX.LivingWorld.playerBid(w, p, c, offer);
+      const result = NX.LivingWorld.playerBid(w, p, c, offer, true);
       if (!result.ok) { status.textContent = result.why; return; }
       persist(w);
       close();
-      toast(`第 ${result.deal.version} 版报价已送达 · 推进赛程后查收回复`, 'good');
+      toast('对方已回信：'+({accept:'同意',counter:'表示修改',refuse:'拒绝'}[result.response?.status]||'已提交'),result.response?.status==='refuse'?'bad':'good');
+      const reply=w.inbox.find(x=>x.deal===result.deal.id&&x.revision===result.deal.version);if(reply)go('career',{tab:'inbox',mailId:reply.id});
     } },
       h('div', { class: 'deal-to' }, h('div', null, h('b', null, '收件方　'), other ? other.name + ' · 转会部门' : p.name + ' · 球员本人'),
         h('div', null, h('b', null, '主题　'), kinds[kind], ' · ', p.name)),
@@ -85,6 +86,17 @@
     if (!o || o.state !== 'open' || o.version !== m.revision) return h('small', { class: 'hint' }, o?.reason || '该版本已关闭');
     const incoming = o.seller === w.userClub;
     const p = w.players[o.pid];
+    if(!incoming&&o.directReply?.version===o.version){
+      const response=o.directReply,cell={padding:'6px 4px',textAlign:'left',overflowWrap:'anywhere'};
+      const rows=response.changes||[];
+      return h('div',{class:'col'},h('b',null,{accept:'同意',counter:'表示修改',refuse:'拒绝'}[response.status]),
+       rows.length?h('table',{'aria-label':'转会报价修改对比',style:{width:'100%',tableLayout:'fixed'}},
+        h('thead',null,h('tr',null,...['修改条款','原报价','对方要求'].map(x=>h('th',{style:cell},x)))),
+        h('tbody',null,rows.map(r=>h('tr',null,h('th',{style:cell},r.label),h('td',{style:cell},r.before),h('td',{class:'warn',style:cell},r.after))))):null,
+       h('div',{class:'row wrap'},response.status==='accept'&&o.selected?h('button',{class:'btn primary sm',onclick:()=>{const r=NX.LivingWorld.finishPlayerBid(w,m,true);toast(r.ok?'已确认成交':r.why,r.ok?'good':'bad');if(r.ok){persist(w);refresh();}}},'确认成交'):null,
+       response.status==='counter'&&p?h('button',{class:'btn primary sm',onclick:()=>compose(w,p,o.terms.kind==='loan'?'loan':'buy',{offer:{...o.terms,...response.patch}})},'按修改条款继续谈'):null,
+       h('button',{class:'btn sm',onclick:()=>{const r=NX.LivingWorld.finishPlayerBid(w,m,false);if(r.ok){persist(w);refresh();}}},'拒绝 / 撤回')));
+    }
     const text = h('textarea', { rows: 3, maxlength: 800, placeholder: '写回信，例如“总价不变，首付降至 40%，余款分两年付清”。' });
     const status = h('p', { class: 'hint', role: 'status', style: { whiteSpace: 'pre-line' } });
     const preview = h('div', { class: 'col' });
@@ -131,7 +143,7 @@
       living.map(o => {
         const m = w.inbox.find(x => x.deal === o.id && x.revision === o.version);
         return h('div', { class: 'row between wrap' }, h('span', null, w.players[o.pid]?.name || o.pid, ' · ', money(o.terms.fee)),
-          h('span', { class: 'hint' }, o.state === 'open' ? o.selected ? '待确认成交' : '评估中' : o.reason || o.state),
+          h('span', { class: 'hint' }, o.state === 'open' ? o.selected ? '待确认成交' : o.directReply?.status==='counter'?'表示修改':'评估中' : o.reason || o.state),
           m ? h('button', { class: 'btn sm ghost', onclick: () => go('career', { tab: 'inbox', mailId: m.id }) }, '打开邮件') : null);
       }),
       list.length ? list.slice(0, 25).map(t => h('div', { class: 'row between wrap' },
