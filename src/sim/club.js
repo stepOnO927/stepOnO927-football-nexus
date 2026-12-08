@@ -105,7 +105,7 @@
 
   // ---------- 阵容 ----------
   function available(w, p) { return p && !p.retired && !(p.injury > 0) && !(p.ban > 0) && !p.youth; }
-  function formationSlots(c, name) { return NX.FORMATIONS[name || c.formation] || (c.customFormations && c.customFormations[name || c.formation]) || NX.FORMATIONS['4-3-3']; }
+  function formationSlots(c, name) { const k=name||c.formation, custom=c.customFormations?.[k]; return NX.FORMATIONS[k] || (NX.validFormation(custom)?custom:NX.FORMATIONS['4-3-3']); }
   function autoLineup(w, c, keepFormation) {
     const slots = formationSlots(c);
     let pool = c.squad.map(id => w.players[id]).filter(p => available(w, p));
@@ -136,7 +136,7 @@
     const valid=new Set(pool.map(p=>p.id)), used=new Set();
     L.slots=L.slots.map(id=>valid.has(id)&&!used.has(id)?(used.add(id),id):null);
     L.slots.forEach((id,i)=>{if(id)return;const p=pool.filter(p=>!used.has(p.id)).sort((a,b)=>M.ratingAt(b,slots[i][0])-M.ratingAt(a,slots[i][0]))[0];if(p){L.slots[i]=p.id;used.add(p.id);}});
-    L.bench=[...new Set([...(L.bench||[]),...pool.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>p.id)])].filter(id=>valid.has(id)&&!used.has(id)).slice(0,9);
+    L.bench=[...new Set([...(Array.isArray(L.bench)?L.bench:[]),...(L.benchManual?[]:pool.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>p.id))])].filter(id=>valid.has(id)&&!used.has(id)).slice(0,9);
     for(const k of ['captain','pk','fk','ck'])if(!used.has(L[k])) L[k]=L.slots.find(Boolean)||null;
     return L;
   }

@@ -54,15 +54,19 @@
     return FAMILY[pos]===FAMILY[p.pos] ? 0.86 : 0.69;
   }
   function matchRole(p, pos) {
-    if (!p || !W[pos] || pos===p.pos) return p;
+    if (!p || !W[pos]) return p;
+    const required=(pos==='GK'?GK_MAIN:MAIN).flatMap(k=>SUB[k].map(s=>s[0]));
+    if(pos===p.pos&&Number.isFinite(p.ovr)&&p.main&&required.every(k=>Number.isFinite(p.sub?.[k])))return p;
     const factor=roleFactor(p,pos), cross=(pos==='GK')!==isGK(p);
     const sub={};
     const src=p.sub||{};
+    const base=Number.isFinite(p.ovr)?p.ovr:50;
     const mean=(...ks)=>ks.reduce((n,k)=>n+(Number.isFinite(src[k])?src[k]:p.ovr||50),0)/ks.length;
     const emergency=pos==='GK'?{div:mean('agi','bal'),ref:mean('agi','cmp'),han:mean('ctl','bal'),gpo:mean('awr','cmp'),out:mean('acc','str'),kic:mean('lpa','pow')}:{acc:mean('out','ref'),spd:mean('out','ref'),sta:mean('out','gpo'),str:mean('div','han'),bal:mean('ref','han'),spa:mean('kic'),lpa:mean('kic'),awr:mean('gpo'),cmp:mean('ref','gpo')};
     for (const k of new Set([...Object.values(SUB).flat().map(a=>a[0]),...Object.keys(src)])) {
-      if (!cross && !Number.isFinite(src[k])) continue;
-      const v=cross?(emergency[k]??(Number.isFinite(src[k])?src[k]:p.ovr||50)):src[k];
+      if (!cross && !Number.isFinite(src[k])&&!required.includes(k)) continue;
+      const source=Number.isFinite(src[k])?src[k]:base;
+      const v=cross?(emergency[k]??source):source;
       sub[k]=clamp(Math.round(v*factor),1,p.cap||99);
     }
     const projected={};for(const k in p)projected[k]=p[k]; // tolerate historical prototype-backed gear snapshots

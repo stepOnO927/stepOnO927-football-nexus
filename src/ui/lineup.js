@@ -48,13 +48,13 @@
             h('div',{class:'lineup-bench-name',title:p.name||p.short},p.short||p.name),
             h('div',{class:'dim lineup-bench-meta'},p.pos+' · 体能 '+Math.round(p.fitness??100)+(p.injury>0?' · 伤':'')+(p.ban>0?' · 停赛':''))),
           actions);
-        actions.append(L.bench.includes(p.id)?h('span',{class:'tag lineup-bench-state'},'替补'):h('button',{class:'btn sm ghost',type:'button',onclick:e=>{e.stopPropagation();if(unavailable)return toast('该球员无法出场','bad');if(L.bench.length>=9)return toast('替补席最多 9 人','bad');L.bench.push(p.id);draw();}},'+替补'));
+        actions.append(L.bench.includes(p.id)?h('span',{class:'tag lineup-bench-state'},'替补'):h('button',{class:'btn sm ghost',type:'button',onclick:e=>{e.stopPropagation();if(unavailable)return toast('该球员无法出场','bad');if(L.bench.length>=9)return toast('替补席最多 9 人','bad');L.bench.push(p.id);L.benchManual=true;draw();}},'+替补'));
         if(intake.includes(p.id))el.classList.add('new-recruit');
         actions.append(h('button',{class:'btn sm'+(selected===p.id?' primary':''),type:'button',disabled:unavailable,'aria-pressed':String(selected===p.id),onclick:e=>{
           e.stopPropagation();selected=selected===p.id?null:p.id;draw();
           if(selected)toast('点击球场上的站位，把 '+p.name+' 放进首发。');
         }},selected===p.id?'取消选中':'排入首发'));
-        actions.append(h('button',{class:'btn sm ghost lineup-bench-remove',type:'button','aria-label':'移出替补席',disabled:!L.bench.includes(p.id),onclick:e=>{e.stopPropagation();const i=L.bench.indexOf(p.id);if(i>=0)L.bench.splice(i,1);draw();}},'−'));
+        actions.append(h('button',{class:'btn sm ghost lineup-bench-remove',type:'button','aria-label':'移出替补席',disabled:!L.bench.includes(p.id),onclick:e=>{e.stopPropagation();const i=L.bench.indexOf(p.id);if(i>=0)L.bench.splice(i,1);L.benchManual=true;draw();}},'−'));
         el.addEventListener('dragstart', () => { drag = { from: 'bench', id: p.id }; });
         el.addEventListener('click', () => NX.UI.showPlayer(p, w));
         benchBox.appendChild(el);
@@ -64,7 +64,7 @@
     function dropOnSlot(i) {
       if (!drag) return;
       if (drag.from === 'slot') { const t = L.slots[i]; L.slots[i] = L.slots[drag.i]; L.slots[drag.i] = t; }
-      else { const p = w.players[drag.id]; if (!NX.Club.available(w, p)) return toast('该球员无法出场', 'bad'); const out = L.slots[i]; L.slots[i] = drag.id; const bi = L.bench.indexOf(drag.id); if (bi >= 0) L.bench.splice(bi, 1); if (out) L.bench.unshift(out); if (L.bench.length > 9) L.bench.length = 9; }
+      else { const p = w.players[drag.id]; if (!NX.Club.available(w, p)) return toast('该球员无法出场', 'bad'); const out = L.slots[i]; L.slots[i] = drag.id; const bi = L.bench.indexOf(drag.id); if (bi >= 0) L.bench.splice(bi, 1); if (out&&NX.Club.available(w,w.players[out])) L.bench.unshift(out);L.benchManual=true; if (L.bench.length > 9) L.bench.length = 9; }
       drag = null; selected = null; draw();
     }
     // 编辑站位模式：拖动改变坐标
