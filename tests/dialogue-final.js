@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),NX=require('./load');
+NX.UI={Settings:{theychatAI:true}};
+(0,eval)(fs.readFileSync('src/ui/theychat.js','utf8'));
+const leak='作为河床队的中前卫，我需要根据当前游戏数据和角色设定来自然回应关于梅西的问题。首先，我理解当前角色是般奴·苏古连尼，河床队的球员，职业态度和性格数据都显示他很专业。';
+(async()=>{
+ const C=NX.Theychat,U=NX.TheychatUI;
+ assert.equal(C.cleanDialogue(leak),null);
+ for(const bad of ['<think>还在想','我的角色是球员，我应该如何回答？','当前角色需要保持简短回应。','用户问了我一个问题，我应该回答。','分析：我需要先理解。','<|channel|>analysis<|message|>内部推理'])assert.equal(C.cleanDialogue(bad),null,bad);
+ assert.equal(C.cleanDialogue('<think>这里是被隔离的想法</think>梅西的控球让我印象深刻。'),'梅西的控球让我印象深刻。');
+ assert.equal(C.cleanDialogue('作为河床队的一员，我很尊重梅西。'),'作为河床队的一员，我很尊重梅西。');
+ const w=NX.World.create({seed:'dialogue-final086',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}),c=w.clubs[w.userClub],p=w.players[c.squad[0]],id='player:'+p.id;
+ const plan=C.replyPlan(w,id,'梅西');
+ assert.ok(plan.namedFootballFacts.some(x=>x.name.includes('梅西')||x.latin?.includes('Messi')),'Messi must be grounded in world data');
+ const requests=[];const result=await U.interpret(plan,async(_,init)=>{requests.push(JSON.parse(init.body));return {ok:true,json:async()=>({message:{thinking:'this field must never be shown',content:requests.length===1?JSON.stringify({topic:'opinion',tone:'calm',response:leak}):'梅西是个了不起的球员，他的控球真的值得学习。'}})}});
+ assert.equal(requests.length,2);assert.equal(requests[0].think,false);assert.match(result.response,/梅西/);assert.doesNotMatch(result.response,/角色设定|当前游戏数据/);
+ const short=await U.interpret(plan,async()=>({ok:true,json:async()=>({message:{content:JSON.stringify({topic:'opinion',tone:'direct',response:'梅西很强。'})}})}));assert.equal(short.response,'梅西很强。');
+ let sent=C.recordSend(w,id,'你觉得梅西如何？');assert.ok(C.completeReply(w,id,sent,{response:leak,engine:'mock'}));const last=()=>C.threads(w).find(t=>t.contact.id===id).messages.at(-1);assert.notEqual(last().text,leak);assert.match(last().text,/梅西/);
+ sent=C.recordSend(w,id,'喜欢什么音乐？');assert.ok(C.completeReply(w,id,sent,null));assert.doesNotMatch(last().text,/赛季准备|下一场|训练安排/);
+ sent=C.recordSend(w,id,'最近感情怎么样？');assert.ok(C.completeReply(w,id,sent,null));assert.doesNotMatch(last().text,/赛季准备|下一场/);
+ const history=C.replyPlan(w,id,'你刚刚说的呢？');assert.ok(history.history.length>=2);
+ const raw=C.threads(w).find(t=>t.contact.id===id).messages;raw.push({id:99999,year:w.year,week:w.week,mine:false,generated:true,text:leak});
+ const restored=NX.Save.restore(NX.Save.makeRecord(w,'dialogue','dialogue')).w;const cleaned=C.threads(restored).find(t=>t.contact.id===id).messages.find(m=>m.id===99999);assert.ok(cleaned.filtered);assert.doesNotMatch(cleaned.text,/角色设定/);
+ const mail=NX.PersonMail.send(w,id,{kind:'message',body:'你怎么看梅西？'});assert.ok(mail.ok);const res=NX.PersonMail.reply(w,mail.letter.id,{response:JSON.stringify({action:'respond',message:leak,terms:{}}),engine:'mock'});assert.equal(res.engine,'游戏内人物决策');assert.doesNotMatch(res.response,/角色设定/);assert.match(res.response,/梅西/);
+ console.log('Unmarked reasoning, incomplete tags, structured and plain reply boundaries, short name acceptance, open topics, real fact lookup, old save cleanup and mail persistence passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
