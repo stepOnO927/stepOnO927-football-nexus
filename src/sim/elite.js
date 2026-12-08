@@ -90,10 +90,10 @@ function ensure(w){
      for(const [i,pos] of NX.World.SQUAD_TEMPLATE.entries()){
        const age=d.sleeper?D.hogwarts[i][3]:i===0?31:i===3?19:i===20?26:i===22?20:r.int(18,35);
        const target=NX.U.clamp(Math.round(level+(i===0||i===20?7:0)+r.normal(0,4)-(i>16&&i!==20?2:0)),68,95);
-       const hero=d.key==='arcadia'&&i===20;const p=NX.World.genPlayer(w,r,{pos,age,ovr:d.sleeper?r.int(49,61):hero?94:target,region:hero?'GRE':r.chance(.58)?d.country:null,wonderChance:.06});if(hero)nameOdysseus(p);if(d.sleeper)nameHogwarts(w,p,c,i);
+       const hero=d.key==='arcadia'&&i===20;const p=NX.World.genPlayer(w,r,{pos,age,elite:true,ovr:d.sleeper?r.int(49,61):hero?94:target,region:hero?'GRE':r.chance(.58)?d.country:null,wonderChance:.06});if(hero)nameOdysseus(p);if(d.sleeper)nameHogwarts(w,p,c,i);
        NX.World.signPlayer(w,p,c,r);if(d.sleeper)p.contractEnd=w.year+6;
      }
-     for(let i=0;i<5;i++){const p=NX.World.genPlayer(w,r,{pos:['GK','CB','CM','RW','ST'][i],age:18,ovr:NX.U.clamp(level-13+r.int(-5,4),56,76),region:d.country,wonderChance:.08});p.club=c.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+3;p.potScout=NX.Youth.scoutRange(p,60,r);if(d.sleeper){nameHogwarts(w,p,c,i+23);p.contractEnd=w.year+5;}c.youth.push(p.id);tag(w,p,c);}
+     for(let i=0;i<5;i++){const p=NX.World.genPlayer(w,r,{pos:['GK','CB','CM','RW','ST'][i],age:18,elite:true,ovr:NX.U.clamp(level-13+r.int(-5,4),56,76),region:d.country,wonderChance:.08});p.club=c.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+3;p.potScout=NX.Youth.scoutRange(p,60,r);if(d.sleeper){nameHogwarts(w,p,c,i+23);p.contractEnd=w.year+5;}c.youth.push(p.id);tag(w,p,c);}
    }else {NX.World.fillSquad(w,r,c,level);NX.World.genYouth(w,r,c,4,level);}
    for(const role of NX.Club.STAFF_ROLES){const s=NX.World.genStaff(w,r,role.id,elite?Math.min(90,level+2):64);s.club=c.id;c.staff[role.id]=s.id;}
    NX.Club.autoLineup(w,c);NX.Club.assignSponsor(w,c,r);return c;

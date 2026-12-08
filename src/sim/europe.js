@@ -167,10 +167,11 @@
     const events=S.events.filter(g=>g.type==='goal').map(g=>({side:g.team??null,minute:g.minute??g.min??null,scorer:g.scorer??null,assist:g.assist??null}));
     const winner=S.result.winner===0?f.home:S.result.winner===1?f.away:null;
     const result=e.results[f.key]={h:f.home,a:f.away,week:f.week,hs,as,winner,events,pens:S.result.pens};
-    if(f.stage!=='qualifier')for(const ps of NX.Match.playerStats(S)){
+    if(f.stage!=='qualifier')for(const ps of (S._quick?S._ps:NX.Match.playerStats(S))){
       if(!ps.st.mins)continue;
       const p=e.stats[ps.pid]||=( {apps:0,goals:0,assists:0,rating:0,club:ps.team===0?f.home:f.away} );
-      p.apps++;p.goals+=ps.st.goals;p.assists+=ps.st.assists;p.rating+=ps.st.rating;
+      if(p.minutes==null&&p.apps>0)p.legacyApps=p.apps;
+      p.apps++;p.goals+=ps.st.goals;p.assists+=ps.st.assists;p.rating+=ps.st.rating;p.minutes=(p.minutes||0)+ps.st.mins;p.weightedRating=(p.weightedRating||0)+ps.st.rating*ps.st.mins;
       const player=w.players[ps.pid];if(player&&ps.st.rating>=8){player.euroForm=Math.min(15,(player.euroForm||0)+1);player.value=NX.M.value(player);}
     }
     if(f.stage==='qualifier'){
@@ -253,8 +254,9 @@
     return Object.values(rows).sort(sortRows);
   }
   function bestXI(w,e) {
-    const stars=Object.entries(e.stats).filter(([id,x])=>x.apps>=3&&w.players[id])
-      .sort((a,b)=>(b[1].rating/b[1].apps)-(a[1].rating/a[1].apps));
+    const score=([id,x])=>{const avg=!x.legacyApps&&x.minutes>=180&&x.weightedRating!=null?x.weightedRating/x.minutes:x.rating/Math.max(1,x.apps);return avg+Math.min(.20,(x.minutes||x.apps*80)/4500)+Math.min(.15,((x.goals||0)+(x.assists||0))*.025);};
+    const stars=Object.entries(e.stats).filter(([id,x])=>x.apps>=3&&w.players[id]&&(!x.minutes||x.minutes>=180||x.legacyApps>=3))
+      .sort((a,b)=>score(b)-score(a)||a[0].localeCompare(b[0]));
     return ['G','D','M','A'].flatMap((family,i)=>stars.filter(([id])=>NX.M.FAMILY[w.players[id].pos]===family).slice(0,[1,4,3,3][i]).map(([id])=>id));
   }
   function archive(w,summary) {

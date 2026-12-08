@@ -45,7 +45,9 @@
     p.loyalty = b('loyalty'); p.ambition = b('ambition'); p.professionalism = b('professionalism'); p.pressure = b('pressure'); p.leadership = b('leadership');
     p.injuryProne = clamp(Math.round(rng.normal(30, 15) + (pers.mods.injury || 0)), 2, 95);
     // 属性：位置风格 + 一项突出 + 一项短板（避免同步拉高）
-    const target = clamp(o.ovr, 35, 99);
+    const ordinary=!!(w.classic||w.settings?.classic)&&w.settings?.mode!=='sandbox'&&!o.elite;
+    const ceiling=ordinary?(NX.ArchiveMarket?.potential(w,p)||90):99;
+    const target=clamp(o.ovr,35,ordinary?Math.min(92,ceiling):99);
     let vals;
     if (pos === 'GK') {
       vals = [0, 0, 0, 0, 0, 0].map(() => target + rng.normal(0, 4));
@@ -68,8 +70,8 @@
     // 潜力
     const growRoom = Math.max(0, 27 - age);
     let pot = p.ovr + growRoom * rng.float(0.4, 2.4) + rng.normal(0, 2);
-    if (age <= 21 && rng.chance(o.wonderChance || 0.025)) pot = rng.int(90, 99);
-    p.pot = clamp(Math.round(Math.max(pot, p.ovr)), p.ovr, 99);
+    if (age <= 21 && rng.chance((o.wonderChance ?? 0.025)*(ordinary?.4:1))) pot = rng.int(90, 99);
+    p.pot=clamp(Math.round(Math.max(pot,p.ovr)),p.ovr,Math.max(p.ovr,ceiling));if(ordinary)p.originalBalance=1;
     p.rarity = M.rarityOf(p.ovr).id; p.maxRarity = p.rarity;
     p.skills = NX.Skills.genFor(p, rng);
     if (age <= 20 && rng.chance(0.08) && !p.skills.length) p.hiddenSkill = rng.pick(Object.values(NX.Skills.DEFS).filter(d => d.original && d.roles.includes(M.FAMILY[pos]))).id;
@@ -172,7 +174,7 @@
       const age = u < 0.27 ? rng.int(17, 21) : u < 0.74 ? rng.int(22, 29) : u < 0.93 ? rng.int(30, 33) : rng.int(34, 37);
       const ageAdj = age <= 19 ? -6 : age <= 21 ? -3 : age <= 29 ? 1.5 : age <= 33 ? 0 : -2; // 巅峰期能力最高，小年轻潜力高
       const ovr = Math.round(level + ageAdj + rng.normal(0, 4.5) - (c.squad.length > 15 ? 4 : 0));
-      const p = genPlayer(w, rng, { pos, ovr, age, region: rng.chance(0.55) ? c.country : null });
+      const p = genPlayer(w, rng, { pos, ovr, age,elite:!!c.eliteAI, region: rng.chance(0.55) ? c.country : null });
       signPlayer(w, p, c, rng);
     }
   }
@@ -186,7 +188,7 @@
       const pos = rng.pick(SQUAD_TEMPLATE);
       const age = rng.int(14, 18);
       const ovr = clamp(Math.round(quality - 18 + rng.normal(0, 5) + (age - 14) * 2.5), 30, 70);
-      const p = genPlayer(w, rng, { pos, ovr, age, region: rng.chance(0.7) ? c.country : null, wonderChance: 0.02 + (c.facilities.youth - 1) * 0.012 });
+      const p = genPlayer(w, rng, { pos, ovr, age,elite:!!c.eliteAI, region: rng.chance(0.7) ? c.country : null, wonderChance: 0.02 + (c.facilities.youth - 1) * 0.012 });
       p.club = c.id; p.youth = true; p.level = age <= 15 ? 'U15' : age <= 16 ? 'U17' : 'U19';
       p.potScout = NX.Youth.scoutRange(p, 40, rng);
       p.wage = 300; p.contractEnd = w.year + 3;

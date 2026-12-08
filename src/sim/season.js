@@ -63,7 +63,7 @@
   }
   function newTable(ids) { const t = {}; ids.forEach(id => { t[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; }); return t; }
   function init(w) {
-    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);}
+    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
     const rng = new NX.RNG(w.seed + ':season:' + w.year);
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };
@@ -430,6 +430,7 @@
       p.age++; p.birthYear = p.birthYear; p.honors = p.honors.slice(-30);
       let pr = 0;
       if (p.age >= 33) pr = (p.age - 32) * 0.17 + (p.ovr < 62 ? 0.15 : 0);
+      if(w.classic&&p.real&&p.ovr>=82&&p.age<38)pr*=.60;
       if (p.age >= 40) pr = 1;
       if (!p.club && p.age >= 31 && p.ovr < 60) pr += 0.35;
       if (!p.club && p.age >= 23 && p.ovr < 50) pr += 0.5;
