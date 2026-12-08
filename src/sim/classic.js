@@ -140,8 +140,10 @@
     const history=w.nationalHistory ||= {};
     if(history[code]){
       w.nation=history[code];delete history[code];
-      if(w.nation.fixtures.every(f=>!f.key.includes(String(w.year))))NX.Nation.newSeason(w,r);
+      if(!Array.isArray(w.nation.fixtures)||w.nation.fixtures.every(f=>!String(f?.key||'').includes(String(w.year)))){NX.Nation.repair(w);NX.Nation.newSeason(w,r);}
     }else NX.Nation.setup(w,r,{code,role:'coach',diff:w.settings.diffPreset,combined:true});
+    NX.Nation.repair(w);
+    w.nation.fixtures=w.nation.fixtures.filter(f=>f.done||f.week>=w.week);
     w.nation.contract={signed:w.year,until:w.year+2,salary:offer.salary,target:Math.round(NX.Nation.BY[code].rep*.72)};
     NX.Empire.initProfile(w).history.push({y:w.year,role:'国家队主教练',where:NX.Nation.BY[code].name});
     delete w.nationalInvitation;
@@ -169,10 +171,10 @@
     if(!N)return null;
     if(w.week>=45&&w.week<=51&&N.tournament&&!N.tournament.done&&N.lastTourWeek!==w.week)
       return NX.Nation.tourNextUserMatch(w)||'ai';
-    return N.fixtures.find(f=>f.week===w.week&&!f.done)||null;
+    return N.fixtures.filter(f=>f.week<=w.week&&!f.done).sort((a,b)=>a.week-b.week)[0]||null;
   }
   function prepareInternational(w) {
-    const N=w.nation;if(!N||!w.classic||w.week!==45||N.completedInternationalYear===w.year)return;
+    const N=w.nation;if(!N||!w.classic||(w.week<45||w.week>51)||N.completedInternationalYear===w.year)return;
     const {r,save}=NX.World.rngOf(w);
     const comp=NX.Nation.isWC(w.year)?'wc':NX.Nation.isCont(w.year)?NX.Nation.CONT[NX.Nation.BY[N.code].conf]:null;
     if(N.legacyTournament){N.tournament=N.legacyTournament;delete N.legacyTournament;}
@@ -184,9 +186,12 @@
     if(!w.nation||!f)return null;
     const N=w.nation,{r,save}=NX.World.rngOf(w);
     if(f==='ai'){
-      if(N.lastTourWeek===w.week)return null;
+      if(N.lastTourWeek===w.week||nationalFixture(w)!=='ai')return null;
       NX.Nation.tourStep(w,r,null);N.lastTourWeek=w.week;save();return null;
     }
+    const current=nationalFixture(w);
+    if(!current||typeof current!=='object'||current.key!==f.key)return null;
+    f=current;
     if(f.done||(f.tour&&N.lastTourWeek===w.week))return null;
     if(!S){S=NX.Match.create(NX.Nation.matchSpecFor(w,f,'ai'));S.fast=true;NX.Match.simulate(S);}
     const result=NX.Nation.recordUser(w,f,S,r);
@@ -200,7 +205,7 @@
   function simulateNation(w) {
     prepareInternational(w);
     let next=nationalFixture(w);
-    while(next){playNational(w,next);next=nationalFixture(w);}
+    for(let i=0;next&&i<64;i++){const key=next==='ai'?'ai':next.key;playNational(w,next);next=nationalFixture(w);if(next&&(next==='ai'?'ai':next.key)===key)break;}
   }
   function nationalOpponents(w) {
     if(!w.classic||!intl.includes(w.week))return;

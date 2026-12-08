@@ -246,7 +246,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   }
   // ---------- 球队实力与名单 ----------
   function bestXI(w, ids) {
-    const ps = ids.map(id => w.players[id]).filter(p => p && !(p.injury > 0));
+    const ps = ids.map(id => w.players[id]).filter(p => p && !p.retired && !(p.injury > 0));
     const need = { G: 1, D: 4, M: 3, A: 3 }; const out = [];
     for (const f of ['G', 'D', 'M', 'A']) out.push(...ps.filter(p => M.FAMILY[p.pos] === f).sort((a, b) => b.ovr - a.ovr).slice(0, need[f]));
     return out;
@@ -348,8 +348,8 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   const WINDOWS = [4, 9, 14, 19, 23];
   const confOf = c => BY[c].conf;
   const isWC = y => y % 4 === 2, isCont = y => y % 4 === 0;
-  function rankList(w) { const N = w.nation; return Object.entries(N.elo).sort((a, b) => b[1] - a[1]).map(([c], i) => ({ code: c, rank: i + 1, elo: Math.round(N.elo[c]) })); }
-  function rankOf(w, code) { return rankList(w).find(r => r.code === code).rank; }
+  function rankList(w) { const N = w.nation; return Object.entries(N.elo).filter(([c,v])=>BY[c]&&Number.isFinite(v)).sort((a, b) => b[1] - a[1]).map(([c], i) => ({ code: c, rank: i + 1, elo: Math.round(N.elo[c]) })); }
+  function rankOf(w, code) { return rankList(w).find(r => r.code === code)?.rank || RAW.length; }
   // 每个赛季：国际比赛日的对手与比赛类型
   function scheduleSeason(w, rng) {
     const N = w.nation; const me = N.code; const conf = confOf(me);
@@ -370,12 +370,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
       let comp = 'friendly', opp = null;
       if (N.comps.wcq && qi < oppQ.length * 2 && (k === 0 || wkN !== 14)) { comp = 'wcq'; opp = oppQ[qi % oppQ.length]; qi++; }
       else if (nl && ni < nlGroup.length * 2) { comp = 'nl'; opp = nlGroup[ni % nlGroup.length]; ni++; }
-      if (!opp) opp = rng.pick(RAW.filter(n => n.code !== me && Math.abs(n.strength - BY[me].strength) < 14)).code;
+      if (!opp) { const nearby=RAW.filter(n=>n.code!==me&&Math.abs(n.strength-BY[me].strength)<14); opp=rng.pick(nearby.length?nearby:RAW.filter(n=>n.code!==me)).code; }
       fx.push({ key: `NT${w.year}_${wkN}_${k}`, week: wkN, k, comp, home: (qi + ni + k) % 2 === 0 ? me : opp, away: (qi + ni + k) % 2 === 0 ? opp : me, done: false });
     }
     // NEXUS 国际邀请赛：每年第 13 周（4 队单场淘汰）
     if(!w.classic)fx.push({ key: `INV${w.year}`, week: 13, comp: 'invit', home: me, away: rng.pick(RAW.filter(n => n.code !== me)).code, done: false, stage: '半决赛' });
-    N.fixtures = fx;
+    N.fixtures = fx;N.fixtureYear=w.year;
   }
   // 快速统计模拟（AI 之间）：泊松近似
   function quick(w, a, b, rng, homeAdv = 0.25) {
@@ -395,25 +395,15 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const n = BY[code];
     const c = { id: 'NAT_' + code, name: n.name + '国家队', short: code, colors: natColors(code), squad: ids.slice(), youth: [], staff: {}, formation: '4-3-3', tactics: NX.Tactics ? NX.Tactics.fromTemplate('balanced') : {}, reputation: n.rep, facilities: { stadium: 3, training: 3, youth: 3, medical: 3, commercial: 3 } };
     const nation=w.nation?.code===code?w.nation:null;
-    if(nation?.formation)c.formation=nation.formation;
+    if(nation?.formation&&(NX.FORMATIONS[nation.formation]||validFormation(nation.customFormations?.[nation.formation])))c.formation=nation.formation;
     if(nation){c.customFormations=JSON.parse(JSON.stringify(nation.customFormations||{}));c.tacticsSaved=JSON.parse(JSON.stringify(nation.tacticsSaved||[]));c.reactPolicy=nation.reactPolicy||'balanced';}
     if(nation?.tactics)c.tactics=JSON.parse(JSON.stringify(nation.tactics));
     NX.Club.autoLineup(w,c,true);
-    if(nation?.lineup){
-      const slots=c.lineup.slots.slice(), used=new Set();
-      for(const [i,id] of nation.lineup.slots.entries())if(ids.includes(id)&&!used.has(id)&&NX.Club.available(w,w.players[id])){used.add(id);slots[i]=id;}
-      const assigned=new Set();
-      const reserve=ids.filter(id=>!used.has(id)&&NX.Club.available(w,w.players[id]));
-      for(let i=0;i<slots.length;i++){
-        const id=slots[i];
-        if(nation.lineup.slots[i]!==id&&(used.has(id)||assigned.has(id)))slots[i]=reserve.find(id=>!assigned.has(id));
-        if(slots[i])assigned.add(slots[i]);
-      }
-      c.lineup.slots=slots;
-      c.lineup.bench=[...(nation.lineup.bench||[]),...ids].filter((id,i,a)=>ids.includes(id)&&!assigned.has(id)&&a.indexOf(id)===i&&NX.Club.available(w,w.players[id])).slice(0,9);
-      for(const role of ['pk','fk','ck'])if(assigned.has(nation.lineup[role]))c.lineup[role]=nation.lineup[role];
+    if(Array.isArray(nation?.lineup?.slots)&&nation.lineup.slots.length===c.lineup.slots.length){
+      c.lineup={...c.lineup,...nation.lineup,slots:nation.lineup.slots.slice(),bench:Array.isArray(nation.lineup.bench)?nation.lineup.bench.slice():[]};
+      NX.Club.validateLineup(w,c);
     }
-    if(nation?.captain&&ids.includes(nation.captain))c.lineup.captain=nation.captain;
+    if(nation?.captain&&c.lineup.slots.includes(nation.captain))c.lineup.captain=nation.captain;
     return c;
   }
   function natColors(code) { const h = NX.hashStr(code); const pal = ['#c62828', '#1565c0', '#2e7d32', '#f9a825', '#ffffff', '#212121', '#ef6c00', '#6a1b9a', '#00838f']; return [pal[h % pal.length], pal[(h >> 4) % pal.length] === pal[h % pal.length] ? '#ffffff' : pal[(h >> 4) % pal.length]]; }
@@ -424,7 +414,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const N=w.nation, own=N?.code===code;
     const valid=p=>NX.Club.available(w,p)&&p.age>=17&&eligible(w,p,code)&&!N?.retiredNT[p.id]&&(own||!N?.squad.includes(p.id))&&
       (own||(p.natChoice||Object.keys(p.capsComp||{}).find(k=>p.capsComp[k]>0)||p.nat)===code);
-    const ids=[...new Set(requested)].filter(id=>valid(w.players[id]));
+    const ids=[...new Set(Array.isArray(requested)?requested:[])].filter(id=>valid(w.players[id]));
     const reserves=pool(w,code).filter(p=>valid(p)&&!ids.includes(p.id)).sort((a,b)=>rosterScore(b,code)-rosterScore(a,code));
     const gk=()=>ids.some(id=>w.players[id].pos==='GK');
     if(!gk()){
@@ -448,10 +438,13 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     const N = w.nation; const me = N.code;
     const ids = c => matchReady(w,c,c === me ? N.squad : aiSquad(w, c, 23));
     const hc = teamClub(w, f.home, ids(f.home)), ac = teamClub(w, f.away, ids(f.away));
+    // Default AI exploits open space against much weaker teams; custom user tactics remain authoritative.
+    const gap=strengthOf(w,hc.squad)-strengthOf(w,ac.squad);
+    if(gap>=20&&(f.home!==me||!N.tactics))hc.tactics=NX.Tactics.fromTemplate('vertical');
+    if(gap<=-20&&(f.away!==me||!N.tactics))ac.tactics=NX.Tactics.fromTemplate('vertical');
     const own=f.home===me?hc:ac;
     if(N.training==='technical')own.tactics.tempo=Math.max(1,own.tactics.tempo-1);
     if(N.training==='recovery')own.tactics.press=Math.max(1,own.tactics.press-1);
-    const st = N.proj.stadium.lv;
     return { home: NX.Club.teamSpec(w, hc, 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), away: NX.Club.teamSpec(w, ac, 'ai', { gearCtx: { surface: 'FG', weather: 'clear' } }), seed: `${w.seed}:${f.key}`, knockout: !!f.ko, neutral: !!f.neutral, rules: N.rules === 'classic' ? 'classic' : 'modern', difficulty: N.diff === 'hardcore' ? 'expert' : N.diff === 'casual' ? 'casual' : 'normal' };
   }
   // 记录一场有玩家参与的比赛结果
@@ -701,7 +694,43 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
     delete N.comps.nl;
     return res;
   }
-  function newSeason(w, rng) { const N = w.nation; N.tournament = null; ensurePools(w, rng); newTasks(w, rng); youthAuto(w); scheduleSeason(w, rng); }
-  NX.Nation = { historicVersions, selectHistoric, RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, ensurePools, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
+  const validFormation=slots=>Array.isArray(slots)&&slots.length===11&&slots.every(s=>Array.isArray(s)&&M.POS.includes(s[0])&&Number.isFinite(s[1])&&Number.isFinite(s[2]));
+  // Save recovery is idempotent; preserve valid custom lineups, intentionally empty
+  // rosters, historical results, club ownership and the manager's current week.
+  function repair(w, N=w.nation, active=true){
+    if(!N||!BY[N.code])return;
+    const array=k=>{if(!Array.isArray(N[k]))N[k]=[];};
+    for(const k of ['squad','u23','u20','u17','fixtures','results','trophies','history','events','tasks','youthGen','finHist'])array(k);
+    for(const k of ['elo','retiredNT','refused','comps','staffAuto','proj','stats','fin','customFormations'])if(!N[k]||typeof N[k]!=='object'||Array.isArray(N[k]))N[k]={};
+    for(const n of RAW)if(!Number.isFinite(N.elo[n.code]))N.elo[n.code]=1000+n.strength*12;
+    for(const [id] of PROJECTS)N.proj[id] ||= {lv:0,building:0};
+    for(const k of ['played','won','drawn','lost','gf','ga'])if(!Number.isFinite(N.stats[k]))N.stats[k]=0;
+    N.fin.income ||= {};N.fin.expense ||= {};
+    const valid=id=>eligible(w,w.players[id],N.code)&&!N.retiredNT[id];
+    const previous=N.squad.length;
+    N.squad=[...new Set(N.squad)].filter(valid).slice(0,26);
+    if(active&&previous>=11&&N.squad.length<11)N.squad=[...new Set([...N.squad,...suggest(w,26)])].filter(valid).slice(0,26);
+    for(const k of ['u23','u20','u17'])N[k]=[...new Set(N[k])].filter(valid);
+    if(!N.squad.includes(N.captain))N.captain=bestXI(w,N.squad)[0]?.id||null;
+    for(const [name,slots] of Object.entries(N.customFormations))if(!validFormation(slots))delete N.customFormations[name];
+    if(N.formation&&!NX.FORMATIONS[N.formation]&&!N.customFormations[N.formation])N.formation='4-3-3';
+    if(N.lineup){
+      if(!Array.isArray(N.lineup.slots)||N.lineup.slots.length!==11)delete N.lineup;
+      else {const used=new Set();N.lineup.slots=N.lineup.slots.map(id=>N.squad.includes(id)&&!used.has(id)?(used.add(id),id):null);
+        N.lineup.bench=[...new Set(Array.isArray(N.lineup.bench)?N.lineup.bench:[])].filter(id=>N.squad.includes(id)&&!used.has(id)).slice(0,9);}
+    }
+    if(active){
+      const validFixture=f=>f&&BY[f.home]&&BY[f.away]&&f.home!==f.away&&(f.home===N.code||f.away===N.code)&&Number.isInteger(f.week)&&typeof f.key==='string';
+      N.fixtures=N.fixtures.filter(validFixture);
+      if((!N.fixtures.length&&(N.fixtureYear!==w.year||NX.Classic.nationalWeeks(w).some(week=>week>=w.week)))||(N.fixtures.length&&!N.fixtures.some(f=>f.key.startsWith('NT'+w.year+'_')||f.key.startsWith('INV'+w.year)))){
+        if(N.comps.wcq?.target<w.year)delete N.comps.wcq;
+        scheduleSeason(w,new NX.RNG(w.seed+':national-repair:'+w.year));
+        // On calendar rebuild, never invent historical games before the current week.
+        N.fixtures=N.fixtures.filter(f=>f.week>=w.week);
+      }
+    }
+  }
+  function newSeason(w, rng) { const N = w.nation; N.tournament = null; ensurePools(w, rng); if(N.comps.wcq?.target<w.year)delete N.comps.wcq; newTasks(w, rng); youthAuto(w); scheduleSeason(w, rng); repair(w,N); }
+  NX.Nation = { repair, historicVersions, selectHistoric, RAW, BY, CONF_CN, ROLES, PROJECTS, PROJ_DESC, COMP, WINDOWS, setup, ensurePools, eligible, pool, suggest, autoCallup, youthAuto, callUp, drop, persuade, comeback, strengthOf, bestXI, aiSquad, teamClub, matchSpecFor, recordUser, quick, rankList, rankOf, scheduleSeason, simGroupOthers, standings, startTournament, tourNextUserMatch, tourStep, youthTournament, invest, projCost, devLevel, generateYouth, newTasks, checkTasks, community, event, weekly, seasonEnd, newSeason, isWC, isCont, CONT };
 })(globalThis.NX = globalThis.NX || {});
 

@@ -76,6 +76,8 @@
     NX.Theychat?.repairPlaytime(w);
     NX.PersonMail?.recoverContracts(w);
     if(w.version!==NX.VERSION)NX.LivingWorld?.recoverPlayerBids(w);
+    if(w.nation)NX.Nation?.repair(w);
+    for(const N of Object.values(w.nationalHistory||{}))NX.Nation?.repair(w,N,false);
     w.version = NX.VERSION;
     return { w, log, identityUpgrade };
   }

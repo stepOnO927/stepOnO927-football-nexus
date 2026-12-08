@@ -50,9 +50,10 @@
     if(w.classic)return NX.Classic.nationalFixture(w)==='ai'?'tour-ai':NX.Classic.nationalFixture(w);
     const N = w.nation;
     if (N.tournament && !N.tournament.done) return Nn().tourNextUserMatch(w) || 'tour-ai';
-    return N.fixtures.find(f => f.week === w.week && !f.done) || null;
+    return N.fixtures.filter(f=>f.week<=w.week&&!f.done).sort((a,b)=>a.week-b.week)[0]||null;
   }
-  function playMatch(w, f, watch) {
+  let matchBusy=false;
+  async function playMatch(w, f, watch) {
     if(w.classic)return NX.ClassicUI.playNation(w,f,watch);
     const N = w.nation; const { r, save } = NX.World.rngOf(w);
     const after = S => {
@@ -63,14 +64,21 @@
       save();
       return res;
     };
-    const spec = Nn().matchSpecFor(w, f, 'ai');
-    const S = NX.Match.create(spec); S.fast = true; NX.Match.simulate(S); const res = after(S);
-    toast(`${Nn().BY[f.home].name} ${S.teams[0].score}-${S.teams[1].score} ${Nn().BY[f.away].name}`, res.myG > res.opG ? 'good' : res.myG < res.opG ? 'bad' : '');
+    if(matchBusy||pending(w)?.key!==f?.key)return;
+    matchBusy=true;busy(true,'正在模拟国家队比赛…');
+    await new Promise(r=>setTimeout(r,20));
+    try{
+      const spec = Nn().matchSpecFor(w, f, 'ai');
+      const S = NX.Match.create(spec); S.fast = true; NX.Match.simulate(S); const res = after(S);
+      if(res)toast(`${Nn().BY[f.home].name} ${S.teams[0].score}-${S.teams[1].score} ${Nn().BY[f.away].name}`, res.myG > res.opG ? 'good' : res.myG < res.opG ? 'bad' : '');
+      await NX.UI.saveNow(true);go('national',{tab:'home'});
+    }catch(e){console.error(e);toast('国家队比赛失败：'+e.message,'bad');}
+    finally{matchBusy=false;busy(false);}
   }
   async function advance(w) {
     const N = w.nation; const p = pending(w);
     if (p === 'tour-ai') { const { r, save } = NX.World.rngOf(w); Nn().tourStep(w, r, null); save(); return go('national', { tab: 'home' }); }
-    if (p) return toast('本周有国家队比赛，请先进行比赛（观看/执教或快速模拟）', 'bad');
+    if (p) return playMatch(w,p,false);
     busy(true, '推进中…'); await new Promise(r => setTimeout(r, 20));
     try {
       const { r, save } = NX.World.rngOf(w);
@@ -100,7 +108,7 @@
       h('div', { class: 'navi', onclick: () => go('menu') }, '← 主菜单'));
     const p = pending(w);
     const top = h('div', { class: 'row between topbar' }, h('div', null, h('b', null, `${w.year} 赛季 · 第 ${Math.min(w.week, NX.Season.LEAGUE_WEEKS)} 周`), h('span', { class: 'dim' }, `　世界排名 #${Nn().rankOf(w, N.code)} · 协会资金 ${U.money(N.money)} · 声望 ${Math.round(N.rep)}`)),
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => NX.UI.saveNow() }, '💾 保存'), h('button', { class: 'btn primary', onclick: () => advance(w) }, p ? (p === 'tour-ai' ? '模拟本轮其他比赛 ▶' : '先进行国家队比赛') : w.week > NX.Season.LEAGUE_WEEKS ? '进入赛季末赛事 ▶' : '推进一周 ▶')));
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => NX.UI.saveNow() }, '💾 保存'), h('button', { class: 'btn primary', onclick: () => advance(w) }, p ? (p === 'tour-ai' ? '模拟本轮其他比赛 ▶' : '快速模拟国家队比赛 ▶') : w.week > NX.Season.LEAGUE_WEEKS ? '进入赛季末赛事 ▶' : '推进一周 ▶')));
     const main = h('div', { class: 'main col' }, top, (TABS_IMPL[tab] || TABS_IMPL.home)(w, N));
     shell.append(side, main);
     return shell;
@@ -114,20 +122,20 @@
     home(w, N,opts={}) {
       const p = pending(w); const box = h('div', { class: 'col' });
       if (!opts.embedded&&p && p !== 'tour-ai') box.append(h('div', { class: 'panel col', style: { border: '1px solid var(--cyan)' } }, h('h3', null, `本周比赛：${Nn().COMP[p.comp].short}${p.stage ? ' · ' + p.stage : ''}`), h('div', { style: { fontSize: '18px' } }, `${Nn().BY[p.home].flag} ${Nn().BY[p.home].name}  vs  ${Nn().BY[p.away].name} ${Nn().BY[p.away].flag}`), h('div', { class: 'hint' }, Nn().COMP[p.comp].name),
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { playMatch(w, p, false); if(!w.classic)go('national', { tab: 'home' }); } }, '快速模拟'))));
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => playMatch(w, p, false) }, '快速模拟'))));
       if (N.tournament) { const T = N.tournament; box.append(h('div', { class: 'panel col' }, h('h3', null, `${T.name}${T.done ? '（已结束）' : ''}`), T.groups.map((g, i) => h('table', { class: 't' }, h('thead', null, h('tr', null, ['小组 ' + String.fromCharCode(65 + i), '赛', '胜', '平', '负', '进', '失', '分'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, Nn().standings(T.tables[i]).map(r => h('tr', { style: { fontWeight: r.code === N.code ? 800 : 400 } }, h('td', null, Nn().BY[r.code].flag + ' ' + Nn().BY[r.code].name), h('td', null, r.p), h('td', null, r.w), h('td', null, r.d), h('td', null, r.l), h('td', null, r.gf), h('td', null, r.ga), h('td', null, r.pts)))))), T.ko.length && !T.done ? h('div', null, `${T.koRound}：` + T.ko.map(([a, b]) => `${Nn().BY[a].name} vs ${Nn().BY[b].name}`).join('；')) : null, T.done ? h('div', { class: 'good' }, `冠军：${Nn().BY[T.champion].flag} ${Nn().BY[T.champion].name}${T.inIt ? ' · 我们的成绩：' + T.placing : ''}`) : null, h('div', { class: 'hint' }, T.log.slice(-6).join(' · ')))); }
       const S = N.stats;
       box.append(h('div', { class: 'row wrap' },
         h('div', { class: 'panel col grow' }, h('h3', null, '国家队'), h('div', null, `大名单 ${N.squad.length} 人 · 真实球员 ${N.squad.filter(id=>w.players[id]?.real).length}/${N.squad.length} · 预估首发实力 ${Nn().strengthOf(w, N.squad).toFixed(1)}`), h('div', null, `战绩 ${S.played} 场 ${S.won} 胜 ${S.drawn} 平 ${S.lost} 负 · 进 ${S.gf} 失 ${S.ga}`), h('div', null, '荣誉：' + (N.trophies.length ? N.trophies.map(t => `${t.y} ${t.comp}`).join('、') : '暂无') + `（历史：${me(N).honours}）`)),
-        h('div', { class: 'panel col grow' }, h('h3', null, '近期结果'), N.results.slice(0, 6).map(r => h('div', { class: r.gf > r.ga ? 'good' : r.gf < r.ga ? 'bad' : '' }, `${Nn().COMP[r.comp].short}${r.stage ? '·' + r.stage : ''} ${r.home ? 'vs' : '@'} ${Nn().BY[r.opp].name} ${r.gf}-${r.ga}`)), N.results.length ? null : h('div', { class: 'dim' }, '还没有比赛')),
+        h('div', { class: 'panel col grow' }, h('h3', null, '近期结果'), N.results.slice(0, 6).map(r => h('div', { class: r.gf > r.ga ? 'good' : r.gf < r.ga ? 'bad' : '' }, `${(Nn().COMP[r.comp]?.short||r.comp)}${r.stage ? '·' + r.stage : ''} ${r.home ? 'vs' : '@'} ${(Nn().BY[r.opp]?.name||r.opp)} ${r.gf}-${r.ga}`)), N.results.length ? null : h('div', { class: 'dim' }, '还没有比赛')),
         h('div', { class: 'panel col grow' }, h('h3', null, '支持机构任务'), N.tasks.map(t => h('div', { class: t.done ? 'good' : '' }, `${'★'.repeat(t.stars)} ${t.name}（${t.org}，奖励 ${U.money(t.reward)}）${t.done ? ' ✓' : ''}`)))));
-      box.append(h('div', { class: 'panel' }, h('h3', null, '本赛季国际比赛日'), h('div', { class: 'row wrap' }, N.fixtures.slice().sort((a, b) => a.week - b.week).map(f => h('span', { class: 'tag' + (f.done ? '' : ' warn') }, `W${f.week} ${Nn().COMP[f.comp].short} ${f.home === N.code ? 'vs' : '@'} ${Nn().BY[f.home === N.code ? f.away : f.home].name}${f.done ? ` ${f.score[0]}-${f.score[1]}` : ''}`))), h('div', { class: 'hint' }, `赛季末：${Nn().isWC(w.year) ? '世界杯正赛' : Nn().isCont(w.year) ? Nn().COMP[Nn().CONT[me(N).conf]].short + '正赛' : '无成年正赛'}${w.year % 2 === 1 ? ' · U20 世界杯' : ''}${w.year % 4 === 0 ? ' · 奥运会' : ''}`)));
+      box.append(h('div', { class: 'panel' }, h('h3', null, '本赛季国际比赛日'), h('div', { class: 'row wrap' }, N.fixtures.slice().sort((a, b) => a.week - b.week).map(f => h('span', { class: 'tag' + (f.done ? '' : ' warn') }, `W${f.week} ${(Nn().COMP[f.comp]?.short||f.comp)} ${f.home === N.code ? 'vs' : '@'} ${Nn().BY[f.home === N.code ? f.away : f.home].name}${f.done && Array.isArray(f.score) ? ` ${f.score[0]}-${f.score[1]}` : ''}`))), h('div', { class: 'hint' }, `赛季末：${Nn().isWC(w.year) ? '世界杯正赛' : Nn().isCont(w.year) ? Nn().COMP[Nn().CONT[me(N).conf]].short + '正赛' : '无成年正赛'}${w.year % 2 === 1 ? ' · U20 世界杯' : ''}${w.year % 4 === 0 ? ' · 奥运会' : ''}`)));
       return box;
     },
     squad(w, N) {
       const box = h('div', { class: 'col national-squad-list' }); const { r, save } = NX.World.rngOf(w);
       const redraw=()=>{const scroll=box.closest('.content');const top=scroll?.scrollTop||0;const next=TABS_IMPL.squad(w,N);box.replaceWith(next);if(scroll){scroll.scrollTop=top;requestAnimationFrame(()=>{scroll.scrollTop=top;});}NX.TheychatUI?.persist(w);};
-      box.append(h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => { Nn().autoCallup(w); save(); toast('已按员工建议生成 26 人名单'); redraw(); } }, '自动征召建议'), h('span', { class: 'hint' }, `大名单 ${N.squad.length}/26 · 正式比赛注册 23 人（简化）· 队长：${N.captain ? pl(w, N.captain).name : '未指定'}`)));
+      box.append(h('div', { class: 'row wrap' }, h('button', { class: 'btn primary', onclick: () => { Nn().autoCallup(w); save(); toast('已按员工建议生成 26 人名单'); redraw(); } }, '自动征召建议'), h('span', { class: 'hint' }, `大名单 ${N.squad.length}/26 · 正式比赛注册 23 人（简化）· 队长：${pl(w, N.captain)?.name || '未指定'}`)));
       const head = ['球员', '位置', '评分', '年龄', '俱乐部', '出场', '状态', ''];
       box.append(h('h3', null, '大名单'), h('table', { class: 't' }, h('thead', null, h('tr', null, head.map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, N.squad.map(id => pl(w, id)).filter(Boolean).sort((a, b) => M.POS.indexOf(a.pos) - M.POS.indexOf(b.pos)).map(p => row(w, p, h('td', null, h('button', { class: 'btn sm ghost', onclick: e => { e.stopPropagation(); Nn().drop(w, p.id); save(); redraw(); } }, '移出'), h('button', { class: 'btn sm', onclick: e => { e.stopPropagation(); N.captain = p.id; save(); redraw(); } }, N.captain === p.id ? '©' : '设为队长')))))));
       const cands = Nn().pool(w, N.code).filter(p => !N.squad.includes(p.id) && p.age >= 17).sort((a, b) => b.ovr - a.ovr).slice(0, 40);
@@ -148,7 +156,7 @@
       box.append(h('div', { class: 'hint' }, '所有赛事均为架空简化赛制（不是真实赛事规则的复刻）：', Object.values(Nn().COMP).map(c => c.name).join('；')));
       for (const id of ['wcq', 'nl']) { const C = N.comps[id]; if (!C) continue; box.append(h('h3', null, Nn().COMP[id].name), h('table', { class: 't' }, h('tbody', null, Nn().standings(C.table).map((r, i) => h('tr', { style: { fontWeight: r.code === N.code ? 800 : 400 } }, h('td', null, i + 1), h('td', null, Nn().BY[r.code].flag + ' ' + Nn().BY[r.code].name), h('td', null, `${r.p} 赛 ${r.w}-${r.d}-${r.l}`), h('td', null, `${r.gf}:${r.ga}`), h('td', null, r.pts + ' 分')))))); }
       box.append(h('h3', null, '国家队历史'), N.history.length ? N.history.slice().reverse().map(x => h('div', null, `${x.y} ${x.comp}：${x.placing}`)) : h('div', { class: 'dim' }, '暂无'));
-      box.append(h('h3', null, '全部结果'), N.results.slice(0, 40).map(r => h('div', null, `${r.y} W${r.wk} ${Nn().COMP[r.comp].short}${r.stage ? '·' + r.stage : ''} ${r.home ? 'vs' : '@'} ${Nn().BY[r.opp].name} ${r.gf}-${r.ga}`)));
+      box.append(h('h3', null, '全部结果'), N.results.slice(0, 40).map(r => h('div', null, `${r.y} W${r.wk} ${(Nn().COMP[r.comp]?.short||r.comp)}${r.stage ? '·' + r.stage : ''} ${r.home ? 'vs' : '@'} ${(Nn().BY[r.opp]?.name||r.opp)} ${r.gf}-${r.ga}`)));
       return box;
     },
     rank(w, N) { return h('table', { class: 't' }, h('thead', null, h('tr', null, ['排名', '国家', '洲', '积分'].map(x => h('th', { class: 'nosort' }, x)))), h('tbody', null, Nn().rankList(w).map(r => h('tr', { style: { fontWeight: r.code === N.code ? 800 : 400 } }, h('td', null, r.rank), h('td', null, Nn().BY[r.code].flag + ' ' + Nn().BY[r.code].name), h('td', null, Nn().CONF_CN[Nn().BY[r.code].conf]), h('td', null, r.elo))))); },

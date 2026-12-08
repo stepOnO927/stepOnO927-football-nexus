@@ -120,6 +120,7 @@ jobs:
           node tests/web-interactions.js
           node tests/history-bonds.js
           node tests/national-authenticity.js
+          node tests/national-play-regression.js
           node tests/classic.js
           node tests/free-position-staff.js
           node tests/all-staff-effects.js
