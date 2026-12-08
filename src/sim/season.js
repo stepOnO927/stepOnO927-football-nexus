@@ -157,6 +157,7 @@
   function applyResult(w, f, S, rng) {
     if (w.season.played[f.key]) return;
     // Consume only suspensions that existed before this fixture. New cards apply to the next match.
+    const userClub=w.clubs[w.userClub],unavailable=userClub?.squad.filter(id=>w.players[id]?.injury>0||w.players[id]?.ban>0)||[];
     NX.Suspensions.serve(w,f);
     NX.LivingWorld.recordMatch(w, S);
     w.season.played[f.key] = { h: S.teams[0].score, a: S.teams[1].score, pens: S.result.pens };
@@ -165,7 +166,7 @@
     const hs = S.teams[0].score, as = S.teams[1].score;
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
     if (w.mode !== 'national') NX.Boss.matchResult(w, f, S);
-    if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers, S.weather);
+    if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers||[], S.weather,{key:w.year+':'+f.key,stats:(S._quick?S._ps:NX.Match.playerStats(S)).filter(ps=>ps.team===userSide),unavailable});
     if (userSide >= 0 && w.mode !== 'national') {
       const knockout = f.comp === 'cup' || f.comp === 'continental' && f.round >= 3 || !!f.knockout || f.comp === 'europe' && f.stage === 'knockout' && f.leg === 1;
       const won = knockout ? S.result.winner === userSide : userSide === 0 ? hs > as : as > hs;

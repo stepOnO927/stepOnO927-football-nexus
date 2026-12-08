@@ -61,7 +61,7 @@
       box.appendChild(h('button', { class: 'btn', onclick: () => { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.go('career', { tab: 'training', pid: p.id }); } }, '前往训练'));
       box.appendChild(h('button', { class: 'btn danger', onclick: async () => { const yrs = Math.max(0, (p.contractEnd || w.year) - w.year); if (!await NX.UI.confirm(`解约 ${p.name}？需支付补偿约 ${U.money(Math.round(p.wage * 26 * Math.max(0.5, yrs)))}`, '解约', true)) return; const r = NX.Market.release(w, uc, p); toast(r.ok ? '已解约' : r.why, r.ok ? 'good' : 'bad'); document.querySelectorAll('.modal-bg').forEach(x => x.remove()); NX.UI.refresh(); } }, '解约'));
     } else if (!mine && !p.retired) {
-      box.append(h('button', { class: 'btn primary', onclick: () => NX.DealsUI.compose(w, p, 'buy') }, p.club ? '写转会报价邮件' : '写签约邮件'),
+      box.append(h('button',{class:'btn primary',onclick:()=>NX.PersonMailUI.compose(w,'player:'+p.id)},'直接发加盟合同'),h('button', { class: 'btn', onclick: () => NX.DealsUI.compose(w, p, 'buy') }, p.club ? '写转会报价邮件' : '写签约邮件'),
         p.club && !p.loan ? h('button', { class: 'btn', onclick: () => NX.DealsUI.compose(w, p, 'loan') }, '写租借邮件') : null);
     }
     return box;

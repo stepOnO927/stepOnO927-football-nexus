@@ -249,6 +249,7 @@
     o.terms = terms;
     o.version++;
     o.selected = false;
+    delete o.directReply;
     o.cap = cap ?? old?.cap ?? null;
     o.history.push({ version: o.version, at: now, terms: { ...terms } });
     world.offers[o.id] = o;
@@ -305,11 +306,53 @@
     for (const c of [buyer, seller]) if (c && w.livingWorld.clubs[c.id]) w.livingWorld.clubs[c.id].needs = assess(w, c);
     return deal;
   }
-  function playerBid(w, p, c, terms) {
+  function directPlayerResponse(w,o){
+    const p=w.players[o.pid],c=w.clubs[o.buyer],t=o.terms,seller=w.clubs[o.seller];
+    if(!p||!c||!open(o)||o.buyer!==w.userClub)return null;
+    if(o.directReply?.version===o.version)return o.directReply;
+    const invalid=validate(w,p,c,t,o.id);if(invalid){o.directReply={version:o.version,status:'refuse',patch:{},reasons:[invalid]};close(w,o,'rejected','拒绝：'+invalid);return o.directReply;}
+    const personal=playerScore(w,p,o),sale=sellerScore(w,p,o);
+    const rivals=liveFor(w,p.id).filter(x=>x.id!==o.id&&open(x));
+    const rivalSale=Math.max(0,...rivals.map(x=>sellerScore(w,p,x)));
+    const threshold=Math.max(.86,rivalSale*.88);
+    const patch={};
+    const isLoan=t.kind==='loan';
+    if(!isLoan&&!personal.ok){
+      const need=NX.Market.demandWage(w,p,c),ego=NX.Temperament.profile(w,p);
+      if(t.wage<need*1.2)patch.wage=Math.ceil(Math.max(t.wage+100,need*(1.05+Math.max(0,ego.pride-50)/300))/100)*100;
+      if(!seller&&t.signOn<NX.Market.signOnNeed(w,p))patch.signOn=NX.Market.signOnNeed(w,p);
+      if(t.playtime!=='key'&&(p.ambition??50)>=60)patch.playtime='key';
+      if(t.years<3&&p.age<27)patch.years=3;
+    }
+    if(seller&&sale>0&&sale<threshold){
+      const ask=isLoan?NX.Market.loanFee(w,p):NX.Market.askingPrice(w,p,c);
+      patch.fee=Math.ceil(Math.max(t.fee+1000,ask*threshold,t.fee*threshold/Math.max(.1,sale))/1000)*1000;
+      if(!isLoan&&t.upfront<.75)patch.upfront=.75;
+      if(!isLoan&&t.buyback&&t.buyback<patch.fee)patch.buyback=patch.fee;
+    }
+    const accept=personal.ok&&sale>=threshold;
+    const possible=sale>0&&Object.keys(patch).length>0&&(!personal.ok?playerScore(w,p,{...o,terms:{...t,...patch}}).ok||personal.score>=-20:true);
+    const status=accept?'accept':possible?'counter':'refuse';
+    o.directReply={version:o.version,status,patch:status==='counter'?patch:{},reasons:personal.reasons};
+    if(status==='accept'){
+      o.selected=true;o.expires=stamp(w)+2;
+      send(w,o,'confirmation','同意：'+p.name,'球员与出售方（如有）均同意当前正式条款，请确认成交。\n'+termsText(t));
+    }else if(status==='counter'){
+      o.selected=false;
+      const labels={fee:'转会 / 租借费',wage:'周薪',signOn:'签字费',years:'年限',playtime:'出场承诺',upfront:'首付比例',buyback:'回购价'};
+      const display=(k,v)=>k==='years'?v+' 年':k==='playtime'?({key:'核心主力',rotation:'轮换',backup:'替补'}[v]||v):k==='upfront'?Math.round(v*100)+'%':money(v);
+      const rows=Object.entries(patch).filter(([k,v])=>v!==t[k]).map(([k,v])=>({key:k,label:labels[k]||k,before:display(k,t[k]),after:display(k,v)}));
+      o.directReply.changes=rows;
+      send(w,o,'counter','表示修改：'+p.name,'对方愿继续谈判，但要求修改以下条款：\n'+rows.map(x=>x.label+' '+x.before+' → '+x.after).join('\n'));
+    }else close(w,o,'rejected','拒绝：'+p.name+' 的个人合同或出售方权益条件未达要求。'+(personal.reasons.length?' '+personal.reasons.join('；'):''));
+    return o.directReply;
+  }
+  function recoverPlayerBids(w){for(const o of Object.values(w.livingWorld?.offers||{})){if(open(o)&&o.buyer===w.userClub&&!o.directReply&&o.expires>=stamp(w)&&!o.selected&&w.players[o.pid]?.club===o.seller)directPlayerResponse(w,o);}}
+  function playerBid(w, p, c, terms, direct=false) {
     const result = quote(w, p, c, terms);
     if (!result.ok) return result;
     const rivals = liveFor(w, p.id).filter(o => o.buyer !== c.id);
-    return { ...result, rivals: rivals.length };
+    return { ...result, rivals: rivals.length, ...(direct&&c.id===w.userClub?{response:directPlayerResponse(w,result.deal)}:{}) };
   }
   function finishPlayerBid(w, m, accept) {
     const o = w.livingWorld?.offers[m.deal];
@@ -368,7 +411,7 @@
       const scored = offers.filter(open).map(o => ({ o, seller: sellerScore(w, p, o), player: playerScore(w, p, o) })).sort((a, b) => b.seller - a.seller);
       const best = scored[0];
       if (!best) continue;
-      const acceptable = scored.filter(x => x.seller >= Math.max(0.86, best.seller * 0.88) && x.player.ok)
+      const acceptable = scored.filter(x => x.o.directReply?.status!=='counter'&&x.seller >= Math.max(0.86, best.seller * 0.88) && x.player.ok)
         .sort((a, b) => b.player.score - a.player.score || b.seller - a.seller);
       for (const { o } of acceptable) {
         if (o.buyer === w.userClub) {
@@ -388,7 +431,7 @@
       for (const o of offers.filter(open)) {
         if (o.selected) continue;
         if (o.expires === now) close(w, o, 'rejected', '条款未能同时满足出售方和球员，谈判结束。');
-        else if (o.buyer === w.userClub && scored.some(x => x.o !== o && open(x.o))) send(w, o, 'competition', `转会竞争：${p.name}`, `出售方已收到 ${scored.filter(x => x.o !== o && open(x.o)).length} 份其他正式报价。你可以修改金额、首付和合同条款。`);
+        else if (o.buyer === w.userClub && !o.directReply && scored.some(x => x.o !== o && open(x.o))) send(w, o, 'competition', `转会竞争：${p.name}`, `出售方已收到 ${scored.filter(x => x.o !== o && open(x.o)).length} 份其他正式报价。你可以修改金额、首付和合同条款。`);
       }
     }
     for (const o of Object.values(world.offers)) if (!open(o) && o.closed < stamp(w) - 56) delete world.offers[o.id];
@@ -462,7 +505,9 @@
   function confirmReply(w, proposal) {
     const o = w.livingWorld?.offers[proposal.deal];
     if (!o || !open(o) || o.version !== proposal.version || o.expires < stamp(w) || o.buyer !== w.userClub && o.seller !== w.userClub) return { ok: false, why: '该报价已修改或失效' };
-    return quote(w, w.players[o.pid], w.clubs[o.buyer], proposal.terms, o.cap, o.version);
+    const result=quote(w,w.players[o.pid],w.clubs[o.buyer],proposal.terms,o.cap,o.version);
+    if(result.ok&&o.buyer===w.userClub)result.response=directPlayerResponse(w,result.deal);
+    return result;
   }
 
   function weekly(w) {
@@ -721,6 +766,6 @@
     return reports;
   }
 
-  NX.LivingWorld = { init, weekly, stamp, liveFor, reserve, validate, playerBid, finishPlayerBid, resolveInbox, resolveStaff, termsText, settle, defer, eligible, phases, registerPrecontracts, recordMatch, prepareMatch, parseRevision, previewReply, confirmReply, intel };
+  NX.LivingWorld = { init, weekly, stamp, liveFor, reserve, validate, playerBid, recoverPlayerBids, finishPlayerBid, resolveInbox, resolveStaff, termsText, settle, defer, eligible, phases, registerPrecontracts, recordMatch, prepareMatch, parseRevision, previewReply, confirmReply, intel };
 })(globalThis.NX = globalThis.NX || {});
 

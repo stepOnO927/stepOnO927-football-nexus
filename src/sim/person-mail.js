@@ -2,6 +2,7 @@
 const clamp=NX.U.clamp;
 const st=w=>{const S=w.personMail||={seq:0,letters:[]};S.letters||=[];S.seq||=0;return S;};
 const stamp=w=>w.year*100+w.week;
+const isContract=kind=>kind==='recruit'||kind==='renew';
 const roles={rotation:'轮换',key:'核心主力',backup:'替补'};
 function contact(w,id){const [kind,key]=String(id).split(':');const p=kind==='player'?w.players[key]:kind==='staff'?w.staff[key]:null;if(!p||p.retired)return null;return {id,name:p.name,club:p.club,group:kind==='staff'&&p.role==='scout'?'scout':kind,role:kind==='player'?NX.M.POS_CN[p.pos]||p.pos:NX.Club.ROLE[p.role]?.cn||p.role,entity:p,kind};}
 function evaluate(w,id,offer){
@@ -38,10 +39,11 @@ function evaluate(w,id,offer){
  const allowed=kind==='message'?['respond','question','defer','refuse']:score>=75?['accept','counter','question','defer']:score>=48?['accept','counter','refuse','question','defer']:score>=28?['counter','refuse','question','defer']:['refuse','question'];
  if(kind==='task'&&reasons.includes('正在执行另一项任务')&&!allowed.includes('defer'))allowed.push('defer');
  if(kind==='national'&&p.injury>2)allowed.splice(0,allowed.length,'defer','refuse','question');
+ if(isContract(kind))allowed.splice(0,allowed.length,...(score>=75?['accept','counter','refuse']:score>=48?['accept','counter','refuse']:score>=28?['counter','refuse']:['refuse']));
  const preferred=kind==='message'?(score<20?'refuse':'respond'):kind==='national'&&p.injury>2?'defer':kind==='task'&&reasons.includes('正在执行另一项任务')?'defer':score>=65?'accept':score>=42?'counter':'refuse';
  return {ok:true,score,allowed,preferred:allowed.includes(preferred)?preferred:allowed[0],reasons,profile,factors,who,kind,wage,years,playtime};
 }
-const labels={pending:'等待回信',accept:'达成意向',counter:'提出新条件',refuse:'拒绝',respond:'回信',question:'需要说明',defer:'稍后答复',closed:'联系结束'};
+const labels={pending:'等待回信',accept:'同意',counter:'表示修改',refuse:'拒绝',respond:'回信',question:'需要说明',defer:'稍后答复',closed:'联系结束'};
 function thread(w,id,limit=8){return st(w).letters.filter(l=>l.to===id).slice(0,limit).reverse().map(l=>({id:l.id,kind:l.kind,body:l.body,status:l.status,response:l.response,terms:l.counterTerms,year:l.year,week:l.week}));}
 function send(w,id,offer){
  const v=evaluate(w,id,offer);if(!v.ok)return v;
@@ -60,7 +62,7 @@ function terms(w,l,v){
   if(v.who.kind==='player'&&l.playtime!=='key'&&(v.profile.ambition>=60||v.profile.confidence>=75)&&p.age<34)out.playtime='key';
   if(l.years<3&&p.age<27)out.years=3;
   if(p.age>=34&&l.years>2)out.years=2;
-  if(!Object.keys(out).length)out.review='请说明在球队中的长期发展计划';
+  if(!Object.keys(out).length&&v.score<65&&v.allowed.includes('counter')){const improved=Math.ceil(Math.max(l.wage+100,ask,l.wage*1.08)/100)*100;if(improved<=Math.max(ask*1.5,l.wage*1.2))out.wage=improved;}
  }else if(l.kind==='national')out.review=p.injury?'希望等伤势恢复后再确认':'希望确认预计出场安排和集训日期';
  else if(l.kind==='task')out.review='希望明确工作目标、截止时间和可用资源';
  else out.review='希望明确会谈时间和讨论主题';
@@ -76,8 +78,16 @@ function modelTerms(w,l,v,proposal){
   if(Number.isInteger(proposal.years)&&proposal.years>=1&&proposal.years<=5&&proposal.years!==l.years)out.years=proposal.years;
   if(v.who.kind==='player'&&Object.hasOwn(roles,proposal.playtime)&&proposal.playtime!==l.playtime)out.playtime=proposal.playtime;
  }
- if(typeof proposal.review==='string'&&proposal.review.trim().length>=4&&proposal.review.length<=100)out.review=proposal.review.trim();
+ if(!isContract(l.kind)&&typeof proposal.review==='string'&&proposal.review.trim().length>=4&&proposal.review.length<=100)out.review=proposal.review.trim();
+ if(out.wage===l.wage)delete out.wage;
  return Object.keys(out).length?out:suggested;
+}
+function changes(l){
+ const t=l.counterTerms||{},rows=[];
+ if(t.wage!=null&&t.wage!==l.wage)rows.push({key:'wage',label:'周薪',before:NX.U.money(l.wage),after:NX.U.money(t.wage)});
+ if(t.years!=null&&t.years!==l.years)rows.push({key:'years',label:'合同期限',before:l.years+' 年',after:t.years+' 年'});
+ if(t.playtime&&t.playtime!==l.playtime)rows.push({key:'playtime',label:'出场承诺',before:roles[l.playtime],after:roles[t.playtime]});
+ return rows;
 }
 function describe(out){return [out.wage!=null?'周薪 '+NX.U.money(out.wage):'',out.years?'合同 '+out.years+' 年':'',out.playtime?'出场承诺：'+roles[out.playtime]:'',out.review||''].filter(Boolean).join('；');}
 function fallback(w,l,v,d){
@@ -106,20 +116,26 @@ function inspectReply(w,l,v,model,opts={}){
  const previous=st(w).letters.filter(x=>x.to===l.to&&x.id!==l.id&&x.response).slice(0,5).map(x=>x.response);
  const invalidCounter=candidate==='counter'&&structured?.terms&&Number.isFinite(structured.terms.wage)&&structured.terms.wage<l.wage;
  const earlyReturn=v.who.kind==='player'&&(v.who.entity.injury||0)>1&&/(?:本周|这周|下周|明天).{0,12}(?:复出|重返赛场|正式比赛)/u.test(message)&&!/(?:不能|不会|无法|不可能|尚不能).{0,8}(?:复出|重返赛场|正式比赛)/u.test(message);
- const generated=!!(!invalidCounter&&!earlyReturn&&v.allowed.includes(candidate)&&(!opts.final||candidate!=='defer')&&message.length>=4&&message.length<=350&&/[\p{Script=Han}]/u.test(message)&&!/(已经|已为你).{0,5}(签约|完成交易|入队)/.test(message)&&!NX.Theychat.repeatsReply([l.body,...previous],message));
+ const invalidPlaytime=v.who.kind==='player'&&!NX.Theychat.groundedPlaytime(w,v.who.entity,message);
+ const generated=!!(!invalidCounter&&!earlyReturn&&!invalidPlaytime&&v.allowed.includes(candidate)&&(!opts.final||candidate!=='defer')&&message.length>=4&&message.length<=350&&/[\p{Script=Han}]/u.test(message)&&!/(已经|已为你).{0,5}(签约|完成交易|入队)/.test(message)&&!NX.Theychat.repeatsReply([l.body,...previous],message));
  return {generated,candidate,message,structured};
 }
 function reply(w,id,model,opts={}){
  const l=st(w).letters.find(x=>x.id===id);if(!l||!(l.status==='pending'||opts.final&&l.status==='defer'))return null;
- const v=evaluate(w,l.to,l);if(!v.ok){l.status='closed';l.response='对方的身份或当前情况已经变化，无法继续此项安排。';return deliver(w,l);}
- const {generated,candidate,message,structured}=inspectReply(w,l,v,model,opts);
+ const v=evaluate(w,l.to,l);if(!v.ok){l.status=isContract(l.kind)?'refuse':'closed';l.response='对方的身份或当前情况已经变化，无法继续此项安排。';delete l.due;return deliver(w,l);}
+ let {generated,candidate,message,structured}=inspectReply(w,l,v,model,opts);
  let decision=generated?candidate:v.preferred;
  if(opts.final&&decision==='defer')decision=v.allowed.includes('question')?'question':'refuse';
- l.status=decision;l.score=v.score;l.engine=generated?model.engine:'游戏内人物决策';l.allowed=v.allowed;l.factors=v.factors;
  delete l.counterTerms;delete l.counterWage;
- if(decision==='counter'){l.counterTerms=modelTerms(w,l,v,generated?structured?.terms:null);l.counterWage=l.counterTerms.wage;}
+ if(decision==='counter'){
+  l.counterTerms=modelTerms(w,l,v,generated?structured?.terms:null);
+  if(isContract(l.kind)&&!changes(l).length){delete l.counterTerms;decision=v.allowed.includes('accept')&&v.score>=65?'accept':'refuse';generated=false;}
+  else l.counterWage=l.counterTerms.wage;
+ }
+ l.status=decision;l.score=v.score;l.engine=generated?model.engine:'游戏内人物决策';l.allowed=v.allowed;l.factors=v.factors;
  l.response=generated?message:fallback(w,l,v,decision);
  if(decision==='counter'&&generated)l.response+='\n实际协商条件：'+describe(l.counterTerms)+'。';
+ if(decision==='counter'&&isContract(l.kind))l.response+='\n修改条款：'+changes(l).map(x=>x.label+' '+x.before+' → '+x.after).join('；')+'。';
  if(decision==='defer'){l.due=stamp(w)+1;}else delete l.due;
  const memory=(st(w).memory||={})[l.to]||={rapport:0,accepts:0,counters:0,refusals:0,last:null};
  if(decision==='accept')memory.accepts=(memory.accepts||0)+1;else if(decision==='counter')memory.counters=(memory.counters||0)+1;else if(decision==='refuse')memory.refusals=(memory.refusals||0)+1;
@@ -130,6 +146,10 @@ function deliver(w,l){
  l.replyCount=(l.replyCount||0)+1;l.repliedYear=w.year;l.repliedWeek=w.week;
  w.inbox.unshift({id:'person-mail:'+l.id+(l.replyCount>1?':'+l.replyCount:''),type:'info',title:l.name+' · '+labels[l.status],body:l.response,y:w.year,wk:w.week,read:false,done:false,personMail:l.id,personContact:l.to});
  return l;
+}
+function recoverContracts(w){
+ // Old pending/deferred/question contracts must not remain in limbo.
+ for(const l of w.personMail?.letters||[]){if(!isContract(l.kind)||!['pending','defer','question'].includes(l.status))continue;l.status='pending';delete l.modelNotice;reply(w,l.id,null,{final:true});}
 }
 function tick(w){for(const l of w.personMail?.letters||[]){if(l.status==='pending'||l.status==='defer'){if((l.due??(l.year*100+l.week+1))<=stamp(w))reply(w,l.id,null,{final:l.status==='defer'});}}}
 function confirm(w,id){
@@ -145,5 +165,5 @@ function confirm(w,id){
  else return {ok:false,why:'球员合同请进入正式转会或续约界面确认'};
  if(r.ok)l.confirmed=true;return r;
 }
-NX.PersonMail={st,contact,evaluate,send,reply,confirm,labels,thread,tick,describe,roles,inspectReply};
+NX.PersonMail={st,contact,evaluate,send,reply,confirm,labels,thread,tick,describe,roles,inspectReply,isContract,changes,recoverContracts};
 })(globalThis.NX=globalThis.NX||{});

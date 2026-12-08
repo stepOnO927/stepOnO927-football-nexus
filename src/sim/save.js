@@ -68,6 +68,9 @@
     const identityUpgrade=w.version!==NX.VERSION&&NX.Identity?NX.Identity.upgrade(w):null;
     if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);}
     NX.Theychat?.sanitizeExisting(w);
+    NX.Theychat?.repairPlaytime(w);
+    NX.PersonMail?.recoverContracts(w);
+    if(w.version!==NX.VERSION)NX.LivingWorld?.recoverPlayerBids(w);
     w.version = NX.VERSION;
     return { w, log, identityUpgrade };
   }
