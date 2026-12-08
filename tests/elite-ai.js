@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),N=require('./load');
+const w=N.World.create({seed:'elite083',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
+const cs=Object.values(w.clubs).filter(c=>c.eliteAI),players=cs.flatMap(c=>[...c.squad,...c.youth].map(id=>w.players[id]));
+assert.equal(cs.length,6);assert.equal(players.length,168);assert.equal(new Set(players.map(p=>p.aiPortrait)).size,168);
+assert.ok(players.every(p=>!p.real&&N.Elite.portrait(p.aiPortrait)&&p.eliteGenerated));
+assert.ok(cs.every(c=>c.squad.length===23&&c.youth.length===5&&N.Club.strength(w,c)>=75&&w.livingWorld.clubs[c.id]&&w.leagues.find(l=>l.id===c.league).clubs.includes(c.id)));
+assert.equal(new Set(cs.map(c=>N.Elite.crest(c.eliteKey))).size,6);
+assert.equal(new Set(cs.map(c=>JSON.stringify(w.livingWorld.clubs[c.id].strategy))).size,6);
+assert.ok(N.HeritageData.entries.every(d=>Object.values(w.clubs).some(c=>c.realKey===d.key)));
+assert.equal(new Set(w.leagues.flatMap(l=>l.clubs)).size,Object.keys(w.clubs).length);
+assert.ok(w.leagues.every(l=>l.clubs.length<=20));
+const real=Object.values(w.players).find(p=>p.real);assert.ok(!N.LivingWorld.eligible(cs[0],real));
+const synthetic=Object.values(w.players).find(p=>!p.real&&!Number.isInteger(p.aiPortrait)&&!p.club);assert.ok(N.LivingWorld.eligible(cs[0],synthetic));N.Elite.tag(w,synthetic,cs[0]);const portrait=synthetic.aiPortrait;N.Elite.tag(w,synthetic,cs[0]);assert.equal(synthetic.aiPortrait,portrait);
+const copy=N.Save.restore(N.Save.makeRecord(w,'elite','Elite')).w;assert.equal(Object.values(copy.clubs).filter(c=>c.eliteAI).length,6);assert.deepEqual(players.map(p=>[p.id,p.aiPortrait]),players.map(p=>[p.id,copy.players[p.id].aiPortrait]));
+assert.equal(N.Elite.ensure(copy),0);assert.ok(N.Elite.nameTaken(w,'Manchester Werewolves'));assert.ok(N.Elite.nameTaken(w,'Liverpool'));
+console.log('Six elite clubs, 168 fictional players, unique portraits, original crests, independent AI policy, real-team retention, name reservations and save persistence passed.');

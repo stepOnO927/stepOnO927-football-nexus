@@ -74,6 +74,7 @@ jobs:
           python3 tests/competition-ui-browser.py
           python3 tests/dressing-browser.py
           python3 tests/obey-festival-browser.py
+          python3 tests/elite-browser.py
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
@@ -107,6 +108,7 @@ jobs:
           node tests/dressing-obey.js
           node tests/heritage-obey.js
           node tests/europe-heritage.js
+          node tests/elite-ai.js
           node tests/press-model.js
           node tests/web-interactions.js
           node tests/history-bonds.js

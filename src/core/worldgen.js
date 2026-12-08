@@ -137,7 +137,8 @@
         name = rng.chance(0.5) ? `${rng.pick(NX.CLUB_WORDS.prefix)} ${cityU} ${rng.chance(0.5) ? rng.pick(NX.CLUB_WORDS.suffix) : ''}`.trim() : `${cityU} ${rng.pick(NX.CLUB_WORDS.suffix)}`;
         if (/[一-龥]/.test(city)) name = `${city}${rng.pick(['泰坦', '星辰', '雷霆', '巨龙', '量子', '极光'])}${rng.pick(['FC', '俱乐部'])}`;
         g++;
-      } while ((w._clubNames || (w._clubNames = new Set())).has(name) && g < 20);
+      } while (((w._clubNames || (w._clubNames = new Set())).has(name)||NX.Elite?.nameTaken(w,name)) && g < 64);
+      let suffix=2,base=name;while((w._clubNames||new Set()).has(name)||NX.Elite?.nameTaken(w,name))name=base+' '+suffix++;
     }
     w._clubNames.add(name);
     const colors = o.colors || rng.pick(COLORS);
@@ -176,7 +177,7 @@
     }
   }
   function signPlayer(w, p, c, rng) {
-    p.club = c.id; if (!c.squad.includes(p.id)) c.squad.push(p.id);
+    p.club = c.id; if (!c.squad.includes(p.id)) c.squad.push(p.id);NX.Elite?.tag(w,p,c);
     p.joined = w.year;
     if (rng) p.contractEnd = w.year + rng.int(1, 5);
   }
@@ -189,7 +190,7 @@
       p.club = c.id; p.youth = true; p.level = age <= 15 ? 'U15' : age <= 16 ? 'U17' : 'U19';
       p.potScout = NX.Youth.scoutRange(p, 40, rng);
       p.wage = 300; p.contractEnd = w.year + 3;
-      c.youth.push(p.id);
+      c.youth.push(p.id);NX.Elite?.tag(w,p,c);
     }
   }
 

@@ -66,7 +66,7 @@
     }
     if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
     const identityUpgrade=w.version!==NX.VERSION&&NX.Identity?NX.Identity.upgrade(w):null;
-    if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);}
+    if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);}
     w.version = NX.VERSION;
     return { w, log, identityUpgrade };
   }

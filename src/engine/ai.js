@@ -69,6 +69,11 @@
     const pr = c.prof || NX.Profiles.make(c);
     // 难度参数：不同难度使用不同的决策模型参数（经模拟对抗校准），不修改任何球员属性
     const LPm = Object.assign({ shotW: NX.TUNE.shotW, lookK: NX.TUNE.lookK, safeK: 1, holdK: 1 }, (NX.AI.LP || {})[diff] || {});
+    // A large on-pitch quality advantage should turn sterile possession into chances.
+    // This affects action utility only, never directly changes scores or player attributes.
+    const quality=side=>side.on.reduce((sum,id)=>sum+(S.P[id]?.ref?.ovr||50),0)/Math.max(1,side.on.length);
+    const dominance=clamp((quality(T)-quality(D)-18)/30,0,1);
+    LPm.shotW*=1+dominance*.7;LPm.safeK*=1-dominance*.2;
     const st = T.strat || { risk: .5, direct: .5, mode: 'balanced' };
     const noise = (LPm.noise != null ? LPm.noise : NOISE[diff] != null ? NOISE[diff] : 0.05) * (1.3 - (pr.iq || 0.7));
     const r = S.rng;
@@ -91,7 +96,7 @@
     };
     // 紧迫度：刚断球/快速进攻时对手尚未落位，向前推进的收益更高（时间敏感），横回传的价值下降
     const ps = T.pstate || 'stable';
-    const urg = ps === 'fast' || ps === 'regained' ? 1.7 : st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'allOut' ? 1.25 : 1;
+    const urg = (ps === 'fast' || ps === 'regained' ? 1.7 : st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'allOut' ? 1.25 : 1)*(1+dominance*.35);
     const util = (p, v, w, lossAt, cost, x, fit) => p * disc(cost, x) * (cur + (v - cur) * wMul(w) * (v > cur ? urg : 1)) - (1 - p) * lossAt * safeMul + (fit || 0);
     // 射门
     if (T.ap >= NX.Match.AP.shot || (c.fromCross && T.ap >= 2)) {
