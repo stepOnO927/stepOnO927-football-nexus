@@ -70,7 +70,7 @@
     }
     if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
     const identityUpgrade=w.version!==NX.VERSION&&NX.Identity?NX.Identity.upgrade(w):null;
-    if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);}
+    if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
     for(const p of Object.values(w.players))if(!p.short)p.short=NX.M.displayName(p);
     NX.Theychat?.sanitizeExisting(w);
     NX.Theychat?.repairPlaytime(w);

@@ -264,7 +264,7 @@
   const COACH_FOR = k => (['div', 'ref', 'han', 'gpo', 'out', 'kic'].includes(k) ? 'gk' : ['tkl', 'mrk', 'int', 'awr', 'str', 'hea', 'bal', 'sta'].includes(k) ? 'defense' : 'attack');
   function addXP(w, c, p, key, amt) {
     if (p.sub[key] == null) return 0;
-    const cap = Math.min(p.cap || 99, p.pot + 4);
+    const cap=Math.min(p.cap||99,p.pot+(NX.ArchiveMarket?.ordinary(w,p)?1:4));
     const coach = c ? sr(w, c, COACH_FOR(key)) : 50;
     amt *= 1 + (coach - 50) / 120;
     if (NX.Diff && c && c.id === w.userClub && amt > 0) amt *= NX.Diff.get(w).growth;
@@ -291,6 +291,7 @@
       const h = staffOf(w, c, 'head'); if (h && h.skill === 'mgr_youth' && age <= 21) rate *= 1.35;
       if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06 + staffProject(w,c,'youthCoach')*.15;
     }
+    if(NX.ArchiveMarket?.ordinary(w,p))rate*=p.ovr>=85?.45:.70;else if(p.real&&w.classic&&age<26)rate*=1.20;
     const mins = p.stats.minsRecent || 0; rate *= 0.75 + Math.min(1, mins / 90) * 0.5;
     const fam = M.FAMILY[p.pos];
     const keys = GROW_KEYS[fam];
@@ -376,7 +377,7 @@
       const n = (c.id === w.userClub ? 3 + c.facilities.youth : 2 + Math.round(c.facilities.youth / 2)) + (c.youthBoost ? 4 : 0) + Math.round((sr(w, c, 'youthHead') - 50) / 20)+staffImpact(w,c).intakeProject;
       const q = NX.World.TIERS[t].ovr + c.facilities.youth * 3 + (sr(w, c, 'youthHead') - 50) / 6 - 6;
       const before = c.youth.length;
-      NX.World.genYouth(w, rng, c, Math.max(2, n), q);
+      NX.World.genYouth(w,rng,c,Math.max(2,w.classic&&c.id!==w.userClub&&!c.eliteAI?Math.round(n*.65):n),q);
       const fresh = c.youth.slice(before).map(id => w.players[id]);
       fresh.forEach(p => { p.potScout = Youth.scoutRange(p, staffImpact(w,c).scouting); });
       const star = fresh.sort((a, b) => b.pot - a.pot)[0];

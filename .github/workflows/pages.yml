@@ -114,6 +114,7 @@ jobs:
           node tests/dressing-obey.js
           node tests/heritage-obey.js
           node tests/europe-heritage.js
+          node tests/real-career-generations.js
           node tests/elite-ai.js
           node tests/press-model.js
           node tests/web-interactions.js

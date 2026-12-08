@@ -58,7 +58,8 @@
     const spec = { name: rng.pick(SYL1) + rng.pick(SYL1) + rng.pick(SYL2), cat: rng.chance(0.3) ? 'conditional' : 'passive', trigger: rng.pick(TRIGS[fam]), eff, roles: fam, owner: p.id, flavor: `${p.name} 的专属技能` };
     if (spec.trigger === 'always') spec.cat = 'passive';
     const id = 'sig_' + p.id;
-    w.signatures = w.signatures || {}; w.signatures[id] = spec;
+    w.signatures = w.signatures || {}; if(NX.ArchiveMarket?.ordinary(w,p))for(const k in eff)eff[k]=Math.max(1,Math.round(eff[k]*.7));
+    w.signatures[id] = spec;
     NX.Skills.regSig(id, spec);
     p.skills = p.skills.filter(s => !(NX.Skills.get(s) || {}).trait);
     if (!p.skills.includes(id)) p.skills.unshift(id);
@@ -82,7 +83,7 @@
   // 生成一名原创球员并放入市场
   function spawn(w, rng, o) {
     const p = NX.World.genPlayer(w, rng, { pos: o.pos, ovr: o.ovr, age: o.age, wonderChance: 0 });
-    if (o.pot) p.pot = Math.max(p.ovr, o.pot);
+    if(o.pot)p.pot=Math.max(p.ovr,Math.min(o.pot,NX.ArchiveMarket?.ordinary(w,p)?NX.ArchiveMarket.potential(w,p):99));
     p.value = M.value(p); p.wage = M.wageFor(p);
     p.motives = pickMotives(rng, p);
     if (p.ovr >= 80 && !p.skills.some(s => { const d = NX.Skills.get(s); return d && !d.trait; })) NX.Skills.ensureSkills(p, rng);
@@ -135,8 +136,9 @@
     const leaders=w.leagues?.filter(l=>l.tier===0).flatMap(l=>l.clubs)||[];
     const elitePressure=(w.history?.seasons?.length||0)>0&&leaders.length>0&&NX.U.avg(leaders.map(id=>NX.Club.strength(w,w.clubs[id])))>87;
     for (const b of BANDS) {
-      if (b.lo < 65) continue; // 40–64 分段的自由球员本来就过剩
-      const target = Math.round(POOL_TARGET * b.pct / 100 * k * (elitePressure?(b.lo>=95?.55:b.lo>=90?.75:1):1));
+      if (b.lo < 65 || ((w.classic||w.settings?.classic)&&w.settings?.mode!=='sandbox'&&b.lo>=90)) continue; // 40–64 分段的自由球员本来就过剩
+      const classicBalance=(w.classic||w.settings?.classic)&&w.settings?.mode!=='sandbox';
+      const target = Math.round(POOL_TARGET * b.pct / 100 * k * (elitePressure?(b.lo>=95?.55:b.lo>=90?.75:1):1)*(classicBalance?(b.lo>=90?.22:b.lo>=80?.7:1):1));
       let need = target - have[b.id];
       while (need > 0 && made < max) {
         // 优先补最缺的位置族群
@@ -154,7 +156,7 @@
       }
     }
     // 自由市场里低水平老球员过剩时，最弱者退出职业足坛（与赛季末容量控制同一机制）
-    const lowFree = w.freeAgents.map(id => w.players[id]).filter(p => p && p.ovr < 65 && p.origin !== 'national' && (p.age >= 24 || p.pot < 72) && !p.history.some(h => h.club === (w.clubs[w.userClub] || {}).name)).sort((a, b) => a.pot - b.pot || a.ovr - b.ovr);
+    const lowFree = w.freeAgents.map(id => w.players[id]).filter(p => p && !p.real && p.ovr < 65 && p.origin !== 'national' && (p.age >= 24 || p.pot < 72) && !p.history.some(h => h.club === (w.clubs[w.userClub] || {}).name)).sort((a, b) => a.pot - b.pot || a.ovr - b.ovr);
     const lowTarget = Math.round(POOL_TARGET * 0.2);
     const lowNow = arr.filter(p => p.ovr < 65).length;
     let cut = Math.max(0, lowNow - lowTarget);
