@@ -69,7 +69,7 @@
   const row=()=>({p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]});
   function reward(w,e,key,id,base) {
     if(e.paid[key])return;
-    const amount=Math.round(base*Math.min(1, .55+(w.year-1995)*.015));
+    const amount=Math.round(base*.6*Math.min(1, .55+(w.year-1995)*.015));
     e.paid[key]=amount;
     const c=w.clubs[id];c.money+=amount;
     NX.Club.book(c,'income','europePrize',amount);

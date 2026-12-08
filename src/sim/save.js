@@ -62,11 +62,16 @@
       if (!w.group) NX.Empire.initGroup(w);
       if (!w.collect) NX.World2.initCollect(w);
       NX.Boss.state(w);
+      NX.Boss.rebalance(w);
+      for(const c of Object.values(w.clubs))if(c.sponsor&&c.sponsor.economyVersion!==2){c.sponsor.weekly=Math.round(c.sponsor.weekly*.55);c.sponsor.economyVersion=2;}
+      if(w.gear?.sponsor&&w.gear.sponsor.economyVersion!==2){w.gear.sponsor.weekly=Math.round(w.gear.sponsor.weekly*.5);w.gear.sponsor.economyVersion=2;}
+      if(w.version!==NX.VERSION)for(const mail of w.inbox||[])if(!mail.done&&mail.type==='event'&&['sponsor','investor','friendly','dressing'].includes(mail.def)){const def=NX.Season.Events.defs.find(d=>d.id===mail.def);if(def){const c=w.clubs[w.userClub];mail.body=def.body(c,c);mail.choices=def.choices.map(x=>x.label);}}
       NX.LivingWorld.init(w);
     }
     if (w.classic) w.classic.weekOffset ??= w.year * (NX.Season.END_WEEK + 1 - NX.Classic.seasonWeeks(w));
     const identityUpgrade=w.version!==NX.VERSION&&NX.Identity?NX.Identity.upgrade(w):null;
     if(w.version!==NX.VERSION&&w.classic){NX.Heritage.upgrade(w);NX.Europe?.upgrade(w);NX.Elite.upgrade(w);}
+    for(const p of Object.values(w.players))if(!p.short)p.short=NX.M.displayName(p);
     NX.Theychat?.sanitizeExisting(w);
     NX.Theychat?.repairPlaytime(w);
     NX.PersonMail?.recoverContracts(w);

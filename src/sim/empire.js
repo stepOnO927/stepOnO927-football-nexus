@@ -21,14 +21,14 @@
   }
   function weeklyProfile(w) {
     const P = initProfile(w);
-    P.wealth += weeklyIncome(w);
+    const pay=weeklyIncome(w);P.wealth+=pay;if(w.mode!=='national'){const c=w.clubs[w.userClub];if(c&&pay){c.money-=pay;NX.Club.book(c,'expense','ownerSalary',pay);}}
     const div = groupDividends(w); P.wealth += div;
     if (w.week === 1) P.age++;
     return div;
   }
   function weeklyIncome(w) {
     const P = initProfile(w);
-    return w.mode === 'national' ? P.salary : P.salary + 12000 + (w.clubs[w.userClub]?.reputation || 0) * 250;
+    if(w.mode==='national')return Math.max(0,Math.round(P.salary||0));const c=w.clubs[w.userClub];return Math.max(0,Math.min(Math.round((P.salary||0)*.55),Math.floor(Math.max(0,c?.money||0)*.01)));
   }
   function seasonProfile(w, rng) {
     const P = initProfile(w); const c = w.clubs[w.userClub];
@@ -72,7 +72,7 @@
   function buyShares(w, clubId, pct) {
     const g = initGroup(w); const P = initProfile(w); const c = w.clubs[clubId];
     if (!c || clubId === w.userClub) return { ok: false, why: '你已经是当前俱乐部的老板' };
-    const cur = (g.holdings[clubId] || { pct: 0 }).pct; pct = clamp(Math.round(pct), 1, 100 - cur);
+    const cur = (g.holdings[clubId] || { pct: 0 }).pct; if(!Number.isFinite(pct)||pct<=0||cur>=100)return {ok:false,why:'持股比例无效或已全资持有'};pct=clamp(Math.round(pct),1,100-cur);
     if (cur + pct > 50) { const sameLeague = controlled(w, clubId).find(id => w.clubs[id] && w.clubs[id].league === c.league); if (sameLeague) return { ok: false, why: `利益冲突：你已控股同一联赛的 ${w.clubs[sameLeague].name}（简化规则：同一赛事最多控股一家）` }; }
     const price = sharePrice(w, c, pct);
     if (P.wealth < price) return { ok: false, why: `个人资金不足（需要 ${NX.U.money(price)}，个人财富 ${NX.U.money(P.wealth)}）` };
@@ -84,7 +84,7 @@
   }
   function sellShares(w, clubId, pct) {
     const g = initGroup(w); const P = initProfile(w); const h = g.holdings[clubId]; const c = w.clubs[clubId];
-    if (!h) return { ok: false, why: '没有持股' }; pct = clamp(Math.round(pct), 1, h.pct);
+    if (!h||!c||!Number.isFinite(pct)||pct<=0) return { ok: false, why: '持股或出售比例无效' }; pct = clamp(Math.round(pct), 1, h.pct);
     const v = Math.round(valuation(w, c) * pct / 100 * 0.95); P.wealth += v;
     h.cost = Math.round(h.cost * (1 - pct / h.pct)); h.pct -= pct; if (h.pct <= 0) { delete g.holdings[clubId]; g.satellites = g.satellites.filter(x => x !== clubId); }
     g.log.unshift({ at: wk(w), t: `卖出 ${c.name} ${pct}% 股份（${NX.U.money(v)}）` });
@@ -92,8 +92,8 @@
   }
   // 分红：持股俱乐部本周经营盈余的 30% × 持股比例
   function groupDividends(w) {
-    const g = w.group; if (!g) return 0; let tot = 0;
-    for (const [id, h] of Object.entries(g.holdings)) { const c = w.clubs[id]; if (!c || !c.fin || !c.fin.cur) continue; const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); const profit = (inc - exp) / Math.max(1, w.week); if (profit > 0) { const d = Math.round(profit * 0.3 * h.pct / 100); tot += d; h.div = (h.div || 0) + d; } }
+    const g=w.group;if(!g||g.lastDividend===wk(w))return 0;g.lastDividend=wk(w);let tot=0;
+    for (const [id, h] of Object.entries(g.holdings)) { const c = w.clubs[id]; if (!c || !c.fin || !c.fin.cur) continue; const inc = Object.values(c.fin.cur.income).reduce((a, b) => a + b, 0), exp = Object.values(c.fin.cur.expense).reduce((a, b) => a + b, 0); const profit=inc-exp;if(profit>0&&c.money>0){const d=Math.min(Math.floor(c.money*.01),Math.round(profit*.15*h.pct/100));c.money-=d;NX.Club.book(c,'expense','shareholderDividend',d);tot+=d;h.div=(h.div||0)+d;} }
     g.divTotal += tot; return tot;
   }
   function setSatellite(w, clubId, on) { const g = initGroup(w); const h = g.holdings[clubId]; if (!h || h.pct <= 50) return { ok: false, why: '需要控股（>50%）才能设为卫星俱乐部' }; g.satellites = g.satellites.filter(x => x !== clubId); if (on) g.satellites.push(clubId); return { ok: true }; }
@@ -117,7 +117,7 @@
   }
   // 投资足球相关企业（虚拟，使用个人财富；收益按企业经营随机波动）
   const FIRMS = [['FOOTLOOP 股份', 0.06, 0.15], ['NexusTube 媒体', 0.05, 0.2], ['金靴工坊', 0.08, 0.25], ['球场餐饮集团', 0.04, 0.08]];
-  function investFirm(w, i, amt) { const P = initProfile(w); const g = initGroup(w); if (P.wealth < amt) return { ok: false, why: '个人资金不足' }; P.wealth -= amt; g.firms = g.firms || {}; g.firms[i] = (g.firms[i] || 0) + amt; return { ok: true }; }
+  function investFirm(w, i, amt) { const P = initProfile(w); const g = initGroup(w); if(!FIRMS[i]||!Number.isSafeInteger(amt)||amt<=0)return {ok:false,why:'投资金额或企业无效'};if (P.wealth < amt) return { ok: false, why: '个人资金不足' }; P.wealth -= amt; g.firms = g.firms || {}; g.firms[i] = (g.firms[i] || 0) + amt; return { ok: true }; }
   function firmsWeekly(w, rng) { const g = w.group; if (!g || !g.firms) return; for (const [i, v] of Object.entries(g.firms)) { const [, mu, sd] = FIRMS[i]; g.firms[i] = Math.max(0, Math.round(v * (1 + (mu + (rng.next() - 0.5) * 2 * sd) / 52))); } }
   function weekly(w, rng) { if (!w.profile) initProfile(w); weeklyProfile(w); firmsWeekly(w, rng); }
   NX.Empire = { initProfile, weekly, weeklyIncome, seasonProfile, acceptJob, POSTS, runElection, initGroup, valuation, sharePrice, buyShares, sellShares, setSatellite, satelliteLoan, youthNetwork, report, FIRMS, investFirm, groupDividends };

@@ -53,7 +53,7 @@
       }
       left.appendChild(h('div', { class: 'panel' }, h('h3', null, '拍卖记录'), h('div', { class: 'log scroll', style: { maxHeight: '220px' } }, A.log.slice(0, 60).map(l => h('div', null, l)))));
       const right = h('div', { class: 'col', style: { width: '380px' } }, A.teams.map((t, i) => h('div', { class: 'panel', style: { borderColor: !A.done && A.cur && A.cur.turn === i ? t.color : '' } }, h('div', { class: 'row between' }, h('b', { style: { color: t.color } }, t.name + (t.human ? '' : ' 🤖')), h('span', null, U.money(t.budget))), h('div', { class: 'hint' }, `阵容 ${t.squad.length}/${A.s.squadSize}`),
-        h('div', { class: 'row wrap', style: { gap: '4px', marginTop: '4px' } }, t.squad.map(id => { const p = A.w.players[id]; return h('span', { class: 'tag', title: `${p.name} ${p.pos} ${p.ovr}`, style: { cursor: 'pointer' }, onclick: () => NX.UI.showPlayer(p, A.w, { noActions: true }) }, `${p.pos} ${p.short.slice(0, 6)} ${A.done || A.s.difficulty === 'easy' ? p.ovr : '?'}${p.filler ? '(补位)' : ''}`); })))));
+        h('div', { class: 'row wrap', style: { gap: '4px', marginTop: '4px' } }, t.squad.map(id => { const p = A.w.players[id]; return h('span', { class: 'tag', title: `${p.name} ${p.pos} ${p.ovr}`, style: { cursor: 'pointer' }, onclick: () => NX.UI.showPlayer(p, A.w, { noActions: true }) }, `${p.pos} ${NX.M.displayName(p).slice(0, 6)} ${A.done || A.s.difficulty === 'easy' ? p.ovr : '?'}${p.filler ? '(补位)' : ''}`); })))));
       root.append(h('div', { class: 'col grow' }, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => go('menu') }, '← 主菜单'), h('h2', null, '传奇拍卖')), left), right);
     }
     function sealedUI() {

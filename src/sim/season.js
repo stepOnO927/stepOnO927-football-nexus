@@ -341,6 +341,7 @@
     }
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     NX.Boss.tick(w);
+    for(const c of Object.values(w.clubs))NX.Club.finalizeWeek(w,c);
     delete w.weekDay;
     w.week++;
     NX.PersonMail?.tick(w);
@@ -368,7 +369,7 @@
     }
   }
   // ---------- 赛季末 ----------
-  const PRIZE = [[30e6, 0.92], [6e6, 0.9], [2e6, 0.9], [6e5, 0.9]];
+  const PRIZE = [[18e6, 0.92], [4.5e6, 0.9], [1.6e6, 0.9], [5e5, 0.9]];
   function endSeason(w, rng) {
     const year = w.year;
     if (NX.World2) { try { NX.World2.holdCeremony(w); } catch (e) { /* 颁奖失败不影响赛季结算 */ } }
@@ -547,24 +548,25 @@
       { id: 'raise', title: p => `${p.name} 要求加薪`, body: p => `${p.name} 认为自己的表现值得更高的薪水（当前周薪 ${NX.U.money(p.wage)}）。`, pickPlayer: true,
         choices: [{ label: '加薪 20%（士气大增）', fx: (w, c, p) => { p.wage = Math.round(p.wage * 1.2); p.morale = Math.min(100, p.morale + 20); p.loyalty = Math.min(99, p.loyalty + 5); } },
           { label: '拒绝（士气下降，可能挂牌）', fx: (w, c, p) => { p.morale = Math.max(10, p.morale - 12); p.loyalty = Math.max(1, p.loyalty - 5); if (p.ambition > 70) p.unhappy = true; } }] },
-      { id: 'sponsor', title: () => '新赞助商抛出橄榄枝', body: () => '一家科技企业愿意提供一次性 €1.5M 赞助，但要求一线队本周参加商业活动（全队体能 -15）。',
-        choices: [{ label: '接受（+€1.5M，体能-15）', fx: (w, c) => { c.money += 1.5e6; NX.Club.book(c, 'income', 'sponsor', 1.5e6); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 15); }); } },
+      { id: 'sponsor', title: () => '新赞助商抛出橄榄枝', body: () => '一家科技企业愿意提供一次性 €400K 赞助，但要求一线队本周参加商业活动（全队体能 -15）。',
+        choices: [{ label: '接受（+€400K，体能-15）', fx: (w, c) => { c.money += 4e5; NX.Club.book(c, 'income', 'sponsor', 4e5); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 15); }); } },
           { label: '婉拒（球员专注比赛）', fx: (w, c) => { c.squad.forEach(id => { w.players[id].morale = Math.min(100, (w.players[id].morale || 70) + 3); }); } }] },
       { id: 'dressing', title: () => '更衣室出现矛盾', body: (p, c) => `两名主力在训练中发生争执，队内气氛紧张。`,
         choices: [{ label: '召开全队会议（主教练沟通能力判定）', fx: (w, c) => { const h = NX.Club.staffOf(w, c, 'head'); const ok = h && h.attrs.comm >= 60; c.squad.forEach(id => { w.players[id].morale = Math.max(10, Math.min(100, (w.players[id].morale || 70) + (ok ? 6 : -6))); }); NX.News.add(w, 'event', ok ? `${c.name} 化解更衣室矛盾` : `${c.name} 更衣室矛盾升级`, ok ? '主教练的沟通让球队重新团结。' : '会议效果不佳，球员士气受挫。', { club: c.id }); } },
-          { label: '罚款当事球员（+€50K，士气-）', fx: (w, c) => { c.money += 50000; c.squad.slice(0, 11).forEach(id => { w.players[id].morale = Math.max(10, (w.players[id].morale || 70) - 4); }); } }] },
+          { label: '纪律警告（士气下降）', fx: (w, c) => { c.squad.slice(0, 11).forEach(id => { w.players[id].morale = Math.max(10, (w.players[id].morale || 70) - 4); }); } }] },
       { id: 'fans', title: () => '球迷请愿降低票价', body: c => '球迷组织请求俱乐部降低本赛季票价。',
         choices: [{ label: '降价 15%（球迷 +3%）', fx: (w, c) => { c.ticketPrice = Math.round(c.ticketPrice * 0.85); c.fans = Math.round(c.fans * 1.03); } },
           { label: '维持票价', fx: (w, c) => { c.fans = Math.round(c.fans * 0.995); } }] },
-      { id: 'investor', title: () => '董事会注资提案', body: () => '一位投资人愿意注资 €8M，但要求俱乐部承担 €5M 的长期债务。',
-        choices: [{ label: '接受（+€8M 现金，+€5M 债务）', fx: (w, c) => { c.money += 8e6; c.debt += 5e6; NX.Club.book(c, 'income', 'investment', 8e6); } }, { label: '拒绝', fx: () => {} }] },
-      { id: 'friendly', title: () => '海外友谊赛邀请', body: () => '海外赛事方邀请球队参加友谊赛：出场费 €600K，球迷增长，但全队体能 -10。',
-        choices: [{ label: '参加', fx: (w, c) => { c.money += 6e5; NX.Club.book(c, 'income', 'friendly', 6e5); c.fans = Math.round(c.fans * 1.02); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 10); }); } }, { label: '拒绝', fx: () => {} }] },
+      { id: 'investor', title: () => '董事会注资提案', body: () => '一位投资人愿意提供 €2M 的债务融资，俱乐部须偿还全部本金。',
+        choices: [{ label: '接受（+€2M 现金，+€2M 债务）', fx: (w, c) => { c.money += 2e6; c.debt += 2e6; } }, { label: '拒绝', fx: () => {} }] },
+      { id: 'friendly', title: () => '海外友谊赛邀请', body: () => '海外赛事方邀请球队参加友谊赛：出场费 €250K，球迷增长，但全队体能 -10。',
+        choices: [{ label: '参加', fx: (w, c) => { c.money += 25e4; NX.Club.book(c, 'income', 'friendly', 25e4); c.fans = Math.round(c.fans * 1.02); c.squad.forEach(id => { const p = w.players[id]; p.fitness = Math.max(30, (p.fitness || 100) - 10); }); } }, { label: '拒绝', fx: () => {} }] },
     ],
     maybe(w, rng) {
       if (!rng.chance(0.14) || w.inbox.filter(m => m.type === 'event' && m.def !== 'transferRequest' && !m.done).length >= 2) return;
       const c = w.clubs[w.userClub]; const d = rng.pick(Events.defs.filter(event => !event.manual));
       const ES = w.eventSeen || (w.eventSeen = {}), now = NX.Classic.weekStamp(w);
+      if(['sponsor','investor','friendly'].includes(d.id)&&ES[d.id]!=null&&now-ES[d.id]<16)return;
       if (['raise','dressing'].includes(d.id) && (!rng.chance(Math.min(1, NX.Diff.get(w).unrest ?? 1)) || (ES[d.id] != null && now - ES[d.id] < 8))) return;
       let p = null;
       if (d.pickPlayer) {

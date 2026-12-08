@@ -33,7 +33,7 @@
       for (let i = 0; i < n; i++) { const type = Object.keys(TYPES)[Math.floor(r() * Object.keys(TYPES).length)]; const T = TYPES[type]; const id = `L${per}-${H(city + i) % 99999}`; if (E.owned.find(o => o.id === id) || E.sold.includes(id)) continue;
         const q = Math.round(35 + r() * 60); const price = Math.round((T.price[0] + (T.price[1] - T.price[0]) * (0.3 * r() + 0.7 * q / 100)) / 1e4) * 1e4; const area = Math.round(T.area[0] + r() * (T.area[1] - T.area[0]));
         const owner = r() < 0.4 ? { kind: 'club', name: (Object.values(w.clubs).filter(c => c.city === city && c.id !== w.userClub)[0] || {}).name || `${city} 体育集团` } : { kind: 'co', name: pick(r, ['城市地产集团', '港湾投资', '老杰克家族信托', '兄弟便利店地产部', 'NEXUS 资本', `${city} 市政府`]) };
-        const L = { id, type, name: `${city} ${pick(r, NAMES[type])}`, city, area, q, price, lease: Math.round(price * (0.0026 + r() * 0.0012) / 100) * 100, maint: Math.round(price * (0.0006 + r() * 0.0006) / 100) * 100, owner, status: r() < 0.25 ? '当前已出租' : '空置', built: 1950 + Math.floor(r() * 74), hist: [] };
+        const L = { economyVersion:2,id, type, name: `${city} ${pick(r, NAMES[type])}`, city, area, q, price, lease: Math.round(price * (0.0011 + r() * 0.0007) / 100) * 100, maint: Math.round(price * (0.0006 + r() * 0.0006) / 100) * 100, owner, status: r() < 0.25 ? '当前已出租' : '空置', built: 1950 + Math.floor(r() * 74), hist: [] };
         if (type === 'stadium') { L.cap = Math.round((6000 + q * 520 + r() * 12000) / 100) * 100; L.attrs = stadiumAttrs(r, q); L.hist = [`${L.built} 年建成`, r() < 0.5 ? '曾举办地区杯赛决赛' : '曾是一家破产俱乐部的主场']; }
         else L.hist = [`${L.built} 年建成`, pick(r, ['近期完成翻新', '需要小规模维修', '原业主因经营困难出售'])];
         out.push(L);
@@ -54,12 +54,12 @@
   function visit(w, L) { const E = st(w); const wk = w.week + 1; E.visits.push({ id: L.id, name: L.name, week: wk }); (w.calendarEvents = w.calendarEvents || []).push({ id: 'visit' + L.id, week: wk, title: `考察资产：${L.name}`, kind: 'meeting' }); return { week: wk }; }
   function sell(w, id) {
     const E = st(w), c = w.clubs[w.userClub]; const i = E.owned.findIndex(o => o.id === id); if (i < 0) return { ok: false };
-    const o = E.owned[i]; const v = Math.round(o.price * 0.95 / 1e4) * 1e4; E.owned.splice(i, 1); c.money += v; NX.Club.book(c, 'income', 'property', v, `出售 ${o.name}`);
+    const o = E.owned[i]; const v = Math.round(Math.min(o.price,o.paid??o.price) * 0.85 / 1e4) * 1e4; E.owned.splice(i, 1); c.money += v; NX.Club.book(c, 'income', 'property', v, `出售 ${o.name}`);
     if (o.home) { E.homeSold = true; if (!E.leases.find(l => l.home)) { c.stadium = `${c.city} 市立运动场（临时）`; c.capacity = 8000; } }
     return { ok: true, v };
   }
   function lease(w, L, asHome) {
-    const E = st(w), c = w.clubs[w.userClub]; if (!L||!Number.isFinite(L.lease)||L.lease<=0||E.leases.find(l => l.id === L.id)) return { ok: false, why: '已经在租用' };
+    const E = st(w), c = w.clubs[w.userClub]; if (!L||(asHome&&L.type!=='stadium')||!Number.isFinite(L.lease)||L.lease<=0||E.leases.find(l => l.id === L.id)) return { ok: false, why: '已经在租用' };
     E.leases.push({ id: L.id, name: L.name, type: L.type, city: L.city, rent: L.lease, cap: L.cap, home: !!asHome, since: w.year * 60 + w.week });
     if (asHome && L.type === 'stadium') { for (const l of E.leases) if (l.id !== L.id) l.home = false; c.stadium = L.name; c.capacity = L.cap; }
     return { ok: true };
@@ -69,7 +69,7 @@
   function weekly(w) {
     const E = w.estate; if (!E) return; const c = w.clubs[w.userClub]; if (!c) return;
     let maint = 0, rent = 0, inc = 0;
-    for (const o of E.owned) { maint += o.maint || 0; const T = TYPES[o.type]; if (o.leasedOut) inc += o.lease || Math.round(o.price * 0.003); else if (T.yield) inc += Math.round(o.price * T.yield / 4); }
+    for (const o of E.owned) { maint += o.maint || 0; const T = TYPES[o.type]; if (o.leasedOut) inc += o.lease?Math.round(o.lease*(o.economyVersion===2?1:.45)):Math.round(o.price*.0014);else if(T?.yield)inc+=Math.round(o.price*T.yield/8); }
     for (const l of E.leases) rent += l.rent;
     if (maint) { c.money -= maint; NX.Club.book(c, 'expense', 'property', maint, '资产维护费用'); }
     if (rent) { c.money -= rent; NX.Club.book(c, 'expense', 'property', rent, `租金：${E.leases.map(l => l.name).join('、').slice(0, 60)}`); }
