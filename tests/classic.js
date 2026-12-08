@@ -35,6 +35,7 @@ for(let n=0;n<seasons;n++){
     if(w.week===44){
       const e=w.season.europe;
       assert.equal(e.entrants.length,32);
+      assert.ok(NX.Europe.realCount(w,e.entrants)>=20);
       assert.ok(e.groups.every(g=>g.length===4));
       assert.ok(e.entrants.every(id=>e.table[id].p===6));
       assert.deepEqual(e.rounds.map(t=>t.length),[8,4,2,1]);
@@ -56,7 +57,8 @@ for(let n=0;n<seasons;n++){
     NX.Season.advanceWeek(w);
     if (w.year===year && w.week%10===0) console.log(year+" week "+w.week+" reached.");
   }
-  assert.deepEqual(w.season.europe.domestic,expected);
+  if(NX.Europe.realCount(w,expected)>=20)assert.deepEqual(w.season.europe.domestic,expected);
+  else {assert.equal(w.season.europe.domestic.length,25);assert.ok(NX.Europe.realCount(w,w.season.europe.domestic)>=20);if(expected.includes(w.userClub))assert.ok(w.season.europe.domestic.includes(w.userClub));}
   assert.ok(w.history.seasons.at(-1).europe.winner);
   assert.ok(Object.values(w.classic.internationalResults).some(rows=>rows.length>1));
   console.log(year+' season: all leagues, 132 European matches, champions and next-season qualification verified.');

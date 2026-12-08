@@ -47,11 +47,31 @@ function press(w){
  }draw();return root;
 }
 function shop(w,mount){
- const root=h('div',{class:'col obey-shop'}),o=O.state(w);let tab='shop',query='',cat='all';
- const redraw=()=>{root.replaceChildren(h('div',{class:'panel col'},h('h2',null,'Obey'),h('div',{class:'hint'},'个人消费市场 · 纯游戏虚拟商品'),h('div',{class:'kpi'},U.money(NX.Empire.initProfile(w).wealth)),h('div',{class:'row wrap'},[['shop','商城'],['owned','我的物品'],['orders','订单']].map(([k,l])=>btn(l,()=>{tab=k;redraw()},tab===k)))));
- if(tab==='orders'){root.append(o.orders.map(x=>panel(O.product(x.id)?.name||'商品',U.money(x.price)+' · '+x.year+' 第'+x.week+'周')));return;}
- if(tab==='owned'){const people=[...w.clubs[w.userClub].squad.map(id=>['player:'+id,w.players[id]?.name]),...Object.values(w.clubs[w.userClub].staff).map(id=>['staff:'+id,w.staff[id]?.name])].filter(x=>x[1]);for(const it of o.owned){const p=O.product(it.id);if(!p)continue;const select=h('select',{'aria-label':'收礼人'},people.map(([id,n])=>h('option',{value:id},n)));root.append(panel(p.name,h('div',{class:'hint'},p.cat+' · '+U.money(p.price)),btn('使用 / 佩戴',()=>{O.use(w,it.iid);O.comment(w);persist(w);toast('已使用','good');redraw();}),select,btn('赠送礼物',()=>{const x=O.gift(w,it.iid,select.value);toast(x.ok?'关系提升 '+x.delta:x.why,x.ok?'good':'bad');persist(w);redraw();})));}if(!o.owned.length)root.append(h('p',{class:'hint'},'库存为空'));return;}
- const search=h('input',{type:'search',value:query,placeholder:'搜索商品','aria-label':'搜索 Obey 商品'}),listing=h('div',{class:'obey-grid'}),categories=['all',...new Set(O.catalog.map(p=>p.cat))];const fill=()=>{listing.replaceChildren(...O.catalog.filter(p=>(cat==='all'||p.cat===cat)&&p.name.toLowerCase().includes(query.toLowerCase())).map(p=>{const source=p.image||NX.LegacyPics.pick(p.photo,0);return h('article',{class:'panel col obey-card'},source?h('img',{src:source,alt:p.name,loading:'lazy',referrerpolicy:'no-referrer',onerror:e=>{e.target.hidden=true;} }):null,h('b',null,p.name),h('div',{class:'hint'},p.cat+(p.photo?' · 类别实拍':' · 商品实拍')),h('strong',null,U.money(p.price)),p.source?h('a',{href:p.source,target:'_blank',rel:'noopener noreferrer'},'图片来源'):null,btn('购买',()=>{const x=O.buy(w,p.id);toast(x.ok?'购买成功':x.why,x.ok?'good':'bad');persist(w);redraw()},true));}));};search.addEventListener('input',()=>{query=search.value;fill()});root.append(search,h('div',{class:'row wrap'},categories.map(k=>btn(k==='all'?'全部':k,()=>{cat=k;redraw()},cat===k))),listing);fill();};
+ const root=h('div',{class:'col obey-shop'}),o=O.state(w);let tab='shop',query='',cat='all',sort='default';
+ const cash=()=>NX.Empire.initProfile(w).wealth;
+ const redraw=()=>{
+   const sale=O.festival(w),date=O.date(w);
+   root.replaceChildren(h('div',{class:'panel col'},h('h2',null,'Obey'),h('div',{class:'hint'},'个人消费市场 · '+O.catalog.length+'件商品 · 纯游戏虚拟商品'),h('div',{class:'kpi'},U.money(cash())),h('div',{class:'hint'},'游戏日期：'+date.toISOString().slice(0,10)),sale?h('div',{class:'obey-festival',role:'status'},h('b',null,sale.names.join(' / ')+' · 节日特惠'),h('span',null,'本周有效 · 精选商品折扣，豪车豪宅折扣上限8%')):null,h('div',{class:'row wrap'},[['shop','商城'],['owned','我的物品'],['orders','订单']].map(([k,l])=>btn(l,()=>{tab=k;redraw()},tab===k)))));
+   if(tab==='orders'){root.append(o.orders.map(x=>panel(O.product(x.id)?.name||'商品',h('strong',null,'实付 '+U.money(x.price)),h('div',{class:'hint'},x.year+' 第'+x.week+'周'+(x.event?' · '+x.event+' · 优惠 '+U.money(x.original-x.price):'')))));if(!o.orders.length)root.append(h('p',{class:'hint'},'暂无订单'));return;}
+   if(tab==='owned'){
+     const people=[...w.clubs[w.userClub].squad.map(id=>['player:'+id,w.players[id]?.name]),...Object.values(w.clubs[w.userClub].staff).map(id=>['staff:'+id,w.staff[id]?.name])].filter(x=>x[1]);
+     for(const it of o.owned){const p=O.product(it.id);if(!p)continue;const select=h('select',{'aria-label':'收礼人'},people.map(([id,n])=>h('option',{value:id},n)));const paid=it.price??o.orders.find(x=>x.iid===it.iid)?.price??p.price;root.append(panel(p.name,h('div',{class:'hint'},p.cat+' · 实付 '+U.money(paid)),btn('使用 / 佩戴',()=>{const x=O.use(w,it.iid);if(x.ok)O.comment(w);persist(w);toast(x.ok?'已使用':x.why,x.ok?'good':'bad');redraw();}),select,btn('赠送礼物',()=>{const x=O.gift(w,it.iid,select.value);toast(x.ok?'关系提升 '+x.delta:x.why,x.ok?'good':'bad');persist(w);redraw();})));}if(!o.owned.length)root.append(h('p',{class:'hint'},'库存为空'));return;
+   }
+   const search=h('input',{type:'search',value:query,placeholder:'搜索商品','aria-label':'搜索 Obey 商品'}),listing=h('div',{class:'obey-grid'}),count=h('p',{class:'hint','aria-live':'polite'}),categories=['all',...new Set(O.catalog.map(p=>p.cat))];
+   const fill=()=>{
+     const products=O.catalog.filter(p=>(cat==='all'||p.cat===cat)&&p.name.toLowerCase().includes(query.trim().toLowerCase()));
+     if(sort==='asc')products.sort((a,b)=>O.quote(w,a).price-O.quote(w,b).price);if(sort==='desc')products.sort((a,b)=>O.quote(w,b).price-O.quote(w,a).price);
+     count.textContent=products.length+' 件商品';
+     listing.replaceChildren(...products.map(p=>{
+       const source=p.image||(p.photo?NX.LegacyPics.pick(p.photo,0):null),q=O.quote(w,p);
+       const noPhoto=h('div',{class:'obey-no-photo',hidden:!!source},p.cat+' · 暂无实拍');
+       const image=source?h('img',{src:source,alt:p.name,loading:'lazy',referrerpolicy:'no-referrer',onerror:e=>{e.target.hidden=true;noPhoto.hidden=false;}}):null;
+       return h('article',{class:'panel col obey-card'},image,noPhoto,h('b',null,p.name),h('div',{class:'hint'},p.cat+(p.photo||p.illustrative?' · 类别 / 场景实拍':p.image?' · 商品实拍':'')),h('strong',null,U.money(q.price)),q.discount?h('div',{class:'row wrap'},h('del',{class:'hint'},U.money(q.original)),h('span',{class:'tag obey-discount'},'-'+q.discount+'%')):null,p.source?h('a',{href:p.source,target:'_blank',rel:'noopener noreferrer'},'图片来源'):null,btn('购买',()=>{const x=O.buy(w,p.id);toast(x.ok?'购买成功 · 实付 '+U.money(x.quote.price):x.why,x.ok?'good':'bad');persist(w);redraw()},true));
+     }));if(!products.length)listing.append(h('p',{class:'hint'},'没有符合条件的商品'));
+   };
+   search.addEventListener('input',()=>{query=search.value;fill()});const sorting=h('select',{'aria-label':'商品排序',onchange:e=>{sort=e.target.value;fill()}},[['default','默认排序'],['asc','价格从低到高'],['desc','价格从高到低']].map(([v,l])=>h('option',{value:v,selected:v===sort},l)));
+   root.append(search,sorting,h('div',{class:'row wrap'},categories.map(k=>btn(k==='all'?'全部':k,()=>{cat=k;redraw()},cat===k))),count,listing);fill();
+ };
  redraw();mount.append(root);
 }
 NX.DressingUI={room,press,shop,question,evaluate};

@@ -5,11 +5,57 @@
   const knockoutWeeks=[[27,28],[31,32],[36,37],[44]];
   const labels=['十六强','八强','半决赛','决赛'];
   const topCountries=()=>NX.Classic.top.map(x=>x[0]);
-  const ranked=(w,league,prior)=> (prior?.[league.id]||league.clubs.slice().sort((a,b)=>Number(!!w.clubs[b].real)-Number(!!w.clubs[a].real)||w.clubs[b].reputation-w.clubs[a].reputation||a.localeCompare(b))).filter(id=>w.clubs[id]);
+  const real=(w,id)=>!!w.clubs[id]?.real;
+  const ranked=(w,league,prior)=>[...new Set([...(prior?.[league.id]||[]).filter(id=>league.clubs.includes(id)),...league.clubs.slice().sort((a,b)=>Number(real(w,b))-Number(real(w,a))||w.clubs[b].reputation-w.clubs[a].reputation||a.localeCompare(b))])].filter(id=>w.clubs[id]);
+  const realCount=(w,ids)=>ids.filter(id=>real(w,id)).length;
+  const capacity=w=>w.leagues.filter(l=>l.tier===0&&topCountries().includes(l.country)).reduce((n,l)=>n+Math.min(l.clubs.includes(w.userClub)&&!real(w,w.userClub)?4:5,realCount(w,l.clubs)),0);
+  // Upgrade sparse legacy worlds only before a new season. Never rename or delete existing clubs.
+  function ensureRealClubs(w){
+    if(!w.classic||capacity(w)>=20)return 0;
+    const rng=new NX.RNG(w.seed+':europe-heritage:'+w.year),used=new Set(Object.values(w.clubs).filter(c=>c.realKey).map(c=>c.realKey));
+    const previousNames=w._clubNames;w._clubNames=new Set(Object.values(w.clubs).map(c=>c.name));let count=0;
+    for(const l of w.leagues.filter(x=>x.tier===0&&topCountries().includes(x.country))){
+      const lower=w.leagues.find(x=>x.country===l.country&&x.tier===1);
+      if(!lower)continue;
+      while(realCount(w,l.clubs)<4){
+        const victim=l.clubs.filter(id=>!real(w,id)&&id!==w.userClub).sort((a,b)=>w.clubs[a].reputation-w.clubs[b].reputation)[0];
+        if(!victim)break;
+        let id=lower.clubs.filter(id=>real(w,id)&&id!==w.userClub).sort((a,b)=>w.clubs[b].reputation-w.clubs[a].reputation)[0];
+        if(id){lower.clubs[lower.clubs.indexOf(id)]=victim;}
+        else{
+          if(lower.clubs.length>=20)break;
+          const pair=Object.entries(NX.ClubArchive.clubs).filter(([key,c])=>c.country===l.country&&!used.has(key)).sort((a,b)=>(b[1].level||85)-(a[1].level||85))[0];
+          if(!pair)break;
+          const [key,meta]=pair,rc=NX.ClubArchive.nearest(key,w.year)||meta,level=rc.level||78;
+          const c=NX.World.genClub(w,rng,0,{name:rc.name,short:key,region:l.country,city:rc.city,colors:rc.colors,stadium:rc.stadium,style:rc.template});
+          Object.assign(c,{real:true,realKey:key,latin:rc.latin,era:rc.era,archiveLevel:level,rosterSimulated:true,reputation:NX.U.clamp(level+rng.int(-3,3),55,94)});
+          NX.World.fillSquad(w,rng,c,level);
+          NX.World.genYouth(w,rng,c,5,level-4);
+          for(const role of NX.Club.STAFF_ROLES){const s=NX.World.genStaff(w,rng,role.id,level);s.club=c.id;c.staff[role.id]=s.id;}
+          NX.Club.autoLineup(w,c);NX.Club.assignSponsor(w,c,rng);
+          id=c.id;used.add(key);lower.clubs.push(victim);
+        }
+        l.clubs[l.clubs.indexOf(victim)]=id;w.clubs[id].league=l.id;w.clubs[victim].league=lower.id;count++;
+      }
+    }
+    if(previousNames)w._clubNames=previousNames;else delete w._clubNames;
+    if(count)NX.LivingWorld.init(w,true);
+    return count;
+  }
   function qualifiers(w,prior) {
     const tops=w.leagues.filter(l=>l.tier===0&&topCountries().includes(l.country));
     const other=w.leagues.filter(l=>l.tier===0&&NX.Classic.extra.some(x=>x[0]===l.country));
-    const domestic=tops.flatMap(l=>ranked(w,l,prior).slice(0,5));
+    const lists=tops.map(l=>ranked(w,l,prior)),selections=lists.map(ids=>ids.slice(0,5));
+    let domestic=selections.flat();
+    // Retain normal league qualifiers whenever possible. If under 20, replace the lowest-ranked
+    // fictional direct qualifiers (never the player's qualified club) with the best real reserves.
+    const protectedId=w.userClub;
+    while(realCount(w,domestic)<20){
+      const options=lists.map((ids,i)=>({i,to:ids.findIndex(id=>real(w,id)&&!selections[i].includes(id)),from:selections[i].findLastIndex(id=>!real(w,id)&&id!==protectedId)}))
+        .filter(x=>x.from>=0&&x.to>=0).sort((a,b)=>a.to-b.to||b.from-a.from||a.i-b.i);
+      if(!options.length)break;
+      const {i,to,from}=options[0];selections[i][from]=lists[i][to];domestic=selections.flat();
+    }
     const pools=other.map(l=>ranked(w,l,prior));
     const playoff=[];
     for(let i=0;playoff.length<14&&i<8;i++)for(const pool of pools)if(pool[i]&&playoff.length<14)playoff.push(pool[i]);
@@ -219,6 +265,15 @@
     const phase=f.stage==='qualifier'?'资格赛':f.stage==='group'?'小组赛第 '+(f.round+1)+' 轮':labels[f.round]+(f.round===3?'':f.leg?' · 次回合':' · 首回合');
     return '欧冠 '+phase;
   }
-  NX.Europe={init,qualifiers,table,aggregate,complete,preview,sync,liveTable,archive,bestXI,fixtureName,labels,groupWeeks,knockoutWeeks};
+  function upgrade(w){
+    const e=w.season?.europe;if(!w.classic||!e||Object.keys(e.results||{}).length||e.entrants.length)return false;
+    if(realCount(w,e.domestic)>=20)return false;
+    if(w.week===0&&!w.season.results.length&&!Object.keys(w.season.played||{}).length&&capacity(w)<20){
+      const finances=Object.fromEntries(Object.values(w.clubs).map(c=>[c.id,c.fin.season])),stats=Object.fromEntries(Object.values(w.players).map(p=>[p.id,p.stats]));
+      if(ensureRealClubs(w)){NX.Season.init(w);for(const [id,x] of Object.entries(finances))w.clubs[id].fin.season=x;for(const [id,x] of Object.entries(stats))w.players[id].stats=x;return true;}
+    }
+    if(capacity(w)>=20){w.season.europe=init(w);return true;}return false;
+  }
+  NX.Europe={init,qualifiers,ensureRealClubs,upgrade,realCount,table,aggregate,complete,preview,sync,liveTable,archive,bestXI,fixtureName,labels,groupWeeks,knockoutWeeks};
 })(globalThis.NX = globalThis.NX || {});
 
