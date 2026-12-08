@@ -3,7 +3,7 @@
   'use strict';
   const { h, App, Screens, go, refresh, toast, modal, confirm, prompt, busy, nextFrame, Settings, ovrBadge, face, badge, dataTable, stat, skillChip, sel } = NX.UI;
   const U = NX.U, M = NX.M;
-  const TABS = [['home', '俱乐部管理', '◉'], ['national', '国家队管理', '⚑'], ['europe', '欧洲冠军联赛', '★'], ['calendar', '赛季日历', '▦'], ['squad', '一线队', '☰'], ['lineup', '阵容与战术', '⚑'], ['market', '球员市场', '⇄'], ['staff', '管理层', '♟'], ['youth', '青训学院', '✦'], ['training', '训练中心', '⚡'], ['facilities', '设施建设', '▣'], ['finance', '财政', '€'], ['league', '联赛与杯赛', '♛'], ['news', 'NEXUS NEWS', '✉'], ['inbox', '收件箱', '!'], ['history', '历史档案', '⌛'], ['backroom', '幕后交易', '☠'], ['system', '存档与系统', '⚙']];
+  const TABS = [['home', '俱乐部管理', '◉'], ['national', '国家队管理', '⚑'], ['europe', '欧洲冠军联赛', '★'], ['calendar', '赛季日历', '▦'], ['squad', '一线队', '☰'], ['lineup', '阵容与战术', '⚑'], ['market', '球员市场', '⇄'], ['staff', '管理层', '♟'], ['dressing','更衣室','◈'], ['press','新闻发布会','🎙'], ['youth', '青训学院', '✦'], ['training', '训练中心', '⚡'], ['facilities', '设施建设', '▣'], ['finance', '财政', '€'], ['league', '联赛与杯赛', '♛'], ['news', 'NEXUS NEWS', '✉'], ['inbox', '收件箱', '!'], ['history', '历史档案', '⌛'], ['backroom', '幕后交易', '☠'], ['system', '存档与系统', '⚙']];
   const uc = () => App.w.clubs[App.w.userClub];
   const pname = (w, id) => (w.players[id] || {}).name || '—';
   async function saveNow(silent) {
@@ -125,6 +125,8 @@
   }
   // ---------- 各页面 ----------
   const TABS_IMPL = {};
+  TABS_IMPL.dressing=w=>NX.DressingUI.room(w);
+  TABS_IMPL.press=w=>NX.DressingUI.press(w);
   TABS_IMPL.home = (w, c) => {
     const mine = NX.Season.userFixtures(w);
     const L = w.leagues.find(l => l.id === c.league);

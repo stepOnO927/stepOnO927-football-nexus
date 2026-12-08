@@ -451,6 +451,7 @@
   }
 
   function notifyStaff(w,sid,text){const c=staffContact(w,sid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
-  NX.Theychat = { sender, notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
+  function notifyPlayer(w,pid,text){const c=playerContact(w,pid);if(c&&c.club===w.userClub)append(w,c,{mine:false,text:String(text),read:false});}
+  NX.Theychat = { sender, notifyPlayer, notifyStaff, sync, contacts, weekly, threads, unread, read, readAll, mailRead, mailUnread, markMail, markAllMail, acknowledgeMail, recordSend, completeReply, send, replyPlan, repeatsReply, notifyInjury, recordMatch, playerMood };
 })(globalThis.NX = globalThis.NX || {});
 

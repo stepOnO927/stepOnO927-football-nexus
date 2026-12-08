@@ -63,7 +63,8 @@
   "src/engine/scenarios.js",
   "src/sim/web-community.js",
   "src/sim/match-replay.js",
-  "src/sim/person-mail.js"
+  "src/sim/person-mail.js",
+  "src/sim/dressing.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -90,6 +91,7 @@
   "src/ui/taobao.js",
   "src/ui/operations.js",
   "src/ui/phone-shell.js",
+  "src/ui/dressing.js",
   "src/ui/phone.js",
   "src/ui/update.js",
   "src/ui/offline.js",

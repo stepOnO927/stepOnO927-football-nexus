@@ -437,3 +437,5 @@ body.lowfx *{animation:none!important;transition:none!important}
 .competition-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .competition-header .btn{flex:0 0 auto;width:auto;max-width:100%}
 @media(max-width:720px){.competition-home{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.obey-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.obey-card{min-width:0;padding:9px}.obey-card img{width:100%;height:108px;object-fit:contain;background:#fff;border-radius:7px}.obey-card b{overflow-wrap:anywhere}.obey-card a{font-size:11px;color:var(--cyan)}
