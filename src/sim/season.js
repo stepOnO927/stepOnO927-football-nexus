@@ -358,7 +358,7 @@
         if (lost >= 4 && rng.chance(0.25)) {
           const old = NX.Club.staffOf(w, c, 'head');
           const cand = w.staffFree.map(id => w.staff[id]).filter(s => s.role === 'head').sort((a, b) => b.rating - a.rating)[0];
-          if (!old || !cand) return;
+          if (!old || !cand || old.elitePersonKey==='troy'&&old.loyalty>=95) return;
           old.club = null; w.staffFree.push(old.id); w.staffFree.splice(w.staffFree.indexOf(cand.id), 1);
           cand.club = c.id; c.staff.head = cand.id;
           NX.News.add(w, 'staff', `${c.name} 主教练 ${old.name} 下课`, `战绩低迷，俱乐部任命 ${cand.name}（评分 ${cand.rating}）为新任主教练。`, { club: c.id });
