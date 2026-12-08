@@ -159,7 +159,7 @@
     if (!c.sponsor || c.sponsor.until < w.year) return [];
     const wins = w.season.results.filter(f => f.comp === 'league' && (f.h === c.id && f.hs > f.as || f.a === c.id && f.as > f.hs)).length;
     const claimed = c.sponsorGoals?.[w.year] || [];
-    return SPONSOR_TARGETS.map((target, i) => ({ target, wins, reward: c.sponsor.weekly * (i + 1), claimed: claimed.includes(target) }));
+    return SPONSOR_TARGETS.map((target, i) => ({ target, wins, reward: Math.round(c.sponsor.weekly * (i + 1)*.5), claimed: claimed.includes(target) }));
   }
   function claimSponsorGoal(w, c, target) {
     if (c.id !== w.userClub) return false;
@@ -209,9 +209,9 @@
   }
   function assignSponsor(w, c, rng) {
     const names = ['Helix Dynamics', 'NovaTel', 'Quantum Air', 'Aegis Bank', 'Orbit Motors', 'Cyan Energy', 'Vector Labs', 'Zenith Mobile', 'Polaris Foods', 'Ion Sportswear'];
-    c.sponsor = { name: rng.pick(names), weekly: Math.round(Math.pow(c.reputation, 2) * 28 / 100) * 100, until: w.year + rng.int(1, 3) };
+    c.sponsor = { economyVersion:2,name: rng.pick(names), weekly: Math.round(Math.pow(c.reputation, 2) * 28*.55 / 100) * 100, until: w.year + rng.int(1, 3) };
   }
-  const TV = [1.2e6, 3.5e5, 1.2e5, 4e4];
+  const TV = [9e5, 3e5, 9e4, 3.6e4];
   function tierOf(w, c) { const L = w.leagues.find(l => l.id === c.league); return L ? L.tier : 3; }
   function weeklyFinance(w, c, homeMatch) {
     const t = tierOf(w, c);
@@ -221,11 +221,11 @@
       const att = Math.round(c.capacity * demand);
       c.lastAttendance = att;
       if(w.mode!=='national') NX.Boss.record(c,'attendance',att);
-      book(c, 'income', 'tickets', att * c.ticketPrice);
+      book(c, 'income', 'tickets', Math.round(att*c.ticketPrice*(t===0?.82:.94)));
     }
     book(c, 'income', 'tv', Math.round(TV[t] * (c.real ? 1.2 : 1) * (c.id === w.userClub && w.mode !== 'national' ? 1.08 : 1)));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
-    book(c, 'income', 'merch', Math.round(c.fans * 0.012 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0) + NX.Boss.benefit(c,'merch') + NX.Boss.benefit(c,'market'))));
+    book(c, 'income', 'merch', Math.round(c.fans * 0.008 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0) + NX.Boss.benefit(c,'merch') + NX.Boss.benefit(c,'market'))));
     if (NX.Boss.benefit(c,'media')) book(c,'income','bossMedia',Math.round(c.fin.cur.income.tv*NX.Boss.benefit(c,'media')));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
@@ -255,6 +255,8 @@
     c.fans = Math.max(1000, Math.round(c.fans * (1 + (c.formIdx || 0) * 0.002 + (sr(w, c, 'pr') - 50) / 40000)));
     return inc - exp;
   }
+
+  function finalizeWeek(w,c){const row=c.fin?.week?.at(-1);if(row?.y!==w.year||row.wk!==w.week)return;const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);const totals={year:w.year,inc:sum(c.fin.season.income),exp:sum(c.fin.season.expense)},base=c.fin.weekBase;row.inc=base?.year===w.year?Math.max(0,totals.inc-base.inc):sum(c.fin.cur.income);row.exp=base?.year===w.year?Math.max(0,totals.exp-base.exp):sum(c.fin.cur.expense);c.fin.weekBase=totals;}
 
   // ---------- 成长 / 训练 ----------
   const GROW_KEYS = { A: ['fin', 'pow', 'lsh', 'dri', 'ctl', 'agi', 'cmp', 'acc', 'spd', 'spa', 'vis'], M: ['spa', 'lpa', 'vis', 'crs', 'dri', 'ctl', 'cmp', 'tkl', 'int', 'sta'], D: ['tkl', 'mrk', 'int', 'awr', 'str', 'hea', 'spa', 'acc', 'bal'], G: ['div', 'ref', 'han', 'gpo', 'out', 'kic'] };
@@ -393,6 +395,6 @@
     release(w, c, pid) { const i = c.youth.indexOf(pid); if (i < 0) return { ok: false }; c.youth.splice(i, 1); const p = w.players[pid]; p.club = null; p.youth = false; w.freeAgents.push(pid); p.contractEnd = null; return { ok: true }; },
   };
   NX.Youth = Youth;
-  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, staffEffects, staffImpact, staffProject, staffPower, staffEffectText, recoverPlayer, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
+  NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, staffEffects, staffImpact, staffProject, staffPower, staffEffectText, recoverPlayer, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, finalizeWeek, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
 })(globalThis.NX = globalThis.NX || {});
 

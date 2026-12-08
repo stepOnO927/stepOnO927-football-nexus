@@ -133,7 +133,7 @@
         if (R.hover === m.id) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, rad + 5, 0, 7); c.stroke(); }
         c.fillStyle = luminance(col) > .55 ? '#071022' : '#fff'; c.font = `bold ${Math.round(rad * .95)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(String(m.slot + 1), x, y + .5);
-        c.font = `${Math.round(rad * .8)}px sans-serif`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(m.ref.short.slice(0, 8), x, y + rad + rad * .8);
+        c.font = `${Math.round(rad * .8)}px sans-serif`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(NX.M.displayName(m.ref).slice(0, 8), x, y + rad + rad * .8);
         // 体力条
         c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - rad, y - rad - 6, rad * 2, 3); c.fillStyle = m.stamina > 60 ? '#3ee08f' : m.stamina > 35 ? '#ffc845' : '#ff4d5e'; c.fillRect(x - rad, y - rad - 6, rad * 2 * m.stamina / 100, 3);
         if (m.yellow) { c.fillStyle = '#ffd23f'; c.fillRect(x + rad - 2, y - rad - 2, 4, 6); }
@@ -183,7 +183,7 @@
         if ((def && L2.roles) || (!def && L2.plans)) {
           c.strokeStyle = rc || (def ? 'rgba(200,200,255,.35)' : 'rgba(120,230,255,.6)'); c.lineWidth = rc ? 2 : 1; c.setLineDash(def ? [3, 3] : []); c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]);
           c.beginPath(); c.arc(b[0], b[1], 2.5, 0, 7); c.fillStyle = rc || '#9ff'; c.fill();
-          if (R.insp.labels !== false) { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `${Math.round(scale * 1.25)}px sans-serif`; c.fillText((NX.Brain.BEH_CN[m.plan.beh] || m.plan.beh).slice(0, 6), a[0] + 8, a[1] - scale * 2.2); }
+          if (R.insp.labels !== false) { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = `${Math.round(scale * 1.25)}px sans-serif`; c.fillText(String(NX.Brain.BEH_CN[m.plan.beh] || m.plan.beh || '').slice(0, 6), a[0] + 8, a[1] - scale * 2.2); }
         }
       }
       if (L2.gk) for (const t of [0, 1]) {
@@ -203,9 +203,9 @@
     function hexA(hex, a) { const v = parseInt((hex || '#888888').slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${Math.max(0, Math.min(1, a)).toFixed(3)})`; }
     function luminance(hex) { const v = parseInt((hex || '#888888').slice(1), 16); return ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) / 255; }
     let raf;
-    function loop(now) { if (!canvas.isConnected) return; raf = requestAnimationFrame(loop); advance(now); draw(now); }
-    R.start = () => { layout(); raf = requestAnimationFrame(loop); };
-    R.stop = () => cancelAnimationFrame(raf);
+    function loop(now) { raf=null; if (!canvas.isConnected) return; advance(now); draw(now); raf=requestAnimationFrame(loop); }
+    R.start = () => { if(raf!=null)return; layout(); raf = requestAnimationFrame(loop); };
+    R.stop = () => {if(raf!=null)cancelAnimationFrame(raf);raf=null;};
     return R;
   }
 

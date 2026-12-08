@@ -9,7 +9,7 @@
   };
   const PRESETS = {
     casual: { name: '休闲模式', matchAI: 'casual', transfer: 0.8, growth: 1.35, train: 1.25, sponsor: 0.7, costs: 0.75, startFunds: 1.8, income: 1.35, injury: 0.5, unrest: 0.4, staffAuto: 1.3, mailSpeed: 2, relation: 0.6, events: 0.7, ffp: 0.5 },
-    standard: { name: '标准模式', matchAI: 'normal', transfer: 0.9, growth: 1.15, train: 1.1, sponsor: 0.85, costs: 0.88, startFunds: 1.35, income: 1.15, injury: 0.8, unrest: 0.7, staffAuto: 1.1, mailSpeed: 1.4, relation: 0.85, events: 0.9, ffp: 0.8 },
+    standard: { name: '标准模式', matchAI: 'normal', transfer: 0.9, growth: 1.15, train: 1.1, sponsor: 0.85, costs: 0.96, startFunds: 1.10, income: 1.0, injury: 0.8, unrest: 0.7, staffAuto: 1.1, mailSpeed: 1.4, relation: 0.85, events: 0.9, ffp: 0.8 },
     challenge: { name: '挑战模式', matchAI: 'hard', transfer: 1, growth: 1, train: 1, sponsor: 1, costs: 1, startFunds: 1, income: 1, injury: 1, unrest: 1, staffAuto: 1, mailSpeed: 1, relation: 1, events: 1, ffp: 1 },
     hardcore: { name: '硬核模拟模式', matchAI: 'expert', transfer: 1.15, growth: 0.9, train: 0.9, sponsor: 1.2, costs: 1.12, startFunds: 0.85, income: 0.9, injury: 1.15, unrest: 1.2, staffAuto: 0.9, mailSpeed: 0.8, relation: 1.2, events: 1.15, ffp: 1.3 },
     sandbox: { name: '无限资源沙盒', matchAI: 'normal', transfer: 0.5, growth: 1.5, train: 1.5, sponsor: 0.5, costs: 0, startFunds: 1, income: 2, injury: 0.3, unrest: 0.2, staffAuto: 1.5, mailSpeed: 3, relation: 0.5, events: 0.6, ffp: 0, infinite: true },

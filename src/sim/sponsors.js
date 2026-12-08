@@ -3,6 +3,10 @@
   'use strict';
   const { list, byId, rights } = NX.SponsorCatalog;
   const { clamp, money } = NX.U;
+  // Sustainable payout scale: normal brands -65%, state deals -82%.
+  const economyFactor=p=>p?.country?.length?0.18:0.35;
+  const annualCap=(w,c)=>{const tier=NX.Club.tierOf(w,c),rep=clamp(c.reputation||0,0,100);return Math.round(([75e6,28e6,9e6,3e6][tier]||3e6)*(0.65+rep*.005));};
+  const clubRoom=(w,c,exclude,at)=>Math.max(0,annualCap(w,c)-getActive(w,c.id,at).reduce((n,o)=>n+o.annual,0)-Object.values(w.sponsorship?.deals||{}).filter(d=>d.id!==exclude&&d.club===c.id&&d.status==='offer'&&d.offer?.expires>at).reduce((n,d)=>n+d.offer.annual,0));
   const round = n => Math.round(n / 1000) * 1000;
   const seasonDays = w => ((w ? NX.Classic.lastWeek(w) : NX.Season.LEAGUE_WEEKS) + 1) * 7;
   const day = w => (w.year - 1995) * seasonDays(w) + w.week * 7 + (w.classic?.commercialOffset||0);
@@ -68,7 +72,7 @@
   function annualRange(w,p,c,stats=profile(w,c)) {
     const history = clamp(.67+(w.year-1995)*.011,.67,1.18);
     const scale = history * (.82+stats.rep/330) * (1-stats.tier*.063);
-    return p.range.map(n=>round(n*scale));
+    return p.range.map(n=>Math.max(1000,round(n*scale*economyFactor(p))));
   }
   function score(w,p,c,stats=profile(w,c)) {
     if (!eligible(w,p,c,stats)) return -1;
@@ -78,7 +82,7 @@
     return clamp(blend*.72+stats.trust*.12+relationship(w,p,c.id)*.16+NX.Club.staffImpact(w,c).business+(p.region==='本地'&&stats.tier>=2?10:0),0,100);
   }
   function quota(p) { return [8,7,5,3,2,1][p.stars-1]; }
-  function budget(p) { return Math.round((p.range[0]+p.range[1])*.66*quota(p)); }
+  function budget(p) { return Math.round((p.range[0]+p.range[1])*.66*quota(p)*economyFactor(p)); }
   function capacity(w,p,exclude,at=day(w)) {
     const s=w.sponsorship;
     const reserved=Object.values(s?.deals || {}).filter(d=>d.sponsor===p.id&&d.status==='offer'&&d.id!==exclude&&d.offer.expires>at);
@@ -138,7 +142,7 @@
   function create(w,p,c,terms,at,origin) {
     const s=state(w), id='p'+(++s.seq);
     return s.deals[id]={id,sponsor:p.id,club:c.id,status:'review',terms:clean(terms),
-      origin,round:0,due:at+delay(w,p,c.id,0),messages:[]};
+      origin,economyVersion:2,round:0,due:at+delay(w,p,c.id,0),messages:[]};
   }
   function apply(w,id,terms) {
     const p=byId[id],c=w.clubs[w.userClub];
@@ -167,6 +171,7 @@
     if(!result.ok)return result;
     d.question=null;
     reconsider(w,d,day(w),previous);
+    d.revision={requested:clean(terms),returned:d.offer?clean(d.offer):null,decision:d.status==='offer'?(Object.keys(clean(terms)).every(k=>clean(terms)[k]===clean(d.offer)[k])?'accept':'counter'):'refuse'};
     return {ok:true,deal:d};
   }
   function counter(w,id,terms,text) {
@@ -206,9 +211,9 @@
     const floor=[37,42,48,54,63,72][p.stars-1];
     const conflict=termConflict(w,p,c,t,at);
     const stateInfo=`同轮另有 ${rival} 家俱乐部洽谈。项目剩余预算 ${money(funding.available)}。`;
-    const annual=Math.min(t.annual,round(low+(high-low)*clamp((value-floor)/38,.05,.92)),Math.floor(funding.available/1.35/1000)*1000);
+    const annual=Math.min(t.annual,round(low+(high-low)*clamp((value-floor)/38,.05,.92)),Math.floor(funding.available/1.35/1000)*1000,Math.floor(clubRoom(w,c,d.id,at)/1000)*1000);
     if (conflict||fit<0||value<floor||!funding.places||annual<low*.72) {
-      if(previous&&previous.expires>at&&fit>=0&&funding.places&&funding.available>=Math.ceil(previous.annual*1.35)&&!termConflict(w,p,c,previous,at)){
+      if(previous&&previous.expires>at&&fit>=0&&funding.places&&funding.available>=Math.ceil(previous.annual*1.35)&&clubRoom(w,c,d.id,at)>=previous.annual&&!termConflict(w,p,c,previous,at)){
         d.status='offer';d.offer=previous;d.terms=clean(previous);
         tell(w,d,'修改未获批准：'+(conflict?'新广告权益与现有合同冲突。':'新条款的预算或权益回报不足。')+'原报价仍然有效，可同意或拒绝。',at);
         return;
@@ -218,7 +223,7 @@
       return;
     }
     d.status='offer';
-    d.offer={...t,annual,expires:at+20,fit:Math.round(fit),rival};
+    d.offer={...t,annual,economyVersion:2,expires:at+20,fit:Math.round(fit),rival};
     tell(w,d,`${previous?(annual===t.annual?'已同意修改条件，请确认新合同。':'部分同意修改：金额按预算与权益回报调整，请查看新报价。'):'正式报价已生成。'} 第 ${d.round+1} 轮：每季 ${money(annual)}，${t.years} 年，${rights[t.right]}${t.exclusive?'，行业独家':''}。${stateInfo}`,at);
     if(c.id!==w.userClub) sign(w,d,at);
   }
@@ -241,18 +246,19 @@
     };
     const numbers={attendance:[3500,10000,25000,50000,90000,120000],eventAttendance:[4000,10000,18000,23000,28000,30000],fanGain:[600,1500,4000,10000,16000,22000],sales:[5000,15000,50000,100000,170000,280000],analysis:[1,3,6,10,15,20],scouted:[1,1,2,3,4,5],music:[1,1,2,2,3,3],youthApps:[2,4,8,14,20,25],nativeYouth:[1,3,5,10,14,18]};
     return stages.map((category,i)=>{
-      const key=p.metrics[i%p.metrics.length], baseline=metric(c,key,p), ambitious=offer.target==='ambitious'?1.25:1;
-      const target=Object.hasOwn(physical,key)?Math.min(5-baseline,i<3?1:2):
+      const original=p.metrics[i%p.metrics.length],key=Object.hasOwn(physical,original)&&metric(c,original,p)>=5?(p.metrics.find(k=>!Object.hasOwn(physical,k))||'wins'):original, baseline=metric(c,key,p), ambitious=offer.target==='ambitious'?1.25:1;
+      const target=Object.hasOwn(physical,key)?Math.max(1,Math.min(5-baseline,i<3?1:2)):
         Math.ceil((numbers[key]?.[i]||[1,1,2,3,4,5][i])*ambitious);
-      const reward=Math.max(10,Math.round(offer.annual*[.007,.011,.018,.027,.035,.07][i]/10)*10);
+      const reward=Math.max(10,Math.round(offer.annual*[.003,.005,.008,.012,.015,.025][i]/10)*10);
       const criteria=i===5&&flagship[p.group];
-      const objectives=criteria?criteria.map(([k,n])=>{
+      let objectives=criteria?criteria.map(([k,n])=>{
         const base=metric(c,k,p);
         return {key:k,baseline:base,target:Object.hasOwn(physical,k)?Math.min(5-base,n):n};
       }):[{key,baseline,target}];
+      objectives=objectives.filter(o=>o.target>0);if(!objectives.length)objectives=[{key:'wins',baseline:metric(c,'wins',p),target:3}];
       return {id:i,key,category,name:i===5?p.focus:category+' · '+metrics[key],baseline,target,
         deadline:at+Math.min(offer.years*seasonDays(w),[35,56,91,126,154,seasonDays(w)*2][i]),
-        reward:criteria?Math.max(reward,Math.min(Math.round(offer.annual*.17),p.group==='NVIDIA'?15000000:p.group==='Spotify'?8000000:reward)):reward,
+        reward:criteria?Math.max(reward,Math.min(Math.round(offer.annual*.04),p.group==='NVIDIA'?1500000:p.group==='Spotify'?1000000:reward)):reward,
         objectives,
         special:i===5?p.focus:'合作好感上升',status:'open'};
     });
@@ -266,6 +272,7 @@
     const s=state(w),p=byId[d.sponsor],c=w.clubs[d.club],o=d.offer;
     if (d.status!=='offer'||!o||at>=o.expires||termConflict(w,p,c,o,at)) return {why:'报价已过期或权益被占用'};
     const pool=capacity(w,p,d.id,at);
+    if(o.annual>clubRoom(w,c,d.id,at))return {why:'超过俱乐部可承受的年度商业合同上限'};
     if (!pool.places||pool.available<Math.ceil(o.annual*1.35)) return {why:'对方剩余预算不足'};
     const id='c'+(++s.seq), weeks=o.years*(NX.Classic.lastWeek(w)+1);
     s.contracts[id]={id,sponsor:p.id,club:c.id,...o,starts:at,ends:at+weeks*7,weeks,paid:0,paidWeeks:0,
@@ -318,11 +325,34 @@
     for (const x of getActive(w,c.id,at-1)) {
       if(at<=x.starts||x.paidWeeks>=x.weeks||x.lastPayment===at) continue;
       x.lastPayment=at;
-      const n=Math.floor(x.annual*x.years*(++x.paidWeeks)/x.weeks)-x.paid;
+      x.paidWeeks++;
+      const plan=x.paymentPlan;
+      const target=plan?plan.basePaid+Math.floor(plan.remainingTotal*Math.min(1,(x.paidWeeks-plan.baseWeeks)/Math.max(1,x.weeks-plan.baseWeeks))):Math.floor(x.annual*x.years*x.paidWeeks/x.weeks);
+      const n=Math.max(0,target-x.paid);
       x.paid+=n;
       const earmarked=byId[x.sponsor].country?Math.floor(n*.35):0;
       x.restricted+=earmarked;credit(c,'bossSponsor',n-earmarked);
     }
+  }
+  function rebalance(w){
+    const s=w.sponsorship;if(!s)return;
+    const at=day(w),legacy=Object.values(s.contracts||{}).filter(x=>live(x,at)&&x.economyVersion!==2);
+    const groups=new Map();
+    for(const x of legacy){const p=byId[x.sponsor],c=w.clubs[x.club];if(!p||!c)continue;const a=groups.get(x.club)||[];a.push(x);groups.set(x.club,a);}
+    for(const [cid,items] of groups){
+      const c=w.clubs[cid],sum=items.reduce((n,x)=>n+x.annual*economyFactor(byId[x.sponsor]),0),limit=annualCap(w,c);
+      const ratio=Math.min(1,limit/Math.max(1,sum));
+      for(const x of items){
+        const scale=economyFactor(byId[x.sponsor])*ratio;
+        x.annual=Math.max(1000,round(x.annual*scale));x.economyVersion=2;
+        const baseWeeks=clamp(x.paidWeeks||0,0,x.weeks),basePaid=Math.max(0,x.paid||0);
+        x.paymentPlan={baseWeeks,basePaid,remainingTotal:Math.floor(x.annual*x.years*Math.max(0,x.weeks-baseWeeks)/Math.max(1,x.weeks))};
+        for(const m of x.missions||[])if(m.status==='open'){m.reward=Math.max(10,Math.round(m.reward*scale*.45/10)*10);const objectives=m.objectives||[m];if(objectives.every(o=>o.target<=0)){m.objectives=[{key:'wins',baseline:metric(c,'wins',byId[x.sponsor]),target:3}];m.key='wins';m.name='补充条件 · 主场与联赛表现';m.target=3;m.baseline=metric(c,'wins',byId[x.sponsor]);}}
+        const d=Object.values(s.deals||{}).find(d=>d.contract===x.id);
+        if(d&&c.id===w.userClub)tell(w,d,'经济平衡调整：已到账及专项余额不变；剩余赞助款按每季 '+money(x.annual)+' 重新分期。',at);
+      }
+    }
+    for(const d of Object.values(s.deals||{})){if(!ongoing(d.status)||d.economyVersion===2)continue;const p=byId[d.sponsor],c=w.clubs[d.club];if(!p||!c)continue;const scale=economyFactor(p);if(d.terms)d.terms.annual=Math.max(1000,round(d.terms.annual*scale));if(d.offer){d.offer.annual=Math.max(1000,round(d.offer.annual*scale));d.offer.economyVersion=2;}d.economyVersion=2;}
   }
   function benefit(c,key) { return c?.bossBenefits?.[key]||0; }
   function funds(w,c,key) {
@@ -352,7 +382,7 @@
     if(!b) return;
     for(const item of b.projects.filter(x=>x.due<=at)){
       const crowd=Math.round(Math.min(c.capacity,Math.max(500,c.fans/60))*(.75+(hash(w.seed,c.id,item.id,at)%30)/100));
-      const income=Math.round(crowd*(item.id==='music'?12:item.id==='tour'?16:3));
+      const income=Math.round(crowd*(item.id==='music'?7:item.id==='tour'?9:2));
       record(c,activities[item.id][2]);record(c,'eventAttendance',crowd);credit(c,'bossEvents',income);
       if(c.id===w.userClub) w.inbox.unshift({id:'boss-event:'+item.id+':'+at,type:'info',y:w.year,wk:w.week,
         title:activities[item.id][0]+' · 结算',body:`现场 ${crowd} 人，活动收入 ${money(income)}。`});
@@ -483,6 +513,6 @@
     for(const x of Object.values(s.contracts)) if(x.club!==w.userClub&&x.status!=='active'&&at-x.ends>seasonDays()) delete s.contracts[x.id];
   }
   NX.Boss = { state,day,seasonDays,getActive,profile,openProject,eligible,score,annualRange,capacity,relationship,defaults,apply,quote,revise,counter,note,missions,
-    withdraw,read,unread,unreadDeal,accept,record,scout,matchResult,tick,finance,benefit,funds,restricted,project,activities,metric,metrics,market };
+    withdraw,read,unread,unreadDeal,accept,record,scout,matchResult,tick,finance,benefit,funds,restricted,project,activities,metric,metrics,market,annualCap,clubRoom,rebalance };
 })(globalThis.NX = globalThis.NX || {});
 

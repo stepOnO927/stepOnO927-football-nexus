@@ -16,7 +16,7 @@
       noSkills: !!spec.noSkills, ended: false, shootout: null, refStrict: spec.refStrict || 55, refName: spec.refName || '主裁判', weather: spec.weather || pickWeather(rng),
       difficulty: spec.difficulty || 'normal', injuryK: spec.injuryK || 1, pairs: {}, refBias: spec.refBias || null, stallCount: [0, 0], lastProg: [0, 0], turnover: false, homeAdv: spec.neutral ? 0 : 2, kickoffTeam: 0, ctx: spec.ctx || null, maxEvents: 400 };
     [spec.home, spec.away].forEach((t, i) => {
-      const T = { idx: i, id: t.id, name: t.name, short: t.short || t.name.slice(0, 3).toUpperCase(), colors: t.colors || (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
+      const T = { idx: i, id: t.id, name: t.name, short: t.short || String(t.name||t.id||'TEAM').slice(0, 3).toUpperCase(), colors: t.colors || (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
         formation: t.formation || '4-3-3', slots: t.slots || NX.FORMATIONS[t.formation] || NX.FORMATIONS['4-3-3'], tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, t.tactics || {}),
         on: [], bench: [], subsLeft: 5, score: 0, pens: 0, ap: 0, dp: 0, react: 0, buffs: [], captain: null, pk: null, fk: null, ck: null, mgr: Object.assign({}, t.mgr || {}),
         ctrl: t.ctrl || 'ai', difficulty: t.difficulty, coach: t.coach, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0, left: 0, right: 0 },

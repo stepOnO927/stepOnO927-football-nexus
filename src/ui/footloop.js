@@ -193,7 +193,7 @@
     }
     function collab() {
       const g = w.gear; const box = h('div', { class: 'col' });
-      box.append(h('h3', null, '球鞋赞助'), g.sponsor ? h('div', { class: 'fl-special' }, `当前赞助：${g.sponsor.brand} · 每周 ${U.money(g.sponsor.weekly)} · 购买该品牌 ${Math.round(g.sponsor.discount * 100)}% 折扣 · 至 ${g.sponsor.until} 年（首发 60% 以上穿该品牌才拿全额）`) : null,
+      box.append(h('h3', null, '球鞋赞助'), g.sponsor ? h('div', { class: 'fl-special' }, `当前赞助：${g.sponsor.brand} · 每周 ${U.money(g.sponsor.weekly)} · 购买该品牌 ${Math.round(g.sponsor.discount * 100)}% 折扣 · 至 ${g.sponsor.until} 年（首发穿该品牌占比≥60%支付全额，35%–59%支付35%，低于35%不支付）`) : null,
         h('div', { class: 'row wrap' }, G().sponsorOffers(w).map(o => h('div', { class: 'fl-card', style: { width: '200px' } }, h('b', null, o.brand), h('div', { class: 'hint' }, `每周 ${U.money(o.weekly)} · 折扣 ${Math.round(o.discount * 100)}% · ${o.years} 年`), h('button', { class: 'fl-btn sm', onclick: () => { G().signSponsor(w, o); toast('已签约 ' + o.brand, 'good'); render(); } }, '签约')))));
       box.append(h('h3', null, '设计联名鞋款（开发费 €250k，之后每周按球迷与声望产生销售收入）'));
       const f = { name: '', arch: 'speed', price: 199, c1: '#111111', c2: '#b6ff00', colorName: '', partner: 'FOOTLOOP' };

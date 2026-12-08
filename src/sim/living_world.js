@@ -505,8 +505,8 @@
   function confirmReply(w, proposal) {
     const o = w.livingWorld?.offers[proposal.deal];
     if (!o || !open(o) || o.version !== proposal.version || o.expires < stamp(w) || o.buyer !== w.userClub && o.seller !== w.userClub) return { ok: false, why: '该报价已修改或失效' };
-    const result=quote(w,w.players[o.pid],w.clubs[o.buyer],proposal.terms,o.cap,o.version);
-    if(result.ok&&o.buyer===w.userClub)result.response=directPlayerResponse(w,result.deal);
+    const direct=!!o.directReply;const result=quote(w,w.players[o.pid],w.clubs[o.buyer],proposal.terms,o.cap,o.version);
+    if(result.ok&&direct&&o.buyer===w.userClub)result.response=directPlayerResponse(w,result.deal);
     return result;
   }
 

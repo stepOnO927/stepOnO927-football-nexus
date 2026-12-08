@@ -153,7 +153,7 @@
     if (!p) return p;
     const b = bonus(w, p, ctx);
     if (!b.stats.some(v => v) && !b.special) return p;
-    const q = Object.create(p); q.sub = Object.assign({}, p.sub);
+    const q = {...p, sub:{...p.sub}}; // Own identity fields survive positional projection and serialization.
     // 门将只有门将属性：速度 → 出击，传球 → 开球；其余维度对门将无效
     const GKMAP = { PAC: ['out'], PAS: ['kic'] };
     MAINS.forEach((mk, i) => { const v = b.stats[i]; if (!v) return; const keys = M.isGK(p) ? (GKMAP[mk] || []) : M.SUB[mk].map(x => x[0]); for (const k of keys) if (p.sub[k] != null) q.sub[k] = clamp(p.sub[k] + v, 1, 99); });
@@ -260,15 +260,15 @@
   }
   function sponsorOffers(w) {
     const c = w.clubs[w.userClub]; const rep = c.reputation;
-    return ['Nike', 'Adidas', 'PUMA', 'Mizuno', 'New Balance', 'NEXUS'].map((b, i) => ({ brand: b, weekly: Math.round((rep * rep * 6 + 3000) * (1 - i * 0.08)), discount: [0.25, 0.25, 0.3, 0.35, 0.35, 0.4][i], years: 2 + (i % 2), free: Math.round(rep / 10) })).filter((o, i) => rep >= 30 || i >= 3);
+    return ['Nike', 'Adidas', 'PUMA', 'Mizuno', 'New Balance', 'NEXUS'].map((b, i) => ({ brand: b, weekly: Math.round((rep * rep * 6 + 3000) * .5 * (1 - i * 0.08)), discount: [0.25, 0.25, 0.3, 0.35, 0.35, 0.4][i], years: 2 + (i % 2), free: Math.round(rep / 10) })).filter((o, i) => rep >= 30 || i >= 3);
   }
-  function signSponsor(w, offer) { const g = init(w); g.sponsor = { brand: offer.brand, weekly: offer.weekly, discount: offer.discount, until: w.year + offer.years, since: wk(w) }; return { ok: true }; }
+  function signSponsor(w, offer) { const g = init(w); g.sponsor = { economyVersion:2,brand: offer.brand, weekly: offer.weekly, discount: offer.discount, until: w.year + offer.years, since: wk(w) }; return { ok: true }; }
   // 首发中穿赞助品牌的比例达到 60% 才拿全额周收入
   function sponsorWeek(w) {
     const g = w.gear; if (!g || !g.sponsor || g.sponsor.until < w.year) return null;
     const c = w.clubs[w.userClub]; const L = c.lineup ? c.lineup.slots.map(id => w.players[id]).filter(Boolean) : [];
     const share = L.length ? L.filter(p => { const it = itemOf(w, p); const P = it && prod(w, it.sku); return P && (P.brand === g.sponsor.brand || (g.sponsor.brand === 'NEXUS' && P.brand === 'nexus')); }).length / L.length : 0;
-    const pay = Math.round(g.sponsor.weekly * (share >= 0.6 ? 1 : 0.5));
+    const pay = Math.round(g.sponsor.weekly * (share >= 0.6 ? 1 : share>=.35?.35:0));
     c.money += pay; NX.Club.book(c, 'income', 'sponsor', pay);
     return { pay, share };
   }
@@ -286,8 +286,9 @@
   // 联名鞋款每周销售：球迷数量 × 声望 × 价格弹性（收入与成本计入俱乐部商业）
   function customSales(w) {
     const g = w.gear; if (!g) return 0; const c = w.clubs[w.userClub]; let rev = 0;
-    for (const P of g.extra.filter(x => x.custom)) {
-      const demand = Math.round((c.fans || 20000) / 4000 * (c.reputation / 60) * Math.pow(150 / P.price, 0.9));
+    const products=g.extra.filter(x=>x.custom&&Number.isFinite(x.price)&&x.price>0),market=Math.min(12000,Math.max(0,Math.round((c.fans||20000)/6500*(c.reputation/60)))),weights=products.map(P=>Math.pow(150/P.price,.9)),sum=weights.reduce((a,b)=>a+b,0)||1;
+    for (const [i,P] of products.entries()) {
+      const demand=Math.floor(market*weights[i]/sum);
       const units = Math.max(0, demand); P.sales += units;
       const r = units * (P.price - P.unitCost); rev += r;
     }

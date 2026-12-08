@@ -111,6 +111,7 @@
         }
       } else if(tab==='合同') {
         const offers=deals().filter(d=>d.status==='offer');
+        content.append(card(h('h3',null,'年度商业额度'),table([['每季合同总上限',money(B.annualCap(w,c))],['剩余可用商约额度',money(B.clubRoom(w,c,null,B.day(w)))]])));
         if(offers.length)content.append(card(h('h3',null,'待签署报价'),offers.map(d=>button(byId[d.sponsor].name,()=>{tab='消息';picked=d.id;render();}))));
         if(!contracts().length)content.append(dim('签约后，这里会显示实际到账、合同期限和广告权益。'));
         for(const x of contracts()){
@@ -168,7 +169,7 @@
       const fit=B.score(w,p,c,stats),rel=B.relationship(w,p,c.id),pool=B.capacity(w,p);
       const eligible=B.eligible(w,p,c,stats);
       content.append(card(h('h3',null,'审核与合作要求'),
-        dim(`适配 ${fit<0?'暂未达到准入条件':Math.round(fit)+'/100'} · 品牌好感 ${rel}/100 · 剩余预算 ${money(pool.available)} · 席位 ${pool.places}`),
+        dim(`适配 ${fit<0?'暂未达到准入条件':Math.round(fit)+'/100'} · 品牌好感 ${rel}/100 · 剩余预算 ${money(pool.available)} · 席位 ${pool.places}`),dim('本俱乐部每季商业合同总上限 '+money(B.annualCap(w,c))+'；可用额度 '+money(B.clubRoom(w,c,null,B.day(w)))),
         dim('任务方向：'+p.metrics.map(k=>B.metrics[k]).join('、')),
         p.country?dim('35% 发放至专项账户，仅用于 '+p.facilities.map(k=>NX.Club.FAC[k].cn).join(' / ')):null,
         title(w,p)?h('a',{href:source(p),target:'_blank',rel:'noopener noreferrer'},'图像来源与许可'):null));
@@ -192,8 +193,8 @@
     const exposureNames={local:'本地活动',national:'全国宣传',global:'全球宣传'};
     const targetNames={balanced:'常规指标',ambitious:'挑战指标'};
     function contractRows(p,t) {
-      return [['每季赞助费',money(t.annual)],['合同年限',t.years+' 年'],['合同总金额',money(t.annual*t.years)],
-        ['付款方式','每周分期到账'+(p.country?'（35% 为设施专项）':'')],['广告权益',rights[t.right]],
+      return [['每季赞助费',money(t.annual)],['合同年限',t.years+' 年'],['合同总金额',money(t.paymentPlan?t.paymentPlan.basePaid+t.paymentPlan.remainingTotal:t.annual*t.years)],
+        ['付款方式',(t.paymentPlan?'已付金额不变，剩余按新费率分期':'每周分期到账')+(p.country?'（35% 为设施专项）':'')],['广告权益',rights[t.right]],
         ['同业排他',t.exclusive?'是':'否'],['商业曝光',exposureNames[t.exposure]],['任务难度',targetNames[t.target]],
         ['设施建设',t.build?NX.Club.FAC[t.build]?.cn||t.build:'无'],['特殊资源',benefits[p.benefit]],
         ['任务方向',p.metrics.map(k=>B.metrics[k]).join('、')],
@@ -229,6 +230,7 @@
         const o=d.offer;
         content.append(card(h('h3',null,'正式合同报价'),h('strong',{class:'boss-value'},money(o.annual)+' / 季'),
           dim('第 '+(d.round+1)+' 轮 · '+time(o.expires)+'后失效'),table(contractRows(p,o)),
+          d.revision?.returned?(()=>{const before=contractRows(p,d.revision.requested),after=new Map(contractRows(p,d.revision.returned));const rows=before.filter(([k,v])=>after.get(k)!==v).map(([k,v])=>[k,v+' → '+(after.get(k)||'无')]);return rows.length?h('div',null,h('h4',null,'赞助商要求修改'),table(rows)):dim('已同意提交的修改条件。');})():null,
           h('details',null,h('summary',null,'查看任务目标与奖励（签约生效）'),
             table(B.missions(w,c,p,o,B.day(w)).filter(m=>m.category!=='隐藏').map(m=>[m.name,m.objectives.map(x=>B.metrics[x.key]+' +'+x.target).join('、')+' · '+money(m.reward)]))),
           dim(d.messages.filter(m=>!m.mine&&!m.question).at(-1)?.text||'请确认合同条款。'),

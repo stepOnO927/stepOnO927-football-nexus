@@ -99,12 +99,12 @@
       credit(c, 'government', amount);
       body = `青训发展补贴 ${NX.U.money(amount)} 已进入俱乐部账户。`;
     } else if (approved && kind === 'investor') {
-      const amount = round(380000 * scale*impact.funding);
+      const amount = round(220000 * scale*impact.funding);
       s.contracts[kind] = { name, until: s.clock + 16, share: .1 };
       credit(c, 'partnerInvestment', amount);
       body = `投资 ${NX.U.money(amount)} 已到账。未来 16 周，投资人获得转播、商品和赞助收入的 10%。`;
     } else if (approved) {
-      const weekly = round((kind === 'sponsor' ? 36000 : 22000) * scale);
+      const weekly = round((kind === 'sponsor' ? 18000 : 12000) * scale);
       s.contracts[kind] = { name, until: s.clock + 12, weekly };
       body = `对方已签约，未来 12 周每周支付 ${NX.U.money(weekly)}。`;
     }
@@ -128,7 +128,7 @@
       if (contract.weekly) credit(c, kind === 'sponsor' ? 'partnerSponsor' : 'advertising', contract.weekly);
       if (contract.share) {
         const i = c.fin.cur.income;
-        const fee = Math.round(((i.tv || 0) + (i.merch || 0) + (i.sponsor || 0) + (i.partnerSponsor || 0)) * contract.share);
+        const fee = Math.round(((i.tv || 0) + (i.merch || 0) + (i.sponsor || 0) + (i.partnerSponsor || 0) + (i.bossSponsor||0)) * contract.share);
         c.money -= fee;
         NX.Club.book(c, 'expense', 'investorShare', fee);
       }
@@ -142,10 +142,10 @@
 
   function matchBonus(w, c, comp, winner, drawn) {
     const scale = [1, .64, .4, .25][NX.Club.tierOf(w, c)] || .25;
-    const amount = round((comp === 'continental' ? 420000 : comp === 'cup' ? 230000 : 135000) * scale * (winner ? 1 : drawn ? .36 : .12));
-    credit(c, 'prize', amount);
+    const amount = round((comp === 'continental' || comp==='europe' ? 180000 : comp === 'cup' ? 95000 : 65000) * scale * (winner ? 1 : drawn ? .36 : .12));
     const owner = NX.Empire.initProfile(w);
-    const fee = Math.round(amount * .12);
+    const fee = Math.round(amount * .04);
+    credit(c, 'prize', amount-fee);
     owner.matchIncome = (owner.matchIncome || 0) + fee;
     owner.wealth += fee;
   }

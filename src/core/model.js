@@ -65,7 +65,8 @@
       const v=cross?(emergency[k]??(Number.isFinite(src[k])?src[k]:p.ovr||50)):src[k];
       sub[k]=clamp(Math.round(v*factor),1,p.cap||99);
     }
-    return recompute({...p,pos,sub,naturalPos:p.pos});
+    const projected={};for(const k in p)projected[k]=p[k]; // tolerate historical prototype-backed gear snapshots
+    return recompute({...projected,pos,sub,naturalPos:p.pos});
   }
   const roleRatings = new WeakMap();
   function ratingAt(p, pos) {
@@ -105,7 +106,8 @@
     return Math.round(v / 1000) * 1000;
   }
   function wageFor(p) { return Math.max(500, Math.round(value(p) * 0.0015 / 100) * 100); }
-  NX.M = { MAIN, MAIN_CN, GK_MAIN, GK_CN, SUB, POS, POS_CN, W, FAMILY, RARITY, rarityOf, isGK, mains, recompute, ratingAt, matchRole, roleFactor, setMains, value, wageFor };
+  const displayName=p=>String(p?.short||p?.name||p?.latin||p?.id||'球员');
+  NX.M = { displayName, MAIN, MAIN_CN, GK_MAIN, GK_CN, SUB, POS, POS_CN, W, FAMILY, RARITY, rarityOf, isGK, mains, recompute, ratingAt, matchRole, roleFactor, setMains, value, wageFor };
   NX.PERSONALITIES = [
     { id: 'leader', cn: '天生领袖', mods: { leadership: 25, pressure: 10 } },
     { id: 'model', cn: '职业典范', mods: { professionalism: 25, injury: -5 } },
