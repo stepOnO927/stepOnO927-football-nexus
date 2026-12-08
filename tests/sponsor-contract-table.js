@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const NX=require('./load.js'),B=NX.Boss;
+const w=NX.World.create({seed:'direct-sponsor-contract',startYear:1995}),c=w.clubs[w.userClub],p=NX.SponsorCatalog.list.find(x=>x.name==='兄弟便利店');
+const r=B.quote(w,p.id);assert.ok(r.ok);const d=r.deal;assert.equal(d.status,'offer',JSON.stringify(d.messages));assert.ok(d.offer.annual>0);assert.equal(d.question,undefined);
+assert.equal(B.missions(w,c,p,d.offer,B.day(w)).length,6);
+assert.ok(B.quote(w,p.id).why);
+const original={...d.offer};assert.ok(B.revise(w,d.id,{...original,annual:-1}).why);assert.equal(d.offer.annual,original.annual);
+const revised=B.revise(w,d.id,{...original,annual:original.annual+1000,years:2,exposure:'global'});assert.ok(revised.ok);assert.equal(d.status,'offer');assert.equal(d.round,1);assert.ok(d.offer.annual<=original.annual+1000);assert.ok(d.messages.at(-1).text.includes('修改'));
+const restored=NX.Save.restore(NX.Save.makeRecord(w,'contract','owner')).w;assert.equal(B.state(restored).deals[d.id].offer.annual,d.offer.annual);
+const cash=c.money;const signed=B.accept(w,d.id);assert.ok(signed.ok);assert.equal(c.money,cash);B.finance(w,c);assert.ok(c.money>cash);
+const other=NX.SponsorCatalog.list.find(x=>x.stars===1&&x.group!==p.group&&x.sector!==p.sector&&x.right!==d.offer.right&&B.openProject(w,x));const offer=B.quote(w,other.id);assert.ok(offer.ok);assert.equal(offer.deal.status,'offer');const before={...offer.deal.offer};assert.ok(B.revise(w,offer.deal.id,{...before,right:d.offer.right}).ok);assert.equal(offer.deal.status,'offer');assert.equal(offer.deal.offer.right,before.right);assert.ok(offer.deal.messages.at(-1).text.includes('修改未获批准'));assert.ok(B.withdraw(w,offer.deal.id));assert.equal(offer.deal.status,'withdrawn');assert.ok(B.accept(w,offer.deal.id).why);
+console.log('Direct offer, term review, invalid edit, save, signing, payment and rejection passed.');

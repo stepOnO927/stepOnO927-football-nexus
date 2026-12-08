@@ -99,6 +99,7 @@ jobs:
         if: matrix.suite == 'classic'
         run: |
           node tests/sponsors.js
+          node tests/sponsor-contract-table.js
           node tests/living-world.js
           node tests/boot-catalog-target.js
           node tests/club-archive.js
