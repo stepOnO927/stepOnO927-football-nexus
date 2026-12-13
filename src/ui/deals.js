@@ -148,7 +148,7 @@
       }),
       list.length ? list.slice(0, 25).map(t => h('div', { class: 'row between wrap' },
         h('span', null, t.name, ' · ', kinds[t.kind], ' · ', money(t.offer.fee)),
-        h('span', { class: 'hint' }, t.status === 'waiting' ? '预计 ' + Math.max(0, t.due - NX.Deals.stamp(w)) + ' 周后回复' : labels[t.status]),
+        h('span', { class: 'hint' }, t.status === 'waiting' ? '预计 ' + NX.Deals.daysLeft(w,t) + ' 游戏日后回复' : labels[t.status]),
         t.status === 'waiting' ? h('button', { class: 'btn sm ghost', onclick: () => { t.status = 'cancelled'; persist(w); refresh(); } }, '撤回') :
           w.inbox.some(m => m.id === t.id) ? h('button', { class: 'btn sm', onclick: () => go('career', { tab: 'inbox', mailId: t.id }) }, '打开回信') : null))
         : living.length ? null : h('p', { class: 'hint' }, '从球员资料页撰写报价或租借邮件。'));

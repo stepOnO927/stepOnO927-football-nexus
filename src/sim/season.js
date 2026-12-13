@@ -63,11 +63,21 @@
   }
   function newTable(ids) { const t = {}; ids.forEach(id => { t[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; }); return t; }
   function init(w) {
-    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
+    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);NX.Classic.normalizeRegional(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
     const rng = new NX.RNG(w.seed + ':season:' + w.year);
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };
-    for (const L of w.leagues) { w.season.fixtures[L.id] = roundRobin(L.clubs, rng); w.season.tables[L.id] = newTable(L.clubs); }
+    if(w.classic)w.season.leagueCalendar={};
+    for (const L of w.leagues) {
+      let rounds=roundRobin(L.clubs,rng);
+      // A custom small regional league plays extra balanced home/away cycles;
+      // other shorter divisions are spread over the complete domestic calendar.
+      if(w.classic&&!NX.Classic.domestic.some(x=>x[0]===L.country)&&L.clubs.length>=2&&rounds.length<20){
+        const cycle=rounds;while(rounds.length<20&&rounds.length+cycle.length<=NX.Classic.leagueWeeks.length)rounds=rounds.concat(cycle);
+      }
+      w.season.fixtures[L.id]=rounds;w.season.tables[L.id]=newTable(L.clubs);
+      if(w.classic)w.season.leagueCalendar[L.id]=rounds.map((_,i)=>NX.Classic.leagueWeeks[Math.round(i*(NX.Classic.leagueWeeks.length-1)/Math.max(1,rounds.length-1))]);
+    }
     // 杯赛：顶级8队首轮轮空
     const all = w.leagues.flatMap(L => L.clubs);
     const seeds = w.leagues[0].clubs.slice().sort((a, b) => w.clubs[b].reputation - w.clubs[a].reputation).slice(0, 8);
@@ -80,6 +90,7 @@
     } else if (w.mode !== 'national') w.season.continental = continentalInit(w, new NX.RNG(w.seed + ':continental:' + w.year));
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
+    NX.Development?.startSeason(w);
   }
   function table(w, lid) {
     const T = w.season.tables[lid];
@@ -107,9 +118,11 @@
     const out = [];
     if(w.classic){
       out.push(...(w.season.europe?.schedule.filter(f=>f.week===week)||[]),...NX.Classic.cupFixtures(w,week));
-      const round=NX.Classic.leagueWeeks.indexOf(week);
-      if(round>=0)for(const L of w.leagues)(w.season.fixtures[L.id][round]||[]).forEach(([home,away],i)=>
-        out.push({key:`L:${L.id}:${week}:${i}`,comp:'league',lid:L.id,home,away,week,leagueRound:round+1}));
+      for(const L of w.leagues){
+        const round=(w.season.leagueCalendar?.[L.id]||NX.Classic.leagueWeeks).indexOf(week);
+        if(round>=0)(w.season.fixtures[L.id]?.[round]||[]).forEach(([home,away],i)=>
+          out.push({key:`L:${L.id}:${week}:${i}`,comp:'league',lid:L.id,home,away,week,leagueRound:round+1}));
+      }
       return out;
     }
     if (week >= 1 && week <= LEAGUE_WEEKS) for (const L of w.leagues) (w.season.fixtures[L.id][week - 1] || []).forEach(([h, a], i) => out.push({ key: `L:${L.id}:${week}:${i}`, comp: 'league', lid: L.id, home: h, away: a }));
@@ -284,7 +297,7 @@
     const fixtures = dayFixtures(w);
     for (const f of fixtures) playFixture(w, f, userMatches[f.key]);
     if (day === 6) finishWeek(w);
-    else w.weekDay = day + 1;
+    else {w.weekDay = day + 1;NX.Deals.tick(w);NX.PersonMail?.tick(w);}
     return { results: fixtures.length, weekFinished: day === 6 };
   }
   function playFixture(w, f, S, simultaneous) {
@@ -303,6 +316,7 @@
     const ci = w.classic?-1:CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
     continentalAdvance(w);
     const homes = new Set(fx.map(f => f.home));
+    NX.Development?.weekly(w);
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
       const staff = NX.Club.staffEffects(w,c);
@@ -412,6 +426,7 @@
       if (p.stats.apps > 0) p.history.push({ year, club: p.club ? w.clubs[p.club].name : '自由身', apps: p.stats.apps, goals: p.stats.goals, assists: p.stats.assists, avg: +(p.stats.rsum / p.stats.apps).toFixed(2) });
       if (p.history.length > 40) p.history.shift();
     }
+    NX.Development?.seasonAudit(w);
     NX.Discipline.seasonEnd(w);
     // 升降级
     for (let t = 0; t < w.leagues.length - 1; t++) {

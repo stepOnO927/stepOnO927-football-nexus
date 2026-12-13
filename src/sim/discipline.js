@@ -7,6 +7,14 @@
     return w.discipline || (w.discipline = { heat: 0, records: [], cases: [], history: [], bribes: {}, tapped: {}, contacts: {}, banUntil: 0, coachBanWeeks: 0, cleanSeasons: 0, seasonDirty: false, forceRelegate: false, pointsPending: 0 });
   }
   const T = (w) => w.year * 100 + w.week;
+  const continuous = w => NX.Classic.weekStamp(w);
+  function dueAt(w,cs){
+    if(Number.isFinite(cs.dueAt))return cs.dueAt;
+    // Older saves stored an unreachable week number when the investigation crossed New Year.
+    const year=Number.isFinite(cs.y)?cs.y:w.year, due=Number.isFinite(cs.due)?cs.due:(cs.wk??w.week)+3;
+    return cs.dueAt=continuous(w)+(year-w.year)*NX.Classic.seasonWeeks(w)+due-w.week;
+  }
+  function dueLabel(w,cs){const delta=Math.max(0,dueAt(w,cs)-continuous(w)),period=NX.Classic.seasonWeeks(w),at=w.week+delta;return (w.year+Math.floor(at/period))+' 年第 '+(at%period)+' 周';}
   const ACTIONS = {
     bribe: { name: '贿赂原创裁判', sev: 5, desc: '为一场即将进行的比赛向主裁判行贿。裁判可能接受、拒绝或举报。接受后只会让判罚尺度在有限范围内倾向你（犯规与出牌判罚），不保证胜利。' },
     tapup: { name: '违规接触球员', sev: 2, desc: '在未获对方俱乐部许可的情况下私下接触球员，下一次与其谈判时说服力大幅提升。' },
@@ -62,7 +70,7 @@
   // ---------- 调查 ----------
   function openCase(w, cause, sev, title) {
     const d = D(w);
-    d.cases.push({ id: 'case' + T(w) + d.cases.length, opened: T(w), y: w.year, wk: w.week, cause, sev, title, due: w.week + 3, closed: false });
+    d.cases.push({ id: 'case' + T(w) + d.cases.length, opened: T(w), y: w.year, wk: w.week, cause, sev, title, due: w.week + 3, dueAt:continuous(w)+3, closed: false });
     NX.News.add(w, 'discipline', `纪律委员会对 ${w.clubs[w.userClub].name} 展开调查`, `${title}。调查预计持续数周。`, { club: w.userClub });
   }
   const transferBan = '转会禁令';
@@ -109,7 +117,7 @@
       }
     }
     d.heat = clamp(d.heat - 1.5, 0, 100);
-    for (const cs of d.cases) if (!cs.closed && w.week >= cs.due) verdict(w, cs);
+    for (const cs of d.cases) if (!cs.closed && continuous(w) >= dueAt(w,cs)) verdict(w, cs);
     // AI 原创俱乐部的虚构违规事件（不涉及真实俱乐部与真实人物）
     if (rng.chance(0.03)) {
       const pool = Object.values(w.clubs).filter(c => !c.real && c.id !== w.userClub);
@@ -130,9 +138,10 @@
     } else d.cleanSeasons = 0;
     d.seasonDirty = false; d.bribes = {}; d.tapped = {}; d.contacts = {};
   }
-  const transferBanned = w => !!w.discipline && w.discipline.banUntil > T(w);
+  const transferBanned = w => !!(w.discipline && w.discipline.banUntil > T(w) || NX.Development?.banned(w));
   function transferBanMessage(w) {
     if (!transferBanned(w)) return null;
+    if(NX.Development?.banned(w)&&!(w.discipline?.banUntil>T(w)))return '财政公平审查注册限制生效中：连续两季经营亏损超过容许额度（剩余 '+Math.max(0,w.development.finance.banUntil-continuous(w))+' 周）。';
     const d = w.discipline;
     const hasBan = record => record.result?.some(result => result === transferBan || result.startsWith(transferBan + '：'));
     const ruling = (d.history || []).findLast(hasBan) || (d.cases || []).findLast(hasBan);
@@ -150,6 +159,6 @@
     state.entries.unshift({id,year:w.year,key,home:f.home,away:f.away,pick,probabilities:NX.Dynasty.probabilities(w,f),status:'pending'});return {ok:true};
   }
   function settlePrediction(w,f,S){const state=w.predictions;if(!state)return;const x=state.entries.find(x=>x.id===w.year+':'+f.key&&x.status==='pending');if(!x)return;const h=S.teams[0].score,a=S.teams[1].score;x.result=h>a?'home':h<a?'away':'draw';x.score=[h,a];x.status=x.result===x.pick?'correct':'incorrect';if(x.status==='correct')state.points+=3;}
-  NX.Discipline = { predictionState,predictionFixtures,predict,settlePrediction,ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, fairBonus, state: D, PEN };
+  NX.Discipline = { predictionState,predictionFixtures,predict,settlePrediction,ACTIONS, act, weekly, seasonEnd, refFor, transferBanned, transferBanMessage, dueLabel, fairBonus, state: D, PEN };
 })(globalThis.NX = globalThis.NX || {});
 

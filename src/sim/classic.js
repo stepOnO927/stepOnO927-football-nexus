@@ -92,6 +92,29 @@
     delete w._clubNames;
     delete w.classicPending;
   }
+  // Preserve each club's real country but use clearly labelled regional competitions
+  // where an association has insufficient clubs for a viable standalone league.
+  // Called only when constructing a new season, never against played fixtures.
+  function normalizeRegional(w) {
+    if(!w.classic)return false;
+    const sparse=w.leagues.filter(l=>l.tier===0&&l.clubs.length<8&&l.id.startsWith('R-')&&NX.HeritageData.countries.has(l.country));
+    if(!sparse.length)return false;
+    const previous=w.leagues.filter(l=>l.id==='EU-REG'||l.id.startsWith('EU-REG-'));
+    const merged=[...sparse,...previous],ids=[...new Set(merged.flatMap(l=>l.clubs))];
+    if(ids.length<8)return false;
+    const ranks=w.classic.qualifiers||{},rank=id=>{const L=merged.find(l=>l.clubs.includes(id)),list=ranks[L?.id]||[];const i=list.indexOf(id);return i<0?1:(i+.5)/list.length;};
+    ids.sort((a,b)=>rank(a)-rank(b)||w.clubs[b].reputation-w.clubs[a].reputation||a.localeCompare(b));
+    const count=Math.ceil(ids.length/20);
+    w.leagues=w.leagues.filter(l=>!merged.includes(l));
+    for(let i=0;i<count;i++){
+      const clubs=ids.filter((_,n)=>n%count===i),id=i===0?'EU-REG':'EU-REG-'+(i+1);
+      w.leagues.push({id,tier:0,country:'EUR',name:'欧洲地区联赛 '+(i+1)+' · 跨国赛制',short:'EUR',clubs});
+      for(const cid of clubs)w.clubs[cid].league=id;
+      ranks[id]=clubs.slice();
+    }
+    w.classic.qualifiers=ranks;
+    return true;
+  }
   function prepare(w) {
     if(w.mode==='national'){
       w.mode='club';
@@ -290,38 +313,97 @@
     NX.Club.autoLineup(w,rotated);return rotated;
   }
   function poisson(rng, lam) { const L = Math.exp(-lam); let k = 0, p = 1; do { k++; p *= rng.next(); } while (p > L && k < 12); return k - 1; }
+  // Six 15-minute phases: real active players, substitutions, dismissals, injury
+  // replacements and tactical tendencies. Background scores remain deterministic.
   function quickSim(w, f, rng) {
-    const hc = clubRotation(w,w.clubs[f.home],f), ac = clubRotation(w,w.clubs[f.away],f);
-    const strength = c => NX.Club.strength(w,c) + (NX.Club.sr(w,c,'head')-50)/12 +
-      NX.U.avg(c.lineup.slots.map(id=>w.players[id]?.fitness||60))/12 + (c.formIdx||0)*2;
-    const plan=(c,o)=>{const r=NX.Dynasty.record(w,c);if(!r||r.matches<5)return 0;const p=NX.Dynasty.report(w,c,o);return Math.min(1.2,Math.max(0,p.notes.length-1)*.4+(r.matches>=20?.4:0));};
-    const sh = strength(hc)+plan(hc,ac), sa = strength(ac)+plan(ac,hc);
-    const lh = clamp(1.4 * Math.exp((sh - sa) / 14) + (f.final ? 0 : 0.18), 0.2, 4.5), la = clamp(1.15 * Math.exp((sa - sh) / 14), 0.15, 4.2);
-    let hs = poisson(rng, lh), as = poisson(rng, la);
-    let pens = null, winner = hs > as ? 0 : hs < as ? 1 : -1;
-    const ko = f.comp === 'cup';
-    if (winner < 0 && ko) { const ph = 3 + Math.round(rng.next() * 2), pa = 3 + Math.round(rng.next() * 2); pens = ph === pa ? [ph + 1, pa] : [ph, pa]; winner = pens[0] > pens[1] ? 0 : 1; }
-    const S = { _quick: true, teams: [{ score: hs,id:hc.id,idx:0,formation:hc.formation,tactics:NX.Dynasty.report(w,hc,ac).tactics,tendency:{} }, { score: as,id:ac.id,idx:1,formation:ac.formation,tactics:NX.Dynasty.report(w,ac,hc).tactics,tendency:{} }], result: { winner, pens }, events: [], pairs: {}, hl: null, _ps: [] };
-    [hc, ac].forEach((c, ti) => {
-      NX.Club.validateLineup(w, c);
-      const selected=c.lineup.slots.map(id=>w.players[id]).filter(Boolean);
-      const xi=(selected.length===11?selected:NX.Club.teamSpec(w,c,'ai').players).map((p,i)=>NX.M.matchRole(p,NX.Club.formationSlots(c)[i][0]));
-      S.teams[ti].startingPlayers=xi.map(p=>p.id);
-      const safety=NX.Club.staffEffects(w,c).injurySafety;
-      const goals = ti ? as : hs;
-      const atk = p => ({ ST: 6, CF: 6, LW: 4, RW: 4, CAM: 3.5, LM: 2.5, RM: 2.5, CM: 1.6, CDM: 0.7, LB: 0.6, RB: 0.6, CB: 0.5, GK: 0 }[p.pos] || 1) * (0.5 + p.ovr / 100);
-      const st = {}; xi.forEach(p => { st[p.id] = { mins: 90, goals: 0, assists: 0, rating: 6.2 + (p.ovr - 70) / 40 + rng.next() * 0.8 }; });
-      for (let g = 0; g < goals; g++) {
-        const sc = rng.weighted(xi, atk); if (!sc) continue; st[sc.id].goals++; st[sc.id].rating += 0.9;
-        S.events.push({ type: 'goal', min: 1 + Math.floor(rng.next() * 90), scorer: sc.id });
-        if (rng.next() < 0.75) { const as_ = rng.weighted(xi.filter(x => x !== sc), p => atk(p) + 1.5); if (as_) { st[as_.id].assists++; st[as_.id].rating += 0.5; } }
-      }
-      const conceded = ti ? hs : as; xi.forEach(p => { if (['GK', 'CB', 'LB', 'RB'].includes(p.pos)) st[p.id].rating += conceded === 0 ? 0.6 : -0.25 * conceded; });
-      const won = winner === ti; xi.forEach(p => { st[p.id].rating = clamp(+(st[p.id].rating + (won ? 0.3 : winner === 1 - ti ? -0.3 : 0)).toFixed(1), 4, 10); S._ps.push({ pid: p.id, role:p.pos, team: ti, st: st[p.id], stamina: clamp((p.fitness || 100) - 22 - rng.next() * 8, 30, 100), injured: rng.next() < 0.012*safety, red: rng.next() < 0.0025, yellow: rng.next() < 0.07 ? 1 : 0 }); });
+    const clubs=[clubRotation(w,w.clubs[f.home],f),clubRotation(w,w.clubs[f.away],f)];
+    const specs=clubs.map((c,i)=>NX.LivingWorld.prepareMatch(w,c,clubs[1-i],NX.Club.teamSpec(w,c,'ai')));
+    const S={_quick:true,teams:[],result:{winner:-1,pens:null},events:[],pairs:{},hl:null,_ps:[]};
+    const states=specs.map((spec,i)=>{
+      const c=clubs[i],stats=new Map(),tactics=spec.tactics||{},active=spec.players.map((p,j)=>({p,role:spec.slots[j][0]})),bench=spec.bench.slice();
+      const T={score:0,id:c.id,idx:i,formation:c.formation,tactics,tendency:{short:0,long:0,through:0,left:0,right:0},startingPlayers:active.map(x=>x.p.id)};
+      S.teams.push(T);
+      const register=(x)=>{let z=stats.get(x.p.id);if(!z){z={pid:x.p.id,role:x.role,team:i,st:{mins:0,goals:0,assists:0,rating:6.2+(NX.M.ratingAt(x.p,x.role)-70)/40+rng.float(0,.8)},stamina:x.p.fitness??100,injured:false,red:false,yellow:0};stats.set(x.p.id,z);}return z;};
+      active.forEach(register);
+      return {c,T,active,bench,stats,register,subs:0,safety:NX.Club.staffEffects(w,c).injurySafety};
     });
+    const push=(s,type,min,x,extra={})=>S.events.push({type,min,team:s.T.idx,text:(x?.p?.name||'球员')+' · '+({goal:'进球',sub:'换人',injury:'受伤',red:'红牌',yellow:'黄牌'}[type]||type),...extra});
+    const sub=(s,idx,min)=>{
+      const x=s.active[idx];if(!x||s.subs>=5||!s.bench.length)return false;
+      const keeper=x.role==='GK', candidates=s.bench.filter(p=>keeper?p.pos==='GK':p.pos!=='GK');
+      const p=candidates.sort((a,b)=>NX.M.ratingAt(b,x.role)-NX.M.ratingAt(a,x.role)||b.fitness-a.fitness)[0];
+      if(!p)return false;
+      const y={p,role:x.role};s.bench.splice(s.bench.indexOf(p),1);s.active[idx]=y;s.register(y);s.subs++;
+      push(s,'sub',min,y,{text:x.p.name+' 下场，'+p.name+' 上场',out:x.p.id,in:p.id});return true;
+    };
+    const atk=x=>({ST:6,CF:6,LW:4,RW:4,CAM:3.5,LM:2.5,RM:2.5,CM:1.6,CDM:.7,LB:.6,RB:.6,CB:.5,GK:0}[x.role]??1)*(.5+NX.M.ratingAt(x.p,x.role)/100);
+    const strength=s=>NX.U.avg(s.active.map(x=>NX.M.ratingAt(x.p,x.role)+(s.register(x).stamina-70)/12))+(NX.Club.sr(w,s.c,'head')-50)/12+(s.c.formIdx||0)*2;
+    const tactical=(s,o)=>{
+      const t=s.T.tactics,b=o.T.tactics;
+      return clamp((t.tempo??3)-3,-2,2)*.025+(t.counter&&((b.line??3)>=4)? .12:0)+(t.passing==='long'&&(b.press??3)>=4?.09:0)-(t.passing==='short'&&(b.press??3)>=4?.07:0)+((t.press??3)>=4&&NX.U.avg(s.active.map(x=>s.register(x).stamina))>=75?.055:0);
+    };
+    const minutes=[0,15,30,45,60,75,90];
+    for(let k=0;k<6;k++){
+      const min=minutes[k],last=minutes[k+1];
+      for(const s of states){
+        // Incidents occur before the remaining phase, never at a fabricated 90-minute finish.
+        if(min>0&&s.active.length>7){
+          for(let j=s.active.length-1;j>=0;j--){
+            const x=s.active[j],z=s.register(x);
+            if(s.active.length>7&&rng.chance(.0025/5)){
+              z.red=true;push(s,'red',min,x,{pid:x.p.id});s.active.splice(j,1);
+              if(x.role==='GK'){const cover=s.active.find(q=>q.role!=='GK'&&q.p.pos==='GK')||s.active.slice().sort((a,b)=>NX.M.ratingAt(b.p,'GK')-NX.M.ratingAt(a.p,'GK'))[0];if(cover){const idx=s.active.indexOf(cover);cover.role='GK';sub(s,idx,min);}}
+              continue;
+            }
+            if(s.active.length>7&&rng.chance(.012*s.safety/5)){
+              z.injured=true;push(s,'injury',min,x,{pid:x.p.id});
+              if(!sub(s,j,min)){s.active.splice(j,1);if(x.role==='GK'&&s.active.length)s.active[0].role='GK';}
+              continue;
+            }
+            if(!z.yellow&&rng.chance(.07/5)){z.yellow=1;push(s,'yellow',min,x,{pid:x.p.id});}
+          }
+        }
+        if(min===45||min===60||min===75){
+          const order=s.active.map((x,j)=>({j,x,st:s.register(x).stamina,score:NX.M.ratingAt(x.p,x.role)})).filter(q=>q.x.role!=='GK'&&!s.stats.get(q.x.p.id).red).sort((a,b)=>a.st-b.st||a.score-b.score);
+          const q=order.find(q=>s.stats.get(q.x.p.id).st.mins>=30);
+          if(q&&s.subs<5)sub(s,q.j,min);
+        }
+      }
+      const str=states.map(strength);
+      for(let i=0;i<2;i++){
+        const s=states[i],o=states[1-i],t=s.T.tactics;
+        const manpower=clamp(1+(s.active.length-o.active.length)*.16,.45,1.6);
+        const base=i===0?1.4+(f.final?0:.18):1.15;
+        const lam=clamp(base*Math.exp((str[i]-str[1-i])/14+tactical(s,o))*manpower,.15,4.5)/6;
+        const attempts=rng.int(5,11),passing=t.passing||'mixed';
+        for(let a=0;a<attempts;a++){
+          const kind=rng.weighted(['short','long','through'],x=>x==='short'?(passing==='short'?6:3):x==='long'?(passing==='long'?6:2):(t.counter?4:2));
+          s.T.tendency[kind]++;if(rng.chance(.48)){const side=rng.chance((t.focus==='left'||t.attackSide==='left')?.72:(t.focus==='right'||t.attackSide==='right')?.28:.5)?'left':'right';s.T.tendency[side]++;}
+        }
+        for(let g=0,n=poisson(rng,lam);g<n;g++){
+          const eligible=s.active.filter(x=>x.role!=='GK');
+          if(!eligible.length)break;
+          const sc=rng.weighted(eligible,atk),z=s.register(sc);z.st.goals++;z.st.rating+=.9;s.T.score++;
+          const time=rng.int(min+1,last);push(s,'goal',time,sc,{scorer:sc.p.id});
+          const helpers=eligible.filter(x=>x!==sc);if(helpers.length&&rng.chance(.75)){const a=rng.weighted(helpers,x=>atk(x)+1.5),az=s.register(a);az.st.assists++;az.st.rating+=.5;}
+        }
+        for(const x of s.active){const z=s.register(x);z.st.mins+=last-min;z.stamina=clamp(z.stamina-rng.float(3.4,5.5)*(1+Math.max(0,(t.press??3)-3)*.06),20,100);}
+      }
+    }
+    const [hs,as]=S.teams.map(t=>t.score);let winner=hs>as?0:hs<as?1:-1,pens=null;
+    if(winner<0&&f.comp==='cup'){const ph=rng.int(3,5),pa=rng.int(3,5);pens=ph===pa?[ph+1,pa]:[ph,pa];winner=pens[0]>pens[1]?0:1;}
+    S.result={winner,pens};
+    for(const s of states)for(const z of s.stats.values()){
+      if(!z.st.mins)continue;
+      const conceded=S.teams[1-z.team].score,won=winner===z.team;
+      if(['GK','CB','LB','RB'].includes(z.role))z.st.rating+=conceded===0?.6:-.25*conceded;
+      z.st.rating=clamp(+(z.st.rating+(won?.3:winner===1-z.team?-.3:0)-(z.red?1:0)).toFixed(1),4,10);
+      S._ps.push(z);
+    }
+    S.events.sort((a,b)=>a.min-b.min);
     return S;
   }
-  NX.Classic={top,extra,asian,domestic,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
+  NX.Classic={top,extra,asian,domestic,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,normalizeRegional,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});
 

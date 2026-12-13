@@ -248,7 +248,7 @@
     return stages.map((category,i)=>{
       const original=p.metrics[i%p.metrics.length],key=Object.hasOwn(physical,original)&&metric(c,original,p)>=5?(p.metrics.find(k=>!Object.hasOwn(physical,k))||'wins'):original, baseline=metric(c,key,p), ambitious=offer.target==='ambitious'?1.25:1;
       const target=Object.hasOwn(physical,key)?Math.max(1,Math.min(5-baseline,i<3?1:2)):
-        Math.ceil((numbers[key]?.[i]||[1,1,2,3,4,5][i])*ambitious);
+        Math.max(1,Math.ceil((numbers[key]?.[i]||[1,1,2,3,4,5][i])*ambitious*(c.id===w.userClub?NX.U.clamp(NX.Diff.get(w).sponsor??1,.4,2):1)));
       const reward=Math.max(10,Math.round(offer.annual*[.003,.005,.008,.012,.015,.025][i]/10)*10);
       const criteria=i===5&&flagship[p.group];
       let objectives=criteria?criteria.map(([k,n])=>{

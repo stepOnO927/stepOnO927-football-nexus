@@ -41,8 +41,8 @@
   function assign(w, sid, k) {
     const S = st(w); const s = w.staff[sid]; const T = TASKS[k]; if (!s || s.club!==w.userClub || !T || !T.roles.includes(s.role)) return { ok: false, why: '无法分配' };
     if (S.tasks.find(t => t.sid === sid && !t.done)) return { ok: false, why: `${s.name} 手上还有任务` };
-    const wk = Math.max(1, T.weeks - (NX.Club.sr(w,w.clubs[w.userClub],s.role) >= 85 ? 1 : 0));
-    const t = { id: 'ST' + (++S.seq), sid, k, who: s.name, title: T.t, start: w.week, due: w.week + wk, y: w.year, done: false };
+    const wk = Math.max(1, Math.ceil((T.weeks - (NX.Club.sr(w,w.clubs[w.userClub],s.role) >= 85 ? 1 : 0))/Math.max(.4,NX.Diff.get(w).staffAuto??1)));
+    const t = { id: 'ST' + (++S.seq), sid, k, who: s.name, title: T.t, start: w.week, due: w.week + wk, dueAt:NX.Classic.weekStamp(w)+wk, y: w.year, done: false };
     S.tasks.push(t); w.staffTasks = S.tasks;
     say(w, sid, pick(R(t.id), ['收到，我马上开始。', '好的老板，预计 ' + wk + ' 周内给你结果。', '明白。我会随时汇报进展。']));
     return { ok: true, t };
@@ -50,7 +50,9 @@
   function weekly(w) {
     const S = w.staffWork; if (!S) return;
     for (const t of S.tasks) {
-      if (t.done || t.due > w.week && t.y === w.year) continue;
+      if(t.done)continue;
+      if(!Number.isFinite(t.dueAt))t.dueAt=NX.Classic.weekStamp(w)+(t.y-w.year)*NX.Classic.seasonWeeks(w)+t.due-w.week;
+      if(t.dueAt>NX.Classic.weekStamp(w))continue;
       const s = w.staff[t.sid]; t.done = true; if (!s || s.club !== w.userClub) { t.result = '员工已离职，任务取消'; continue; }
       t.result = TASKS[t.k]?.run(w, s, t)||'任务已无法执行'; S.history.unshift({ y: w.year, wk: w.week, who: s.name, title: t.title, result: t.result });
       if (S.history.length > 60) S.history.length = 60;
@@ -59,7 +61,7 @@
     }
     S.tasks = S.tasks.filter(t => !t.done || t.y === w.year && w.week - t.due < 6); w.staffTasks = S.tasks;
     // 招聘职位：发布后每周带来新简历
-    for (const p of S.posts.filter(x => x.open)) { const r = R(p.id + w.week); if (r() < 0.75) { const lvl = clamp(Math.round(p.level + (r() - 0.5) * 20), 30, 90); const { r: rng, save } = NX.World.rngOf(w); const s = NX.World.genStaff(w, rng, p.role, lvl);save(); (w.staffFree = w.staffFree || []).push(s.id); p.applicants.push(s.id); } }
+    for (const p of S.posts.filter(x => x.open)) { const r = R(p.id + w.week); if (r() < Math.min(.95,.75*(NX.Diff.get(w).staffAuto??1))) { const lvl = clamp(Math.round(p.level + (r() - 0.5) * 20), 30, 90); const { r: rng, save } = NX.World.rngOf(w); const s = NX.World.genStaff(w, rng, p.role, lvl);save(); (w.staffFree = w.staffFree || []).push(s.id); p.applicants.push(s.id); } }
   }
 
   // ---------- 简历：职业履历、性格、推荐语 ----------
