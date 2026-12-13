@@ -102,6 +102,8 @@
       if (delta && abroad && entry.blockedUntil > at) entry.blockedUntil = Math.max(at, entry.blockedUntil - 1);
     }
     if (positive && delta) entry.lastPositive = at;
+    const difficulty=NX.Diff.get(w).relation??1;
+    if(delta<0)delta=Math.round(delta*difficulty);else if(delta>0)delta=Math.round(delta/Math.max(.5,difficulty));
     const old = abroad ? entry.trust : profile.trust;
     const trust = clamp(old + delta, -100, 100);
     entry.trust = trust;

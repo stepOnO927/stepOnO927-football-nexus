@@ -41,7 +41,7 @@
     busy(true, '推进比赛日…', 0.5);
     await nextFrame();
     let result;
-    try { result = NX.Season.advanceDay(w); }
+    try { result = await NX.SeasonWorker?.run(w,'day') || NX.Season.advanceDay(w); }
     catch (error) { toast(error.message, 'bad'); }
     finally { busy(false); }
     if (!result) return;
@@ -71,8 +71,7 @@
     await nextFrame();
     try {
       while (w.week <= NX.Classic.lastWeek(w)) {
-        await simulateFixtures(w, NX.Season.pendingFixtures(w));
-        NX.Season.finishWeek(w);
+        if(!await NX.SeasonWorker?.run(w,'week')){await simulateFixtures(w,NX.Season.pendingFixtures(w));NX.Season.finishWeek(w);}
         stop = required();
         if (stop) break;
         await nextFrame();
@@ -116,7 +115,7 @@
     const w = App.w;
     if (w.week > NX.Classic.lastWeek(w)) {
       busy(true, '赛季结算中：颁奖、升降级、老化、退役、青训招募…', 0.5); await nextFrame();
-      try { NX.Season.advanceWeek(w); } catch (e) { console.error(e); toast('结算失败：' + e.message, 'bad'); }
+      try { if(!await NX.SeasonWorker?.run(w,'week'))NX.Season.advanceWeek(w); } catch (e) { console.error(e); toast('结算失败：' + e.message, 'bad'); }
       busy(false); await autosave(); await saveNow(true);
       seasonSummary(w.history.seasons[w.history.seasons.length - 1]);
       return go('career', { tab: 'home' });
@@ -130,7 +129,7 @@
     const fx = NX.Season.pendingFixtures(w);
     busy(true, '模拟本周比赛…', 0);
     const t0 = performance.now();
-    try { await simulateFixtures(w, fx); NX.Season.finishWeek(w); }
+    try { if(!await NX.SeasonWorker?.run(w,'week')){await simulateFixtures(w,fx);NX.Season.finishWeek(w);} }
     catch (error) { busy(false); toast(error.message, 'bad'); return; }
     App.lastWeekMs = Math.round(performance.now() - t0);
     busy(false);
@@ -318,19 +317,32 @@
     const sc = NX.Club.sr(w, c, 'scout');
     return h('div', { class: 'col' }, h('h2', null, '青训学院'),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('学院等级', c.facilities.youth + ' / 5')), h('div', { class: 'panel' }, stat('青训主管', NX.Club.sr(w, c, 'youthHead'))), h('div', { class: 'panel' }, stat('青训教练', NX.Club.sr(w, c, 'youthCoach'))), h('div', { class: 'panel' }, stat('首席球探', sc))),
-      h('div', { class: 'hint' }, `真实潜力不会完全公开：显示的是球探评估区间，球探评分越高区间越窄。每个新赛季开始时进行青训招募；19 岁仍未升入一线队的球员需要提拔或放走。U13/U15/U17/U19 梯队按年龄自动划分（第一阶段青年联赛以成长模拟代替完整比赛）。海外青训学院属于下一阶段内容。`),
+      h('div', { class: 'hint' }, `真实潜力不会完全公开：显示的是球探评估区间，球探评分越高区间越窄。每个新赛季开始时进行青训招募；19 岁仍未升入一线队的球员需要提拔或放走。U13/U15/U17/U19 梯队按年龄自动划分。以下 U19 青年联赛采用实际青训球员的5人制模拟；不同年龄组仍用于培养与管理。`),
+      youthDevelopment(w,c),
       dataTable({ rows, per: 30, sort: 'pot', text: p => p.name, onRow: p => NX.UI.showPlayer(p, w),
         columns: [{ key: 'f', label: '', nosort: true, render: p => face(p, 28, w) }, { key: 'name', label: '姓名', render: p => p.flag + ' ' + p.name }, { key: 'level', label: '梯队', render: p => p.age <= 13 ? 'U13' : p.level }, { key: 'pos', label: '位置' }, { key: 'age', label: '年龄' }, { key: 'ovr', label: '当前', render: p => ovrBadge(p.ovr) }, { key: 'pot', label: '潜力评估', val: p => (p.potScout || [0, 0])[1], render: p => h('span', { class: 'mono' }, `${(p.potScout || NX.Youth.scoutRange(p, sc))[0]}–${(p.potScout || NX.Youth.scoutRange(p, sc))[1]}`) },
           { key: 'pers', label: '性格', render: p => (NX.PERSONALITIES.find(x => x.id === p.personality) || {}).cn }, { key: 'growth', label: '成长型', render: p => ({ normal: '标准', early: '早熟', late: '晚熟', steady: '稳定' }[p.growth]) }, { key: 'inj', label: '伤病倾向', render: p => h('span', { class: p.injuryProne > 60 ? 'bad' : '' }, p.injuryProne > 60 ? '玻璃人' : p.injuryProne) },
           { key: 'hid', label: '隐藏天赋', nosort: true, render: p => (p.hiddenSkill && sc >= 70 ? h('span', { class: 'tag warn' }, '球探嗅到天赋') : '—') },
           { key: 'act', label: '', nosort: true, render: p => h('span', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: e => { e.stopPropagation(); const r = NX.Youth.promote(w, c, p.id); toast(r.ok ? `${p.name} 升入一线队` : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, '提拔'), h('button', { class: 'btn sm', onclick: async e => { e.stopPropagation(); if (await confirm(`放走 ${p.name}？`, '放走', true)) { NX.Youth.release(w, c, p.id); refresh(); } } }, '放走')) }] }));
   };
+  function youthDevelopment(w,c){
+    const D=NX.Development,Y=D.youth(w),s=D.state(w),options=Object.keys(NX.REGIONS).filter(code=>code!==c.country&&!s.branches.some(b=>b.code===code));
+    const region=h('select',null,options.map(code=>h('option',{value:code},NX.Nation.BY[code]?.name||code)));
+    return h('div',{class:'col'},h('div',{class:'panel col'},h('h3',null,'U19 青年发展联赛 · 5人制'),Y?h('div',{class:'col'},h('div',{class:'hint'},'每场50分钟，实际青训球员出战；不足5名合资格球员判弃权。青年出场经验独立统计。'),h('table',{class:'t'},h('thead',null,h('tr',null,['球队','场次','胜','平','负','净胜球','积分'].map(x=>h('th',null,x)))),h('tbody',null,D.sortTable(Y).map(r=>h('tr',{class:r.id===c.id?'cyan':''},[w.clubs[r.id]?.name||r.id,r.p,r.w,r.d,r.l,r.gf-r.ga,r.pts].map(x=>h('td',null,x)))))),h('h4',null,'赛程与赛果'),Y.schedule.flatMap(r=>r.games.filter(g=>g.includes(c.id)).map(([a,b])=>{const match=Y.results.find(x=>x.week===r.week&&x.h===a&&x.a===b);return h('div',{class:'row between hint'},'第 '+r.week+' 周 · '+w.clubs[a].name+' vs '+w.clubs[b].name,match?match.hs+'–'+match.as+(match.forfeit?'（弃权）':''):'待赛');})),h('h4',null,'本队青年球员赛季统计'),Object.entries(Y.stats).filter(([id,x])=>x.club===c.id).map(([id,x])=>h('div',{class:'row between hint'},x.name,x.apps+' 场 · '+x.minutes+'分钟 · '+x.goals+'球'))):h('div',{class:'hint'},'本季已无足够比赛日，下赛季自动开办。')),h('div',{class:'panel col'},h('h3',null,'海外青训学院'),h('div',{class:'hint'},'解锁球探网后可建设；每所 €1.2M，每季 €160k 招募最多2名虚构本地青年。上限3所，学员归俱乐部。'),s.branches.map(b=>h('div',{class:'row between'},NX.Nation.BY[b.code]?.name||b.code,'累计招募 '+b.recruited+' 人',h('button',{class:'btn sm',onclick:()=>{D.setBranchActive(w,b.code,!b.active);autosave();refresh();}},b.active?'暂停招募':'恢复招募'))),h('div',{class:'row wrap'},region,h('button',{class:'btn primary',disabled:!s.tech.network||s.branches.length>=3||!options.length,onclick:()=>{const r=D.openBranch(w,region.value);toast(r.ok?'学院已建立，下次招募按季初进行':r.why,r.ok?'good':'bad');autosave();refresh();}},'建设海外学院 €1.2M')),!s.tech.network?h('div',{class:'hint'},'前往设施建设 → 科技树解锁地区青训球探网。'):null));
+  }
   TABS_IMPL.training = (w, c, params) => NX.UI.trainingCenter(w, c, params);
   // ---------- 设施 ----------
   TABS_IMPL.facilities = (w, c) => h('div', { class: 'col' }, h('h2', null, '俱乐部园区'),
-    h('div', { class: 'hint' }, '每座建筑的等级都会实际影响收入、成长、伤病或青训。下一阶段将开放科技树、酒店、博物馆等可重复建设的商业设施（架构已预留 facilities 接口）。'),
+    h('div', { class: 'hint' }, '建筑升级、科技研究和地产投资会影响经营与球员发展；科技有等级前置条件，研究效果永久保留。'),
     h('div', { class: 'grid g3' }, Object.entries(NX.Club.FAC).map(([k, F]) => { const lvl = c.facilities[k]; const cost = NX.Club.facilityCost(c, k), funds = c.money + NX.Boss.funds(w,c,k); return h('div', { class: 'facility' }, h('div', { class: 'row between' }, h('b', null, F.cn), h('div', { class: 'lvl' }, [1, 2, 3, 4, 5].map(i => h('i', { class: i <= lvl ? 'on' : '' })))), facilityArt(k, lvl), h('div', { class: 'hint' }, '当前：' + F.desc(lvl)), h('div', { class: 'hint' }, lvl < 5 ? '下一级：' + F.desc(lvl + 1) : '已满级'), h('button', { class: 'btn ' + (cost && funds >= cost ? 'primary' : ''), disabled: !cost || funds < cost, onclick: () => { const r = NX.Club.upgradeFacility(w, c, k); toast(r.ok ? '升级完成' : r.why, r.ok ? 'good' : 'bad'); refresh(); } }, cost ? `升级 ${U.money(cost)}` : '满级')); })),
+    techCampus(w,c),
     h('div', { class: 'panel' }, h('h3', null, '主场'), h('div', { class: 'grid g4' }, stat('球场', c.stadium), stat('容量', c.capacity.toLocaleString()), stat('上场上座', c.lastAttendance ? c.lastAttendance.toLocaleString() : '—'), h('div', null, h('div', { class: 'kpi-l' }, '票价'), h('input', { type: 'number', value: c.ticketPrice, min: 5, max: 300, onchange: e => { c.ticketPrice = U.clamp(+e.target.value, 5, 300); toast('票价已调整'); } })))));
+  function techCampus(w,c){
+    const D=NX.Development,s=D.state(w);
+    const color=k=>({stadium:'#365d68',training:'#226044',youth:'#316b4c',medical:'#365370',commercial:'#735b32'}[k]||'#365d68');
+    return h('div',{class:'col'},h('section',{class:'panel col'},h('h3',null,'园区管理 · 示意平面图'),h('div',{class:'grid g3',style:{background:'#163c30',padding:'12px',border:'1px solid var(--line)',borderRadius:'12px'}},Object.entries(NX.Club.FAC).map(([id,F])=>h('div',{class:'panel',style:{background:color(id),minHeight:'85px',display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center'}},h('b',null,F.cn),h('span',null,'Lv '+c.facilities[id]),id==='stadium'?h('span',{class:'hint'},c.capacity.toLocaleString()+' 座'):null)),h('div',{class:'panel col'},h('b',null,'地产与商业设施'),h('span',{class:'hint'},(w.estate?.owned||[]).filter(x=>x.id!=='home').length+' 项资产'),h('button',{class:'btn sm',onclick:()=>NX.Phone.open(w,'estate')},'管理地产'))),h('div',{class:'hint'},'布局仅为管理示意，不表示真实建筑距离。')),
+      h('section',{class:'panel col'},h('h3',null,'科研科技树'),h('div',{class:'grid g2'},Object.entries(D.TECH).map(([id,t])=>{const r=D.techStatus(w,id);return h('article',{class:'panel col'},h('div',{class:'row between'},h('b',null,t.name),s.tech[id]?h('span',{class:'tag good'},'已研究'):null),h('div',{class:'hint'},'前置：'+NX.Club.FAC[t.fac].cn+' Lv'+t.level+(t.requires.length?' · '+t.requires.map(k=>D.TECH[k].name).join('、'):'')),h('p',null,t.desc),h('button',{class:'btn primary',disabled:!r.ok,onclick:async()=>{if(!await confirm('投入 '+U.money(t.cost)+' 研究 '+t.name+'？','科研立项'))return;const x=D.purchase(w,id);toast(x.ok?'研究完成':x.why,x.ok?'good':'bad');autosave();refresh();}},r.ok?'研究 '+U.money(t.cost):r.why));}))));
+  }
   function facilityArt(k, lvl) {
     const c = h('div', { style: { height: '70px', borderRadius: '8px', background: 'linear-gradient(180deg,#0a1830,#061020)', position: 'relative', overflow: 'hidden' } });
     for (let i = 0; i < lvl; i++) c.appendChild(h('div', { style: { position: 'absolute', bottom: '0', left: (8 + i * 18) + '%', width: '14%', height: (25 + i * 12) + '%', background: `linear-gradient(180deg, rgba(51,209,255,${0.25 + i * 0.12}), rgba(51,209,255,.05))`, borderTop: '2px solid var(--cyan)', borderRadius: '3px 3px 0 0' } }));
@@ -349,9 +361,11 @@
     return h('div', { class: 'col' }, h('h2', null, '财政报告'),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('总债务', U.money(NX.Ownership.debt(c)), NX.Ownership.debt(c) ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
       h('div', { class: 'panel' }, h('h3', null, '近 26 周收支（绿=收入 红=支出）'), chart),
+      financeFair(w),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, h('h3', null, '本季收入'), list(S.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '本季支出'), list(S.expense, 'bad')), h('div', { class: 'panel' }, h('h3', null, '上周收入'), list(cur.income, 'good')), h('div', { class: 'panel' }, h('h3', null, '上周支出'), list(cur.expense, 'bad'))),
       h('div', { class: 'panel' }, h('h3', null, '赞助与债务'), h('div', { class: 'row wrap' }, h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'bank') }, 'York Bank'), h('button', { class: 'btn sm', onclick: () => NX.Phone.open(w, 'business') }, '商务拓展')), h('div', { class: 'hint' }, c.sponsor ? `主赞助商 ${c.sponsor.name}：每周 ${U.money(c.sponsor.weekly)}，合约至 ${c.sponsor.until}` : '暂无赞助商'), c.debt > 0 ? h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn', disabled: c.money < 1e6, onclick: () => { const pay = Math.min(c.debt, Math.max(0, c.money - 5e5), 5e6); c.money -= pay; c.debt -= pay; toast(`偿还债务 ${U.money(pay)}`); refresh(); } }, '偿还原有债务（最多 €5M）')) : null));
   };
+  function financeFair(w){const D=NX.Development,q=D.financeStatus(w),s=D.state(w).finance;return h('div',{class:'panel col'},h('h3',null,'财务公平审查（游戏简化规则）'),h('div',{class:'grid g3'},stat('经营收入',U.money(q.rev)),stat('经营亏损',U.money(q.loss)),stat('本季亏损容许额',q.strict?U.money(q.limit):'沙盒豁免')),h('div',{class:q.excess?'warn':'hint'},q.excess?'本季暂时超出容许额。':'目前财务状态符合规则。'),h('div',{class:'hint'},'外部融资不计收入，设施、青年培养及科研投资从经营成本中剔除；连续两季超过上限会限制下一赛季前8周注册。'),D.banned(w)?h('div',{class:'bad'},'财务注册限制生效中'):null,s.records.slice(0,5).map(r=>h('div',{class:'row between'},r.year+'赛季 · '+U.money(r.loss),r.action)));}
   // ---------- 联赛 ----------
   TABS_IMPL.league = (w, c) => {
     const lid = w.leagues.some(l=>l.id===App.leagueSel)?App.leagueSel:c.league;
@@ -369,7 +383,7 @@
     }
     else if (view === 'fixtures') {
       const rounds = w.season.fixtures[lid];
-      body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${w.classic?NX.Classic.leagueWeeks[ri]:ri+1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
+      body = h('div', { class: 'grid g3' }, rounds.map((games, ri) => h('div', { class: 'panel' }, h('h3', null, `第 ${ri + 1} 轮`), games.map((g, gi) => { const key = `L:${lid}:${w.classic?(w.season.leagueCalendar?.[lid]||NX.Classic.leagueWeeks)[ri]:ri+1}:${gi}`; const r = w.season.played[key]; return h('div', { class: 'row between hint', style: { fontWeight: g.includes(c.id) ? 700 : 400, color: g.includes(c.id) ? 'var(--cyan2)' : '' } }, h('span', null, w.clubs[g[0]].short + ' vs ' + w.clubs[g[1]].short), h('span', { class: 'mono' }, r ? `${r.h}-${r.a}` : '—')); }))));
     } else if(view==='continental'&&w.classic){
       body=NX.ClassicUI.euro(w,'overview');
     } else if (view === 'continental') {
@@ -497,7 +511,7 @@
         card('bonus', h('button', { class: 'btn danger sm', onclick: () => run('bonus') }, '发放账外奖金')),
         card('pressure', (() => { let role = Object.keys(c.staff)[0]; return h('div', { class: 'row' }, sel(...Object.keys(c.staff).map(r => [r, NX.Club.ROLE[r].cn]))(role, v => role = v), h('button', { class: 'btn danger sm', onclick: () => run('pressure', { role }) }, '施压降薪')); })())),
       h('div', { class: 'grid g2' }, h('div', { class: 'panel' }, h('h3', null, '纪律委员会处罚梯度'), NX.Discipline.PEN.map(([th, n]) => h('div', { class: 'row between hint' }, h('span', null, n), h('span', null, `累计严重度 ≥ ${th}`)))),
-        h('div', { class: 'panel' }, h('h3', null, '调查与处罚记录'), d.cases.length ? d.cases.slice().reverse().map(cs => h('div', { class: 'hint', style: { padding: '4px 0' } }, `${cs.y}·W${cs.wk} ${cs.title} — ${cs.closed ? '已裁定：' + cs.result.join('；') : '调查中（第' + cs.due + '周宣判）'}`)) : h('div', { class: 'dim' }, '暂无记录。整个赛季守规经营可获得声誉、赞助与人才吸引力奖励。'))));
+        h('div', { class: 'panel' }, h('h3', null, '调查与处罚记录'), d.cases.length ? d.cases.slice().reverse().map(cs => h('div', { class: 'hint', style: { padding: '4px 0' } }, `${cs.y}·W${cs.wk} ${cs.title} — ${cs.closed ? '已裁定：' + cs.result.join('；') : '调查中（预计 '+NX.Discipline.dueLabel(w,cs)+' 宣判）'}`)) : h('div', { class: 'dim' }, '暂无记录。整个赛季守规经营可获得声誉、赞助与人才吸引力奖励。'))));
     return h('div', { class: 'col' }, h('h2', null, '幕后交易'), box);
   };
   TABS_IMPL.system = (w) => h('div', { class: 'col', style: { maxWidth: '640px' } }, h('h2', null, '存档与系统'),
@@ -512,8 +526,8 @@
       h('div', { class: 'hint' }, '比赛 AI 难度只改变 AI 的决策质量，不给 AI 加隐藏属性，也不让 AI 读取随机结果；其余倍率只作用于你的俱乐部。'));
     const num = (k, min, max, step) => h('label', { class: 'row between' }, h('span', null, D.KEYS[k]), h('span', { class: 'row' }, h('input', { type: 'range', min, max, step, value: d[k], oninput: e => { D.setKey(w, k, +e.target.value); e.target.nextSibling.textContent = Math.round(e.target.value * 100) + '%'; } }), h('b', { style: { width: '48px', textAlign: 'right' } }, Math.round(d[k] * 100) + '%')));
     box.append(h('label', { class: 'row between' }, h('span', null, D.KEYS.matchAI), sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(d.matchAI, v => { D.setKey(w, 'matchAI', v); toast('比赛 AI 难度已调整'); })));
-    for (const k of ['growth', 'train', 'income', 'costs', 'transfer', 'injury']) box.append(num(k, 0, 2, 0.05));
-    box.append(h('div', { class: 'hint' }, '尚未接入的项目（赞助任务、员工自主、邮件速度、人际关系、财政监管）属于“鲜活世界 / NEXUS 生活”后续阶段，届时读取同一套难度参数。'));
+    for (const k of ['growth', 'train', 'income', 'costs', 'transfer', 'injury','sponsor','staffAuto','mailSpeed','relation','ffp']) box.append(num(k, 0, 2, 0.05));
+    box.append(h('div',{class:'hint'},'赞助难度影响任务目标；员工自主影响任务和招聘节奏；邮件速度影响正式转会报价；人际关系难度影响沟通；财政监管影响允许亏损与注册限制。'));
     if (d.infinite) box.append(h('div', { class: 'warn' }, '无限资源沙盒：资金保持充足，不会破产。'));
     return box;
   }

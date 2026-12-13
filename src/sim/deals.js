@@ -4,6 +4,8 @@
   const money = n => NX.U.money(n);
   const ledger = w => w.negotiations ||= { next: 0, offers: [] };
   const stamp = w => NX.Classic.weekStamp(w);
+  const dayStamp=w=>stamp(w)*7+(w.weekDay||0);
+  const daysLeft=(w,t)=>Math.max(0,(Number.isFinite(t.dueDay)?t.dueDay:t.due*7)-dayStamp(w));
   const open = new Set(['waiting', 'accepted', 'counter']);
   const budgets = { casual: 2, normal: 4, hard: 7, expert: 10 };
 
@@ -105,18 +107,19 @@
     if (buyer.money - NX.LivingWorld.reserve(w, buyer.id, active?.id).cash < fee + (kind === 'buy' ? signOn : 0)) return { why: '当前预算不足。' };
     for (const old of state.offers) if (old.pid === pid && open.has(old.status)) old.status = 'cancelled';
     const id = 'letter-' + (++state.next);
-    const random = NX.hashStr(w.seed + ':' + id + ':' + pid) % 5;
-    const wait = NX.U.clamp(random + 1 + Math.round(1 - NX.Diff.get(w).mailSpeed), 1, 5);
+    const random = NX.hashStr(w.seed + ':' + id + ':' + pid) % 10;
+    const waitDays=NX.U.clamp(Math.round((random+1)/Math.max(.4,NX.Diff.get(w).mailSpeed)),1,10);
+    const wait=Math.ceil(((w.weekDay||0)+waitDays)/7);
     const offer = kind === 'loan' ? { fee, share } : { fee, wage, years, signOn, playtime, releaseClause, goalBonus, titleBonus, sellOn };
-    const letter = { id, pid, name: p.name, kind, club: p.club || null, buyer: buyer.id, offer, note: String(note || '').trim().slice(0, 800), sent: stamp(w), due: stamp(w) + wait, status: 'waiting' };
+    const letter = { id, pid, name: p.name, kind, club: p.club || null, buyer: buyer.id, offer, note: String(note || '').trim().slice(0, 800), sent: stamp(w), due: stamp(w) + wait, dueDay:dayStamp(w)+waitDays, status: 'waiting' };
     state.offers.unshift(letter);
-    return { ok: true, letter, wait };
+    return { ok: true, letter, wait, waitDays };
   }
 
   function tick(w) {
     if (!w.negotiations) return;
     for (const t of ledger(w).offers) {
-      if (t.status !== 'waiting' || t.due > stamp(w)) continue;
+      if (t.status !== 'waiting' || daysLeft(w,t)>0) continue;
       const p = w.players[t.pid], buyer = w.clubs[t.buyer], seller = w.clubs[t.club];
       let answer = { ok: false, reason: '球员已离队或合约状态变化，需要重新发函。' };
       if (p && !p.retired && !p.loan && (p.club || null) === t.club) {
@@ -150,6 +153,6 @@
     }
     return result;
   }
-  NX.Deals = { ledger, stamp, strategy, tables, planClubs, assess, send, tick, finalize };
+  NX.Deals = {dayStamp,daysLeft, ledger, stamp, strategy, tables, planClubs, assess, send, tick, finalize };
 })(globalThis.NX = globalThis.NX || {});
 

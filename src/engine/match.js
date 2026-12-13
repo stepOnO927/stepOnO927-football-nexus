@@ -8,6 +8,14 @@
   const BASE_AP = 6, BASE_DP = 3, BASE_REACT = 1;
   const AP = { headPass: 1, move: 1, run: 1, carry: 1, pass: 1, long: 2, through: 2, cross: 2, dribble: 2, shot: 2, header: 2, onetwo: 2 }; // v2：射门 2 AP（连续移动的防守让进攻回合更短）
 
+  // Compact whole-match trajectory: draw the actual recorded pitch, not invented highlights.
+  function traceFrame(S,force=false){
+    const t=S.trace;if(!t)return;
+    const sec=Math.max(0,(S.minute||0)*60+(S.sec||0)),last=t.frames.at(-1),a=S.teams[0].score,b=S.teams[1].score;
+    if(!force&&last&&sec>=last[0]&&sec-last[0]<30&&last[1]===a&&last[2]===b)return;
+    const pos=[];for(const T of S.teams)for(const id of T.on){const m=S.P[id];if(!m||m.off)continue;let i=t.ids.indexOf(m.ref.id);if(i<0){i=t.ids.length;t.ids.push(m.ref.id);t.names.push(NX.M.displayName(m.ref));}pos.push([i,Math.round(m.x*10),Math.round(m.y*10),T.idx]);}
+    const next=[sec,a,b,Math.round(S.ball.x*10),Math.round(S.ball.y*10),pos];if(t.frames.length>=300)t.frames.splice(1,1);t.frames.push(next);
+  }
   // ---------- 创建 ----------
   function create(spec) {
     const rng = new NX.RNG(spec.seed || 'match');
@@ -42,6 +50,7 @@
     { const all = S.teams.flatMap(T => T.on.map(id => S.P[id].ref.ovr)); const mean = all.reduce((a, b) => a + b, 0) / all.length; S.lvlAdj = spec.noLevelNorm ? 0 : (75 - mean) * 0.85; }
     S.teams.forEach(T => { T.dayForm = U_clamp(rng.normal(0, spec.formSd != null ? spec.formSd : NX.TUNE.formSd), -5, 5); });
     applyBonds(S, spec.dynBonds || {});
+    if(spec.userClub&&S.teams.some(t=>t.id===spec.userClub))S.trace={ids:[],names:[],frames:[]};
     const prevCur = CUR; CUR = S;
     if (NX.Referee) NX.Referee.setup(S, spec);
     resetKickoff(S, 0);
@@ -49,6 +58,7 @@
     S.phase = 'attack'; startAttack(S, true);
     if (spec.penaltiesOnly) { S.phase = 'shootout'; S.shootout = { kicks: [[], []], turn: 0, order: [0, 0] }; S.anim.length = 0; }
     log(S, 'info', `比赛开始！${S.teams[0].name} vs ${S.teams[1].name}　天气：${S.weather.cn}　主裁判：${S.refName}`);
+    traceFrame(S,true);
     CUR = prevCur;
     return S;
   }
@@ -207,6 +217,7 @@
     if (!S.setPiece && S.phase !== 'halftime') NX.Brain.reshape(S, 3);
     if(S.forfeit!=null){const loser=S.teams[S.forfeit],winner=S.teams[opp(S.forfeit)];winner.score=Math.max(winner.score,loser.score+3);finish(S);return;}
     aiManage(S);
+    traceFrame(S);
     const ends = { 1: 45, 2: 90, 3: 105, 4: 120 };
     if (S.minute >= ends[S.half] + S.add[S.half]) endPeriod(S);
   }
@@ -220,6 +231,7 @@
   }
   function finish(S) {
     S.ended = true; S.phase = 'ended';
+    traceFrame(S,true);
     const [a, b] = S.teams;
     let txt = `全场结束 ${a.name} ${a.score}-${b.score} ${b.name}`;
     if (S.shootout) txt += `（点球 ${a.pens}-${b.pens}）`;

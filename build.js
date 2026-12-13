@@ -18,12 +18,16 @@ if (cloudUrl || cloudKey || process.env.NEXUS_REQUIRE_AUTH === '1') {
 }
 const publicAuth = JSON.stringify({ url: cloudUrl, key: cloudKey });
 const worker = fs.readFileSync('src/offline-worker.js', 'utf8');
-const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).update(publicAuth).update(legacy).digest('hex').slice(0, 10);
+const simWorker=fs.readFileSync('src/sim/season-worker.js','utf8');
+const BUILD = crypto.createHash('sha1').update(css).update(js).update(tpl).update(worker).update(simWorker).update(publicAuth).update(legacy).digest('hex').slice(0, 10);
 const jsB = `globalThis.NX = globalThis.NX || {}; NX.BUILD = '${BUILD}'; NX.PUBLIC_AUTH = ${publicAuth}; NX.LegacyData = ${legacy};\n` + js;
 const out = tpl.replace('/*CSS*/', () => css).replace('/*JS*/', () => jsB.replace(/<\/script/gi, '<\\/script'));
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', out);
 fs.writeFileSync('dist/sw.js', worker.replace('__NEXUS_OFFLINE_BUILD__', BUILD));
+const workerBody = order.logic.map(f=>fs.readFileSync(f,'utf8')).join('\n');
+new Function(simWorker);
+fs.writeFileSync('dist/season-worker.js',`globalThis.NX = {}; NX.BUILD = '${BUILD}'; NX.LegacyData = ${legacy};\n`+workerBody+'\n'+simWorker);
 // The licensed photos are copied from the exact reviewed legacy commit by CI.
 if(fs.existsSync('assets/img/credits.json'))fs.cpSync('assets/img','dist/assets/img',{recursive:true});
 if(fs.existsSync('assets/elite'))fs.cpSync('assets/elite','dist/assets/elite',{recursive:true});

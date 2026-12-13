@@ -1,0 +1,25 @@
+name: Long career acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Number of complete classic seasons"
+        required: true
+        default: "5"
+        type: choice
+        options: ["5", "10"]
+permissions:
+  contents: read
+jobs:
+  career:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Full season regression (with real rollover and historic state)
+        env:
+          CLASSIC_SEASONS: ${{ inputs.seasons }}
+        run: node tests/classic.js

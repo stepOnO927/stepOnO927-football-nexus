@@ -3,3 +3,5 @@ tests/results.json
 *.log
 .DS_Store
 tests/shots_v/
+dist/
+legacy-source/

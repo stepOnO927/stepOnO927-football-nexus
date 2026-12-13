@@ -63,8 +63,8 @@
   }
   function staffEffects(w,c) {
     const f=clamp((sr(w,c,'fitness')-40)/55,0,1), r=clamp((sr(w,c,'physio')-40)/55,0,1);
-    return { training:1+.30*f, physical:1+.15*r, fatigue:1-.32*f, injurySafety:1-.22*f-.25*r,
-      recovery:22+7*f+5*r, rehab:.55*r, morale:Math.round(3*f+2*r) };
+    return { training:1+.30*f, physical:1+.15*r, fatigue:1-.32*f, injurySafety:(1-.22*f-.25*r)*(1-(NX.Development?.benefit(w,c,'injury')||0)),
+      recovery:22+7*f+5*r, rehab:.55*r+(NX.Development?.benefit(w,c,'rehab')||0), morale:Math.round(3*f+2*r) };
   }
   function recoverPlayer(w,c,p,e=staffEffects(w,c)) {
     const injured=p.injury>0;
@@ -225,7 +225,7 @@
     }
     book(c, 'income', 'tv', Math.round(TV[t] * (c.real ? 1.2 : 1) * (c.id === w.userClub && w.mode !== 'national' ? 1.08 : 1)));
     if (c.sponsor) book(c, 'income', 'sponsor', Math.round(c.sponsor.weekly * (1 + (sr(w, c, 'commercial') - 50) / 200)));
-    book(c, 'income', 'merch', Math.round(c.fans * 0.008 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0) + NX.Boss.benefit(c,'merch') + NX.Boss.benefit(c,'market'))));
+    book(c, 'income', 'merch', Math.round(c.fans * 0.008 * (1 + c.facilities.commercial * 0.15) * (1 + (sr(w, c, 'commercial') - 50) / 250) * (1 + (NX.TaoBao.kit(w, c)?.merch || 0) + NX.Boss.benefit(c,'merch') + NX.Boss.benefit(c,'market')+(NX.Development?.benefit(w,c,'merch')||0))));
     if (NX.Boss.benefit(c,'media')) book(c,'income','bossMedia',Math.round(c.fin.cur.income.tv*NX.Boss.benefit(c,'media')));
     // 租借：借入方按比例支付工资，原俱乐部承担约定份额
     const wages = c.squad.reduce((a, id) => { const p = w.players[id]; return a + (p.wage || 0) * (p.loan && p.loan.to === c.id ? 1 - (p.loan.share || 0) : 1); }, 0) + (c.loanOut || []).reduce((a, id) => { const p = w.players[id]; return a + (p && p.loan && p.loan.from === c.id ? (p.wage || 0) * (p.loan.share || 0) : 0); }, 0) + c.youth.length * 300;
@@ -233,14 +233,14 @@
     book(c, 'expense', 'wages', wages); book(c, 'expense', 'staff', staffW);
     const finRed = 1 - clamp((sr(w, c, 'finance') - 40) / 300, 0, 0.18) - staffImpact(w,c).maintenance;
     const fl = Object.values(c.facilities).reduce((a, b) => a + b, 0);
-    book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed * (1-NX.Boss.benefit(c,'operations'))));
+    book(c, 'expense', 'maintenance', Math.round(fl * 9000 * (1 + (3 - t) * 0.4) * finRed * (1-NX.Boss.benefit(c,'operations'))*(1-(NX.Development?.benefit(w,c,'maintenance')||0))));
     const stadiumUpkeep = NX.TaoBao.upkeep(c);
     if (stadiumUpkeep) book(c, 'expense', 'stadiumUpkeep', stadiumUpkeep);
     book(c, 'expense', 'youth', c.facilities.youth * 6000);
     book(c, 'expense', 'scouting', Math.round(4000 + sr(w, c, 'scout') * 60));
     if (c.debt > 0) book(c, 'expense', 'interest', Math.round(c.debt * 0.05 / 52 * finRed));
     // 难度：只作用于玩家俱乐部的收入/成本（AI 俱乐部按标准经济运行，避免扭曲世界平衡）
-    if (NX.Diff && c.id === w.userClub) { const d = NX.Diff.get(w); for (const k in c.fin.cur.income) c.fin.cur.income[k] = Math.round(c.fin.cur.income[k] * d.income); for (const k in c.fin.cur.expense) if (k !== 'wages') c.fin.cur.expense[k] = Math.round(c.fin.cur.expense[k] * d.costs); if (d.infinite) c.money = Math.max(c.money, 9e11); }
+    if (NX.Diff && c.id === w.userClub) { const d=NX.Diff.get(w);for(const kind of ['income','expense'])for(const k of Object.keys(c.fin.cur[kind])){if(kind==='expense'&&k==='wages')continue;const before=c.fin.cur[kind][k],after=Math.round(before*(kind==='income'?d.income:d.costs));c.fin.cur[kind][k]=after;c.fin.season[kind][k]=(c.fin.season[kind][k]||0)+after-before;}if(d.infinite)c.money=Math.max(c.money,9e11); }
     const sum = entries => Object.values(entries).reduce((a, b) => a + b, 0);
     c.money += sum(c.fin.cur.income) - sum(c.fin.cur.expense);
     if(w.mode!=='national') {
@@ -286,7 +286,7 @@
     if (a <= 21) rate = 0.06 + gap * 0.022; else if (a <= 24) rate = 0.03 + gap * 0.016; else if (a <= 28) rate = gap * 0.01; else rate = 0;
     rate *= (0.7 + (p.professionalism || 50) / 160) * (p.ovr>=90?.45:p.ovr>=85?.75:1);
     if (c) {
-      rate *= 1 + (c.facilities.training - 1) * 0.08;
+      rate *= 1 + (c.facilities.training - 1) * 0.08+(NX.Development?.benefit(w,c,'growth')||0)+(p.youth?(NX.Development?.benefit(w,c,'youth')||0):0);
       if(c.id===w.userClub)rate*=1+(NX.Supply?.effect(w,'train')||0)*.025+(c.estateBoost?.train||0)+(p.youth?(c.estateBoost?.youth||0)*.03:0);
       const h = staffOf(w, c, 'head'); if (h && h.skill === 'mgr_youth' && age <= 21) rate *= 1.35;
       if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06 + staffProject(w,c,'youthCoach')*.15;
