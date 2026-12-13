@@ -36,4 +36,4 @@ assert.ok([...originalIds].every(id=>!!legacy.clubs[id]));assert.equal(legacy.us
 assert.equal(new Set(legacy.leagues.flatMap(l=>l.clubs)).size,Object.keys(legacy.clubs).length);
 assert.ok(legacy.leagues.every(l=>l.clubs.every(id=>legacy.clubs[id].league===l.id)));
 assert.ok(Object.values(legacy.clubs).filter(x=>x.rosterSimulated).every(x=>x.squad.length>=11&&x.realKey));
-console.log('421-item catalogue, 7 holidays, luxury limits, actual charges, gifts, reload, 32 entrants, legacy 10-team retrofit and preservation passed.');
+console.log('621-item catalogue, 7 holidays, luxury limits, actual charges, gifts, reload, 32 entrants, legacy 10-team retrofit and preservation passed.');
