@@ -48,7 +48,7 @@
   }
   function start() {
     // 首次运行新版本：自动展示更新公告
-    try { const seen = localStorage.getItem('nx_seen_version'); if (seen && seen !== NX.VERSION) setTimeout(changelogModal, 600); else if (!seen) localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
+    try { const seen = localStorage.getItem('nx_seen_version'); if (!seen) localStorage.setItem('nx_seen_version', NX.VERSION); } catch (e) { /* 忽略 */ }
     setTimeout(() => check(false), 3000);
     setInterval(() => check(false), CHECK_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });

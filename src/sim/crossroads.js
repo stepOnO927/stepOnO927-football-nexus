@@ -126,6 +126,96 @@
     return added;
   }
 
+  // One decision for a four-week window. No retroactive rewards after a skip.
+  function partner(w,c){
+    if(!c||w.mode==='national'||w.week>NX.Classic.lastWeek(w))return null;
+    const key=w.year+'-'+Math.floor(w.week/4);
+    if(c.lastPartner===key)return null;
+    const value=Math.max(10000,Math.round(c.reputation*c.reputation*23));
+    const pool=c.squad.map(id=>w.players[id]).filter(p=>p&&!p.retired).sort((a,b)=>b.ovr-a.ovr);
+    const ace=pool[0],young=pool.filter(p=>p.age<=21);
+    const options=[
+      ['装备商争夺训练服广告位','高价独家合同',{cash:3,lock:4},'允许多品牌合作',{cash:1,fans:260}],
+      ['海外季前巡回赛','带主力远征',{cash:2,fans:650,fitness:-8},'安排本地公开训练',{fans:200,morale:2}],
+      [(ace?.name||'队长')+' 的肖像权','俱乐部统一经营',{cash:2,star:-8},'与球员分成',{cash:1,star:5}],
+      ['球场冠名权','接受冠名',{cash:4,fans:-900},'保留球场原名',{fans:320}],
+      ['新赛季球衣定价','发行限量版',{cash:1.8,fans:-300},'推出学生票套装',{cash:-.5,fans:550}],
+      ['股东提出追加投资','接受附带分红的注资',{cash:5,debt:6},'保持现有预算',{morale:1}],
+      ['合作品牌出现争议','履行剩余合同',{cash:1.2,fans:-560},'提前终止合作',{cash:-.6,fans:450}],
+      ['海外球迷见面会','派青年代表团',{cash:-.4,fans:520,young:5},'派一线队出席',{cash:1,fans:370,fitness:-4}]
+    ];
+    const i=(NX.hashStr(w.seed+c.id)+w.year*13+Math.floor(w.week/4))%options.length;
+    const [title,a,x,b,y]=options[i];
+    const choice=(label,e)=>{
+      const cost=Math.round(value*(e.cash||0)),debt=Math.round(value*(e.debt||0));
+      const info=[cost?NX.U.money(cost):'',e.fans?'球迷 '+(e.fans>0?'+':'')+e.fans:'',e.star?'核心士气 '+e.star:'',
+        e.morale?'全队士气 +'+e.morale:'',e.young?'U21 士气 +5':'',e.fitness?'全队体能 '+e.fitness:'',
+        e.lock?'4 周内无法接新挑战':'',debt?'未来 12 周共付 '+NX.U.money(debt):''].filter(Boolean).join(' · ');
+      return {label,info,cost,debt,e,blocked:c.money+cost<0&&cost<0||!!(e.debt&&c.dividend)||!!(e.lock&&c.project)};
+    };
+    return {key,title,choices:[choice(a,x),choice(b,y)],ace,young,pool};
+  }
+  function decide(w,key,index){
+    const c=w.clubs[w.userClub],d=partner(w,c),o=d?.choices[index];
+    if(!d||key!==d.key||!o||o.blocked)return false;
+    c.lastPartner=key;
+    if(o.cost)book(c,o.cost);
+    if(o.debt)c.dividend={left:o.debt,weeks:12};
+    if(o.e.lock)c.brandLock=o.e.lock;
+    c.fans=Math.max(0,c.fans+(o.e.fans||0));
+    for(const p of d.pool){
+      p.fitness=clamp(p.fitness+(o.e.fitness||0),0,100);
+      p.morale=clamp(p.morale+(o.e.morale||0)+(p===d.ace?o.e.star||0:0)+(p.age<=21?o.e.young||0:0),0,100);
+    }
+    if(o.e.star&&d.ace)NX.Theychat.notifyPlayer(w,d.ace.id,o.e.star>0?'谢谢你把肖像收入分给我。':'我的脸到处都是广告，这个分成我不能接受。');
+    record(w,d.title+' · '+o.label+' · '+o.info);
+    NX.News.add(w,'world',c.name+' · '+d.title,o.label+' · '+o.info,{club:c.id});
+    return true;
+  }
+  function remember(w,p,msg){
+    const notes=p.clubMemories||=[];
+    notes.unshift({year:w.year,week:w.week,msg});notes.length=Math.min(12,notes.length);
+    record(w,p.name+' · '+msg);
+  }
+  function circles(w,c){
+    const group=c.squad.map(id=>w.players[id]).filter(p=>p&&!p.retired);
+    const known=new Map(group.map(p=>[p.id,p]));
+    const lang=target(c);
+    for(const p of group){
+      if(p.age>22)delete p.mentor;
+      if(p.mentor&&!known.has(p.mentor))delete p.mentor;
+      if(p.mentor&&p.age<=22){
+        const q=known.get(p.mentor);
+        if(level(q,lang)>=70)(p.fluency||={})[lang]=Math.min(100,level(p,lang)+1);
+        if(w.week%4===0)p.professionalism=Math.min(100,p.professionalism+(q.professionalism>p.professionalism?1:0));
+      }
+      if(p.mate&&!known.has(p.mate)){
+        const q=w.players[p.mate];delete p.mate;
+        if(q){
+          p.morale=clamp(p.morale-5,0,100);
+          remember(w,p,q.name+' 离队，士气下降');
+          NX.Theychat.notifyPlayer(w,p.id,q.name+' 走了，之前都是我们一起加练。能安排我跟其他人搭档吗？');
+        }
+      }
+    }
+    if(w.week%4!==1)return;
+    const seniors=group.filter(p=>p.age>=27&&p.professionalism>=65).sort((a,b)=>b.leadership-a.leadership);
+    const trainee=group.find(p=>p.age<=22&&!p.mentor&&!p.mentorAlumni);
+    const coach=trainee&&seniors.find(q=>!group.some(p=>p.mentor===q.id)&&(native(q)===native(trainee)||level(q,lang)>=75));
+    if(coach){
+      trainee.mentor=coach.id;
+      remember(w,trainee,coach.name+' 开始带我加练');
+      NX.Theychat.notifyPlayer(w,trainee.id,'今天 '+coach.name+' 留下来带我练了半小时，我们在熟悉场上的口令。');
+    }
+    const singles=group.filter(p=>!p.mate&&p.stats.apps>=2);
+    for(const p of singles){
+      const q=singles.find(q=>q!==p&&(native(q)===native(p)||p.nat===q.nat)&&q.stats.apps>=2);
+      if(!q)continue;
+      p.mate=q.id;q.mate=p.id;
+      for(const [a,b] of [[p,q],[q,p]]){a.morale=clamp(a.morale+2,0,100);remember(w,a,'与 '+b.name+' 成为训练搭档');}
+      break;
+    }
+  }
   const campaigns=[
     {name:'青训开放日',unit:'年轻球员分钟',goal:180,cost:1,reward:2.2,fans:480},
     {name:'城市足球直播',unit:'进球',goal:5,cost:2,reward:4.8,fans:300},
@@ -143,7 +233,7 @@
   }
   function sign(w,i){
     const c=w.clubs[w.userClub],a=choices(w,c).find(x=>x.i===i);
-    if(!a||c.project||c.money<a.cost||w.mode==='national'||w.week>NX.Classic.lastWeek(w)-3)return false;
+    if(!a||c.project||c.brandLock||c.money<a.cost||w.mode==='national'||w.week>NX.Classic.lastWeek(w)-3)return false;
     book(c,-a.cost);
     c.project={...a,year:w.year,end:w.week+3,progress:0,skip:w.season.results.length};
     record(w,'启动'+a.name+' · 支出 '+NX.U.money(a.cost));return true;
@@ -160,6 +250,12 @@
   function weekly(w){
     if(w.mode==='national')return;
     const s=state(w),c=w.clubs[w.userClub],a=c.project;
+    circles(w,c);
+    if(c.brandLock>0)c.brandLock--;
+    if(c.dividend){
+      const part=Math.ceil(c.dividend.left/c.dividend.weeks);book(c,-part);
+      c.dividend.left-=part;if(--c.dividend.weeks<=0)delete c.dividend;
+    }
     if(c.languageCoach){
       if(c.money>=4500){c.money-=4500;NX.Club.book(c,'expense','language',4500);}
       else {c.languageCoach=false;record(w,'资金不足，语言课暂停');}
@@ -190,5 +286,5 @@
       events:s.log.filter(l=>l.year===w.year&&l.week===w.week).map(l=>l.msg)});
     s.history.length=Math.min(10,s.history.length);
   }
-  NX.Crossroads={intake,develop,level,native,report,choices,sign,weekly,recap,fixture,record,target};
+  NX.Crossroads={partner,decide,remember,circles,intake,develop,level,native,report,choices,sign,weekly,recap,fixture,record,target};
 })(globalThis.NX);

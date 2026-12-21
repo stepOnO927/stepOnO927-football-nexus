@@ -401,7 +401,7 @@
       player: selfPlayer ? { name: selfPlayer.name, position: NX.M.POS_CN[selfPlayer.pos], age:selfPlayer.age,rating:selfPlayer.ovr,injuredWeeks: selfPlayer.injury || 0, suspension: selfPlayer.ban || 0,
         morale: selfPlayer.morale ?? 70, appearances: selfPlayer.stats?.apps ?? 0, goals:selfPlayer.stats?.goals||0,startsNext: contactClub?.lineup?.slots?.includes(selfPlayer.id) ?? false,
         simulatedLanguage:contactClub?{first:NX.Crossroads.native(selfPlayer),team:NX.Crossroads.target(contactClub),understanding:NX.Crossroads.level(selfPlayer,NX.Crossroads.target(contactClub))}:null,
-        development:selfPlayer.pathway,rolePromise:selfPlayer.rolePromise,weeklyWage: selfPlayer.wage, ...playerMood(w, selfPlayer), wageDiscussion: sameClub&&!!pendingRaise(w, selfPlayer.id) } : null,staff:staff?{name:staff.name,role:contact.role,rating:staff.rating,satisfaction:staff.satisfaction}:null };
+        clubMemories:selfPlayer.clubMemories?.slice(0,4),trainingPartner:w.players[selfPlayer.mate]?.name,mentor:w.players[selfPlayer.mentor]?.name,development:selfPlayer.pathway,rolePromise:selfPlayer.rolePromise,weeklyWage: selfPlayer.wage, ...playerMood(w, selfPlayer), wageDiscussion: sameClub&&!!pendingRaise(w, selfPlayer.id) } : null,staff:staff?{name:staff.name,role:contact.role,rating:staff.rating,satisfaction:staff.satisfaction}:null };
   }
 
   function writeReply(w, contact, text, decision, excludeId) {

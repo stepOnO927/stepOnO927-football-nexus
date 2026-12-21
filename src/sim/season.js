@@ -217,6 +217,10 @@
       const club = ps.team === 0 ? hc : ac;
       if (ps.st.mins > 0) {
         p.stats.apps++; p.stats.goals += ps.st.goals; p.stats.assists += ps.st.assists; p.stats.rsum += ps.st.rating; p.stats.minsRecent = (p.stats.minsRecent || 0) + ps.st.mins;
+        if(club.id===w.userClub&&p.career.apps===0&&p.age<=21){
+          NX.Crossroads.remember(w,p,'一线队首秀 · '+hc.short+' '+hs+'–'+as+' '+ac.short);
+          NX.Theychat.notifyPlayer(w,p.id,'第一次穿这身球衣出场，我会一直记得今天。谢谢你给我机会！');
+        }
         p.career.apps++; p.career.goals += ps.st.goals; p.career.assists += ps.st.assists;
         if ((ps.role||p.pos) === 'GK' && S.teams[1 - ps.team].score === 0 && ps.st.mins >= 60) p.stats.cs++;
         if (ps.st.goals) w.season.scorers[p.id] = (w.season.scorers[p.id] || 0) + ps.st.goals;
@@ -530,6 +534,11 @@
     const fi = w.freeAgents.indexOf(p.id); if (fi >= 0) w.freeAgents.splice(fi, 1);
     p.retired = true; p.retiredYear = w.year; p.club = null;
     const legend = p.career.apps >= 150 || p.honors.length >= 4 || p.ovr >= 88;
+    if(c&&c.id===w.userClub&&legend&&p.professionalism>=65){
+      const staff=NX.World.genStaff(w,rng,'youthCoach',Math.min(88,p.ovr),{cn:p.name,latin:p.latin||p.name,nat:p.nat});
+      staff.age=p.age;staff.real=!!p.real;staff.formerPlayer=p.id;w.staffFree.push(staff.id);
+      NX.News.add(w,'retire',p.name+' 转任青训教练','可从管理层邀请他回到俱乐部。',{club:c.id});
+    }
     if (legend) { w.history.legends.push({ id: p.id, name: p.name, y: w.year, apps: p.career.apps, goals: p.career.goals, honors: p.honors.length }); }
     if (legend || (c && c.id === w.userClub)) NX.News.add(w, 'retire', `${p.name} 宣布退役`, `生涯出场 ${p.career.apps} 次，进球 ${p.career.goals}，荣誉 ${p.honors.length} 项。`, { player: p.id });
     // 退役球员转职

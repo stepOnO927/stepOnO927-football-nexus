@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'), NX=require('./load'), X=NX.Crossroads;
 const w=NX.World.create({seed:'crossroads-regression',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
 const c=w.clubs[w.userClub], all=()=>Object.values(w.players).filter(p=>p.crossroads);
-assert.equal(NX.VERSION,'0.11.0');
+assert.equal(NX.VERSION,NX.CHANGELOG[0].v);
 assert.equal(NX.CrossroadsRows.length,500);
 const norm=s=>s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^a-z ]/g,'').split(' ').sort().join('');
 const names=new Set([...NX.ArchiveMarket.entries(),...Object.values(NX.REAL.players)].map(e=>norm(e.latin)));
@@ -36,3 +36,16 @@ assert.ok(rows.some(p=>p.youth)&&rows.some(p=>!p.club));
 assert.ok(rows.every(p=>p.youth?w.clubs[p.club].youth.includes(p.id):w.freeAgents.includes(p.id)));
 assert.ok(youth.every(id=>c.youth.includes(id)));
 console.log('Crossroads 500 · academy',rows.filter(p=>p.youth).length,'free',rows.filter(p=>!p.club).length);
+
+for(let i=0;i<8;i++){
+ w.week=i*4;
+ const d=X.partner(w,c);
+ assert.ok(d&&d.choices.length===2);
+ const index=d.choices.findIndex(x=>!x.blocked);
+ const amount=d.choices[index].cost,prior=c.money;
+ assert.ok(X.decide(w,d.key,index));
+ assert.equal(c.money,prior+amount);
+ assert.equal(X.decide(w,d.key,index),false);
+ assert.equal(X.partner(w,c),null);
+}
+console.log('Commercial choices and idempotency passed.');

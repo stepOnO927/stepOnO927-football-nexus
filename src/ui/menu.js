@@ -3,34 +3,7 @@
   'use strict';
   const { h, App, Screens, go, toast, modal, confirm, prompt, busy, nextFrame, Settings, saveSettings, ovrBadge, face, badge, dataTable, stat, skillChip } = NX.UI;
   const U = NX.U, M = NX.M;
-  let menuAnim = null;
-  function holoCanvas() {
-    const c = h('canvas', { style: { position: 'absolute', inset: '40px', width: 'calc(100% - 80px)', height: 'calc(100% - 80px)' } });
-    let t = 0;
-    const lines = Array.from({ length: 7 }, (_, i) => ({ a: [Math.random(), Math.random()], b: [Math.random(), Math.random()], s: Math.random() }));
-    const dots = Array.from({ length: 22 }, (_, i) => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .002, vy: (Math.random() - .5) * .002, team: i % 2 }));
-    function frame() {
-      if (!c.isConnected) return;
-      menuAnim = requestAnimationFrame(frame);
-      if (Settings.lowfx && t > 2) return;
-      t++;
-      const W = c.width = c.clientWidth, H = c.height = c.clientHeight, ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, W, H);
-      const px = W * .08, py = H * .14, pw = W * .84, ph = H * .62;
-      ctx.save(); ctx.translate(W / 2, py + ph / 2); ctx.transform(1, 0, -0.25, 0.55, 0, 0); ctx.translate(-W / 2, -(py + ph / 2));
-      ctx.strokeStyle = 'rgba(51,209,255,.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, pw, ph);
-      ctx.beginPath(); ctx.moveTo(px + pw / 2, py); ctx.lineTo(px + pw / 2, py + ph); ctx.stroke();
-      ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, ph * .14, 0, 7); ctx.stroke();
-      ctx.strokeRect(px, py + ph * .22, pw * .15, ph * .56); ctx.strokeRect(px + pw * .85, py + ph * .22, pw * .15, ph * .56);
-      for (const d of dots) { d.x += d.vx; d.y += d.vy; if (d.x < .02 || d.x > .98) d.vx *= -1; if (d.y < .03 || d.y > .97) d.vy *= -1; ctx.fillStyle = d.team ? '#ff4d5e' : '#33d1ff'; ctx.beginPath(); ctx.arc(px + d.x * pw, py + d.y * ph, 5, 0, 7); ctx.fill(); }
-      for (const l of lines) { const k = (Math.sin(t / 60 + l.s * 6) + 1) / 2; ctx.strokeStyle = `rgba(255,200,69,${.15 + k * .5})`; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t; ctx.beginPath(); ctx.moveTo(px + l.a[0] * pw, py + l.a[1] * ph); ctx.quadraticCurveTo(px + pw / 2, py + ph * (l.s), px + l.b[0] * pw, py + l.b[1] * ph); ctx.stroke(); }
-      ctx.setLineDash([]); ctx.restore();
-    }
-    setTimeout(frame, 30);
-    return c;
-  }
   Screens.menu = () => {
-    if (menuAnim) cancelAnimationFrame(menuAnim);
     const items = [
       ['CLASSIC MODE — 经典模式', '经营你的俱乐部，执教你的国家队，建立属于你的足球王朝。', () => go('newworld')],
       ['继续生涯', '读取最近的存档', continueCareer],
@@ -48,20 +21,31 @@
       ['更新公告', `版本 ${NX.VERSION} · 版本历史 · 检查更新`, () => NX.Update.changelogModal()],
       ['设置', '画面效果、音效、动画速度', settingsModal],
     ];
-    const ticker = h('div', { class: 'ticker' });
-    NX.Save.list().then(list => {
-      list = list.filter(save => save.kind !== 'backup');
-      const last = list[0];
-      ticker.appendChild(h('div', { class: 'panel' }, stat('真实年代版本', NX.REAL.players.length)));
-      ticker.appendChild(h('div', { class: 'panel' }, stat('技能机制', Object.keys(NX.Skills.DEFS).length)));
-      ticker.appendChild(h('div', { class: 'panel' }, stat('存档', list.length)));
-      if (last) ticker.appendChild(h('div', { class: 'panel', style: { minWidth: '260px' } }, h('div', { class: 'kpi-l' }, '最近的世界'), h('div', { style: { fontWeight: 700 } }, last.club), h('div', { class: 'dim', style: { fontSize: '12px' } }, `${last.name} · ${last.year} 赛季第 ${last.week} 周`)));
-    }).catch(() => ticker.appendChild(h('div', { class: 'panel warn' }, '暂时无法读取存档')));
-    return h('div', { class: 'screen menu' },
-      h('div', { class: 'menu-left' }, h('div', { class: 'logo' }, 'FOOTBALL', h('br'), 'NEXUS'), h('div', { class: 'logo-sub' }, 'GENESIS UPDATE · v' + NX.VERSION),
-        items.map(([t, d, fn], i) => h('div', { class: 'menu-item', onclick: fn }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), h('div', null, h('div', { class: 't' }, t), h('div', { class: 'd' }, d)))),
-        h('div', { class: 'grow' }), h('div', { class: 'hint' }, 'BUILD YOUR CLUB · COMMAND YOUR TEAM · CREATE YOUR LEGACY')),
-      h('div', { class: 'menu-right' }, h('div', { class: 'holo' }), holoCanvas(), h('div', { style: { position: 'absolute', left: '60px', top: '56px' } }, h('div', { class: 'mono cyan', style: { letterSpacing: '.3em', fontSize: '11px' } }, 'NEXUS WORLD ENGINE'), h('h1', { style: { fontSize: '26px', marginTop: '6px' } }, 'Build. Command. Conquer.')), ticker));
+    const action=(i,caption,cls='')=>h('button',{type:'button',class:'fn-action '+cls,onclick:items[i][2],title:typeof items[i][1]==='string'?items[i][1]:items[i][0]},caption||items[i][0]);
+    const primary=action(0,'经典模式  ↗','menu-item fn-kick');
+    const resume=action(1,'继续生涯  →','fn-kick');
+    resume.hidden=true;
+    const hint=h('div',{class:'fn-last'},'从一支俱乐部开始，带队征战联赛与国家队赛事。');
+    const more=()=>modal(h('div',{class:'fn-drawer'},[3,5,6,7,8,9,10,11,...(NX.Account.configured?[12]:[])].map(i=>
+      h('button',{class:'fn-option',onclick:()=>{closeDrawer();items[i][2]();}},h('b',null,items[i][0]+'  ↗'),h('small',null,items[i][1])))),{title:'更多玩法与资料'});
+    let closeDrawer;
+    const group=h('div',{class:'fn-actions'},resume,primary,action(4,'快速比赛','fn-side'));
+    NX.Save.list().then(list=>{
+      const last=list.find(s=>s.kind!=='backup');
+      if(!last)return;
+      resume.hidden=false;
+      primary.classList.replace('fn-kick','fn-side');
+      primary.textContent='新建经典模式';
+      hint.textContent=[last.club||last.name,last.year+' 赛季','第 '+last.week+' 周'].join('   /   ');
+    }).catch(()=>{hint.textContent='读取失败 · 请先检查存档管理中的备份';});
+    return h('main',{class:'screen menu fn-front'+(Settings.lowfx?' still':'')},
+      h('div',{class:'fn-shot','aria-hidden':'true'}),
+      h('header',null,h('strong',null,'FN',h('i',null,'//')),h('span',null,'FOOTBALL NEXUS'),
+        h('div',{class:'grow'}),action(2),action(items.length-1)),
+      h('section',null,h('div',{class:'fn-label'},'01   /   CLASSIC MODE  ·  经典模式'),
+        h('h1',null,'FOOTBALL',h('br'),h('em',null,'NEXUS')),hint,group),
+      h('footer',null,h('button',{type:'button',class:'fn-action',onclick:()=>{closeDrawer=more();}},'更多玩法  ＋'),
+        action(8),action(9),h('div',{class:'grow'}),action(items.length-2,'更新公告  ·  v'+NX.VERSION)));
   };
   async function continueCareer() {
     try {

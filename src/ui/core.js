@@ -74,7 +74,7 @@
     addEventListener('resize', resize); resize();
     const loop = ts => {
       requestAnimationFrame(loop);
-      if (document.hidden || ts - last < 40) return; last = ts;
+      if (App.screen==='menu'||document.hidden || ts - last < 40) return; last = ts;
       ctx.clearRect(0, 0, W, H);
       const g = ctx.createRadialGradient(W * .7, H * .4, 0, W * .7, H * .4, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(20,60,110,.35)'); g.addColorStop(1, 'rgba(4,7,15,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = 'rgba(51,209,255,.05)'; ctx.lineWidth = 1;
