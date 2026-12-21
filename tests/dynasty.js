@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'), NX=require('./load'),Y=NX.Dynasty,O=NX.Obey;
 const w=NX.World.create({seed:'dynasty-010',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}}),c=w.clubs[w.userClub],opp=Object.values(w.clubs).find(x=>x.id!==c.id),p=w.players[c.squad[0]],other=w.players[c.squad[1]],P=NX.Empire.initProfile(w);
-assert.equal(NX.ObeyHome.length,300);assert.equal(O.catalog.length,421);assert.equal(new Set(O.catalog.map(x=>x.id)).size,421);assert.equal(new Set(NX.ObeyHome.map(x=>x.kind)).size,100);
+assert.equal(NX.ObeyHome.length,500);assert.equal(O.catalog.length,621);assert.equal(new Set(O.catalog.map(x=>x.id)).size,621);assert.equal(new Set(NX.ObeyHome.map(x=>x.kind)).size,300);
 const S=Y.state(w),now=NX.Deals.stamp(w);Y.weekly(w);assert.ok(Y.dialogue(w).length>0);const state=JSON.stringify(S);Y.weekly(w);assert.equal(JSON.stringify(S),state);
 S.needs[p.id]={club:c.id,type:'laundry',kinds:['滚筒洗衣机'],text:'洗衣机坏了',at:now,until:now+4,fulfilled:false};
 S.needs[other.id]={...S.needs[p.id]};
@@ -23,4 +23,4 @@ const bg=w.clubs[forecast.home];const beforeMatches=Y.record(w,bg)?.matches||0;c
 const wealth=P.wealth;const next=NX.Discipline.predictionFixtures(w)[0];assert.ok(NX.Discipline.predict(w,next.key,'home').ok);NX.Discipline.settlePrediction(w,next,{teams:[{score:2},{score:1}]});NX.Discipline.settlePrediction(w,next,{teams:[{score:2},{score:1}]});assert.equal(w.predictions.points,3);assert.equal(P.wealth,wealth);assert.equal(c.money,cash);
 const restored=NX.Save.restore(NX.Save.makeRecord(w,'dynasty','dynasty')).w;assert.deepEqual(restored.dynasty,w.dynasty);assert.deepEqual(restored.predictions,w.predictions);
 delete restored.dynasty;assert.equal(Y.dialogue(restored).length,0);Y.weekly(restored);assert.ok(Y.dialogue(restored).length);
-console.log('Dynasty: 300 new SKUs, exact gift, cooldown, loyalty, persistent coaching, rival record, captain, probabilities, save and old-save lazy migration passed.');
+console.log('Dynasty: 500 home SKUs, 300 base types, exact gift, cooldown, loyalty, persistent coaching, rival record, captain, probabilities, save and old-save lazy migration passed.');

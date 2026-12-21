@@ -20,7 +20,7 @@ async def main():
             await expect(page.get_by_text("队长与派系",exact=True)).to_be_visible()
             await expect(page.get_by_text("家里洗衣机坏了",exact=True)).to_be_visible()
             await page.get_by_role("button",name="打开 Obey",exact=True).click()
-            await expect(page.locator(".obey-card")).to_have_count(421)
+            await expect(page.locator(".obey-card")).to_have_count(621)
             await page.get_by_role("searchbox",name="搜索 Obey 商品").fill("滚筒洗衣机")
             await expect(page.locator(".obey-card")).to_have_count(3)
             await page.locator(".obey-card").first.get_by_role("button",name="购买").click()
@@ -31,7 +31,7 @@ async def main():
             assert await page.evaluate("()=>NX.Dynasty.state(w).needs[pid].fulfilled")
             assert await page.evaluate("()=>NX.Obey.state(w).gifts.length") == 1
             assert not errors,errors
-            print("Dynasty dashboard, 421 listings, exact-need shopping and gift passed.")
+            print("Dynasty dashboard, 621 listings, exact-need shopping and gift passed.")
         finally: await browser.close()
 
 if __name__=="__main__": asyncio.run(main())

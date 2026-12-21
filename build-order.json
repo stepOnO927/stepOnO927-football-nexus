@@ -71,13 +71,15 @@
   "src/sim/match-replay.js",
   "src/sim/person-mail.js",
   "src/sim/dressing.js",
-  "src/sim/dynasty.js"
+  "src/sim/dynasty.js",
+  "src/sim/development.js"
  ],
  "ui": [
   "src/ui/core.js",
   "src/ui/deals.js",
   "src/ui/player.js",
   "src/ui/menu.js",
+  "src/ui/season-worker.js",
   "src/ui/career.js",
   "src/ui/lineup.js",
   "src/ui/matchview.js",

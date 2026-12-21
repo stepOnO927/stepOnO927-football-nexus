@@ -27,6 +27,7 @@ const fw=NX.World.create({seed:'live-fixture-start',year:2024,settings:{classic:
 let fx;for(let i=0;i<8&&!fx;i++){fw.week=i;fx=NX.Season.userFixtures(fw).find(x=>x.comp==='league');}assert.ok(fx);
 const side=fx.home===fw.userClub?0:1,S=NX.Classic.quickSim(fw,fx,new NX.RNG('fixture-start'));
 NX.Season.applyResult(fw,fx,S,new NX.RNG('fixture-result'));
-for(const pid of S.teams[side].startingPlayers){const mood=C.playerMood(fw,fw.players[pid]);assert.equal(mood.recentStarts,1);assert.equal(mood.withoutStart,0);assert.equal(mood.recentMinutes,90);}
+for(const pid of S.teams[side].startingPlayers){const mood=C.playerMood(fw,fw.players[pid]);assert.equal(mood.recentStarts,1);assert.equal(mood.withoutStart,0);assert.equal(mood.recentMinutes,S._ps.find(x=>x.pid===pid&&x.team===side).st.mins);}
+for(const ps of S._ps.filter(x=>x.team===side&&!S.teams[side].startingPlayers.includes(x.pid))){const mood=C.playerMood(fw,fw.players[ps.pid]);assert.equal(mood.recentStarts,0);assert.equal(mood.recentMinutes,ps.st.mins);assert.ok(ps.st.mins>0&&ps.st.mins<90);}
 console.log('Immediate three-way recruitment reply, changed clauses, offline delivery, verified lineup, minutes, unknown data, false model claims and old save recovery passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

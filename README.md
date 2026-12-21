@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.8.0**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.10.1**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
@@ -17,6 +17,13 @@
   node --expose-gc tests/perf.js 6  # 性能测试（6 个赛季）
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
+
+## 0.10.1 · The World Repairs
+
+- 后台比赛真实出场时间、换人、红牌、伤病及战术倾向；不足规模的欧洲地区联赛合并为明确标注的跨国地区赛制，旧赛季不重写。
+- 青年发展联赛（U19五人制）、海外学院、科研科技树、财政公平审查、全场实际轨迹、模拟球迷社区。赛季推进支持 Worker，失败回退主线程。
+- 正式发布产物由 `node build.js` 生成，`dist/` 不再提交旧构建，Pages 自动构建并发布。真实云存档仍需活动的 Supabase 项目和 SMTP 验收；未启用配置时继续使用浏览器存档。
+- [修复与验收范围](docs/REPAIR_0101.md)。
 
 ## 0.6.3 · Complete World
 - 降低自动犯规和停赛频率；真实市场新增132名球员（新经典生涯）；80家历史赛季档案俱乐部和70家国脚历史混编俱乐部。
