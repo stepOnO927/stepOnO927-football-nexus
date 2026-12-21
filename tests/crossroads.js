@@ -11,6 +11,14 @@ for(const row of NX.CrossroadsRows){
 }
 assert.ok(all().length>0&&all().length<100);
 assert.equal(X.intake(w),0);
+const f={home:c.id,away:Object.keys(w.clubs).find(id=>id!==c.id),key:'crossroads-analysis',comp:'league'};
+const S=NX.Season.simFixture(w,f);
+NX.MatchReplay.record(w,f,S);
+const trace=w.matchReplays[0].trace;
+assert.ok(trace.frames.length>40);
+assert.ok(trace.analysis.edges.length>0);
+assert.ok(trace.analysis.shots.every(x=>Number.isFinite(x[2])&&Number.isFinite(x[3])));
+console.log('Tactics:',trace.frames.length,trace.analysis.edges.length,trace.analysis.shots.length);
 const youth=c.youth.slice(),a=X.choices(w,c)[0],cash=c.money;
 assert.ok(X.sign(w,a.i));assert.ok(!X.sign(w,a.i));assert.equal(c.money,cash-a.cost);
 c.project.progress=a.goal;w.week=c.project.end;X.weekly(w);assert.equal(c.money,cash-a.cost+a.reward);

@@ -37,7 +37,7 @@
     if (mine && !await confirm('今天还有你的比赛未进行。是否由系统快速模拟？', '快速模拟')) return;
     NX.Theychat.sync(w);
     const inbox = new Set(w.inbox.map(m => m.id));
-    const chat = w.theychat.seq;
+    const chat = w.theychat.seq, matchesBefore=w.season.results.length;
     busy(true, '推进比赛日…', 0.5);
     await nextFrame();
     let result;
@@ -47,6 +47,11 @@
     if (!result) return;
     await autosave();
     refresh();
+    const scores=w.season.results.slice(matchesBefore).filter(r=>r.h===w.userClub||r.a===w.userClub)
+      .map(r=>w.clubs[r.h].short+' '+r.hs+'–'+r.as+' '+w.clubs[r.a].short);
+    const received=w.inbox.filter(m=>!inbox.has(m.id)).length;
+    const next=NX.Season.dayFixtures(w).some(f=>[f.home,f.away].includes(w.userClub));
+    toast([scores.join(' / ')||('今日结算 '+result.results+' 场'),received?'新邮件 '+received+' 封':'',next?'下一天有本队比赛':''].filter(Boolean).join(' · '));
     if (result.weekFinished) NX.Phone.afterWeek(w, inbox, chat);
   }
   async function simulateFixtures(w, fixtures) {
@@ -135,6 +140,8 @@
     busy(false);
     await autosave();
     go('career', { tab: App.params.tab || 'home' });
+    const recap=w.crossroads?.history?.[0];
+    if(recap)toast([recap.scores.join(' / ')||'休赛周','第 '+recap.pos+' 名','净收支 '+U.money(recap.cash),recap.events[0]].filter(Boolean).join(' · '));
     if (NX.Phone) NX.Phone.afterWeek(w, inbox0, chatBefore);
     if (w.awards && w.awards[w.year - 1] && !w.awards[w.year - 1]._shown && w.week <= 1 && NX.Universe) { w.awards[w.year - 1]._shown = true; NX.Universe.ceremony(w, w.year - 1); } // 赛季颁奖典礼（可跳过）
   }
@@ -192,6 +199,9 @@
       h('div',{class:'row between wrap'},h('b',null,next[0]||'查看赛季日历'),
         h('button',{class:'btn',onclick:()=>go('career',{tab:'finance'})},a?a.name+'  '+a.progress+'/'+a.goal+' · W'+a.end+' 截止':'选择商业合作 ↗')),
       a?meter(a.progress,a.goal):null,
+      w.matchReplays?.[0]?.trace?.analysis?h('button',{class:'btn',onclick:()=>{
+        const r=w.matchReplays[0];modal(h('div',{style:{width:'min(700px,86vw)'}},NX.ReplayUI.board(r.trace,r.trace.analysis,[w.clubs[r.home]?.name,w.clubs[r.away]?.name])),{title:'最近比赛 · 战术复盘'});
+      }},'查看最近比赛战术图'):null,
       last?line(last):h('small',null,'先检查首发和替补，前往战术页调整。推进时可委托助理完成比赛。'),
       last?.events.slice(0,2).map(msg=>h('small',null,msg)),
       history.length?h('details',null,h('summary',{style:{cursor:'pointer'}},'近 '+history.length+' 周回顾'),
@@ -396,7 +406,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { language:"语言教练",campaign:"商业活动", tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', bossSponsor: 'BOSS 合同分期', bossMission: 'BOSS 任务奖金', bossEvents: '商业活动', bossMedia: '媒体分成', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
+  const FIN_CN = { retention:"卫冕奖金",language:"语言教练",campaign:"商业活动", tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', bossSponsor: 'BOSS 合同分期', bossMission: 'BOSS 任务奖金', bossEvents: '商业活动', bossMedia: '媒体分成', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));

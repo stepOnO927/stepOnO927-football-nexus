@@ -416,6 +416,15 @@
       summary.tables[L.id] = tb.map(r => ({ id: r.id, name: w.clubs[r.id].name, pts: r.pts, gd: r.gd }));
       const champ = w.clubs[tb[0].id]; champ.titles++; summary.champions[L.id] = champ.id;
       NX.News.add(w, 'title', `${champ.name} 加冕 ${L.name} 冠军！`, `${year} 赛季以 ${tb[0].pts} 分登顶。`, { club: champ.id });
+      if(w.classic&&L.tier===0){
+        const prior=champ.titleRun;
+        champ.titleRun={league:L.id,year,count:prior?.year===year-1&&prior.league===L.id?prior.count+1:1};
+        if(champ.titleRun.count>=2){
+          const bonus=Math.round(champ.squad.reduce((sum,id)=>sum+(w.players[id].stats.apps>=5?w.players[id].wage||0:0),0)*Math.min(3,champ.titleRun.count-1));
+          champ.money-=bonus;NX.Club.book(champ,'expense','retention',bonus);
+          NX.News.add(w,'title',champ.name+' · '+champ.titleRun.count+' 连冠','主力阵容获得卫冕奖金 '+NX.U.money(bonus)+'。',{club:champ.id});
+        }
+      }
       champ.squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 5) p.honors.push(`${year} ${L.name}冠军`); });
       tb.forEach((r, i) => { const c = w.clubs[r.id]; const prize = Math.round(PRIZE[L.tier][0] * Math.pow(PRIZE[L.tier][1], i)); c.money += prize; NX.Club.book(c, 'income', 'prize', prize); c.seasons.push({ y: year, league: L.name, tier: L.tier, pos: i + 1, pts: r.pts, gf: r.gf, ga: r.ga }); });
     }

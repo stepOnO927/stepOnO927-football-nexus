@@ -262,7 +262,8 @@
   function sellerScore(w, p, o) {
     const seller = w.clubs[o.seller], buyer = w.clubs[o.buyer], t = o.terms;
     if (!seller) return 1;
-    const ask = NX.Market.askingPrice(w, p, buyer);
+    const recent=(seller.departures||[]).filter(d=>d.to===buyer.id&&d.year>=w.year-2).length;
+    const ask = NX.Market.askingPrice(w, p, buyer)*(1+Math.min(.18,recent*.06));
     if (t.kind === 'loan') {
       if (seller.squad.length <= 18 || p.pos === 'GK' && roster(w, seller).filter(x => x.pos === 'GK').length <= 2) return 0;
       return t.fee / NX.Market.loanFee(w, p) * (p.listed || p.mkt?.kind === 'loan' ? 1.3 : 0.9);
@@ -308,6 +309,10 @@
       ? NX.Market.loanIn(w, buyer, p, { approved: true, fee: t.fee, share: t.share, reservation: o.id })
       : NX.Market.transfer(w, p, buyer, t, { txid: o.id, reservation: o.id, deferred: true });
     if (!deal.ok) return deal;
+    if(seller&&t.kind!=='loan'){
+      seller.departures=(seller.departures||[]).filter(x=>x.year>=w.year-2).slice(-39);
+      seller.departures.push({to:buyer.id,year:w.year,pid:p.id});
+    }
     const promise=pitch(t);
     if(promise&&promise.role===t.playtime&&!t.loanBack){
       p.rolePromise={club:buyer.id,target:promise.target,weeks:0,minutes:0};
