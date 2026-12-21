@@ -152,6 +152,51 @@
   const TABS_IMPL = {};
   TABS_IMPL.dressing=w=>NX.DressingUI.room(w);
   TABS_IMPL.press=w=>NX.DressingUI.press(w);
+  const X=NX.Crossroads;
+  function meter(value,max){
+    return h('progress',{max,value:Math.min(max,value),style:{width:'100%',height:'9px',accentColor:'#27c9a2'}});
+  }
+  NX.UI.syncPanel=(w,c,owner)=>{
+    const a=X.report(w,c);
+    const weak=a.rows.filter(r=>r.skill<70).sort((a,b)=>a.skill-b.skill);
+    const langs=new Set([a.lang,'英语',...c.squad.map(id=>w.players[id]).filter(Boolean).map(X.native)]);
+    return h('details',{class:'panel'},
+      h('summary',{style:{cursor:'pointer'}},'场上沟通 · '+a.lang+'  '+a.score+'/100 · '+weak.length+' 人需适应'),
+      h('div',{class:'col',style:{marginTop:'12px'}},
+        h('label',null,'战术口令 ',h('select',{'aria-label':'战术口令',onchange:e=>{owner.teamLanguage=e.target.value;refresh();}},
+          [...langs].map(l=>h('option',{value:l,selected:a.lang===l},l)))),
+        h('small',{class:'dim'},'熟练度影响传球和拦截。同语队友可协助翻译，出场和训练能提升熟练度。语言档案为模拟。'),
+        a.rows.map(({p,skill,help})=>h('div',{style:{display:'grid',gridTemplateColumns:'minmax(100px,1fr) 1fr auto',gap:'12px',alignItems:'center'}},
+          h('span',null,p.name),meter(skill,100),h('small',null,X.native(p)+' · '+skill+(help?' 有翻译':'')))),
+        owner===c?h('button',{class:'btn',onclick:()=>{c.languageCoach=!c.languageCoach;refresh();}},c.languageCoach?'停开语言课':'开语言课 · €4,500 / 周'):h('small',null,'选择战术口令合练，每周熟练度 +3。')));
+  };
+  function campaigns(w,c){
+    const a=c.project;
+    return h('section',{class:'panel col'},h('h3',null,'商业合作 · 四周挑战'),
+      a?[h('b',null,a.name+' · 第 '+a.end+' 周末结算'),meter(a.progress,a.goal),
+        h('small',null,a.unit+' '+a.progress+'/'+a.goal+' · 达标回款 '+U.money(a.reward)+' · 球迷 +'+a.fans)]:
+      w.week>NX.Classic.lastWeek(w)-3?'本季招募结束，下季重新开放。':
+      h('div',{class:'grid g2'},X.choices(w,c).map(o=>h('div',{class:'panel col'},
+        h('b',null,o.name),h('span',null,'本周起至第 '+(w.week+3)+' 周末 · '+(o.i===0?'U21（含21岁）出场分钟':o.unit)+' ≥ '+o.goal),
+        h('small',null,'达标净赚 '+U.money(o.reward-o.cost)+' · 球迷 +'+o.fans+'，失败损失投入。'),
+        h('button',{class:'btn',disabled:c.money<o.cost,onclick:()=>{if(X.sign(w,o.i))refresh();else toast('合作已失效或资金不足','bad');}},'投入 '+U.money(o.cost))))));
+  }
+  function bulletin(w,c){
+    const history=w.crossroads?.history||[],last=history[0],a=c.project;
+    const next=[];
+    for(let k=w.week;k<=Math.min(w.week+5,NX.Classic.lastWeek(w))&&!next.length;k++)
+      for(const f of NX.Season.weekFixtures(w,k))if(!w.season.played[f.key]&&[f.home,f.away].includes(c.id))
+        next.push('第 '+k+' 周 '+(f.home===c.id?'主场迎战 ':'客场挑战 ')+w.clubs[f.home===c.id?f.away:f.home].name);
+    const line=r=>h('div',{class:'hint'},r.year+' · W'+r.week+'  '+(r.scores.join(' / ')||'休赛')+'  · 第 '+r.pos+' 名 · 净收支 '+U.money(r.cash)+' · 沟通 '+r.score);
+    return h('section',{class:'panel col',style:{borderLeft:'3px solid #27c9a2'}},
+      h('div',{class:'row between wrap'},h('b',null,next[0]||'查看赛季日历'),
+        h('button',{class:'btn',onclick:()=>go('career',{tab:'finance'})},a?a.name+'  '+a.progress+'/'+a.goal+' · W'+a.end+' 截止':'选择商业合作 ↗')),
+      a?meter(a.progress,a.goal):null,
+      last?line(last):h('small',null,'先检查首发和替补，前往战术页调整。推进时可委托助理完成比赛。'),
+      last?.events.slice(0,2).map(msg=>h('small',null,msg)),
+      history.length?h('details',null,h('summary',{style:{cursor:'pointer'}},'近 '+history.length+' 周回顾'),
+        history.map(r=>h('div',{style:{padding:'8px 0'}},line(r),r.events.map(msg=>h('div',null,msg))))):null);
+  }
   TABS_IMPL.home = (w, c) => {
     const mine = NX.Season.userFixtures(w);
     const L = w.leagues.find(l => l.id === c.league);
@@ -169,8 +214,9 @@
     }
     const recent = w.season.results.filter(r => r.h === c.id || r.a === c.id).slice(-5).reverse();
     return h('div', { class: 'col' },
+      bulletin(w,c),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('联赛排名', pos ? `第 ${pos} 名` : '—')), h('div', { class: 'panel' }, stat('一线队实力', NX.Club.strength(w, c))), h('div', { class: 'panel' }, stat('声望 / 球迷', `${c.reputation} / ${(c.fans / 1000).toFixed(0)}K`)), h('div', { class: 'panel' }, stat('上周净收支', c.fin.week.length ? U.money(c.fin.week[c.fin.week.length - 1].inc - c.fin.week[c.fin.week.length - 1].exp) : '—'))),
-      NX.BossUI.kit(w,c), NX.BossUI.provisions(w,c.id,['academy','training']), h('div', { class: 'grid g2' }, nextBox,
+      NX.UI.syncPanel(w,c,c), NX.BossUI.kit(w,c), NX.BossUI.provisions(w,c.id,['academy','training']), h('div', { class: 'grid g2' }, nextBox,
         h('div', { class: 'col' }, h('div', { class: 'panel' }, h('h3', null, L.name + ' 积分榜（前8）'), miniTable(w, tb.slice(0, 8), c.id)),
           h('div', { class: 'panel' }, h('h3', null, '近期赛果'), recent.length ? recent.map(r => h('div', { class: 'row between hint' }, h('span', null, `${w.clubs[r.h].name} ${r.hs}-${r.as} ${w.clubs[r.a].name}${r.pens ? `（点球 ${r.pens[0]}-${r.pens[1]}）` : ''}`), h('span', { class: 'tag' }, r.comp === 'cup' ? '杯赛' : '联赛'))) : h('div', { class: 'dim' }, '暂无')))),
       h('div', { class: 'panel' }, h('h3', null, 'NEXUS NEWS 最新'), w.news.slice(0, 6).map(n => h('div', { class: 'hint', style: { padding: '4px 0' } }, h('span', { class: 'tag' }, NX.News.TYPE_CN[n.type] || n.type), ' ', h('b', null, n.title), ' — ', n.body))),
@@ -350,7 +396,7 @@
     return c;
   }
   // ---------- 财政 ----------
-  const FIN_CN = { tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', bossSponsor: 'BOSS 合同分期', bossMission: 'BOSS 任务奖金', bossEvents: '商业活动', bossMedia: '媒体分成', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
+  const FIN_CN = { language:"语言教练",campaign:"商业活动", tickets: '门票', tv: '转播权', sponsor: '赞助商', merch: '球衣与商店', prize: '奖金', transfers: '球员转会', sellOn: '二次转会分成', loans: '租借', investment: '董事会投资', partnerInvestment: '商业投资', partnerSponsor: '新增商务赞助', advertising: '场边广告', government: '政府青训补贴', investorShare: '投资人营收分成', yorkInterest: 'York Bank 利息', bossSponsor: 'BOSS 合同分期', bossMission: 'BOSS 任务奖金', bossEvents: '商业活动', bossMedia: '媒体分成', friendly: '友谊赛', wages: '球员工资', staff: '管理人员工资', maintenance: '设施维护', youth: '青训投入', scouting: '球探支出', interest: '债务利息', facility: '建筑升级', clubShop: 'TaoBao 采购', clubShopRefund: 'TaoBao 退款', stadiumUpkeep: '主场维护', release: '解约补偿' };
   TABS_IMPL.finance = (w, c) => {
     const S = c.fin.season; const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
     const list = (o, cls) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => h('div', { class: 'row between hint' }, h('span', null, FIN_CN[k] || k), h('b', { class: cls }, U.money(v))));
@@ -358,7 +404,7 @@
     const max = Math.max(1, ...wk.map(x => Math.max(x.inc, x.exp)));
     const chart = h('div', { class: 'row', style: { alignItems: 'flex-end', gap: '3px', height: '140px', padding: '6px', borderBottom: '1px solid var(--line)' } }, wk.map(x => h('div', { title: `${x.y} 第${x.wk}周 收入 ${U.money(x.inc)} 支出 ${U.money(x.exp)}`, class: 'row', style: { alignItems: 'flex-end', gap: '1px', flex: 1, height: '100%' } }, h('div', { style: { flex: 1, height: (x.inc / max * 100) + '%', background: 'var(--good)', opacity: .8, borderRadius: '2px 2px 0 0' } }), h('div', { style: { flex: 1, height: (x.exp / max * 100) + '%', background: 'var(--bad)', opacity: .7, borderRadius: '2px 2px 0 0' } }))));
     const cur = c.fin.cur || { income: {}, expense: {} };
-    return h('div', { class: 'col' }, h('h2', null, '财政报告'),
+    return h('div', { class: 'col' }, h('h2', null, '财政报告'), campaigns(w,c),
       h('div', { class: 'grid g4' }, h('div', { class: 'panel' }, stat('现金', U.money(c.money), c.money < 0 ? 'bad' : 'good')), h('div', { class: 'panel' }, stat('总债务', U.money(NX.Ownership.debt(c)), NX.Ownership.debt(c) ? 'warn' : '')), h('div', { class: 'panel' }, stat('本季收入', U.money(sum(S.income)), 'good')), h('div', { class: 'panel' }, stat('本季支出', U.money(sum(S.expense)), 'bad'))),
       h('div', { class: 'panel' }, h('h3', null, '近 26 周收支（绿=收入 红=支出）'), chart),
       financeFair(w),

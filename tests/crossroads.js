@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict'), NX=require('./load'), X=NX.Crossroads;
+const w=NX.World.create({seed:'crossroads-regression',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
+const c=w.clubs[w.userClub], all=()=>Object.values(w.players).filter(p=>p.crossroads);
+assert.equal(NX.VERSION,'0.11.0');
+assert.equal(NX.CrossroadsRows.length,500);
+const norm=s=>s.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^a-z ]/g,'').split(' ').sort().join('');
+const names=new Set([...NX.ArchiveMarket.entries(),...Object.values(NX.REAL.players)].map(e=>norm(e.latin)));
+for(const row of NX.CrossroadsRows){
+  assert.ok(!names.has(norm(row[2])),row[2]); names.add(norm(row[2]));
+  assert.ok(NX.Nation.BY[row[0]]);
+}
+assert.ok(all().length>0&&all().length<100);
+assert.equal(X.intake(w),0);
+const youth=c.youth.slice(),a=X.choices(w,c)[0],cash=c.money;
+assert.ok(X.sign(w,a.i));assert.ok(!X.sign(w,a.i));assert.equal(c.money,cash-a.cost);
+c.project.progress=a.goal;w.week=c.project.end;X.weekly(w);assert.equal(c.money,cash-a.cost+a.reward);
+X.weekly(w);assert.equal(c.money,cash-a.cost+a.reward);
+const p={...w.players[c.squad[0]],age:18,nat:'JPN',ovr:62,pot:84,professionalism:87,injury:0,ban:0,morale:75,youth:false,real:true,fluency:{}};
+const q={...p,real:false,fluency:{}};
+const before=X.level(p,'西班牙语');
+for(let i=0;i<30;i++){X.develop(w,p,c,0);X.develop(w,q,c,90);}
+assert.equal(p.pot,78);assert.ok(q.pot>84);assert.ok(X.level(p,'西班牙语')>before);
+for(let y=2024;y<=2040;y++)for(const k of [0,10,20,30]){
+  w.year=y;w.week=k;X.intake(w);assert.equal(X.intake(w),0);
+}
+const rows=all();assert.equal(rows.length,500);assert.equal(new Set(rows.map(p=>p.person)).size,500);
+assert.ok(rows.some(p=>p.youth)&&rows.some(p=>!p.club));
+assert.ok(rows.every(p=>p.youth?w.clubs[p.club].youth.includes(p.id):w.freeAgents.includes(p.id)));
+assert.ok(youth.every(id=>c.youth.includes(id)));
+console.log('Crossroads 500 · academy',rows.filter(p=>p.youth).length,'free',rows.filter(p=>!p.club).length);

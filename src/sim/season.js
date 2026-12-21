@@ -91,6 +91,7 @@
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
     NX.Development?.startSeason(w);
+    NX.Crossroads.intake(w);
   }
   function table(w, lid) {
     const T = w.season.tables[lid];
@@ -209,6 +210,7 @@
     if (NX.World2 && !S._quick) NX.World2.afterMatchXP(w, S); // 独家技能经验
     // 年度颁奖素材：本场最佳进球（距离最远）与最佳扑救（被扑出射门的 xG 最高）
     if (S.hl) { const H = w.season.hl || (w.season.hl = { goal: null, save: null }); for (const g of S.hl.goals) if (!H.goal || g.dist > H.goal.dist) H.goal = Object.assign({ week: w.week, fx: f.key }, g); for (const s of S.hl.saves) if (!H.save || s.xg > H.save.xg) H.save = Object.assign({ week: w.week, fx: f.key }, s); }
+    NX.Crossroads.fixture(w,f,S);
     // 球员统计
     for (const ps of (S._quick?S._ps:NX.Match.playerStats(S))) {
       const p = w.players[ps.pid]; if (!p) continue;
@@ -275,11 +277,20 @@
   }
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
-  function advanceWeek(w, userMatches = {}) {
+  function advanceWeek(w, userMatches = {}, progress) {
     if (w.week > NX.Classic.lastWeek(w)) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); if(w.classic&&w.nation)NX.Nation.newSeason(w,r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
-    for (const f of fx) playFixture(w, f, userMatches[f.key]);
+    let done=0;
+    for (const f of fx) {
+      playFixture(w, f, userMatches[f.key]);
+      done++;
+      if(progress&&(done%12===0||done===fx.length||f.home===w.userClub||f.away===w.userClub)){
+        const r=w.season.played[f.key];
+        progress(done,fx.length,r?w.clubs[f.home].short+' '+r.h+'–'+r.a+' '+w.clubs[f.away].short:'');
+      }
+    }
+    progress?.(done,fx.length,'结算工资、训练与商业合作',true);
     finishWeek(w);
     return { ms: Date.now() - t0, results: fx.length };
   }
@@ -317,6 +328,7 @@
     continentalAdvance(w);
     const homes = new Set(fx.map(f => f.home));
     NX.Development?.weekly(w);
+    NX.Crossroads.weekly(w);
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
       const staff = NX.Club.staffEffects(w,c);
@@ -357,6 +369,7 @@
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     NX.Boss.tick(w);
     for(const c of Object.values(w.clubs))NX.Club.finalizeWeek(w,c);
+    NX.Crossroads.recap(w);
     delete w.weekDay;
     w.week++;
     NX.PersonMail?.tick(w);

@@ -152,6 +152,8 @@
     if (sr(w, c, 'assistant') >= 75) m.react = (m.react || 0) + 1;
     m.intercept = (m.intercept || 0) + impact.analyze;
     const cohesion=NX.Dressing?.modifiers(w,c)||0;m.pass=(m.pass||0)+cohesion;m.tackle=(m.tackle||0)+cohesion;
+    const sync=NX.Crossroads.report(w,c).bonus;
+    m.pass+=sync; m.intercept+=sync*.65;
     return m;
   }
   const SPONSOR_TARGETS = [3, 8, 15];
@@ -292,7 +294,8 @@
       if (p.youth) rate *= 1 + (sr(w, c, 'youthCoach') - 50) / 100 + (c.facilities.youth - 1) * 0.06 + staffProject(w,c,'youthCoach')*.15;
     }
     if(NX.ArchiveMarket?.ordinary(w,p))rate*=p.ovr>=85?.45:.70;else if(p.real&&w.classic&&age<26)rate*=1.20;
-    const mins = p.stats.minsRecent || 0; rate *= 0.75 + Math.min(1, mins / 90) * 0.5;
+    const mins = p.stats.minsRecent || 0;
+    rate *= NX.Crossroads.develop(w,p,c,mins); rate *= 0.75 + Math.min(1, mins / 90) * 0.5;
     const fam = M.FAMILY[p.pos];
     const keys = GROW_KEYS[fam];
     if (rate > 0) addXP(w, c, p, keys[rng.int(0, keys.length - 1)], rate * 3.2);

@@ -61,7 +61,7 @@
             other ? field('下次转会分成（%）', sellOn) : null, field('解约金（€，0 为无）', releaseClause), field('进球奖金（€）', goalBonus), field('冠军奖金（€）', titleBonus)]),
       !loan && other ? h('div', { class: 'grid g2' }, field('首付（%）', upfront), field('余款期数', installments), field('满 12 场出场奖金（€）', bonus), field('出售方回购价（€，0 为无）', buyback), field('球员交换', exchange), field('租回原队至赛季末', loanBack)) : null,
       rivals ? h('p', { class: 'warn' }, `已有 ${rivals} 家其他俱乐部提交正式报价。`) : null,
-      field('邮件正文（选填）', note), status,
+      field('邮件正文（选填）', note), h('small',{class:'dim'},'写入「保证首发」或「保证轮换」会影响竞争报价排序。与合同角色一致时，签约后 8 个可用周需兑现 360 / 160 分钟（回租除外）。'), status,
       h('div', { class: 'row between wrap' }, h('small', null, '可用资金 ' + money(c.money - NX.LivingWorld.reserve(w, c.id).cash)), h('button', { class: 'btn primary', type: 'submit' }, '发送正式报价')));
     close = modal(form, { title: '✉ 转会部 · 写邮件' });
   }

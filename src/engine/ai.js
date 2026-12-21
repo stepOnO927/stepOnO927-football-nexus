@@ -139,6 +139,14 @@
       if ((st.mode === 'longBall' || st.mode === 'counter') && kind !== 'pass' && mp > cp) fit += 0.005;
       if (T.tactics.passing === 'short' && kind === 'pass') fit += 0.004;
       if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
+      // Preserve pressured escapes and one-twos. Penalize unproductive chains.
+      const urgent=T.score<D.score && S.minute>=70;
+      if(S.passChain>=2||urgent){
+        const pressure=MG.opps(S,c).some(o=>Math.hypot(o.x-c.x,o.y-c.y)<3.5);
+        const weight=Math.min(4,S.passChain||0)+(urgent?2:0);
+        if(!pressure&&mp<=cp+2)fit-=weight*(S.assistCand===m.id?.005:.0015);
+        if(mp>cp+7&&pc.p>.63)fit+=weight*.002;
+      }
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
       const ins = T.instr || {};
       if ((ins.left || ins.right) && mp > cp) { const leftSide = team === 0 ? lp.y < W / 2 : lp.y > W / 2; if (ins.left === leftSide || ins.right === !leftSide) fit += 0.006; }

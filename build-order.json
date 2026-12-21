@@ -72,7 +72,9 @@
   "src/sim/person-mail.js",
   "src/sim/dressing.js",
   "src/sim/dynasty.js",
-  "src/sim/development.js"
+  "src/sim/development.js",
+  "src/data/crossroads.js",
+  "src/sim/crossroads.js"
  ],
  "ui": [
   "src/ui/core.js",

@@ -117,6 +117,7 @@ jobs:
           node tests/dressing-obey.js
           node tests/dynasty.js
           node tests/repair-0101.js
+          node tests/crossroads.js
           node tests/heritage-obey.js
           node tests/europe-heritage.js
           node tests/real-career-generations.js
