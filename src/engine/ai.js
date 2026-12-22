@@ -152,11 +152,12 @@
       const cutback=label==='倒三角回传';
       if (!pressed && gain<=2 && !cutback && dy<25) {
         fit-=tempo*(flat+(urgent?2:0))*(S.assistCand===m.id?.006:.0025);
-        if(S.assistCand===m.id) fit-=.016;
+        if(S.assistCand===m.id) fit-=.030;
       }
       if (safe && gain>6 && cp<81) fit+=tempo*(.002+Math.min(4,flat)*.0025+(urgent?.003:0));
       if (pc.p>.49 && MG.inBox(team,lp.x,lp.y) && Math.abs(lp.y-W/2)<13 && MG.nearestOpp(S,m).d>1.6)
-        fit+=cutback?.046:(cp<88?.035:.007);
+        fit+=cutback?.085:(cp<88?.075:.019);
+      if (pc.p>.48 && MG.inBox(team,m.x,m.y) && MG.nearestOpp(S,m).d>1.3 && (gain>1 || cutback)) fit+=.088;
       if (cp>63 && cp<87 && gain>4 && safe && Math.abs(lp.y-34)<14) fit+=.012;
       if (cp<38 && gain<0 && MG.nearestOpp(S,m).d<4) fit-=.014;
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
@@ -258,9 +259,13 @@
     }
     if (!pressed && !protect && best.to && best.to.id===S.assistCand && MG.prog(team,best.to.x)<=cp+2 &&
         !MG.inBox(team,best.to.x,best.to.y) && Math.abs(best.to.y-c.y)<24) {
-      const outlet=opts.find(o=>o.ev>best.ev-.022 && ((o.kind==='carry' && o.p>.74) ||
+      const outlet=opts.find(o=>o.ev>best.ev-.037 && ((o.kind==='carry' && o.p>.74) ||
         (o.to && o.to!==best.to && o.p>.70 && MG.prog(team,o.to.x)>cp+3)));
       if(outlet)best=outlet;
+    }
+    if (!pressed && !protect && best.to && best.to.id===S.assistCand && MG.prog(team,best.to.x)<=cp+2 && !MG.inBox(team,best.to.x,best.to.y)) {
+      const split=opts.find(o=>o.to && o.to!==best.to && o.p>.60 && o.ev>best.ev-.065 && MG.prog(team,o.to.x)>cp+4);
+      if(split)best=split;
     }
     if (level >= 2 && best.kind !== 'shot') {
       const shotOpt = opts.find(o => o.kind === 'shot');
