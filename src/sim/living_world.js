@@ -262,7 +262,8 @@
   function sellerScore(w, p, o) {
     const seller = w.clubs[o.seller], buyer = w.clubs[o.buyer], t = o.terms;
     if (!seller) return 1;
-    const ask = NX.Market.askingPrice(w, p, buyer);
+    const recent=(seller.departures||[]).filter(d=>d.to===buyer.id&&d.year>=w.year-2).length;
+    const ask = NX.Market.askingPrice(w, p, buyer)*(1+Math.min(.18,recent*.06));
     if (t.kind === 'loan') {
       if (seller.squad.length <= 18 || p.pos === 'GK' && roster(w, seller).filter(x => x.pos === 'GK').length <= 2) return 0;
       return t.fee / NX.Market.loanFee(w, p) * (p.listed || p.mkt?.kind === 'loan' ? 1.3 : 0.9);
@@ -276,11 +277,20 @@
     const legal = sr(w, seller, 'legal');
     return (paid + clauses * (0.8 + legal / 250) + exchange) / Math.max(1, ask);
   }
+  function pitch(t){
+    const note=String(t.note||'').slice(0,800);
+    if(/不保证|不能保证|无法保证|不承诺|no guarantee|not guaranteed/i.test(note))return null;
+    if(/保证主力|承诺首发|保证首发|guaranteed starter/i.test(note))return {role:'key',target:360};
+    if(/承诺轮换|保证轮换|guaranteed rotation/i.test(note))return {role:'rotation',target:160};
+    return null;
+  }
   function playerScore(w, p, o) {
     const buyer = w.clubs[o.buyer], t = o.terms;
     const verdict = NX.Market.playerVerdict(w, p, buyer, t);
     const development = p.age <= 22 ? (buyer.facilities.training + buyer.facilities.youth) * 0.8 + (t.loanBack ? 2 : 0) : 0;
-    return { ok: verdict.ok, score: verdict.score + development, reasons: verdict.reasons };
+    const promise=pitch(t),trust=p.lastPromise?.club===buyer.id?(p.lastPromise.ok?2:-5):0;
+    const roleFit=promise?(promise.role===t.playtime?3:-6):0;
+    return { ok: verdict.ok, score: verdict.score + development + roleFit + trust, reasons: verdict.reasons };
   }
   function settle(w, o) {
     const p = w.players[o.pid], buyer = w.clubs[o.buyer], seller = w.clubs[o.seller], t = o.terms;
@@ -299,6 +309,15 @@
       ? NX.Market.loanIn(w, buyer, p, { approved: true, fee: t.fee, share: t.share, reservation: o.id })
       : NX.Market.transfer(w, p, buyer, t, { txid: o.id, reservation: o.id, deferred: true });
     if (!deal.ok) return deal;
+    if(seller&&t.kind!=='loan'){
+      seller.departures=(seller.departures||[]).filter(x=>x.year>=w.year-2).slice(-39);
+      seller.departures.push({to:buyer.id,year:w.year,pid:p.id});
+    }
+    const promise=pitch(t);
+    if(promise&&promise.role===t.playtime&&!t.loanBack){
+      p.rolePromise={club:buyer.id,target:promise.target,weeks:0,minutes:0};
+      if(buyer.id===w.userClub)NX.Crossroads.record(w,p.name+' · 8 个可用周承诺 '+promise.target+' 分钟');
+    }
     if (other) NX.Market.transfer(w, other, seller, exchangeTerms, { txid: o.id + ':exchange', reservation: o.id, exchange: true });
     if (seller && t.loanBack) NX.Market.loanIn(w, seller, p, { approved: true, fee: 0, share: 0, reservation: o.id });
     close(w, o, 'signed', `${p.name} 已与 ${buyer.name} 完成${t.kind === 'loan' ? '租借' : '签约'}。\n${termsText(t)}`);

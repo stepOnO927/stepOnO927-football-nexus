@@ -119,7 +119,7 @@
   }
   async function interpret(plan, request) {
     if (!plan) return null;
-    const rolePrompt = characterPrompt + '\n按当前人物身份和游戏数据自然回复，不替别人做决定。';
+    const rolePrompt = characterPrompt + '\n用用户这条消息的语言回复。谈到融入、出场或前途时，依据游戏内的口令熟练度、培养记录和出场承诺，给出具体诉求。资料没有的事不要杜撰，不替别人做决定。';
     const examples = NX.ChatCoaching.roles[plan.identity?.type]?.lesson.map(turn => turn[1]) || [];
     const good = reply => reply&&!!NX.Theychat.cleanDialogue(reply.response)&&/[\p{Script=Han}]/u.test(reply.response)&&
       !/(?:我已|已经).{0,8}(签约|交易|续约|批准)|操作已完成/.test(reply.response) &&

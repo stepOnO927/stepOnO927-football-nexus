@@ -393,7 +393,7 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   // 国家队“伪俱乐部”：供完整比赛引擎使用（不会写入 w.clubs，不改变任何球员的俱乐部归属）
   function teamClub(w, code, ids) {
     const n = BY[code];
-    const c = { id: 'NAT_' + code, name: n.name + '国家队', short: code, colors: natColors(code), squad: ids.slice(), youth: [], staff: {}, formation: '4-3-3', tactics: NX.Tactics ? NX.Tactics.fromTemplate('balanced') : {}, reputation: n.rep, facilities: { stadium: 3, training: 3, youth: 3, medical: 3, commercial: 3 } };
+    const c = { id: 'NAT_' + code, teamLanguage:w.nation?.code===code?w.nation.teamLanguage:null, name: n.name + '国家队', short: code, colors: natColors(code), squad: ids.slice(), youth: [], staff: {}, formation: '4-3-3', tactics: NX.Tactics ? NX.Tactics.fromTemplate('balanced') : {}, reputation: n.rep, facilities: { stadium: 3, training: 3, youth: 3, medical: 3, commercial: 3 } };
     const nation=w.nation?.code===code?w.nation:null;
     if(nation?.formation&&(NX.FORMATIONS[nation.formation]||validFormation(nation.customFormations?.[nation.formation])))c.formation=nation.formation;
     if(nation){c.customFormations=JSON.parse(JSON.stringify(nation.customFormations||{}));c.tacticsSaved=JSON.parse(JSON.stringify(nation.tacticsSaved||[]));c.reactPolicy=nation.reactPolicy||'balanced';}
@@ -663,6 +663,12 @@ SOL|所罗门群岛|🇸🇧|OFC|2|6|3|2|2|47|28|2|6|4|—
   function weekly(w, rng) {
     const N = w.nation; if (!N) return;
     const n = BY[N.code];
+    if(N.training==='language'){
+      const lang=N.teamLanguage||NX.Crossroads.target({id:'NAT_'+N.code});
+      for(const id of new Set(N.squad||[])){
+        const p=w.players[id];if(p&&!p.retired)(p.fluency||={})[lang]=Math.min(100,NX.Crossroads.level(p,lang)+3);
+      }
+    }
     // 财政：政府拨款、赞助、转播（每周） / 员工、日常运营
     fin(w, 'income', 'grant', Math.round((60000 + n.budget * 30000) * N.diffK));
     fin(w, 'income', 'sponsor', Math.round(N.rep * N.rep * 6));

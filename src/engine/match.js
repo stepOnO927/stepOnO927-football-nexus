@@ -740,6 +740,7 @@
       const lx = tx + Math.cos(ang) * off, ly = ty + Math.sin(ang) * off;
       anim(S, { t: 'ball', fx: a.x, fy: a.y, x: lx, y: ly, arc: kind !== 'pass' });
       log(S, 'pass', `${a.ref.short} 的传球失准`, { team: a.team });
+      if(S.trace)(S.trace.lost||=[]).push([a.team,Math.round(a.x),Math.round(a.y)]);
       a.st.losses++; a.st.rating -= 0.05;
       return looseBall(S, lx, ly, a);
     }
@@ -749,7 +750,9 @@
         const ti = Math.max(0.25, (c.tf || 1) * it.t);
         anim(S, { t: 'ball', fx: a.x, fy: a.y, x: ix, y: iy, arc: false, dur: ti });
         setPos(S, it.o, ix, iy, 0, ti);
-        it.o.st.ints++; it.o.st.rating += 0.12; a.st.losses++; a.st.rating -= 0.05;
+        it.o.st.ints++; it.o.st.rating += 0.12;
+        if(S.trace)(S.trace.lost||=[]).push([a.team,Math.round(a.x),Math.round(a.y)]);
+        a.st.losses++; a.st.rating -= 0.05;
         log(S, 'int', `${it.o.ref.short} 拦截了 ${a.ref.short} 的传球！`, { team: it.o.team });
         turnover(S, it.o); return { ok: true, lost: true };
       }
@@ -1019,7 +1022,7 @@
     const out = NX.Keeper.resolveShot(S, a, g, Object.assign({ sk: c.sk, header }, S._shotOpts || {}, S.gkGuess && S.gkGuess.team === (g && g.team) ? { guess: S.gkGuess } : {}), onTarget); S.gkGuess = null;
     const ty = out.target.y;
     const t0 = S.aclock || 0;
-    const shotRec = { min: Math.floor(S.minute), shooter: a.ref.short, team: a.team, d: +c.d.toFixed(1), xg: +(c.xg * c.keep).toFixed(3), onTarget, result: out.result, react: +out.react.toFixed(2), T: +out.T.toFixed(2), save: out.save ? +out.save.p.toFixed(2) : null, dive: out.dive || null, gk: g ? g.ref.short : null };
+    const shotRec = { x: +a.x.toFixed(2), y: +a.y.toFixed(2), min: Math.floor(S.minute), shooter: a.ref.short, team: a.team, d: +c.d.toFixed(1), xg: +(c.xg * c.keep).toFixed(3), onTarget, result: out.result, react: +out.react.toFixed(2), T: +out.T.toFixed(2), save: out.save ? +out.save.p.toFixed(2) : null, dive: out.dive || null, gk: g ? g.ref.short : null };
     (S.shotLog || (S.shotLog = [])).push(shotRec);
     // 门将在反应延迟之后才开始移动（与足球飞行并行）
     if (g && out.gkTo) setPos(S, g, out.gkTo.x, out.gkTo.y, t0 + out.react, Math.max(0.15, out.T - out.react));

@@ -147,7 +147,8 @@
     const view=NX.Nation.teamClub(w,N.code,squad);
     const save=c=>{N.formation=c.formation;N.tactics=JSON.parse(JSON.stringify(c.tactics));N.lineup=JSON.parse(JSON.stringify(c.lineup));N.captain=c.lineup.captain;N.reactPolicy=c.reactPolicy;N.customFormations=JSON.parse(JSON.stringify(c.customFormations||{}));N.tacticsSaved=JSON.parse(JSON.stringify(c.tacticsSaved||[]));NX.TheychatUI?.persist(w);};
     const refresh=()=>w.classic?go('career',{tab:'national',nt:'tactics'}):go('national',{tab:'tactics'});
-    return h('div',{class:'col'},h('div',{class:'competition-header'},h('h2',null,'国家队阵容与战术'),NX.UI.field('集训计划',sel(['recovery','恢复与体能'],['tactical','战术合练'],['technical','技术训练'])(N.training||'tactical',v=>{N.training=v;NX.TheychatUI?.persist(w);}))),
+    return h('div',{class:'col'},h('div',{class:'competition-header'},h('h2',null,'国家队阵容与战术'),NX.UI.field('集训计划',sel(['recovery','恢复与体能'],['tactical','战术合练'],['technical','技术训练'],['language','战术口令合练'])(N.training||'tactical',v=>{N.training=v;NX.TheychatUI?.persist(w);}))),
+      NX.UI.syncPanel(w,view,N),
       NX.UI.lineupEditor(w,view,null,{onChange:save,onRefresh:refresh}));
   }
   const kpi=(label,value)=>h('div',{class:'panel'},h('div',{class:'kpi-l'},label),h('div',{class:'kpi'},String(value)));

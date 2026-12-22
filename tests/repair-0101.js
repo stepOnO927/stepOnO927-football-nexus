@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),NX=require('./load');
 const w=NX.World.create({seed:'audit-1213',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});
-assert.equal(NX.VERSION,'0.10.1');const c=w.clubs[w.userClub],L=w.leagues.find(x=>x.id==='L0'),f={home:L.clubs[0],away:L.clubs[1],comp:'league',key:'audit-f'};
+assert.equal(NX.VERSION,NX.CHANGELOG[0].v);const c=w.clubs[w.userClub],L=w.leagues.find(x=>x.id==='L0'),f={home:L.clubs[0],away:L.clubs[1],comp:'league',key:'audit-f'};
 let K={goals:0,red:0,injury:0,subs:0};
 for(let i=0;i<300;i++){
  const S=NX.Classic.quickSim(w,f,new NX.RNG('qa'+i));

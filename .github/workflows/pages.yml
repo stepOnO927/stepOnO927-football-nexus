@@ -81,6 +81,18 @@ jobs:
           python3 tests/repair-browser.py
           python3 tests/elite-browser.py
           python3 tests/match-economy-browser.py
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && !cancelled()
+        with:
+          name: matchday-preview
+          path: |
+            menu-*.jpg
+            dashboard.jpg
+            dist/index.html
+            dist/sw.js
+            dist/version.json
+            dist/season-worker.js
+          retention-days: 14
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
@@ -117,6 +129,7 @@ jobs:
           node tests/dressing-obey.js
           node tests/dynasty.js
           node tests/repair-0101.js
+          node tests/crossroads.js
           node tests/heritage-obey.js
           node tests/europe-heritage.js
           node tests/real-career-generations.js

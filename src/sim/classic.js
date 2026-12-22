@@ -325,7 +325,7 @@
       S.teams.push(T);
       const register=(x)=>{let z=stats.get(x.p.id);if(!z){z={pid:x.p.id,role:x.role,team:i,st:{mins:0,goals:0,assists:0,rating:6.2+(NX.M.ratingAt(x.p,x.role)-70)/40+rng.float(0,.8)},stamina:x.p.fitness??100,injured:false,red:false,yellow:0};stats.set(x.p.id,z);}return z;};
       active.forEach(register);
-      return {c,T,active,bench,stats,register,subs:0,safety:NX.Club.staffEffects(w,c).injurySafety};
+      return {c,T,active,bench,stats,register,sync:NX.Crossroads.report(w,c).bonus,subs:0,safety:NX.Club.staffEffects(w,c).injurySafety};
     });
     const push=(s,type,min,x,extra={})=>S.events.push({type,min,team:s.T.idx,text:(x?.p?.name||'球员')+' · '+({goal:'进球',sub:'换人',injury:'受伤',red:'红牌',yellow:'黄牌'}[type]||type),...extra});
     const sub=(s,idx,min)=>{
@@ -337,7 +337,7 @@
       push(s,'sub',min,y,{text:x.p.name+' 下场，'+p.name+' 上场',out:x.p.id,in:p.id});return true;
     };
     const atk=x=>({ST:6,CF:6,LW:4,RW:4,CAM:3.5,LM:2.5,RM:2.5,CM:1.6,CDM:.7,LB:.6,RB:.6,CB:.5,GK:0}[x.role]??1)*(.5+NX.M.ratingAt(x.p,x.role)/100);
-    const strength=s=>NX.U.avg(s.active.map(x=>NX.M.ratingAt(x.p,x.role)+(s.register(x).stamina-70)/12))+(NX.Club.sr(w,s.c,'head')-50)/12+(s.c.formIdx||0)*2;
+    const strength=s=>NX.U.avg(s.active.map(x=>NX.M.ratingAt(x.p,x.role)+(s.register(x).stamina-70)/12))+(NX.Club.sr(w,s.c,'head')-50)/12+(s.c.formIdx||0)*2+s.sync*.55;
     const tactical=(s,o)=>{
       const t=s.T.tactics,b=o.T.tactics;
       return clamp((t.tempo??3)-3,-2,2)*.025+(t.counter&&((b.line??3)>=4)? .12:0)+(t.passing==='long'&&(b.press??3)>=4?.09:0)-(t.passing==='short'&&(b.press??3)>=4?.07:0)+((t.press??3)>=4&&NX.U.avg(s.active.map(x=>s.register(x).stamina))>=75?.055:0);

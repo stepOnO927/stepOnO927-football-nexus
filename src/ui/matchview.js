@@ -630,6 +630,7 @@
         h('div', { class: 'grid', style: { gridTemplateColumns: '1fr 1.3fr 1fr' } }, h('div', { class: 'panel' }, h('h3', null, a.short + ' 评分'), rt(0)),
           h('table', { class: 't' }, h('tbody', null, row('控球回合', a.stats.possTurns, b.stats.possTurns), row('射门', a.stats.shots, b.stats.shots), row('射正', a.stats.onTarget, b.stats.onTarget), row('xG(预期进球)', a.stats.xg.toFixed(2), b.stats.xg.toFixed(2)), row('传球成功', `${a.stats.passOk}/${a.stats.passes}`, `${b.stats.passOk}/${b.stats.passes}`), row('抢断', a.stats.tackles, b.stats.tackles), row('扑救', a.stats.saves, b.stats.saves), row('角球', a.stats.corners, b.stats.corners), row('越位', a.stats.offsides, b.stats.offsides), row('犯规', a.stats.fouls, b.stats.fouls), row('黄/红牌', `${a.stats.yellows}/${a.stats.reds}`, `${b.stats.yellows}/${b.stats.reds}`), row('技能释放', a.stats.skills, b.stats.skills))),
           h('div', { class: 'panel' }, h('h3', null, b.short + ' 评分'), rt(1))),
+        S.trace?h('details',{class:'panel'},h('summary',null,'战术复盘 · 射门、传球与跑位'),NX.ReplayUI.board(S.trace,NX.MatchReplay.analysis(S),[a.name,b.name])):null,
         h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn primary', onclick: () => { document.querySelectorAll('.modal-bg').forEach(x => x.remove()); R.stop(); params.back ? params.back() : go('menu'); } }, params.fixture ? '返回俱乐部' : '返回'))), { title: params.title || '比赛结果', locked: true });
     }
     // ---- 换人 / 战术 ----

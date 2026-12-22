@@ -11,7 +11,12 @@ function run(w,kind='week'){
    if(!worker){
     worker=new Worker(new URL('season-worker.js?v='+encodeURIComponent(NX.BUILD),location.href));
     worker.onerror=()=>pending?.done(null,true);worker.onmessageerror=()=>pending?.done(null,true);
-    worker.onmessage=e=>{const p=pending,d=e.data;if(!p||d?.id!==p.id)return;if(d.error||d.build!==NX.BUILD||!d.world){p.done(null,true);return;}p.done(d);};
+    worker.onmessage=e=>{const p=pending,d=e.data;if(!p||d?.id!==p.id)return;if(d.progress&&d.build===NX.BUILD){
+      const {done,total,label,closing}=d.progress;
+      NX.UI.busy?.(true,closing?label:'第 '+w.week+' 周 · '+done+'/'+total+' 场  '+label,closing?.94:.9*done/Math.max(1,total));
+      return;
+    }
+    if(d.error||d.build!==NX.BUILD||!d.world){p.done(null,true);return;}p.done(d);};
    }
    worker.postMessage({id,kind,world:w,build:NX.BUILD});
   }catch(e){done(null,true);}

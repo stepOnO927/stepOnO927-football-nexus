@@ -7,6 +7,17 @@ const agenda={talent:'引援和青训',cost:'成本与财务',brand:'品牌与�
 function room(w){
  const r=D.room(w),root=h('div',{class:'col'},h('h2',null,'更衣室与管理层'),h('div',{class:'competition-home'},panel('凝聚力',h('div',{class:'kpi'},r.cohesion+'/100')),panel('活跃群体',h('div',{class:'kpi'},r.groups.length)),panel('内部冲突',h('div',{class:'kpi'},r.factions.length)),panel('管理分歧',h('div',{class:'kpi'},r.disputes.length+r.conflicts.length))));
  const c=w.clubs[w.userClub],Y=NX.Dynasty,P=Y.politics(w,c),record=Y.record(w,c),f=NX.Season.userFixtures(w)[0],opp=f&&w.clubs[f.home===c.id?f.away:f.home],plan=Y.report(w,c,opp);
+ const rift=c.rift;
+ if(rift&&w.players[rift.senior]&&w.players[rift.junior]){
+   const {senior,junior,decision,remaining}=rift;
+   const pick=choice=>{if(NX.Crossroads.resolve(w,choice)){persist(w);NX.UI.refresh();}else toast('本次谈话无法进行，请检查体能与名单。','bad');};
+   const duo=[w.players[senior],w.players[junior]];
+   root.append(panel('位置之争 · 还剩 '+remaining+' 周',h('div',{class:'grid g2'},duo.map((p,i)=>h('div',{class:'panel col'},h('b',null,p.name),p.age+' 岁 · 士气 '+p.morale+' · 体能 '+Math.round(p.fitness),
+     !decision?btn('承诺给他 45 分钟',()=>pick(i?'junior':'senior')):null))),
+     decision?decision==='joint'?'两人已共同加练，等待更衣室反馈。':w.players[rift[decision]].name+' · 已上场 '+rift.minutes+' / 45 分钟':
+     [h('small',null,'只计算承诺之后的一线队比赛。失信会影响训练搭档，搁置争执也会损伤士气。'),
+     btn('一起加练和解 · 各消耗 5 体能，需双方体能 ≥65',()=>pick('joint'),true)]));
+ }
  root.append(panel('王朝 · 智能教练',h('b',null,plan.coach+' · '+plan.rating+'级 · '+plan.label),h('div',{class:'hint'},record?('执教 '+record.matches+'场 · '+record.wins+'胜 '+record.draws+'平 '+record.losses+'负 · '+record.goals+'进球 / '+record.against+'失球'):'尚无本版本执教记录'),
  h('div',{class:'hint'},'历任俱乐部：'+Object.entries(record?.clubs||{}).map(([id,x])=>(w.clubs[id]?.name||id)+' '+x.first+'–'+x.last+' · '+x.matches+'场').join('；')),
  opp?h('div',{class:'col'},h('b',null,'对手研究：'+opp.name+' · 样本 '+plan.sample+' 场'),plan.notes.map(x=>h('div',{class:'hint'},x)),plan.rival?h('div',{class:'hint'},'历史交锋 '+plan.rival.matches+' 场 / '+plan.rival.wins+' 胜'):null,btn('采用教练建议',()=>{if(Y.apply(w,c,opp)){persist(w);toast('已更新战术建议');go('career',{tab:'dressing'});}})):null));

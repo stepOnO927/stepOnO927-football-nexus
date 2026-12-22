@@ -91,6 +91,7 @@
     for (const c of Object.values(w.clubs)) { c.fin.season = { income: {}, expense: {} }; }
     for (const p of Object.values(w.players)) { p.stats = { apps: 0, goals: 0, assists: 0, cs: 0, rsum: 0, yel: 0, minsRecent: 0 }; }
     NX.Development?.startSeason(w);
+    NX.Crossroads.intake(w);
   }
   function table(w, lid) {
     const T = w.season.tables[lid];
@@ -209,12 +210,17 @@
     if (NX.World2 && !S._quick) NX.World2.afterMatchXP(w, S); // 独家技能经验
     // 年度颁奖素材：本场最佳进球（距离最远）与最佳扑救（被扑出射门的 xG 最高）
     if (S.hl) { const H = w.season.hl || (w.season.hl = { goal: null, save: null }); for (const g of S.hl.goals) if (!H.goal || g.dist > H.goal.dist) H.goal = Object.assign({ week: w.week, fx: f.key }, g); for (const s of S.hl.saves) if (!H.save || s.xg > H.save.xg) H.save = Object.assign({ week: w.week, fx: f.key }, s); }
+    NX.Crossroads.fixture(w,f,S);
     // 球员统计
     for (const ps of (S._quick?S._ps:NX.Match.playerStats(S))) {
       const p = w.players[ps.pid]; if (!p) continue;
       const club = ps.team === 0 ? hc : ac;
       if (ps.st.mins > 0) {
         p.stats.apps++; p.stats.goals += ps.st.goals; p.stats.assists += ps.st.assists; p.stats.rsum += ps.st.rating; p.stats.minsRecent = (p.stats.minsRecent || 0) + ps.st.mins;
+        if(club.id===w.userClub&&p.career.apps===0&&p.age<=21){
+          NX.Crossroads.remember(w,p,'一线队首秀 · '+hc.short+' '+hs+'–'+as+' '+ac.short);
+          NX.Theychat.notifyPlayer(w,p.id,'第一次穿这身球衣出场，我会一直记得今天。谢谢你给我机会！');
+        }
         p.career.apps++; p.career.goals += ps.st.goals; p.career.assists += ps.st.assists;
         if ((ps.role||p.pos) === 'GK' && S.teams[1 - ps.team].score === 0 && ps.st.mins >= 60) p.stats.cs++;
         if (ps.st.goals) w.season.scorers[p.id] = (w.season.scorers[p.id] || 0) + ps.st.goals;
@@ -275,11 +281,20 @@
   }
   // ---------- 周推进 ----------
   // userMatches: { fixtureKey: MatchState }（玩家亲自比赛/观战的结果）
-  function advanceWeek(w, userMatches = {}) {
+  function advanceWeek(w, userMatches = {}, progress) {
     if (w.week > NX.Classic.lastWeek(w)) { const { r, save } = NX.World.rngOf(w); endSeason(w, r); if(w.classic&&w.nation)NX.Nation.newSeason(w,r); NX.Deals.tick(w); NX.News.issue(w); save(); return { ended: true }; }
     const t0 = Date.now();
     const fx = pendingFixtures(w);
-    for (const f of fx) playFixture(w, f, userMatches[f.key]);
+    let done=0;
+    for (const f of fx) {
+      playFixture(w, f, userMatches[f.key]);
+      done++;
+      if(progress&&(done%12===0||done===fx.length||f.home===w.userClub||f.away===w.userClub)){
+        const r=w.season.played[f.key];
+        progress(done,fx.length,r?w.clubs[f.home].short+' '+r.h+'–'+r.a+' '+w.clubs[f.away].short:'');
+      }
+    }
+    progress?.(done,fx.length,'结算工资、训练与商业合作',true);
     finishWeek(w);
     return { ms: Date.now() - t0, results: fx.length };
   }
@@ -317,6 +332,7 @@
     continentalAdvance(w);
     const homes = new Set(fx.map(f => f.home));
     NX.Development?.weekly(w);
+    NX.Crossroads.weekly(w);
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
       const staff = NX.Club.staffEffects(w,c);
@@ -357,6 +373,7 @@
     if (w.mode !== 'national') NX.Theychat.weekly(w);
     NX.Boss.tick(w);
     for(const c of Object.values(w.clubs))NX.Club.finalizeWeek(w,c);
+    NX.Crossroads.recap(w);
     delete w.weekDay;
     w.week++;
     NX.PersonMail?.tick(w);
@@ -403,6 +420,15 @@
       summary.tables[L.id] = tb.map(r => ({ id: r.id, name: w.clubs[r.id].name, pts: r.pts, gd: r.gd }));
       const champ = w.clubs[tb[0].id]; champ.titles++; summary.champions[L.id] = champ.id;
       NX.News.add(w, 'title', `${champ.name} 加冕 ${L.name} 冠军！`, `${year} 赛季以 ${tb[0].pts} 分登顶。`, { club: champ.id });
+      if(w.classic&&L.tier===0){
+        const prior=champ.titleRun;
+        champ.titleRun={league:L.id,year,count:prior?.year===year-1&&prior.league===L.id?prior.count+1:1};
+        if(champ.titleRun.count>=2){
+          const bonus=Math.round(champ.squad.reduce((sum,id)=>sum+(w.players[id].stats.apps>=5?w.players[id].wage||0:0),0)*Math.min(3,champ.titleRun.count-1));
+          champ.money-=bonus;NX.Club.book(champ,'expense','retention',bonus);
+          NX.News.add(w,'title',champ.name+' · '+champ.titleRun.count+' 连冠','主力阵容获得卫冕奖金 '+NX.U.money(bonus)+'。',{club:champ.id});
+        }
+      }
       champ.squad.forEach(id => { const p = w.players[id]; if (p.stats.apps >= 5) p.honors.push(`${year} ${L.name}冠军`); });
       tb.forEach((r, i) => { const c = w.clubs[r.id]; const prize = Math.round(PRIZE[L.tier][0] * Math.pow(PRIZE[L.tier][1], i)); c.money += prize; NX.Club.book(c, 'income', 'prize', prize); c.seasons.push({ y: year, league: L.name, tier: L.tier, pos: i + 1, pts: r.pts, gf: r.gf, ga: r.ga }); });
     }
@@ -508,6 +534,11 @@
     const fi = w.freeAgents.indexOf(p.id); if (fi >= 0) w.freeAgents.splice(fi, 1);
     p.retired = true; p.retiredYear = w.year; p.club = null;
     const legend = p.career.apps >= 150 || p.honors.length >= 4 || p.ovr >= 88;
+    if(c&&c.id===w.userClub&&legend&&p.professionalism>=65){
+      const staff=NX.World.genStaff(w,rng,'youthCoach',Math.min(88,p.ovr),{cn:p.name,latin:p.latin||p.name,nat:p.nat});
+      staff.age=p.age;staff.real=!!p.real;staff.formerPlayer=p.id;w.staffFree.push(staff.id);
+      NX.News.add(w,'retire',p.name+' 转任青训教练','可从管理层邀请他回到俱乐部。',{club:c.id});
+    }
     if (legend) { w.history.legends.push({ id: p.id, name: p.name, y: w.year, apps: p.career.apps, goals: p.career.goals, honors: p.honors.length }); }
     if (legend || (c && c.id === w.userClub)) NX.News.add(w, 'retire', `${p.name} 宣布退役`, `生涯出场 ${p.career.apps} 次，进球 ${p.career.goals}，荣誉 ${p.honors.length} 项。`, { player: p.id });
     // 退役球员转职
