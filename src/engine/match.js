@@ -801,6 +801,12 @@
     if (rec && (Math.abs(rec.x - tx) > 0.05 || Math.abs(rec.y - ty) > 0.05)) setPos(S, rec, tx, ty, 0, c.tf || 0.6);
     T.stats.passOk++; a.st.passOk++; a.st.rating += kind === 'pass' ? 0.02 : 0.05;
     if (MG.inBox(a.team, tx, ty)) { a.st.key++; a.st.rating += 0.12; }
+    // Track territorial stagnation, not the number of passes in a good move.
+    const start = MG.prog(a.team,a.x), end = MG.prog(a.team,tx);
+    if (!S.passChain || !S.buildUp || S.buildUp.team!==a.team) S.buildUp={team:a.team,base:start,flat:0};
+    const b=S.buildUp;
+    if (end>=b.base+7 || (Math.abs(ty-a.y)>25 && end>=start-4)) { b.flat=0; b.base=end; }
+    else b.flat=Math.min(6,b.flat+1);
     S.passChain++; S.assistCand = a.id;
     if (rec) {
       giveBall(S, rec); rec.fromCross = kind === 'cross' || kind === 'long'; // 高空来球：可以头球攻门 / 头球摆渡

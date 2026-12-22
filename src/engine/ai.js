@@ -106,12 +106,19 @@
         const s = NX.Match.calcShot(S, c, header, null);
         const noLong = (T.instr || {}).noLong && s.d > 20;
         let ev = s.d > 35 || (header && s.d > 18) || (noLong && s.p < 0.12) ? -1 : (s.p * reactF * LPm.shotW + 0.05 * s.pOT * s.keep - (1 - s.p) * 0.01) * wMul(s.d > 20 ? pr.longShot : pr.shoot);
+        if(s.d<22 && s.p>=.055 && ev>0) ev=ev*1.15+.006;
+        if(s.d<16 && s.p>=.12 && ev>0) ev+=.018;
+        if(s.d>23 && s.p<.05 && !late && T.ap>NX.Match.AP.shot)ev*=.76;
         if (late) ev *= 1.4;
         if (T.ap <= NX.Match.AP.shot) ev *= 1.15;
         opts.push({ a: { type: header ? 'header' : 'shot', from: c.id }, ev, kind: 'shot', label: header ? '头球攻门' : s.d > 20 ? '远射' : '射门', p: s.p, xg: s.xg });
       }
     }
     const cp = MG.prog(team, c.x);
+    const flat=S.passChain && S.buildUp?.team===team ? S.buildUp.flat : 0;
+    const pressed=MG.nearestOpp(S,c).d<3.5;
+    const protect=T.score>D.score && S.minute>=80;
+    const tempo=protect ? 0.32 : (late ? 1.35 : 1);
     // 传球（脚下 / 提前量 / 回做 / 转移 / 传中）
     for (const id of T.on) {
       const m = S.P[id]; if (m === c || m.off) continue;
@@ -141,12 +148,18 @@
       if (T.tactics.passing === 'long' && kind !== 'pass') fit += 0.004;
       // Preserve pressured escapes and one-twos. Penalize unproductive chains.
       const urgent=T.score<D.score && S.minute>=70;
-      if(S.passChain>=2||urgent){
-        const pressure=MG.opps(S,c).some(o=>Math.hypot(o.x-c.x,o.y-c.y)<3.5);
-        const weight=Math.min(4,S.passChain||0)+(urgent?2:0);
-        if(!pressure&&mp<=cp+2)fit-=weight*(S.assistCand===m.id?.005:.0015);
-        if(mp>cp+7&&pc.p>.63)fit+=weight*.002;
+      const safe=pc.p>.64, gain=mp-cp;
+      const cutback=label==='倒三角回传';
+      if (!pressed && gain<=2 && !cutback && dy<25) {
+        fit-=tempo*(flat+(urgent?2:0))*(S.assistCand===m.id?.006:.0025);
+        if(S.assistCand===m.id) fit-=.030;
       }
+      if (safe && gain>6 && cp<81) fit+=tempo*(.002+Math.min(4,flat)*.0025+(urgent?.003:0));
+      if (pc.p>.49 && MG.inBox(team,lp.x,lp.y) && Math.abs(lp.y-W/2)<13 && MG.nearestOpp(S,m).d>1.6)
+        fit+=cutback?.085:(cp<88?.075:.019);
+      if (pc.p>.48 && MG.inBox(team,m.x,m.y) && MG.nearestOpp(S,m).d>1.3 && (gain>1 || cutback)) fit+=.088;
+      if (cp>63 && cp<87 && gain>4 && safe && Math.abs(lp.y-34)<14) fit+=.012;
+      if (cp<38 && gain<0 && MG.nearestOpp(S,m).d<4) fit-=.014;
       if (m.ref.pos === 'GK' && (S.gkLoop || 0) >= 1) fit -= 0.02 * S.gkLoop;
       const ins = T.instr || {};
       if ((ins.left || ins.right) && mp > cp) { const leftSide = team === 0 ? lp.y < W / 2 : lp.y > W / 2; if (ins.left === leftSide || ins.right === !leftSide) fit += 0.006; }
@@ -174,7 +187,7 @@
           const tc = NX.Match.calcThrough(S, c, m, pt.x, pt.y, null);
           if (tc.p <= 0) continue;
           const v2 = look(m, pt.x, pt.y, 2);
-          const fit = (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'centralPenetration' ? 0.005 : 0) + (m.plan && m.plan.beh === 'runInBehind' ? 0.003 : 0);
+          const fit = (tc.p>.55 && MG.inBox(team,pt.x,pt.y) && Math.abs(pt.y-34)<12 && cp<88 ? .038:0) + (st.mode === 'counter' || st.mode === 'fastAttack' || st.mode === 'centralPenetration' ? 0.005 : 0) + (m.plan && m.plan.beh === 'runInBehind' ? 0.003 : 0);
           opts.push({ a: { type: 'through', from: c.id, to: m.id, x: pt.x, y: pt.y }, ev: util(tc.p * reactF, v2, pr.through, lossCost(S, team, (c.x + pt.x) / 2, (c.y + pt.y) / 2, cur), 2, pt.x, fit), kind: 'through', label: '直塞身后', p: tc.p, to: m });
         }
       }
@@ -192,7 +205,7 @@
       if (level >= 1 && T.ap - cCost >= NX.Match.AP.shot) v = Math.max(v, shotPot(S, c, tx, ty, false, LPm));
       const inward = (c.y < W / 2) === (ty > c.y) && Math.abs(angDeg) >= 35;
       const w = inward ? pr.cutInside * 0.6 + pr.progress * 0.4 : pr.progress;
-      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
+      opts.push({ a: { type: 'carry', from: c.id, x: tx, y: ty }, ev: util(cc.p, v, w, lossCost(S, team, tx, ty, cur), cCost, tx, -(cCost - 1) * 0.01 + (cc.p>.76 && !pressed && cp<85 && Math.abs(angDeg)<45 ? tempo*(.003+.0015*flat) : 0)), kind: 'carry', label: inward ? '内切带球' : '带球推进', p: cc.p });
       if (T.ap >= 2 + Math.min(2, c.carries || 0) && angDeg !== 70 && angDeg !== -70) {
         const r2 = range + 3; const dx = clamp(c.x + Math.cos(ang) * dir * r2, 1, 104), dy = clamp(c.y + Math.sin(ang) * r2, 1.5, 66.5);
         let dc = NX.Match.calcDribble(S, c, dx, dy, null);
@@ -243,6 +256,16 @@
       const apSkill = d.eff.apTeam && T.ap >= 3;
       const costOK = T.ap - d.ap >= (best.a.type === 'end' ? 1 : NX.Match.preview(S, best.a).ap);
       if ((relevant || apSkill) && costOK && (d.ult ? best.kind === 'shot' || S.minute > 60 : true)) { record(S, c, opts, '发动技能 ' + d.name); return { type: 'skill', from: c.id, skill: sid }; }
+    }
+    if (!pressed && !protect && best.to && best.to.id===S.assistCand && MG.prog(team,best.to.x)<=cp+2 &&
+        !MG.inBox(team,best.to.x,best.to.y) && Math.abs(best.to.y-c.y)<24) {
+      const outlet=opts.find(o=>o.ev>best.ev-.037 && ((o.kind==='carry' && o.p>.74) ||
+        (o.to && o.to!==best.to && o.p>.70 && MG.prog(team,o.to.x)>cp+3)));
+      if(outlet)best=outlet;
+    }
+    if (!pressed && !protect && best.to && best.to.id===S.assistCand && MG.prog(team,best.to.x)<=cp+2 && !MG.inBox(team,best.to.x,best.to.y)) {
+      const split=opts.find(o=>o.to && o.to!==best.to && o.p>.60 && o.ev>best.ev-.065 && MG.prog(team,o.to.x)>cp+4);
+      if(split)best=split;
     }
     if (level >= 2 && best.kind !== 'shot') {
       const shotOpt = opts.find(o => o.kind === 'shot');
