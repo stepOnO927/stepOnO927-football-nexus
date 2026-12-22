@@ -218,9 +218,13 @@
       const d = Math.hypot(m.x - gk.x, m.y - gk.y), pr = press(m), prog = MG.prog(t, m.x);
       const kind = NX.Match.passKind(S, gk, m.x, m.y);
       const c = NX.Match.calcPass(S, gk, m.x, m.y, kind, m, null);
+      if(c.offside)continue;
       let v = c.p * (0.2 + prog / 105 * 0.6) - (1 - c.p) * (prog < 35 ? 0.9 : 0.3);
       let label = d < 32 ? '短传' : '长传';
       if (pr < 6 && prog < 35) v -= 0.4; // 不传给被逼抢的后卫
+      if (m.id===S.assistCand && pr<9) v-=.18;
+      if (pr>7 && prog>23 && c.p>.75 && Math.abs(m.y-34)>14) v+=.08;
+      if (S.minute>=78 && S.teams[t].score<S.teams[1-t].score && prog>40 && c.p>.5) v+=.13;
       if (loop && prog < 30) v -= 1;      // 防止门将与后卫无限回传
       if (d < 35 && pr > 10 && prog > 30 && S.possSince > S.clock - 4) { v += 0.15; label = '快速手抛球'; }
       if (kind !== 'pass') v += (kic - 65) / 150 + (gk.prof ? (gk.prof.distLong - 1) * 0.15 : 0);

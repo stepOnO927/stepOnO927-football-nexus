@@ -287,6 +287,13 @@
     // 保证持球人附近至少有两个接应点
     const near = decided.filter(d => d.best === 'support').length;
     if (near < 2) decided.filter(d => !['restDef', 'boxAttack', 'coverCB', 'coverFB'].includes(d.best) && fam(d.m) === 'M').sort((a, b) => dist(a.m, c) - dist(b.m, c)).slice(0, 2 - near).forEach(d => { d.best = 'support'; });
+    if (wide && cp>83) {
+      // Leave a trailing midfielder open for the cutback without vacating rest defence.
+      const trail=decided.filter(o=>fam(o.m)==='M' && !rest.has(o.m.id) &&
+        ['support','hold','findSpace','dropDeep'].includes(o.best))
+        .sort((a,b)=>dist(a.m,c)-dist(b.m,c))[0];
+      if(trail)trail.best='edgeBox';
+    }
     // 生成计划
     for (const d of decided) {
       const m = d.m;
@@ -327,6 +334,15 @@
     if (order[1]) plan(order[1], counter ? 'counterPress' : 'cover', counter ? goalSide(3) : goalSide(7.5, (W / 2 - c.y) * 0.1), 4, counter ? '协同反抢' : '在第一防守人身后协防，防止被直接突破');
     // 第三防守人：封堵最危险的传球线路
     const threats = MG.onPitch(S, c.team).filter(o => o !== c && !isKeeper(o)).map(o => ({ o, v: dangerOf(S, c.team, o) })).sort((a, b) => b.v - a.v);
+    if(cDist<29 && Math.abs(c.y-W/2)>10){
+      // Cover the passing lane to the late runner rather than sending both defenders wide.
+      const runner=threats.find(({o})=>Math.abs(o.y-W/2)<10 && Math.abs(o.x-ownGoalX)<21);
+      if(runner && order[1] && !counter){
+        const o=runner.o;
+        plan(order[1],'blockLane',{x:o.x*.72+c.x*.28,y:o.y*.72+c.y*.28},2,'封住底线倒三角，保护点球点');
+        threats.splice(threats.indexOf(runner),1);
+      }
+    }
     const third = order.slice(2).find(m => fam(m) !== 'D' || cDist < 30);
     if (third && threats[0]) { const o = threats[0].o; plan(third, 'blockLane', { x: c.x + (o.x - c.x) * 0.5, y: c.y + (o.y - c.y) * 0.5 }, 3, `封堵 ${c.ref.short} → ${o.ref.short} 的传球线路`); }
     // 高位逼抢：团队分工（不是所有人冲向足球）
