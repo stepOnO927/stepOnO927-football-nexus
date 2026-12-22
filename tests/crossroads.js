@@ -49,3 +49,13 @@ for(let i=0;i<8;i++){
  assert.equal(X.partner(w,c),null);
 }
 console.log('Commercial choices and idempotency passed.');
+
+const duo=c.squad.map(id=>w.players[id]).filter(p=>p.club===c.id).slice(0,2);
+c.rift={senior:duo[0].id,junior:duo[1].id,remaining:3};
+assert.ok(X.resolve(w,'junior'));
+assert.equal(X.resolve(w,'joint'),false);
+X.fixture(w,{home:c.id,away:'other'},{_quick:true,_ps:[{pid:duo[1].id,team:0,st:{mins:51}}]});
+assert.equal(c.rift.minutes,51);
+const beforeTrust=X.choices(w,c)[0].reward;
+c.partnerTrust=5;
+assert.ok(X.choices(w,c)[0].reward>beforeTrust);

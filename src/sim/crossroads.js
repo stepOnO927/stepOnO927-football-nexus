@@ -177,6 +177,54 @@
     notes.unshift({year:w.year,week:w.week,msg});notes.length=Math.min(12,notes.length);
     record(w,p.name+' · '+msg);
   }
+  // A dispute runs on the calendar, even when the user simulates several weeks.
+  function resolve(w,choice){
+    const c=w.clubs[w.userClub],r=c?.rift;
+    if(!r||!['senior','junior','joint'].includes(choice)||r.decision)return false;
+    const pair=[w.players[r.senior],w.players[r.junior]];
+    if(pair.some(p=>!p||p.retired||p.club!==c.id))return false;
+    const joint=choice==='joint';
+    if(joint&&pair.some(p=>p.fitness<65))return false;
+    r.decision=choice;r.minutes=0;
+    for(const [i,p] of pair.entries()){
+      const backed=p.id===r[choice],change=joint?2:backed?5:-5;
+      p.morale=clamp(p.morale+change,0,100);
+      if(joint)p.fitness-=5;
+      remember(w,p,(joint?'一起加练，尝试修复关系':backed?'主帅支持我竞争首发':'主帅支持了我的竞争对手')+' · '+pair[1-i].name);
+    }
+    return true;
+  }
+  function rivalry(w,c){
+    const key=w.year+'-'+w.week;
+    if(c.riftWeek===key)return;
+    c.riftWeek=key;
+    const r=c.rift;
+    if(r){
+      const pair=[w.players[r.senior],w.players[r.junior]];
+      if(pair.some(p=>!p||p.retired||p.club!==c.id)){delete c.rift;return;}
+      if(--r.remaining>0)return;
+      const kept=r.decision==='joint'||(r.decision&&r.minutes>=45);
+      for(const p of pair){
+        const effect=kept?3:r.decision&&r[r.decision]===p.id?-9:-3;
+        p.morale=clamp(p.morale+effect,0,100);
+        remember(w,p,kept?'更衣室谈判兑现，争执平息':'首发争执悬而未决，对教练失望');
+      }
+      const allies=c.squad.map(id=>w.players[id]).filter(p=>p&&!pair.includes(p)&&pair.some(q=>[p.mentor,p.mate].includes(q.id)));
+      for(const p of allies)p.morale=clamp(p.morale+(kept?1:-2),0,100);
+      record(w,'更衣室 · '+(kept?'和解':'失信')+'，波及 '+allies.length+' 名队友');
+      delete c.rift;return;
+    }
+    if(w.week%8!==3)return;
+    const team=c.squad.map(id=>w.players[id]).filter(p=>p&&!p.retired&&!p.injury&&!p.ban);
+    for(const junior of team.filter(p=>p.age<=23&&!c.lineup.slots.includes(p.id)).sort((a,b)=>a.morale-b.morale)){
+      const senior=team.find(p=>p.age>=26&&p.pos===junior.pos&&c.lineup.slots.includes(p.id));
+      if(!senior)continue;
+      c.rift={senior:senior.id,junior:junior.id,remaining:3};
+      remember(w,junior,'向 '+senior.name+' 挑战首发位置');
+      NX.Theychat.notifyPlayer(w,junior.id,'我和'+senior.name+'踢同一个位置。能给我一次首发机会吗？请到更衣室谈谈。');
+      break;
+    }
+  }
   function circles(w,c){
     const group=c.squad.map(id=>w.players[id]).filter(p=>p&&!p.retired);
     const known=new Map(group.map(p=>[p.id,p]));
@@ -225,7 +273,7 @@
   function choices(w,c){
     const from=(NX.hashStr(w.seed+c.id+w.year)+Math.floor(w.week/4))%4;
     const base=Math.max(8000,Math.round((c.reputation||40)**2*18));
-    return [from,(from+1)%4].map(i=>({...campaigns[i],i,cost:Math.round(base*campaigns[i].cost),reward:Math.round(base*campaigns[i].reward)}));
+    return [from,(from+1)%4].map(i=>({...campaigns[i],i,cost:Math.round(base*campaigns[i].cost),reward:Math.round(base*campaigns[i].reward*(1+(c.partnerTrust||0)*.04))}));
   }
   function book(c,amount){
     c.money+=amount;
@@ -240,7 +288,14 @@
   }
   function fixture(w,f,S){
     const c=w.clubs[w.userClub],a=c?.project;
-    if(!a||a.i!==0||![f.home,f.away].includes(c.id))return;
+    if(!c||![f.home,f.away].includes(c.id))return;
+    const r=c.rift;
+    if(r?.decision&&r.decision!=='joint'){
+      const selected=r[r.decision];
+      const line=(S._quick?S._ps:NX.Match.playerStats(S)).find(ps=>(ps.pid||ps.ref?.id)===selected);
+      r.minutes+=(line?.st?.mins||0);
+    }
+    if(!a||a.i!==0)return;
     const side=f.home===c.id?0:1;
     for(const ps of S._quick?S._ps:NX.Match.playerStats(S)){
       const p=w.players[ps.pid||ps.ref?.id];
@@ -250,7 +305,7 @@
   function weekly(w){
     if(w.mode==='national')return;
     const s=state(w),c=w.clubs[w.userClub],a=c.project;
-    circles(w,c);
+    circles(w,c);rivalry(w,c);
     if(c.brandLock>0)c.brandLock--;
     if(c.dividend){
       const part=Math.ceil(c.dividend.left/c.dividend.weeks);book(c,-part);
@@ -269,7 +324,11 @@
       a.skip=w.season.results.length;
       if(a.end<=w.week||a.year!==w.year){
         const ok=a.progress>=a.goal;
+        c.partnerTrust=clamp((c.partnerTrust||0)+(ok?1:-1),-5,5);
         if(ok){book(c,a.reward);c.fans+=a.fans;}
+        const ledger=c.partnerHistory||=[];
+        ledger.unshift({name:a.name,year:w.year,week:w.week,net:(ok?a.reward:0)-a.cost,ok});
+        ledger.length=Math.min(8,ledger.length);
         const msg=a.name+' '+a.progress+'/'+a.goal+(ok?' 达标 · 净赚 '+NX.U.money(a.reward-a.cost)+' · 球迷 +'+a.fans:' 未达标 · 损失 '+NX.U.money(a.cost));
         record(w,msg);NX.News.add(w,'world',c.name+' · 商业结算',msg);delete c.project;
       }
@@ -286,5 +345,5 @@
       events:s.log.filter(l=>l.year===w.year&&l.week===w.week).map(l=>l.msg)});
     s.history.length=Math.min(10,s.history.length);
   }
-  NX.Crossroads={partner,decide,remember,circles,intake,develop,level,native,report,choices,sign,weekly,recap,fixture,record,target};
+  NX.Crossroads={resolve,partner,decide,remember,circles,intake,develop,level,native,report,choices,sign,weekly,recap,fixture,record,target};
 })(globalThis.NX);
