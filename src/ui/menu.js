@@ -103,6 +103,7 @@
         const eras = Object.values(NX.ClubArchive.eras).filter(e => e.club === st.realClub).sort((a,b)=>b.era-a.era);if(!eras.length&&NX.ClubArchive.clubs[st.realClub])eras.push(NX.ClubArchive.clubs[st.realClub]);
         const selected = NX.ClubArchive.club(st.realClub,st.realEra);
         body.appendChild(h('div', { class: 'panel' }, h('h3', null, '选择俱乐部与赛季'), h('p',{class:'hint'},'真实俱乐部：'+NX.ClubArchive.stats.identities+' 家（其中 '+NX.ClubArchive.stats.clubs+' 家有历史阵容） / '+NX.ClubArchive.stats.seasons+' 个真实赛季 / '+NX.ClubArchive.stats.mixedClubs+' 家历史国脚混编队'), NX.UI.field('搜索俱乐部',h('input',{type:'search',value:st.clubSearch||'',placeholder:'申花、海港、葡体、Ajax…',oninput:e=>{st.clubSearch=e.target.value;filterCards();}})), NX.UI.field('国家筛选',NX.UI.countryPicker([['','全部'],...Array.from(new Set(Object.values(NX.ClubArchive.clubs).map(c=>c.country))).sort().map(code=>[code,NX.Nation.BY[code]?.name||code,code])],st.clubCountry||'','历史俱乐部国家筛选',v=>{st.clubCountry=v;const candidates=Object.entries(NX.ClubArchive.clubs).filter(([,c])=>(!v||c.country===v)&&(st.pyramid!=='spain'||c.country==='ESP'));if(candidates.length&&!candidates.some(([k])=>k===st.realClub)){st.realClub=candidates[0][0];st.realEra=null;}opt();}).root), grid,
+          st.mode==='real'?NX.UI.field('新增 500 人的登场年龄',sel(['calendar','出生年模式 · 超龄者不登场'],['replay','重现模式 · 全部球员可年轻登场'])(st.archiveAges||'calendar',v=>{st.archiveAges=v;}),'仅影响新增档案球员。出生年模式只引入 16–36 岁球员。'):null,
           NX.UI.field('赛季阵容', sel(...eras.map(e => [String(e.era), `${e.mixed?'历史国脚混编（跨年代）':(e.country==='CHN'?e.era:e.era - 1+'–'+e.era)+' · '+e.coachCn}`]))(String(selected.era), v => { st.realEra = Number(v); opt(); }), selected.challenge || ''), h('div', { class: 'hint', style: { marginTop: '8px' } }, '所选年代决定初始阵容、教练与战术特色。同一真实球员在同一世界中只保留一个年代版本，优先保留你所选阵容的版本。')));
       }
       if (st.mode === 'scratch') {
@@ -134,7 +135,7 @@
       const user = NX.Account.current()?.user;
       busy(true, '正在生成足球世界…', 0.2); await nextFrame(); await nextFrame();
       try {
-        const settings = { mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
+        const settings = { archiveAges: st.archiveAges||"calendar", mode: st.mode, difficulty: st.difficulty, diffPreset: st.diffPreset || 'standard', realClub: st.realClub, realEra: st.realEra, pyramid: st.pyramid, custom: st.custom, startTier: st.startTier, moneyMult: st.mode === 'sandbox' ? st.moneyMult : 1, ageShift: st.ageShift, allowMultiEra: st.mode === 'sandbox' && st.allowMultiEra, transferLimit: st.mode === 'sandbox' ? st.transferLimit : true, levelMult: st.mode === 'sandbox' ? st.levelMult : 1 };
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         settings.classic=st.mode!=='sandbox';
         const year=settings.classic&&st.mode==='real'?(st.realEra||NX.ClubArchive.club(st.realClub).era):undefined;

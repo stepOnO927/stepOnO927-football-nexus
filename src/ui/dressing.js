@@ -12,7 +12,7 @@ function room(w){
    const {senior,junior,decision,remaining}=rift;
    const pick=choice=>{if(NX.Crossroads.resolve(w,choice)){persist(w);NX.UI.refresh();}else toast('本次谈话无法进行，请检查体能与名单。','bad');};
    const duo=[w.players[senior],w.players[junior]];
-   root.append(panel('位置之争 · 还剩 '+remaining+' 周',h('div',{class:'grid g2'},duo.map((p,i)=>h('div',{class:'panel col'},h('b',null,p.name),p.age+' 岁 · 士气 '+p.morale+' · 体能 '+Math.round(p.fitness),
+   root.append(panel('位置之争 · 还剩 '+remaining+' 周'+(rift.paused?' · 伤停暂停计时':''),h('div',{class:'grid g2'},duo.map((p,i)=>h('div',{class:'panel col'},h('b',null,p.name),p.age+' 岁 · 士气 '+p.morale+' · 体能 '+Math.round(p.fitness),
      !decision?btn('承诺给他 45 分钟',()=>pick(i?'junior':'senior')):null))),
      decision?decision==='joint'?'两人已共同加练，等待更衣室反馈。':w.players[rift[decision]].name+' · 已上场 '+rift.minutes+' / 45 分钟':
      [h('small',null,'只计算承诺之后的一线队比赛。失信会影响训练搭档，搁置争执也会损伤士气。'),
