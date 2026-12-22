@@ -59,3 +59,25 @@ assert.equal(c.rift.minutes,51);
 const beforeTrust=X.choices(w,c)[0].reward;
 c.partnerTrust=5;
 assert.ok(X.choices(w,c)[0].reward>beforeTrust);
+
+c.rift.minutes=0;
+duo[1].injury=2;w.week=31;X.weekly(w);
+assert.equal(c.rift.remaining,3);
+duo[1].injury=0;duo[1].ban=1;w.week++;X.weekly(w);
+assert.equal(c.rift.remaining,3);
+duo[1].ban=0;w.week++;X.weekly(w);
+assert.equal(c.rift.remaining,2);
+assert.equal(new Set(c.boardTopics).size,8);
+const calendar=NX.World.create({seed:'real-birth',year:2024,settings:{archiveAges:'calendar',classic:true,mode:'real',realClub:'BAR'}});
+for(let year=2024;year<2033;year++){
+ calendar.year=year;
+ for(const wk of [0,10,20,30]){
+   calendar.week=wk;X.intake(calendar);
+   for(const p of Object.values(calendar.players).filter(p=>p.crossroads)){
+     assert.equal(p.birthYear,Number(p.crossroads.dob.slice(0,4)));
+     assert.ok(p.age>=16&&p.age<=36);
+   }
+ }
+}
+assert.ok(Object.values(calendar.players).some(p=>p.crossroads));
+console.log("Birth-year, topic history and injury pauses passed");
