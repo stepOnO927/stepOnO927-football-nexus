@@ -164,11 +164,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      - name: Install Supabase CLI v2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" supabase@2
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Start isolated Supabase with email confirmation
         run: |
+          supabase --version
           supabase init
           sed -i '/^\[auth.email\]$/,/^\[/ { s/^enable_confirmations = false/enable_confirmations = true/; s/^max_frequency = .*/max_frequency = "1s"/; }' supabase/config.toml
           echo '<p>NEXUS {{ .Token }}</p>' > supabase/otp.html
