@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
 const { setTimeout: delay } = require('node:timers/promises');
 const { chromium } = require('playwright-core');
-const url = 'http://127.0.0.1:54321';
+const url = 'http://127.0.0.1:24321';
 const key = process.env.NEXUS_LOCAL_KEY;
-const inbox = 'http://127.0.0.1:54324/api/v1/';
+const inbox = 'http://127.0.0.1:24324/api/v1/';
 const used = new Set();
 
 async function mail(path) {
