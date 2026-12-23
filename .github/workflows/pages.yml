@@ -152,9 +152,46 @@ jobs:
       - name: UPDATE V 验收
         if: matrix.suite == 'universe'
         run: node tests/universe.js
+  cloud-accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Supabase CLI v2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" supabase@2.122.1
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Start isolated Supabase with email confirmation
+        run: |
+          supabase --version
+          supabase init
+          sed -i 's/5432\([0-9]\)/2432\1/g' supabase/config.toml
+          sed -i '/^\[auth.email\]$/,/^\[/ { s/^enable_confirmations = false/enable_confirmations = true/; s/^max_frequency = .*/max_frequency = "1s"/; }' supabase/config.toml
+          echo '<p>NEXUS {{ .Token }}</p>' > supabase/otp.html
+          for kind in confirmation magic_link; do
+            printf '\n[auth.email.template.%s]\nsubject = "Nexus login"\ncontent_path = "./supabase/otp.html"\n' "$kind" >> supabase/config.toml
+          done
+          mkdir -p supabase/migrations
+          cp supabase/football_nexus_saves.sql supabase/migrations/20261223000000_saves.sql
+          SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io supabase start -x studio,analytics,vector,edge-runtime,imgproxy,realtime,storage-api,supavisor > "$RUNNER_TEMP/start.log"
+      - name: Two email accounts, real Auth, PostgREST, RLS and IndexedDB
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.56.1
+          export NEXUS_LOCAL_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY="\([^"]*\)"/\1/p')"
+          test -n "$NEXUS_LOCAL_KEY"
+          node tests/cloud-accounts.cjs
+      - if: always()
+        run: supabase stop --no-backup
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [build, verify]
+    needs: [build, verify, cloud-accounts]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
