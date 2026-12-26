@@ -1,7 +1,7 @@
 // 存档系统：IndexedDB 存储、校验和（损坏检测）、版本迁移、复制/重命名/删除
 (function (NX) {
   'use strict';
-  const DB = 'football-nexus', STORE = 'saves';
+  const DB = NX.localFile ? 'football-nexus-local-file' : 'football-nexus', STORE = 'saves';
   function strip(k, v) { return k && k[0] === '_' ? undefined : v instanceof Set ? undefined : v; }
   function serialize(w) {
     const data = JSON.stringify(w, strip);

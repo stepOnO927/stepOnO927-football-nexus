@@ -3,7 +3,7 @@
   'use strict';
 
   const labels = {
-    file: '请使用游戏网址',
+    file: NX.localFile ? '单文件版 · 仅本机存档' : '请使用游戏网址',
     checking: '正在检查离线缓存…',
     ready: '离线缓存已就绪',
     offline: '尚未准备 · 联网打开一次即可缓存',
@@ -71,8 +71,8 @@
     const { h, modal } = NX.UI;
     modal(h('div', { class: 'col', style: { maxWidth: '430px' } },
       h('div', { class: 'panel', role: 'status' }, badge()),
-      h('p', { class: 'hint' }, NX.Account.configured ? '先联网登录并读取一次生涯存档。当前账号可在同一浏览器断网继续玩，进度将在恢复联网后同步。首次登录和从其他设备读取需要联网。' : '看到缓存已就绪后，可在同一浏览器断网打开原网址继续游戏。进度保留在当前浏览器。'),
-      h('button', { class: 'btn', type: 'button', onclick: start }, '检查离线缓存')
+      h('p', { class: 'hint' }, NX.localFile ? '进度只保存在当前浏览器中。此版本无法读取或同步官网存档。请保留本文件，避免使用隐私浏览。' : NX.Account.configured ? '先联网登录并读取一次生涯存档。当前账号可在同一浏览器断网继续玩，进度将在恢复联网后同步。首次登录和从其他设备读取需要联网。' : '看到缓存已就绪后，可在同一浏览器断网打开原网址继续游戏。进度保留在当前浏览器。'),
+      NX.localFile ? null : h('button', { class: 'btn', type: 'button', onclick: start }, '检查离线缓存')
     ), { title: '离线游玩' });
   }
 

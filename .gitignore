@@ -5,3 +5,4 @@ tests/results.json
 tests/shots_v/
 dist/
 legacy-source/
+local-build/

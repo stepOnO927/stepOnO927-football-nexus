@@ -18,6 +18,19 @@
   python3 tests/browser.py http://localhost:8765/index.html   # 浏览器端验收（需 Playwright + Chrome）
   ```
 
+### 独立单文件版
+
+在不含 Supabase 环境变量的工作目录执行 `NEXUS_REQUIRE_AUTH=0 node build.js --portable`。用浏览器直接打开 `local-build/football-nexus.html`，可新建本地生涯。需要 JavaScript 和 IndexedDB，手机文件预览器可能无法运行。七张原创头像图集随文件提供，在线图片在断网时沿用游戏的替代图。
+
+单文件版单独使用本机存档库，不读取官网账号或同步到云端。复制 HTML 不会复制进度。清理浏览器数据可能导致进度丢失。官网构建与单文件构建使用不同的输出目录。
+
+```sh
+python3 tests/portable.py
+MATCH_PORTABLE=1 python3 tests/mobile-match-touch.py
+MATCH_BROWSER=webkit python3 tests/portable.py
+MATCH_BROWSER=webkit MATCH_PORTABLE=1 python3 tests/mobile-match-touch.py
+```
+
 ## 0.10.1 · The World Repairs
 
 - 后台比赛真实出场时间、换人、红牌、伤病及战术倾向；不足规模的欧洲地区联赛合并为明确标注的跨国地区赛制，旧赛季不重写。

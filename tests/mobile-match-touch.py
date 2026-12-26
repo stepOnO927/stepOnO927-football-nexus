@@ -8,9 +8,14 @@ with sync_playwright() as pw:
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(15000)
-  u='http://127.0.0.1:8765/index.html'
-  html=Path('dist/index.html').read_text();start=html.index('NX.PUBLIC_AUTH = ');end=html.index(';',start)
-  p.route(u,lambda r:r.fulfill(status=200,content_type="text/html; charset=utf-8",body=html[:start]+'NX.PUBLIC_AUTH = {"url":"","key":""}'+html[end:]))
+  if os.getenv('MATCH_PORTABLE')=='1':
+   u=Path('local-build/football-nexus.html').resolve().as_uri()
+   for scheme in ('http','https'):p.route(scheme+'://**',lambda r:r.abort('internetdisconnected'))
+   if b.browser_type.name!='webkit':p.context.set_offline(True)
+  else:
+   u='http://127.0.0.1:8765/index.html'
+   html=Path('dist/index.html').read_text();start=html.index('NX.PUBLIC_AUTH = ');end=html.index(';',start)
+   p.route(u,lambda r:r.fulfill(status=200,content_type="text/html; charset=utf-8",body=html[:start]+'NX.PUBLIC_AUTH = {"url":"","key":""}'+html[end:]))
   p.goto(u)
   p.evaluate("""()=>{window.w=NX.World.create({seed:'rescue',year:2024,settings:{classic:true,mode:'real',realClub:'BAR'}});const c=w.clubs[w.userClub],opponent=Object.values(w.clubs).find(x=>x.id!==c.id);const home=NX.Club.teamSpec(w,c,'human'),away=NX.Club.teamSpec(w,opponent,'ai');NX.UI.App.w=w;NX.UI.go('match',{spec:{home,away,seed:'browser-gear'},title:'国家德比'});}""")
   p.wait_for_timeout(700)
