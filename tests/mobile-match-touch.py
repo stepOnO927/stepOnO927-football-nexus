@@ -34,7 +34,15 @@ with sync_playwright() as pw:
    tap(modal.get_by_role('button',name='确认交换站位'))
    assert p.evaluate('NX.UI.App.matchS.teams[0].subsLeft')==4
    p.set_viewport_size({'width':height,'height':width})
+   # Keep a new confirmation visible during the tap. The overlay should
+   # never intercept a control even when its CSS animation is still active.
+   assert p.evaluate("""() => {
+    NX.UI.toast('换人完成','good');
+    const note=document.querySelector('#toasts .toast:last-child');
+    return !!note && getComputedStyle(note).pointerEvents==='none';
+   }""")
    tap(p.locator('.modal-h button').last)
+   assert not p.locator('.match-subs').count()
    assert not errors,errors
    assert p.evaluate("document.querySelector('.match').scrollWidth <= innerWidth+1")
    print(width,height,'PASS',flush=True)
