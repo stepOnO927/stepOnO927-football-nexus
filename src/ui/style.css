@@ -536,3 +536,67 @@ body.scan::after{display:none}
 .career .content>.col>.panel{border-radius:13px;border-color:#829fc32a}
 .career .content h2{font-weight:800;letter-spacing:-.03em}
 .career .content table tbody tr:hover{background:#6db4e813}
+
+/* Keep the field stationary. A long list of commands scrolls inside its own panel. */
+.match{grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.match-stage,.match-side,.match-side>*{min-width:0}
+.match-side{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.match-side>*{flex-shrink:0}
+.match-side .log{min-height:84px}
+.match-dock,.match-dock .dock-sub[hidden]{display:none}
+.scoreboard .sc,.scoreboard .mono,.scoreboard .tag,.scoreboard>.dim{white-space:nowrap}
+.scoreboard>.row{min-width:0}
+.scoreboard>.row>span{flex:none}
+.scoreboard>.row>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scoreboard>.row:first-child{justify-content:flex-end}
+.match-subs{overscroll-behavior:contain}
+.match-subs>*{flex-shrink:0}
+.match-subs .grid>.col{min-width:0}
+.match-subs{scroll-padding-block-end:130px}
+.match-subs .sub-confirm{position:sticky;bottom:0;display:grid;gap:5px;padding:6px 0;background:#081427;box-shadow:0 -5px 10px #060d1d;z-index:1}
+.match-subs .sub-confirm>.panel{padding:7px;font-size:13px}
+.match-subs .sub-confirm>.btn{min-height:40px;white-space:normal}
+.match-subs .sub-confirm>.btn:disabled{opacity:1;background:#162439;color:#879bbb}
+.match-subs .sub-suggest{color:#83ffd1}
+@media(max-width:900px),(max-height:580px){
+ .match{grid-template-columns:minmax(0,1fr) clamp(274px,37vw,330px)}
+ .match-stage{padding:6px;gap:4px;overflow:hidden}
+ .match-stage>.hint{display:none}
+ .match-stage #pitch{flex:1 1 0;width:100%;height:0;min-width:0}
+ .match-stage .scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto auto;gap:8px;padding:5px 8px;font-size:13px;min-height:40px}
+ .scoreboard .sc{font-size:21px}
+ .scoreboard>.dim{display:none}
+ .scoreboard>.row{gap:5px}
+ .match-side{max-height:none;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-padding-top:48px;touch-action:pan-y;background:#071022}
+ .match-dock{display:flex;align-items:stretch;gap:4px;padding:5px 7px;position:sticky;top:0;z-index:4;background:#09152a;border-block:1px solid var(--line2)}
+ .match-dock .btn{flex:1;min-height:37px;padding:5px 4px;font-size:13px;white-space:nowrap}
+ .match-dock .dock-sub{flex:1.7;color:var(--green,#8affba);border-color:#297f70}
+ .match-dock [aria-pressed=true]{background:var(--cyan);color:#031328;font-weight:800}
+ .match-side .desktop-sub,.match-side [data-group]{display:none}
+ .match-side[data-pane=actions] [data-group=actions],.match-side[data-pane=events] [data-group=events],.match-side[data-pane=tools] [data-group=tools]{display:block}
+ .match-side[data-pane=tools] .match-tools,.match-side[data-pane=events] .row[data-group=events]{display:flex}
+ .match-side .log{min-height:110px}
+ .match-side .match-phase{margin:5px 8px!important;padding:7px!important}
+ .match-phase .apbar i{width:13px}
+ .match-side .match-actions{padding:6px 9px!important}
+ .match-side .btn:not(.btn.sm),.match-actions .btn,.match-tools .btn,.match-tools select{min-height:38px;touch-action:manipulation}
+ .match-actions .row,.match-side .match-phase .row{flex-wrap:wrap}
+ .match-actions select{max-width:100%}
+ .match-side .actgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .match-side .actgrid .btn{padding:4px 2px;min-height:42px}
+ .match-subs .grid button{display:grid!important;grid-template-columns:30px minmax(0,1fr);align-items:center;min-height:46px;gap:2px 4px!important;padding:5px}
+ .match-subs .grid button>.dim{grid-column:2;font-size:11px}
+ .match-subs .grid button>.grow{line-height:1.25}
+ .match-subs .row .btn{min-height:35px}
+ .modal:has(.match-subs){padding:10px;max-height:94dvh}
+ .modal .match-subs{max-height:calc(94dvh - 78px)!important}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:579px){
+ .match{grid-template-columns:minmax(0,1fr);grid-template-rows:min(44%,calc(68vw + 52px)) minmax(0,1fr)}
+ .match-side{border-left:0;padding-bottom:env(safe-area-inset-bottom)}
+ .match-stage .scoreboard{gap:6px}
+}
+@media(max-width:360px){
+ .match-stage .scoreboard{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto}
+ .scoreboard>.tag:not(.warn){display:none}
+}
