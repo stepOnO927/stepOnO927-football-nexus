@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright, expect
 async def main():
     url="http://127.0.0.1:8765/index.html"
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path=os.environ.get("CHROME_BIN","/usr/bin/google-chrome"),args=["--no-sandbox"])
+        b=await p.webkit.launch() if os.environ.get('MATCH_BROWSER') == 'webkit' else await p.chromium.launch(executable_path=os.environ.get("CHROME_BIN","/usr/bin/google-chrome"),args=["--no-sandbox"])
         try:
             page=await b.new_page(viewport={"width":1100,"height":680})
             errors=[];page.on("pageerror",lambda e:errors.append(str(e)))

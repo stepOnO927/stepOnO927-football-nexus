@@ -144,6 +144,30 @@ async function run() {
   assert.equal((await CloudSaves.get(copy)).data, 'offline progress');
   await CloudSaves.sync();
   assert.equal((await CloudSaves.list()).length, 2);
+
+  for (const status of [408, 429, 500, 503, 504, 200]) {
+    context.fetch = async () => response(status, {});
+    const draft = { ...record, id: 'retry_' + status, data: 'pending ' + status };
+    assert.equal((await CloudSaves.put(draft)).syncPending, true);
+    assert.equal((await CloudSaves.get(draft.id)).data, draft.data);
+    assert.ok((await CloudSaves.list()).find(r => r.id === draft.id).syncPending);
+    context.fetch = fetchMock;
+    await CloudSaves.sync();
+    assert.equal(rows.get('a/' + draft.id).payload, draft.data);
+  }
+  context.fetch = async () => response(403, {});
+  await assert.rejects(CloudSaves.get(record.id), error => error.status === 403 && !error.offline);
+  context.fetch = async () => response(503, {});
+  assert.equal((await CloudSaves.put({ ...record, data: 'this device' })).syncPending, true);
+  rows.set('a/career_1', { ...rows.get('a/career_1'), revision: webcrypto.randomUUID(), payload: 'remote' });
+  context.fetch = fetchMock;
+  const resolved = await CloudSaves.get(record.id);
+  assert.match(resolved.id, /^conflict_/);
+  assert.equal(resolved.data, 'this device');
+  await CloudSaves.put({ ...resolved, data: 'resumed' });
+  assert.equal((await CloudSaves.get(record.id)).data, 'remote');
+  assert.equal((await CloudSaves.get(resolved.id)).data, 'resumed');
+  console.log('PASS transient HTTP, malformed success, denied access, retry and resume on the correct slot');
   console.log('Account API, account-scoped cache, refresh, offline writes and conflict copies passed (mock network and IndexedDB)');
 }
 async function testLocalSaves() {
@@ -187,7 +211,9 @@ async function testLocalSaves() {
   const fingerprint = JSON.stringify(Save.fingerprint(w));
   const rec = await Save.save(w, null, w.name);
   assert.equal(typeof rec.id, 'string');
-  const loaded = (await Save.load(rec.id)).w;
+  const opened = await Save.load(rec.id);
+  assert.equal(opened.resolvedId, rec.id);
+  const loaded = opened.w;
   assert.equal(loaded.week, 5);
   assert.equal(JSON.stringify(Save.fingerprint(loaded)), fingerprint);
   assert.ok(loaded.profile && loaded.group && loaded.collect && loaded.sponsorship);

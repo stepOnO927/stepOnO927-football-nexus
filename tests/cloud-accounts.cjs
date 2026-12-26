@@ -82,6 +82,22 @@ async function run(browser, origin) {
   assert.equal(await read(a), 'online');
   console.log('PASS offline replay and concurrent edit conflict');
 
+  const route = '**/rest/v1/football_nexus_saves*';
+  await a.route(route, request => request.fulfill({
+    status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, json: { message: 'temporary outage' }
+  }));
+  assert.equal((await put(a, 'locally queued')).syncPending, true);
+  assert.equal(await read(a), 'locally queued');
+  assert.equal(await read(other), 'online');
+  await put(other, 'other device');
+  await a.unroute(route);
+  const resumed = await a.evaluate(() => NX.CloudSaves.get('slot'));
+  assert.match(resumed.id, /^conflict_/);
+  assert.equal(resumed.data, 'locally queued');
+  assert.equal(await read(other, resumed.id), 'locally queued');
+  assert.equal(await read(other), 'other device');
+  console.log('PASS temporary server failure, recovery, concurrent change and independent cloud copies');
+
   await a.evaluate(() => NX.Account.signOut());
   assert.equal(await a.evaluate(() => NX.Account.current()), null);
   const second = await login(a, 'b@example.com');
@@ -106,7 +122,7 @@ async function run(browser, origin) {
   assert.equal(await read(a), 'B');
   await a.evaluate(() => NX.CloudSaves.del('slot'));
   assert.deepEqual(await list(a), []);
-  assert.equal(await read(other), 'online');
+  assert.equal(await read(other), 'other device');
   assert.equal(await read(other, copy), 'offline');
   console.log('PASS account switch, RLS read/update/delete, duplicate slot IDs');
 }

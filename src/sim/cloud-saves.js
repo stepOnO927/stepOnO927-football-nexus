@@ -63,7 +63,10 @@
     const body = { revision, meta, payload: data };
     if (!expected) {
       try {
-        await A.saveRequest(user, '?select=save_id', { method: 'POST', headers, body: { ...body, save_id: id } });
+        const created = await A.saveRequest(user, '?select=save_id', { method: 'POST', headers, body: { ...body, save_id: id } });
+        if (created.length !== 1 || created[0]?.save_id !== id) {
+          throw Object.assign(new Error('云端尚未确认存档'), { offline: true });
+        }
         return revision;
       } catch (error) {
         if (error.status !== 409) throw error;
@@ -72,7 +75,7 @@
       }
     }
     const rows = await send(user, '?select=save_id' + filter(id) + '&revision=eq.' + expected, { method: 'PATCH', headers, body });
-    if (rows.length || (await remoteGet(user, id, false))?.revision === revision) return revision;
+    if ((rows.length === 1 && rows[0]?.save_id === id) || (await remoteGet(user, id, false))?.revision === revision) return revision;
     return null;
   }
   async function syncOne(user, entry) {
@@ -125,7 +128,9 @@
       let local = await cached(user, id);
       try {
         if (local?.pending) {
-          await syncOne(user, local);
+          // If another device won the write, open this device's edits under their new ID.
+          const copy = await syncOne(user, local);
+          if (copy) return copy;
           local = await cached(user, id);
         }
         const row = await remoteGet(user, id);

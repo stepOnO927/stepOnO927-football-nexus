@@ -28,7 +28,10 @@
       });
     } catch (_) { throw Object.assign(new Error('连接云端失败'), { offline: true }); }
     const data = await response.json().catch(() => null);
-    if (!response.ok) throw Object.assign(new Error('云端请求失败'), { status: response.status, code: data?.error_code || data?.code });
+    if (!response.ok) throw Object.assign(new Error('云端请求失败'), {
+      status: response.status, code: data?.error_code || data?.code,
+      offline: response.status === 408 || response.status === 429 || response.status >= 500,
+    });
     return data;
   }
 
@@ -79,6 +82,8 @@
       result = await call(true);
     }
     if (current()?.user !== user) throw new Error('登录会话已变更');
+    // A gateway can reply 200 with an HTML error page. Never acknowledge a write on that basis.
+    if (!Array.isArray(result)) throw Object.assign(new Error('云存档返回无效，稍后重试'), { offline: true });
     return result;
   }
 

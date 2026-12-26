@@ -137,7 +137,7 @@
       const rec = await storage().get(id); if (!rec) throw new Error('存档不存在');
       let bak = null;
       if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
-      try { const r = restore(rec); if (user) worldOwners.set(r.w, user); r.backupId = bak && bak.id; return r; }
+      try { const r = restore(rec); if (user) worldOwners.set(r.w, user); r.backupId = bak && bak.id; r.resolvedId = rec.id; return r; }
       catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
     },
     async backup(rec, why) {
