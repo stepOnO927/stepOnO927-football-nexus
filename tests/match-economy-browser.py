@@ -1,10 +1,10 @@
-import asyncio
+import asyncio, os
 from pathlib import Path
 from playwright.async_api import async_playwright, expect
 async def main():
     url="http://127.0.0.1:8765/index.html"
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+        b=await p.webkit.launch() if os.environ.get('MATCH_BROWSER') == 'webkit' else await p.chromium.launch(executable_path=os.environ.get("CHROME_BIN","/usr/bin/google-chrome"),args=["--no-sandbox"])
         try:
             page=await b.new_page(viewport={"width":1100,"height":680})
             errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
@@ -32,6 +32,36 @@ async def main():
             await page.wait_for_timeout(400)
             assert not errors,errors
             assert await page.locator(".screen.match canvas").evaluate("x=>x.width>0&&x.height>0")
+            # A resized pitch must stay tappable with the scoreboard above it.
+            for width,height in [(390,844),(844,390),(320,568),(667,375),(430,932)]:
+                await page.set_viewport_size({"width":width,"height":height})
+                await page.wait_for_function("""() => {
+                    const c=document.querySelector('#pitch'), r=c.getBoundingClientRect();
+                    return r.width>200 && r.height>120 && Math.abs(c.width-r.width*devicePixelRatio)<=1
+                        && Math.abs(c.height-r.height*devicePixelRatio)<=1;
+                }""")
+                assert await page.evaluate("""() => {
+                    const v=document.querySelector('.match'),r=NX.UI.App.matchR;
+                    const [x,y]=r.toPitch(...r.toScreen(53.5,37.25));
+                    return v.scrollWidth<=innerWidth+1 && v.scrollHeight<=innerHeight+1 &&
+                       Math.abs(x-53.5)<1e-5 && Math.abs(y-37.25)<1e-5;
+                }""")
+                dock=page.locator('.match-dock')
+                await expect(dock).to_be_in_viewport()
+                for key in ['events','tools','actions']:
+                    await dock.locator(f'[data-target="{key}"]').click()
+                    await expect(page.locator(f'.match-side [data-group="{key}"]').first).to_be_visible()
+                await dock.locator('.dock-sub').click()
+                modal=page.locator('.match-subs')
+                await modal.locator('.grid > .col').first.locator('button').nth(3).click()
+                await modal.locator('.sub-suggest').click()
+                await expect(modal.locator('.sub-confirm .panel')).to_be_in_viewport()
+                await expect(modal.get_by_role('button',name='确认换人')).to_be_enabled()
+                # Closing without confirmation is a no-op, including after rotation.
+                await page.locator('.modal-h button').last.click()
+                assert await page.evaluate('NX.UI.App.matchS.teams[0].subsLeft')==4
+            assert not errors,errors
+            print("PASS mobile scoreboard, controls, substitution recommendations and cancellation")
             print("Live Canvas: equipped player moved to GK, no repeated render exceptions.")
         finally:await b.close()
 if __name__=="__main__":asyncio.run(main())

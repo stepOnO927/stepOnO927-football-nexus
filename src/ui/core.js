@@ -19,7 +19,7 @@
   const App = { w: null, saveId: null, screen: null, params: null, dirty: false };
   const Screens = {};
   function go(name, params) {
-    if (name !== 'account' && (location.protocol === 'file:' || (NX.Account?.configured && !NX.Account.current()))) name = 'account';
+    if (name !== 'account' && ((location.protocol === 'file:' && !NX.localFile) || (NX.Account?.configured && !NX.Account.current()))) name = 'account';
     App.screen = name; App.params = params || {};
     const root = $('#app'); root.innerHTML = '';
     try { root.appendChild(Screens[name](App.params)); }
@@ -44,10 +44,10 @@
     document.body.insertBefore(bg, modalAnchor && modalAnchor.parentNode === document.body ? modalAnchor : null); return close;
   }
   function confirm(text, okLabel = '确认', danger) {
-    return new Promise(res => { let done = false; const close = modal(h('div', { class: 'col', style: { minWidth: '360px' } }, h('div', null, text), h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(false); } }, '取消'), h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { done = true; close(); res(true); } }, okLabel))), { title: '确认操作', onClose: () => { if (!done) res(false); } }); });
+    return new Promise(res => { let done = false; const close = modal(h('div', { class: 'col', style: { minWidth: 'min(360px, 76vw)' } }, h('div', null, text), h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(false); } }, '取消'), h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => { done = true; close(); res(true); } }, okLabel))), { title: '确认操作', onClose: () => { if (!done) res(false); } }); });
   }
   function prompt(text, dflt = '') {
-    return new Promise(res => { let done = false; const inp = h('input', { type: 'text', value: dflt, style: { width: '100%' } }); const close = modal(h('div', { class: 'col', style: { minWidth: '360px' } }, h('div', null, text), inp, h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(null); } }, '取消'), h('button', { class: 'btn primary', onclick: () => { done = true; close(); res(inp.value.trim()); } }, '确定'))), { title: '输入', onClose: () => { if (!done) res(null); } }); setTimeout(() => inp.focus(), 50); });
+    return new Promise(res => { let done = false; const inp = h('input', { type: 'text', value: dflt, style: { width: '100%' } }); const close = modal(h('div', { class: 'col', style: { minWidth: 'min(360px, 76vw)' } }, h('div', null, text), inp, h('div', { class: 'row', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn', onclick: () => { done = true; close(); res(null); } }, '取消'), h('button', { class: 'btn primary', onclick: () => { done = true; close(); res(inp.value.trim()); } }, '确定'))), { title: '输入', onClose: () => { if (!done) res(null); } }); setTimeout(() => inp.focus(), 50); });
   }
   function busy(on, text, pct) { const b = $('#busy'); b.classList.toggle('on', !!on); if (text != null) $('#busyText').textContent = text; if (pct != null) $('#busyBar').style.width = Math.round(pct * 100) + '%'; }
   const nextFrame = () => new Promise(r => setTimeout(r, 0));

@@ -1,7 +1,7 @@
 // 存档系统：IndexedDB 存储、校验和（损坏检测）、版本迁移、复制/重命名/删除
 (function (NX) {
   'use strict';
-  const DB = 'football-nexus', STORE = 'saves';
+  const DB = NX.localFile ? 'football-nexus-local-file' : 'football-nexus', STORE = 'saves';
   function strip(k, v) { return k && k[0] === '_' ? undefined : v instanceof Set ? undefined : v; }
   function serialize(w) {
     const data = JSON.stringify(w, strip);
@@ -137,7 +137,7 @@
       const rec = await storage().get(id); if (!rec) throw new Error('存档不存在');
       let bak = null;
       if ((rec.saveVersion || 0) < NX.SAVE_VERSION || rec.version !== NX.VERSION) bak = await Save.backup(rec, 'update');
-      try { const r = restore(rec); if (user) worldOwners.set(r.w, user); r.backupId = bak && bak.id; return r; }
+      try { const r = restore(rec); if (user) worldOwners.set(r.w, user); r.backupId = bak && bak.id; r.resolvedId = rec.id; return r; }
       catch (e) { const err = new Error(e.message + (bak ? `。原始存档未被修改，备份：${bak.name}` : '')); err.backupId = bak && bak.id; throw err; }
     },
     async backup(rec, why) {

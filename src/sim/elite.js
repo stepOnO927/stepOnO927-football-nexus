@@ -3,7 +3,7 @@
 const D=NX.EliteData, norm=s=>String(s||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const reserved=new Set(Object.values(NX.ClubArchive.clubs).flatMap(c=>[c.name,c.latin]).concat(D.defs.flatMap(c=>[c.name,c.latin])).map(norm));
 function nameTaken(w,name){const n=norm(name);return reserved.has(n)||Object.values(w.clubs||{}).some(c=>norm(c.name)===n||norm(c.latin)===n);}
-function portrait(index){if(!Number.isInteger(index)||index<0||index>=D.portraitCount)return null;const within=index%49;return {url:'assets/elite/portraits-'+String.fromCharCode(65+Math.floor(index/49))+'.png',row:Math.floor(within/7),col:within%7};}
+function portrait(index){if(!Number.isInteger(index)||index<0||index>=D.portraitCount)return null;const within=index%49;return {url:NX.localPortraits ? NX.localPortraits(Math.floor(index/49)) : 'assets/elite/portraits-'+String.fromCharCode(65+Math.floor(index/49))+'.png',row:Math.floor(within/7),col:within%7};}
 function nameHogwarts(w,p,c,index){
  if(p.hogwartsKey)return;
  const used=new Set(Object.values(w.players).filter(x=>x!==p&&!x.retired&&x.hogwartsKey).map(x=>x.hogwartsKey));

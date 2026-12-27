@@ -58,9 +58,9 @@
     const user = NX.Account.current()?.user;
     busy(true, '读取存档…', 0.3); await nextFrame();
     try {
-      const { w, log, backupId, identityUpgrade } = await NX.Save.load(id);
+      const { w, log, backupId, identityUpgrade, resolvedId } = await NX.Save.load(id);
       if (NX.Account.current()?.user !== user) return;
-      App.w = w; App.saveId = id;
+      App.w = w; App.saveId = resolvedId || id;
       if(w.settings.mode!=='sandbox')NX.Classic.prepare(w);
       go('career', { tab: 'home' });
       if(identityUpgrade&&(identityUpgrade.restored||identityUpgrade.added))toast('旧档兼容：补齐 '+identityUpgrade.restored+' 位真实球员身份，新增 '+identityUpgrade.added+' 位自由球员','good');

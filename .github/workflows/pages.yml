@@ -14,6 +14,66 @@ concurrency:
   # Do not cancel a main-branch release that is already passing its long acceptance suite.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  portable:
+    name: Offline HTML · Chromium + WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NEXUS_REQUIRE_AUTH: '0'
+      NEXUS_SUPABASE_URL: ''
+      NEXUS_SUPABASE_PUBLISHABLE_KEY: ''
+      MATCH_PORTABLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f9315320028cc025a8ef6bd78181b8193975a530
+          path: legacy-source
+          sparse-checkout: src/data
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build standalone game once
+        run: |
+          test -s legacy-source/src/data/history_db.js
+          node build.js --portable
+          test -s local-build/football-nexus.html
+          sha256sum local-build/football-nexus.html > "$RUNNER_TEMP/portable.sha256"
+      - name: Install browser tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/portable"
+          source "$RUNNER_TEMP/portable/bin/activate"
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps webkit
+          echo "$RUNNER_TEMP/portable/bin" >> "$GITHUB_PATH"
+      - name: Offline Chromium career and mobile match
+        run: |
+          python3 tests/portable.py --no-build
+          python3 tests/mobile-match-touch.py
+      - name: Offline WebKit career and mobile match
+        env:
+          MATCH_BROWSER: webkit
+        run: |
+          python3 tests/portable.py --no-build
+          python3 tests/mobile-match-touch.py
+      - name: Verify tested bytes
+        run: sha256sum --check "$RUNNER_TEMP/portable.sha256"
+      - uses: actions/upload-artifact@v4
+        id: download
+        with:
+          name: football-nexus-offline
+          path: local-build/football-nexus.html
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link verified download
+        run: |
+          echo '[下载离线版 ZIP](${{ steps.download.outputs.artifact-url }}) · 解压后用浏览器打开 football-nexus.html' >> "$GITHUB_STEP_SUMMARY"
+          echo "HTML SHA-256: $(cut -d ' ' -f1 "$RUNNER_TEMP/portable.sha256")" >> "$GITHUB_STEP_SUMMARY"
   build:
     runs-on: ubuntu-latest
     steps:
@@ -81,6 +141,7 @@ jobs:
           python3 tests/repair-browser.py
           python3 tests/elite-browser.py
           python3 tests/match-economy-browser.py
+          python3 tests/mobile-match-touch.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request' && !cancelled()
         with:
@@ -152,9 +213,76 @@ jobs:
       - name: UPDATE V 验收
         if: matrix.suite == 'universe'
         run: node tests/universe.js
+  preview-validation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build validation copy
+        env:
+          NEXUS_REQUIRE_AUTH: ${{ vars.NEXUS_PUBLIC_EMAIL_SIGNIN == '1' && '1' || '0' }}
+          NEXUS_SUPABASE_URL: ${{ vars.NEXUS_SUPABASE_URL }}
+          NEXUS_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXUS_SUPABASE_PUBLISHABLE_KEY }}
+        run: node build.js
+      - name: Read-only public readiness (no mail or save writes)
+        run: node tests/hosted-readiness.cjs
+      - name: WebKit layout, substitution and rotation
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/preview-webkit"
+          source "$RUNNER_TEMP/preview-webkit/bin/activate"
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps webkit
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist &
+          MATCH_BROWSER=webkit python3 tests/match-economy-browser.py
+          MATCH_BROWSER=webkit python3 tests/mobile-match-touch.py
+  cloud-accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Supabase CLI v2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" supabase@2.122.1
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Start isolated Supabase with email confirmation
+        run: |
+          supabase --version
+          supabase init
+          sed -i 's/5432\([0-9]\)/2432\1/g' supabase/config.toml
+          sed -i '/^\[auth.email\]$/,/^\[/ { s/^enable_confirmations = false/enable_confirmations = true/; s/^max_frequency = .*/max_frequency = "1s"/; }' supabase/config.toml
+          echo '<p>NEXUS {{ .Token }}</p>' > supabase/otp.html
+          for kind in confirmation magic_link; do
+            printf '\n[auth.email.template.%s]\nsubject = "Nexus login"\ncontent_path = "./supabase/otp.html"\n' "$kind" >> supabase/config.toml
+          done
+          mkdir -p supabase/migrations
+          cp supabase/football_nexus_saves.sql supabase/migrations/20261223000000_saves.sql
+          SUPABASE_INTERNAL_IMAGE_REGISTRY=ghcr.io supabase start -x studio,analytics,vector,edge-runtime,imgproxy,realtime,storage-api,supavisor > "$RUNNER_TEMP/start.log"
+      - name: Two email accounts, real Auth, PostgREST, RLS and IndexedDB
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.56.1
+          export NEXUS_LOCAL_KEY="$(supabase status -o env | sed -n 's/^ANON_KEY="\([^"]*\)"/\1/p')"
+          test -n "$NEXUS_LOCAL_KEY"
+          node tests/cloud-accounts.cjs
+      - if: always()
+        run: supabase stop --no-backup
   deploy:
     if: github.event_name != 'pull_request'
-    needs: [build, verify]
+    needs: [build, verify, cloud-accounts]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
