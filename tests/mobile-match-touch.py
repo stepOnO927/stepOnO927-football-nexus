@@ -9,6 +9,8 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.set_default_timeout(15000)
   if os.getenv('MATCH_PORTABLE')=='1':
+   # Loading the full embedded game can exceed the interaction timeout.
+   p.set_default_navigation_timeout(120000)
    u=Path('local-build/football-nexus.html').resolve().as_uri()
    for scheme in ('http','https'):p.route(scheme+'://**',lambda r:r.abort('internetdisconnected'))
    if b.browser_type.name!='webkit':p.context.set_offline(True)

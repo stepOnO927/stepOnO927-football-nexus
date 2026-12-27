@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN', '/usr/bin/google-chrome'))
     page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     page.set_default_timeout(60000)
+    page.set_default_navigation_timeout(120000)
     # WebKit blocks the local file itself with set_offline, so intercept
     # all web traffic and leave the file protocol available.
     for scheme in ('http', 'https'):
