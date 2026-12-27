@@ -38,6 +38,20 @@
   const putCache = entry => cache('readwrite', st => st.put(entry));
   const delCache = (user, id) => cache('readwrite', st => st.delete([user, id]));
 
+  // Another tab can make a new offline edit after the list snapshot.
+  // Recheck and delete within a single readwrite transaction.
+  function pruneSnapshot(user, snapshot) {
+    return cache('readwrite', store => {
+      const key = [user, snapshot.id];
+      const request = store.get(key);
+      request.onsuccess = () => {
+        const current = request.result;
+        if (current && !current.pending && current.base === snapshot.base) store.delete(key);
+      };
+      return request;
+    });
+  }
+
   let tail = Promise.resolve();
   function withAccount(action) {
     const user = A.current()?.user;
@@ -156,7 +170,7 @@
           if (page.length < 250) break;
         }
         const ids = new Set(rows.map(row => row.save_id));
-        for (const entry of await cacheList(user)) if (!entry.pending && !ids.has(entry.id)) await delCache(user, entry.id);
+        for (const entry of await cacheList(user)) if (!entry.pending && !ids.has(entry.id)) await pruneSnapshot(user, entry);
         return rows.map(row => row.meta).sort((a, b) => b.updated - a.updated);
       } catch (error) {
         if (!error.offline) throw error;
