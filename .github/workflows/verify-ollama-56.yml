@@ -1,0 +1,29 @@
+name: TheyChat real model verification
+on:
+  push:
+    branches: [qa/theychat-live-56-e0ee56a]
+    paths: [.github/workflows/verify-ollama-56.yml]
+permissions:
+  contents: read
+jobs:
+  inference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start loopback-only Ollama
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:latest
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
+          for i in 1 2 3; do docker exec ollama ollama pull qwen3:4b > /dev/null 2>&1 && break || sleep 3; done
+          docker exec ollama ollama list
+          curl -fsS http://127.0.0.1:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"10m","stream":false}'
+      - name: Check live chat delivery
+        run: node tests/theychat-local.js
+      - if: always()
+        run: docker logs --tail 25 ollama
