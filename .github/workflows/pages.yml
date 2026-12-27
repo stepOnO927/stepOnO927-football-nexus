@@ -14,6 +14,66 @@ concurrency:
   # Do not cancel a main-branch release that is already passing its long acceptance suite.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  portable:
+    name: Offline HTML · Chromium + WebKit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NEXUS_REQUIRE_AUTH: '0'
+      NEXUS_SUPABASE_URL: ''
+      NEXUS_SUPABASE_PUBLISHABLE_KEY: ''
+      MATCH_PORTABLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f9315320028cc025a8ef6bd78181b8193975a530
+          path: legacy-source
+          sparse-checkout: src/data
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build standalone game once
+        run: |
+          test -s legacy-source/src/data/history_db.js
+          node build.js --portable
+          test -s local-build/football-nexus.html
+          sha256sum local-build/football-nexus.html > "$RUNNER_TEMP/portable.sha256"
+      - name: Install browser tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/portable"
+          source "$RUNNER_TEMP/portable/bin/activate"
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps webkit
+          echo "$RUNNER_TEMP/portable/bin" >> "$GITHUB_PATH"
+      - name: Offline Chromium career and mobile match
+        run: |
+          python3 tests/portable.py --no-build
+          python3 tests/mobile-match-touch.py
+      - name: Offline WebKit career and mobile match
+        env:
+          MATCH_BROWSER: webkit
+        run: |
+          python3 tests/portable.py --no-build
+          python3 tests/mobile-match-touch.py
+      - name: Verify tested bytes
+        run: sha256sum --check "$RUNNER_TEMP/portable.sha256"
+      - uses: actions/upload-artifact@v4
+        id: download
+        with:
+          name: football-nexus-offline
+          path: local-build/football-nexus.html
+          if-no-files-found: error
+          retention-days: 30
+      - name: Link verified download
+        run: |
+          echo '[下载离线版 ZIP](${{ steps.download.outputs.artifact-url }}) · 解压后用浏览器打开 football-nexus.html' >> "$GITHUB_STEP_SUMMARY"
+          echo "HTML SHA-256: $(cut -d ' ' -f1 "$RUNNER_TEMP/portable.sha256")" >> "$GITHUB_STEP_SUMMARY"
   build:
     runs-on: ubuntu-latest
     steps:

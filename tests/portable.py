@@ -1,16 +1,22 @@
 """Exercise the local-only build from disk with the browser network offline."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import argparse
 import os
 import subprocess
 
+parser = argparse.ArgumentParser()
+parser.add_argument('--no-build', action='store_true', help='Test an existing portable artifact')
+args = parser.parse_args()
 file = Path('local-build/football-nexus.html').resolve()
 env = dict(os.environ, NEXUS_REQUIRE_AUTH='0', NEXUS_SUPABASE_URL='', NEXUS_SUPABASE_PUBLISHABLE_KEY='')
 command = ['node', 'build.js', '--portable']
 cloud = dict(env, NEXUS_REQUIRE_AUTH='1')
 failure = subprocess.run(command, env=cloud, capture_output=True, text=True)
 assert failure.returncode and '单文件版只支持独立本机存档' in failure.stderr
-subprocess.run(command, env=env, check=True)
+if not args.no_build:
+    subprocess.run(command, env=env, check=True)
+assert file.is_file() and file.stat().st_size, file
 
 with sync_playwright() as pw:
     if os.getenv('MATCH_BROWSER') == 'webkit':
@@ -30,8 +36,14 @@ with sync_playwright() as pw:
     try:
         page.goto(file.as_uri())
         page.wait_for_function("NX.UI.App.screen==='menu'")
-        assert page.evaluate('NX.localFile && !NX.Account.configured && !NX.CloudSaves')
+        assert page.evaluate('NX.localFile && !NX.PUBLIC_AUTH.url && !NX.PUBLIC_AUTH.key && !NX.Account.configured && !NX.CloudSaves')
         assert page.evaluate("""async () => {
+          for (let i = 0; i < 7; i++) {
+            const atlas = new Image();
+            atlas.src = NX.localPortraits(i);
+            await atlas.decode();
+            if (!atlas.naturalWidth || !atlas.src.startsWith('blob:')) return false;
+          }
           const img = new Image();
           img.src = NX.Elite.portrait(0).url;
           await img.decode();

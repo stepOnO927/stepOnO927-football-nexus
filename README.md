@@ -1,6 +1,6 @@
 # FOOTBALL NEXUS · Genesis Update（第一阶段）开发报告
 
-> 当前版本 **0.12.0**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
+> 当前版本 **0.14.1**（存档格式 v4）。更新公告：游戏主菜单 → 更新公告。
 
 > Build. Command. Conquer. —— 版本 `0.1.0-genesis`，存档格式 v1
 
@@ -19,6 +19,12 @@
   ```
 
 ### 独立单文件版
+
+**[下载离线版 · GitHub Actions](https://github.com/stepOnO927/stepOnO927-football-nexus/actions/workflows/pages.yml)**
+
+登录 GitHub，选择对应分支和提交的成功运行，在摘要的 Artifacts 中下载 `football-nexus-offline`（保留 30 天）。解压 ZIP，用浏览器直接打开 `football-nexus.html`。请保留文件位置并使用同一浏览器配置继续游戏。`matchday-preview` 是网页版预览。
+
+每次 PR、主分支推送或手动运行时，CI 会在 Chromium 和 WebKit 中断开网络访问，验证本地启动、七张头像图集、建档读档和手机比赛操作。通过后才上传单个 HTML，运行摘要提供下载链接和解压后 HTML 的 SHA-256 校验值。
 
 在不含 Supabase 环境变量的工作目录执行 `NEXUS_REQUIRE_AUTH=0 node build.js --portable`。用浏览器直接打开 `local-build/football-nexus.html`，可新建本地生涯。需要 JavaScript 和 IndexedDB，手机文件预览器可能无法运行。七张原创头像图集随文件提供，在线图片在断网时沿用游戏的替代图。
 
