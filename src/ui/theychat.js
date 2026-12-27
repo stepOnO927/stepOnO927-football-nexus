@@ -80,8 +80,21 @@
             options: { temperature: plain ? 0.3 : options.mail ? 0.3 : 0.45, num_predict: plain ? 180 : 380 } }),
         });
         if (result.ok) {
+          const reply = await result.json();
+          // Older local adapters omit metadata. Never label an explicitly
+          // different model, partial response or truncated turn as a success.
+          const tag = name => name.includes(':') ? name : name + ':latest';
+          if (reply.model != null && (typeof reply.model !== 'string' || tag(reply.model) !== tag(modelName))) {
+            ollamaStatus='返回模型与所选模型不一致，请重新选择本机模型。';
+            return { invalid: true };
+          }
+          if (reply.error || reply.done === false || reply.done_reason === 'length' ||
+              (reply.message?.role != null && reply.message.role !== 'assistant')) {
+            ollamaStatus='模型未返回完整回复，请重试。';
+            return { invalid: true };
+          }
           ollamaStatus='已连接 '+modelName;
-          const content = (await result.json()).message?.content;
+          const content = reply.message?.content;
           const safe=plain?NX.Theychat.cleanDialogue(content):null;
           const value = plain ? (safe?{topic:'general',tone:'calm',response:safe,engine:'Ollama · '+modelName}:null) : (options.mail?parseMail(content,'Ollama · '+modelName,schema):parse(content, 'Ollama · ' + modelName));
           if (value) return value;
