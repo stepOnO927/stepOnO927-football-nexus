@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   inference:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Start loopback-only Ollama
         run: |
-          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.13.5
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:latest
           curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
           for i in 1 2 3; do docker exec ollama ollama pull qwen3:4b > /tmp/pull.log 2>&1 && break || sleep 3; done
           tail -c 300 /tmp/pull.log
@@ -42,10 +42,10 @@ jobs:
           };
           EOF
           node -r /tmp/check.cjs tests/theychat-local.js
-      - name: Check smaller real model on slow CPUs if needed
+      - name: Check instruction model on slow CPUs if needed
         if: failure()
         run: |
-          docker exec ollama ollama pull qwen3:1.7b > /tmp/pull-small.log 2>&1
-          NEXUS_LOCAL_MODEL=qwen3:1.7b node -r /tmp/check.cjs tests/theychat-local.js
+          docker exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M > /tmp/pull-small.log 2>&1
+          NEXUS_LOCAL_MODEL=qwen3:4b-instruct-2507-q4_K_M node -r /tmp/check.cjs tests/theychat-local.js
       - if: always()
         run: docker logs --tail 110 ollama
