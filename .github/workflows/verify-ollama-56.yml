@@ -25,6 +25,13 @@ jobs:
           docker exec ollama ollama list
           curl -fsS http://127.0.0.1:11434/api/generate -d '{"model":"qwen3:4b","keep_alive":"10m","stream":false}'
       - name: Check live chat delivery
-        run: node tests/theychat-local.js
+        run: |
+          lscpu | head -20
+          node tests/theychat-local.js
+      - name: Check smaller real model on slow CPUs if needed
+        if: failure()
+        run: |
+          docker exec ollama ollama pull qwen3:1.7b > /tmp/pull-small.log 2>&1
+          NEXUS_LOCAL_MODEL=qwen3:1.7b node tests/theychat-local.js
       - if: always()
-        run: docker logs --tail 25 ollama
+        run: docker logs --tail 110 ollama
