@@ -156,7 +156,7 @@
           if (page.length < 250) break;
         }
         const ids = new Set(rows.map(row => row.save_id));
-        for (const entry of await cacheList(user)) if (!ids.has(entry.id)) await delCache(user, entry.id);
+        for (const entry of await cacheList(user)) if (!entry.pending && !ids.has(entry.id)) await delCache(user, entry.id);
         return rows.map(row => row.meta).sort((a, b) => b.updated - a.updated);
       } catch (error) {
         if (!error.offline) throw error;
