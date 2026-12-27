@@ -34,7 +34,7 @@ if (portable) {
     '<script type="application/octet-stream" class="nx-atlas">' +
     data.match(/.{1,8192}/g).join('\n') + '</script>').join('\n');
   embedded = 'NX.localFile = location.protocol === "file:";\n' +
-    '(' + installPortraits.toString() + ')(NX,' + JSON.stringify(atlases) + ');\n';
+    '(' + installPortraits.toString() + ')(NX, Array.from(document.querySelectorAll("script.nx-atlas")));\n';
 }
 // Allocate each original atlas on first use. Blob URLs last for this page only.
 function installPortraits(NX, images) {
