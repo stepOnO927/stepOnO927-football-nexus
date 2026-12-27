@@ -52,6 +52,22 @@ MATCH_BROWSER=webkit MATCH_PORTABLE=1 python3 tests/mobile-match-touch.py
 
 ## Theychat AI 与邮件
 
+### 本机真实对话验收（Node 22+）
+
+先启动 Ollama，运行 `ollama list` 确认本地模型标签。在仓库根目录执行以下 PowerShell 命令。
+
+```powershell
+$env:NEXUS_LOCAL_MODEL = 'qwen3:4b'
+node tests/theychat-local.js
+```
+
+脚本用临时生涯向受伤球员提问、追问，再切换到主教练。它检查实际生成的 token、两周伤期、上下文、联系人隔离和最终入聊内容。只有 `LIVE PASS` 表示三轮通过。请结合逐轮耗时和对白人工复核回答是否自然、切题。连接失败、缺少模型或被规则回复替换时会以非零状态退出。脚本不会下载模型或修改存档。
+
+- `node tests/theychat-local.js --fixture` 仅用固定回复检查流程，CI 不运行本机模型。
+- `node tests/local-ai-model.js` 另测四封邮件和单轮聊天。
+- Node 测试不覆盖浏览器权限。官网还需在 AI 引擎中选中同一模型，发消息并追问，两次均确认显示对应的 Ollama 模型名和「生成回复」。
+
+
 - 进入俱乐部手机的 Theychat，打开「AI 引擎」。浏览器若提供支持中文的设备端模型，可以点「准备浏览器 AI」。
 - 如使用本机 Ollama，先安装任意支持聊天的 Ollama 模型（旧配置默认 `qwen3:4b`）。让 Ollama 允许官网来源 `https://stepono927.github.io` 后，再在游戏中打开「AI 引擎」，刷新已安装模型并选择，或手动填写准确的模型标签。选择会自动启用 Ollama 并保存在当前浏览器。聊天会优先请求本机服务。
 - 对话界面会显示实际使用的引擎。邮件里的「AI 读信」能总结条款和起草回信。已读和处理标记分开保存。
