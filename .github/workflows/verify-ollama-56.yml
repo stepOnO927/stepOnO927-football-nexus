@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - name: Start loopback-only Ollama
         run: |
-          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:latest
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 ollama/ollama:0.13.5
           curl --retry 10 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
           for i in 1 2 3; do docker exec ollama ollama pull qwen3:4b > /tmp/pull.log 2>&1 && break || sleep 3; done
           tail -c 300 /tmp/pull.log
@@ -27,11 +27,25 @@ jobs:
       - name: Check live chat delivery
         run: |
           lscpu | head -20
-          node tests/theychat-local.js
+          cat > /tmp/check.cjs <<'EOF'
+          const send = global.fetch;
+          global.fetch = async (...args) => {
+            const res = await send(...args);
+            if(String(args[0]).endsWith('/api/chat') && res.ok) {
+              const data = await res.clone().json();
+              let answer = data.message.content;
+              try {answer = JSON.parse(answer).response} catch {}
+              const safe = NX.Theychat.cleanDialogue(answer);
+              console.log('diagnostic',data.eval_count, data.done_reason, safe ? safe.slice(0,120) : 'filtered',answer?.length);
+            }
+            return res;
+          };
+          EOF
+          node -r /tmp/check.cjs tests/theychat-local.js
       - name: Check smaller real model on slow CPUs if needed
         if: failure()
         run: |
           docker exec ollama ollama pull qwen3:1.7b > /tmp/pull-small.log 2>&1
-          NEXUS_LOCAL_MODEL=qwen3:1.7b node tests/theychat-local.js
+          NEXUS_LOCAL_MODEL=qwen3:1.7b node -r /tmp/check.cjs tests/theychat-local.js
       - if: always()
         run: docker logs --tail 110 ollama
