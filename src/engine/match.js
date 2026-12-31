@@ -27,7 +27,7 @@
       const T = { idx: i, id: t.id, name: t.name, short: t.short || String(t.name||t.id||'TEAM').slice(0, 3).toUpperCase(), colors: Array.isArray(t.colors)&&typeof t.colors[0]==='string' ? t.colors : (i ? ['#e84a5f', '#fff'] : ['#33d1ff', '#001']),
         formation: t.formation || '4-3-3', slots: NX.validFormation(t.slots)?t.slots.map(r=>r.slice()):NX.FORMATIONS[t.formation] || NX.FORMATIONS['4-3-3'], tactics: Object.assign({}, NX.Tactics.TEMPLATES.balanced, t.tactics || {}),
         on: [], bench: [], subsLeft: 5, score: 0, pens: 0, ap: 0, dp: 0, react: 0, buffs: [], captain: null, pk: null, fk: null, ck: null, mgr: Object.assign({}, t.mgr || {}),
-        ctrl: t.ctrl || 'ai', difficulty: t.difficulty, coach: t.coach, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0, left: 0, right: 0 },
+        scout:t.scout,ctrl: t.ctrl || 'ai', difficulty: t.difficulty, coach: t.coach, reactPolicy: t.reactPolicy || 'balanced', tendency: { short: 0, long: 0, through: 0, wing: 0, dribble: 0, shot: 0, left: 0, right: 0 },
         stats: { shots: 0, onTarget: 0, passes: 0, passOk: 0, tackles: 0, fouls: 0, yellows: 0, reds: 0, corners: 0, offsides: 0, possTurns: 0, xg: 0, skills: 0, saves: 0 } };
       S.teams.push(T);
       const seen=new Set(), valid=p=>p&&p.id!=null&&NX.M.POS.includes(p.pos)&&(p.sub||p.main||Number.isFinite(p.ovr))&&!p.retired;
@@ -1347,20 +1347,46 @@
     const deep=direct>.74 || (direct>.68 && (beaten || report.threat>1.55));
     const flank=left>.62?'right':left<.38?'left':base.coverFlank;
     const high=min>12 ? O.tactics.press>=4 : report.games>=2 && report.press>=4;
-    const tac={...base,counter:true,tempo:5,press:5};
+    const tac={...base};
+    const informed=T.scout?.samples>=3;
+    // A wide attacking plan need not discard a counter team's outlets.
+    // Against a compact opponent alternate pressure and a deeper trap,
+    // depending on passing lanes and the last spell of possession.
+    if(informed && !shortHanded && !protect){
+      if(T.scout.identity==='counter' && T.scout.plan==='width'){
+        tac.counter=true;
+        tac.press=3;
+      }
+      if(min>12 && (high || T.scout.context==='advanced') && !beaten && !deep){
+        tac.counter=true;
+        tac.tempo=5;
+      }
+      if(min>12 && T.scout.context==='block' && direct>.62 && !beaten){
+        tac.counter=true;
+        tac.passing='long';
+      }
+    }
+    if(informed && !tired && !protect && !shortHanded){
+      if(T.scout.context==='advanced' && !beaten && min>12 && O.tactics.line>=4)tac.tempo=5;
+      if(T.scout.context==='block' && !beaten && min>12 && O.tactics.line<=2){tac.press=direct>.70?3:5;tac.tempo=5;}
+      if(stalled || (min>=55 && margin===0 && created<.24))tac.tempo=5;
+      if(stalled && !deep)tac.press=5;
+      if(high && min>12 && base.passing!=='short' && !beaten)tac.counter=true;
+    }
     tac.line=deep?Math.max(1,Math.min(3,base.line-1)):base.line;
     if(flank){tac.coverFlank=flank;tac.defWidth=Math.max(4,base.defWidth);}
-    if(high) tac.passing='long';
+    if(high && (base.passing!=='short'||stalled||beaten)) tac.passing='long';
     if(beaten) tac.line=Math.min(2,tac.line); if(stalled && !protect) tac.style=O.tactics.defWidth<=3?'wings':'central';
-    if(tired && !chase){tac.press=4;tac.tempo=4;}
-    if(chase){tac.style='allout';if(!deep&&!shortHanded)tac.line=4;}
+    if(tired && !chase){tac.press=Math.min(3,tac.press);tac.tempo=informed && tac.counter && !beaten?5:Math.min(4,tac.tempo);if(tac.style==="fullpress"||tac.style==="tiki")tac.style="midpress";}
+    if(chase&&!shortHanded){tac.style='allout';tac.tempo=5;tac.press=tired?4:5;if(!deep&&!shortHanded)tac.line=4;}
     if(protect||shortHanded){
-      tac.line=Math.min(2,tac.line);tac.style='counter';
+      tac.line=Math.min(2,tac.line);tac.style='counter';tac.press=Math.min(3,tac.press);tac.counter=true;
       if(protect && min>=85){tac.passing='short';tac.tempo=3;}
     }
-    const mode=shortHanded?'少打一人，收紧中路':protect?'保护领先':chase?'加强前场压迫':beaten?'回收保护身后':stalled?'切换进攻路线':high?'越过逼抢':deep?'限制纵深':'快速转换';
+    const mode=shortHanded?'少打一人，收紧中路':protect?'保护领先':chase?'加强前场压迫':beaten?'回收保护身后':stalled?'切换进攻路线':high?'越过逼抢':deep?'限制纵深':base.counter?'快速转换':base.press>=4?'主动压迫':'保持体系';
     if(last && last.mode!==mode) log(S,'tactic',T.short+' · '+mode);
     T.tactics=tac;
+    T.openingPlan ||= {...tac};
     T.reading={next:min+14-level*2,margin,size:T.on.length,mode,deep,high,flank,stalled,beaten};
     T.reviews=(T.reviews||0)+1;
     if(min-window.minute>=22) T.readWindow={...observed,minute:min};

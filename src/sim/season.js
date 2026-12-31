@@ -168,6 +168,16 @@
     return S;
   }
   // 将一场比赛结果写入世界（积分榜、统计、伤病、停赛、羁绊、纪录、新闻）
+  function afterFitness(p,ps,quick){
+    const start=p.fitness??100;
+    if(!(ps.st.mins>0))return start;
+    // Match stamina drains during every action. Between matches carry a
+    // minute-scaled load comparable to Classic's six 15-minute phases.
+    const minutes=clamp(ps.st.mins,0,125);
+    const used=Math.max(0,start-ps.stamina);
+    const load=quick?used:Math.min(minutes*.4,minutes*.22+used*.11);
+    return Math.min(start,clamp(Math.round(start-load),20,100));
+  }
   function applyResult(w, f, S, rng) {
     if (w.season.played[f.key]) return;
     // Consume only suspensions that existed before this fixture. New cards apply to the next match.
@@ -231,7 +241,7 @@
         if (ps.st.goals) w.season.scorers[p.id] = (w.season.scorers[p.id] || 0) + ps.st.goals;
         p.morale = clamp((p.morale || 70) + (ps.st.rating - 6.5) * 3 * (ps.st.rating<6.5?1-NX.Club.staffImpact(w,club).lossShield:1), 10, 100);
       }
-      p.fitness = clamp(Math.round(ps.stamina), 20, 100);
+      p.fitness = afterFitness(p,ps,S._quick);
       if (NX.Gear && ps.st.mins > 0 && p.club === w.userClub) NX.Gear.wear(w, p.id, 3 * ps.st.mins / 90); // 比赛磨损
       if (ps.injured && !(p.injury > 0)) p.stats.injN = (p.stats.injN || 0) + 1;
       if (ps.injured && !(p.injury > 0)) {
@@ -644,6 +654,7 @@
       d.choices[idx].fx(w, c, p); m.done = true; m.choice = idx; return true;
     },
   };
-  NX.Season = { continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, dayFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceDay, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
+  NX.Season = { afterFitness, continentalTable, CONTINENTAL_WEEKS, CONTINENTAL_ROUNDS, fixtureName, init, table, weekFixtures, userFixtures, dayFixtures, pendingFixtures, playFixture, finishWeek, matchSpec, simFixture, applyResult, advanceDay, advanceWeek, endSeason, inWindow, LEAGUE_WEEKS, END_WEEK, CUP_WEEKS, CUP_NAMES, WINDOWS, Events };
 })(globalThis.NX = globalThis.NX || {});
+
 

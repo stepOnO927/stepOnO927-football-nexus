@@ -12,7 +12,62 @@ function record(w,c,create=false){
  if(!all)return null;
  return all[s.id]||(create?(all[s.id]={id:s.id,matches:0,wins:0,draws:0,losses:0,goals:0,against:0,styles:{},clubs:{},rivals:{},pupils:{},recent:[]}):null);
 }
-function philosophy(r,t){if(!r||r.matches<5)return style(t);return Object.keys(r.styles).sort((a,b)=>r.styles[b]-r.styles[a]||a.localeCompare(b))[0]||style(t);}
+function philosophy(r,t){if(!r||r.matches<5)return style(t);const counts=r.identityCounts||{};return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b))[0]||style(t);}
+// A coach learns which opening worked against a similar opponent. Keep
+// identity separate from one-off match plans and late score protection.
+function prepare(w,c,opp,spec,tactics){
+ const r=record(w,c),base=spec.tactics,seen=(opp.matchScouting||[]).filter(h=>h.opening).slice(-8);
+ const ready=seen.length>=3;
+ const mean=fn=>seen.reduce((n,h)=>n+fn(h),0)/Math.max(1,seen.length);
+ const high=ready&&mean(h=>h.opening.press)>=3.8;
+ const line=mean(h=>h.opening.line),narrow=mean(h=>h.opening.defWidth)<3;
+ const context=!ready?'unknown':line>=3.65?'advanced':high?'pressure':line<2.65?'block':'middle';
+ const identity=style(base),fit=spec.players.reduce((n,p)=>n+(p.fitness??100),0)/spec.players.length;
+ const scores={home:.54,break:0,squeeze:0,width:0,control:0};
+ if(ready){
+  if(high||line>=3.65)scores.break+=.69;
+  if(narrow||line<2.65)scores.width+=.55;
+  if(mean(h=>h.opening.passing==='short'?1:0)>.4 || mean(h=>h.conceded)>=1.55)scores.squeeze+=.54;
+  if(!high&&line>=2.65)scores.control+=.39;
+  if(identity==='possession')scores.control+=.33;
+  if(identity==='press')scores.squeeze+=.34;
+  if(identity==='counter')scores.break+=.35;
+  if(identity==='defensive')scores.home+=.22;
+  if(fit<70)scores.squeeze-=.8;
+  for(const k of Object.keys(scores)){
+   const m=r?.plans?.[context]?.[k];
+   if(m)scores[k]+=.65*m.sum/(3+m.weight);
+  }
+ }
+ const plan=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+ // Retain team-specific choices instead of promoting a previous emergency tactic.
+ const t={...tactics,counter:!!base.counter,press:base.press,tempo:base.tempo,passing:ready?base.passing:tactics.passing};
+ if(ready){
+  if(plan==='break')Object.assign(t,{counter:true,passing:'long',tempo:5,press:Math.min(3,base.press),style:'counter'});
+  if(plan==='squeeze')Object.assign(t,{counter:false,press:5,tempo:5,style:'fullpress'});
+  if(plan==='control')Object.assign(t,{counter:false,passing:'short',press:4,tempo:3,style:'tiki'});
+  if(plan==='width')Object.assign(t,{width:5,tempo:5,counter:false,style:'wings'});
+  if(plan==='home' && high)t.passing='long';
+  // Force short builders outside and pin a deep block after losing possession.
+  if(fit>=68 && !t.counter && plan!=='control')t.press=context==='block'||mean(h=>h.opening.passing==='short'?1:0)>.35 ? 5 : Math.max(t.press,4);
+  if(plan==='width' && identity==='counter' && fit>=68)t.passing='mixed';
+  if(fit>=72 && t.passing!=='short' && plan==='home')t.tempo=5;
+ }
+ if(fit<60){t.press=Math.min(3,t.press);t.tempo=Math.min(4,t.tempo);}
+ return {tactics:t,scout:{context,plan,identity,samples:seen.length}};
+}
+function remember(r,T,O){
+ const p=T.scout;
+ if(!p || p.context==='unknown')return;
+ const book=r.plans ||= {};
+ for(const context of Object.values(book))for(const entry of Object.values(context)){
+  entry.sum*=.97;entry.weight*=.97;
+ }
+ const row=book[p.context] ||= {},m=row[p.plan] ||= {sum:0,weight:0};
+ const gd=T.score-O.score,quality=(T.stats?.xg??T.score)-(O.stats?.xg??O.score);
+ m.sum+=clamp(.35*gd+.65*quality,-1.5,1.5);m.weight++;
+}
+
 function report(w,c,opp){
  const coach=head(w,c),r=record(w,c),history=(opp?.matchScouting||[]).slice(-6),base={...c.tactics},notes=[];
  const mean=k=>history.reduce((n,m)=>n+(m.tendency?.[k]||0),0);
@@ -37,7 +92,8 @@ function recordMatch(w,f,S){
  [f.home,f.away].forEach((id,i)=>{
   const c=w.clubs[id],opp=w.clubs[i?f.home:f.away],r=record(w,c,true);if(!r||!opp)return;
   const key=w.year+':'+f.key;if(r.recent.some(x=>x.key===key))return;
-  const T=S.teams[i],O=S.teams[1-i],t=T.tactics||c.tactics,st=style(t),win=T.score>O.score,draw=T.score===O.score;
+  const T=S.teams[i],O=S.teams[1-i],t=T.openingPlan||T.tactics||c.tactics,st=T.scout?.identity||style(t),win=T.score>O.score,draw=T.score===O.score;
+  const identities=r.identityCounts ||= {}; identities[st]=(identities[st]||0)+1;remember(r,T,O);
   r.matches++;r.wins+=+win;r.draws+=+draw;r.losses+=+(!win&&!draw);r.goals+=T.score;r.against+=O.score;r.styles[st]=(r.styles[st]||0)+1;
   const term=r.clubs[id]||={first:w.year,last:w.year,matches:0,wins:0};term.last=w.year;term.matches++;term.wins+=+win;
   const rival=r.rivals[opp.id]||={matches:0,wins:0,draws:0,losses:0};rival.matches++;rival.wins+=+win;rival.draws+=+draw;rival.losses+=+(!win&&!draw);
@@ -94,5 +150,7 @@ function weekly(w){
 }
 function strength(w,c){const ps=active(w,c).filter(p=>!p.injury&&!p.ban).sort((a,b)=>b.ovr-a.ovr).slice(0,11);return ps.length?NX.U.avg(ps.map(p=>p.ovr+(p.fitness??80)*.04))+(head(w,c)?.rating||50)*.04+(c.formIdx||0)*2:45;}
 function probabilities(w,f){const h=w.clubs[f.home],a=w.clubs[f.away];if(!h||!a)return null;const d=strength(w,h)-strength(w,a)+(f.final?0:2);const draw=clamp(.29-Math.abs(d)*.005,.09,.29),home=(1-draw)/(1+Math.exp(-d/12));const H=Math.round(home*100),D=Math.round(draw*100);return {home:H,draw:D,away:100-H-D};}
-NX.Dynasty={state,record,report,apply,recordMatch,philosophy,styles,current,productMatch,consumeNeed,dialogue,politics,appoint,weekly,probabilities};
+NX.Dynasty={prepare,state,record,report,apply,recordMatch,philosophy,styles,current,productMatch,consumeNeed,dialogue,politics,appoint,weekly,probabilities};
 })(globalThis.NX=globalThis.NX||{});
+
+

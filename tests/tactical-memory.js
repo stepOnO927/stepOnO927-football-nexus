@@ -1,0 +1,40 @@
+'use strict';
+const assert=require('node:assert/strict'),{NX:N,mk}=require('./fixtures'),Y=N.Dynasty;
+const w={year:2027,week:1,staff:{a:{id:'a'},b:{id:'b'}},clubs:{},players:{}};
+const home=w.clubs.h={id:'h',staff:{head:'a'},tactics:N.Tactics.fromTemplate('balanced')};
+const away=w.clubs.v={id:'v',staff:{head:'b'},tactics:N.Tactics.fromTemplate('highpress')};
+const spec=mk(77,'4-3-3',{tactics:home.tactics}),r=Y.record(w,home,true);
+r.matches=500;r.styles={counter:500};
+assert.equal(Y.philosophy(r,home.tactics),'balanced');
+const prepare=()=>Y.prepare(w,home,away,spec,home.tactics);
+assert.equal(prepare().scout.context,'unknown');
+const intel=t=>Array.from({length:6},()=>({opening:t,conceded:1}));
+away.matchScouting=intel(away.tactics);
+const first=prepare();assert.equal(first.scout.plan,'break');
+const game={teams:[{...first,openingPlan:first.tactics,tactics:{counter:true,press:5},score:0,stats:{xg:.2}},
+ {tactics:away.tactics,score:3,stats:{xg:2.5}}]};
+for(let k=0;k<8;k++)Y.recordMatch(w,{key:'k'+k,home:'h',away:'v'},game);
+const snap=JSON.stringify(r);Y.recordMatch(w,{key:'k7',home:'h',away:'v'},game);
+assert.equal(JSON.stringify(r),snap);assert.notEqual(prepare().scout.plan,first.scout.plan);
+assert.equal(Y.philosophy(r,home.tactics),'balanced');
+assert.deepEqual(prepare(),Y.prepare(JSON.parse(JSON.stringify(w)),home,away,spec,home.tactics));
+away.matchScouting=intel(N.Tactics.fromTemplate('lowblock'));
+assert.equal(prepare().scout.plan,'width');
+const before=structuredClone(home.tactics);
+for(const name of ['tikitaka','counter','highpress','zonal']){
+ const t=N.Tactics.fromTemplate(name);
+ const s=N.Match.create({seed:'identity',home:mk(80,'4-3-3',{tactics:t}),away:mk(80)});
+ assert.equal(s.teams[0].tactics.press,t.press);assert.equal(s.teams[0].tactics.counter,t.counter);
+}
+assert.deepEqual(home.tactics,before);
+console.log('Tactical memory PASS');
+const fitness=N.Season.afterFitness;
+const post=(minutes,start,end,quick=false)=>fitness({fitness:start},{st:{mins:minutes},stamina:end},quick);
+assert.equal(post(0,80,30),80);
+assert.equal(post(90,100,0),69);
+assert.equal(post(90,100,73,true),73);
+assert(post(10,100,0)>post(90,100,0));
+assert(post(120,100,0)<post(90,100,0));
+assert.equal(post(90,20,0),20);
+assert.equal(post(90,67,85,true),67);
+console.log('Match load PASS');

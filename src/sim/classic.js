@@ -321,7 +321,7 @@
     const S={_quick:true,teams:[],result:{winner:-1,pens:null},events:[],pairs:{},hl:null,_ps:[]};
     const states=specs.map((spec,i)=>{
       const c=clubs[i],stats=new Map(),tactics=spec.tactics||{},active=spec.players.map((p,j)=>({p,role:spec.slots[j][0]})),bench=spec.bench.slice();
-      const T={score:0,id:c.id,idx:i,formation:c.formation,tactics,tendency:{short:0,long:0,through:0,left:0,right:0},startingPlayers:active.map(x=>x.p.id)};
+      const T={score:0,id:c.id,idx:i,scout:spec.scout,openingPlan:{...tactics},stats:{xg:0},formation:c.formation,tactics,tendency:{short:0,long:0,through:0,left:0,right:0},startingPlayers:active.map(x=>x.p.id)};
       S.teams.push(T);
       const register=(x)=>{let z=stats.get(x.p.id);if(!z){z={pid:x.p.id,role:x.role,team:i,st:{mins:0,goals:0,assists:0,rating:6.2+(NX.M.ratingAt(x.p,x.role)-70)/40+rng.float(0,.8)},stamina:x.p.fitness??100,injured:false,red:false,yellow:0};stats.set(x.p.id,z);}return z;};
       active.forEach(register);
@@ -369,12 +369,23 @@
           if(q&&s.subs<5)sub(s,q.j,min);
         }
       }
+      // Reassess both teams from the same completed phase, before drawing goals.
       const str=states.map(strength);
+      for(const [i,s] of states.entries()){
+        const other=states[1-i],lead=s.T.score-other.T.score;
+        const t=s.T.tactics={...s.T.openingPlan};
+        const fatigue=NX.U.avg(s.active.map(x=>s.register(x).stamina))<55;
+        if(min>=30 && s.T.stats.xg<min/120 && lead<=0){t.tempo=5;if(!fatigue)t.press=4;}
+        if(min>=60 && lead<0){t.tempo=5;t.press=5;t.line=Math.min(5,t.line+1);}
+        if(min>=75 && lead>0){t.line=Math.min(2,t.line);t.counter=true;t.tempo=3;t.press=Math.min(3,t.press);}
+        if(fatigue||s.active.length<other.active.length){t.press=Math.min(3,t.press);t.line=Math.min(3,t.line);}
+      }
       for(let i=0;i<2;i++){
         const s=states[i],o=states[1-i],t=s.T.tactics;
         const manpower=clamp(1+(s.active.length-o.active.length)*.16,.45,1.6);
         const base=i===0?1.4+(f.final?0:.18):1.15;
         const lam=clamp(base*Math.exp((str[i]-str[1-i])/14+tactical(s,o))*manpower,.15,4.5)/6;
+        s.T.stats.xg+=lam;
         const attempts=rng.int(5,11),passing=t.passing||'mixed';
         for(let a=0;a<attempts;a++){
           const kind=rng.weighted(['short','long','through'],x=>x==='short'?(passing==='short'?6:3):x==='long'?(passing==='long'?6:2):(t.counter?4:2));
@@ -406,4 +417,5 @@
   NX.Classic={top,extra,asian,domestic,intl,leagueWeeks,lastWeek,seasonWeeks,weekStamp,windows,install,normalizeRegional,prepare,migrateNow,position,apply,appoint,leave,invitation,quickSim,
     nationalWeeks,nationalFixture,prepareInternational,playNational,simulateNation,nationalOpponents,closeNationalYear,cupInit,cupFixtures,cupResult,clubRotation};
 })(globalThis.NX = globalThis.NX || {});
+
 
