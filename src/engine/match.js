@@ -50,12 +50,7 @@
     { const all = S.teams.flatMap(T => T.on.map(id => S.P[id].ref.ovr)); const mean = all.reduce((a, b) => a + b, 0) / all.length; S.lvlAdj = spec.noLevelNorm ? 0 : (75 - mean) * 0.85; }
     S.teams.forEach(T => { T.dayForm = U_clamp(rng.normal(0, spec.formSd != null ? spec.formSd : NX.TUNE.formSd), -5, 5); });
     S.reports=spec.reports||[{},{}];
-    for(const t of S.teams){
-      const report=S.reports[t.idx];
-      if(t.ctrl!=='ai'||!report||report.games<2||S.difficulty==='casual')continue;
-      if(report.direct>.48)t.tactics.line=Math.max(1,t.tactics.line-1);
-      if(report.left>.65||report.left<.35)t.tactics.coverFlank=report.left>.65?'right':'left';
-    }
+    for(const t of S.teams) if(t.ctrl==="ai") reviewPlan(S,t,S.teams[1-t.idx]);
     applyBonds(S, spec.dynBonds || {});
     if(spec.userClub&&S.teams.some(t=>t.id===spec.userClub))S.trace={ids:[],names:[],frames:[]};
     const prevCur = CUR; CUR = S;
@@ -1325,38 +1320,77 @@
     updateRoles(S,T);log(S,'tactic',NX.M.displayName(a.ref)+' 与 '+NX.M.displayName(b.ref)+' 交换站位',{team});
     return {ok:true};
   }
+  // Compare recent play with a smoothed scouting prior. Rebuild from the
+  // starting plan so a score change can undo an earlier adjustment.
+  function reviewPlan(S,T,O) {
+    const level = ({casual:0,normal:1,hard:2,expert:3,legend:4})[T.difficulty||S.difficulty] ?? 1;
+    const i=T.idx, min=S.minute;
+    const margin=T.score-O.score+(S.aggregate?.[i]||0)-(S.aggregate?.[1-i]||0);
+    const last=T.reading;
+    if(last && min<last.next && last.margin===margin && last.size===T.on.length) return;
+    const base=T.originalPlan ||= {...T.tactics};
+    const report=S.reports?.[i]||{}, ten=O.tendency;
+    const prior=report.games>=2 ? Math.min(24,4*report.games) : 0;
+    const vertical=ten.through+ten.long, total=vertical+ten.short, wide=ten.left+ten.right;
+    const observed={vertical,total,wide,left:ten.left,for:T.stats.xg,against:O.stats.xg};
+    const window=T.readWindow ||= {vertical:0,total:0,wide:0,left:0,for:0,against:0,minute:0};
+    const passes=total-window.total, wings=wide-window.wide;
+    const direct=(vertical-window.vertical+prior*(report.direct??.65)+5.2)/(passes+prior+8);
+    const left=(ten.left-window.left+prior*(report.left??.5)+3)/(wings+prior+6);
+    const created=observed.for-window.for, allowed=observed.against-window.against;
+    const beaten=allowed>.38 && allowed>created+.22;
+    const stalled=min-window.minute>=12 && created<.12;
+    const chase=margin<0 && (min>=49||margin<=-2);
+    const protect=margin>0 && min>=76;
+    const on=onPitch(S,i), tired=on.reduce((s,m)=>s+m.stamina,0)/Math.max(1,on.length)<43;
+    const shortHanded=on.length<onPitch(S,1-i).length;
+    const deep=direct>.74 || (direct>.68 && (beaten || report.threat>1.55));
+    const flank=left>.62?'right':left<.38?'left':base.coverFlank;
+    const high=min>12 ? O.tactics.press>=4 : report.games>=2 && report.press>=4;
+    const tac={...base,counter:true,tempo:5,press:5};
+    tac.line=deep?Math.max(1,Math.min(3,base.line-1)):base.line;
+    if(flank){tac.coverFlank=flank;tac.defWidth=Math.max(4,base.defWidth);}
+    if(high) tac.passing='long';
+    if(beaten) tac.line=Math.min(2,tac.line); if(stalled && !protect) tac.style=O.tactics.defWidth<=3?'wings':'central';
+    if(tired && !chase){tac.press=4;tac.tempo=4;}
+    if(chase){tac.style='allout';if(!deep&&!shortHanded)tac.line=4;}
+    if(protect||shortHanded){
+      tac.line=Math.min(2,tac.line);tac.style='counter';
+      if(protect && min>=85){tac.passing='short';tac.tempo=3;}
+    }
+    const mode=shortHanded?'少打一人，收紧中路':protect?'保护领先':chase?'加强前场压迫':beaten?'回收保护身后':stalled?'切换进攻路线':high?'越过逼抢':deep?'限制纵深':'快速转换';
+    if(last && last.mode!==mode) log(S,'tactic',T.short+' · '+mode);
+    T.tactics=tac;
+    T.reading={next:min+14-level*2,margin,size:T.on.length,mode,deep,high,flank,stalled,beaten};
+    T.reviews=(T.reviews||0)+1;
+    if(min-window.minute>=22) T.readWindow={...observed,minute:min};
+    if(!T.originalShape){T.originalShape=T.formation;T.originalSlots=T.slots;}
+    const shape=protect?'4-1-4-1':chase?'4-2-2-2':beaten&&min>=30?'4-2-3-1':T.originalShape;
+    if(shape===T.formation || !NX.FORMATIONS[shape] || on.length!==11 || T.on.length!==11 ||
+       S.setPiece || min-(T.lastShape??-20)<10 || (T.shapes||0)>=4) return;
+    const slots=shape===T.originalShape?T.originalSlots:NX.FORMATIONS[shape];
+
+    const pending=T.on.slice(), lineup=[];
+    // Fill specialist roles first, keeping natural positions and player IDs.
+    for(const [slot,[pos]] of slots.entries()){
+      const id=bestBy(S,pending,m=>NX.M.ratingAt(m.naturalRef||m.ref,pos)) || pending[0];
+      pending.splice(pending.indexOf(id),1);
+      const m=S.P[id];m.slot=slot;m.ref=NX.M.matchRole(m.naturalRef||m.ref,pos);
+      lineup.push(id);
+    }
+    T.formation=shape;T.slots=slots;T.on=lineup;T.lastShape=min;T.shapes=(T.shapes||0)+1;
+    for(const id of lineup){const m=S.P[id],run=m.distRun;NX.Brain.setup(S,m);m.distRun=run;}
+    log(S,'tactic',T.short+' 调整为 '+shape);
+  }
+
+
   function aiManage(S) {
     for (const t of [0, 1]) {
       const T = S.teams[t]; if (T.ctrl !== 'ai') continue;
       const O = S.teams[opp(t)];
       // 战术随比分调整
       const coach = T.coach ?? 57;
-      if (S.minute >= (coach >= 74 ? 57 : 65) && !T._adj) {
-        if (T.score < O.score) { T.tactics.press = Math.min(5, T.tactics.press + 1); T.tactics.line = Math.min(5, T.tactics.line + 1); T.tactics.tempo = Math.min(5, T.tactics.tempo + 1); T._adj = 1; log(S, 'tactic', `${T.short} 落后，提高逼抢与进攻节奏`); }
-        else if (T.score > O.score && S.minute >= 75) { T.tactics.line = Math.max(1, T.tactics.line - 1); T.tactics.tempo = Math.max(1, T.tactics.tempo - 1); if (coach >= 74) T.tactics.passing = 'short'; T._adj = 1; log(S, 'tactic', `${T.short} 领先，收缩防线`); }
-      }
-      // 针对对手偏好调整防守宽度
-      const ten = O.tendency, tot = Object.values(ten).reduce((a, b) => a + b, 0) - ten.left - ten.right;
-      if (tot > 12 && ten.wing / tot > 0.25) T.tactics.defWidth = 5;
-      if (coach >= 72 && ten.left + ten.right >= 18 && Math.abs(ten.left - ten.right) >= 10) T.tactics.coverFlank = ten.left > ten.right ? 'right' : 'left';
-      if (T.coach != null && !T._shapeChanged && S.minute >= 74 && T.score !== O.score && T.on.length === 11 && T.on.every(id => !S.P[id].off)) {
-        const shape = T.score < O.score ? '4-2-2-2' : '4-1-4-1';
-        if (coach >= 68 && shape !== T.formation) {
-          const pending = T.on.slice(), lineup = [];
-          NX.FORMATIONS[shape].forEach(([pos], slot) => {
-            const id = bestBy(S, pending, m => NX.M.ratingAt(m.naturalRef||m.ref, pos)) || pending[0];
-            pending.splice(pending.indexOf(id), 1);
-            S.P[id].slot = slot; S.P[id].ref=NX.M.matchRole(S.P[id].naturalRef||S.P[id].ref,pos); S.P[id].slotRole=pos;
-            lineup.push(id);
-          });
-          T.formation = shape;
-          T.slots = NX.FORMATIONS[shape];
-          T.on = lineup;
-          for (const id of T.on) if (NX.Brain) {const m=S.P[id],run=m.distRun;NX.Brain.setup(S,m);m.distRun=run;}
-          T._shapeChanged = true;
-          log(S, 'tactic', `${T.short} 调整为 ${shape}`);
-        }
-      }
+      reviewPlan(S,T,O);
       if (T.subsLeft <= 0 || S.minute < (coach >= 75 ? 48 : 55)) continue;
       const tired = T.on.map(id => S.P[id]).filter(m => !m.off && (m.injured || m.stamina < (coach >= 72 ? 54 : 42) || coach >= 72 && S.minute >= 67 && (m.yellow || m.st.rating < 5.8) && m.stamina < 76) && S.ball.owner !== m.id).sort((a, b) => a.stamina - b.stamina);
       for (const o of tired.slice(0, 1)) {
@@ -1410,4 +1444,6 @@
   for (const k in B) B[k] = bind(B[k]);
   NX.Match = Object.assign(B, { _i, create, AP, A: (m, k, S) => { const p = CUR; CUR = S || CUR; try { return A(m, k); } finally { CUR = p; } } });
 })(globalThis.NX = globalThis.NX || {});
+
+
 

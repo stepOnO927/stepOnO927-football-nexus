@@ -50,3 +50,4 @@ const size=c.youth.length;
 assert.equal(G.register(w,junior),'注册成功');assert.equal(c.youth.length,size+1);
 G.register(w,junior);assert.equal(c.youth.length,size+1);
 console.log('GLORY PASS',w.week,Object.keys(g.reports).length);
+require('./adaptive-ai');
