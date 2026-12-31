@@ -50,7 +50,7 @@
      const sig=w.signatures?.['sig_'+p.id];if(sig){for(const k in sig.eff)sig.eff[k]=Math.max(1,Math.round(sig.eff[k]*.7));NX.Skills.regSig('sig_'+p.id,sig);}
    }
  }
- function intake(w,initial=520,seasonal=240){
+ function intake(w,initial=720,seasonal=280){
   if(!w.classic)return {added:0,assigned:0};
   const S=w.realCareer||={years:{},seen:{},total:0};S.years||={};S.seen||={};w.realUsed||={};
   if(S.years[w.year])return {added:0,assigned:0};

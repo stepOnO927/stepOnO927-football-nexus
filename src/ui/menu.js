@@ -92,7 +92,7 @@
       const common = h('div', { class: 'grid g3' }, NX.UI.field('世界名称', h('input', { type: 'text', value: st.name, placeholder: '留空自动命名', oninput: e => st.name = e.target.value })), NX.UI.field('随机种子', h('input', { type: 'text', value: st.seed, oninput: e => st.seed = e.target.value }), '相同种子 + 相同版本 = 相同的初始世界'),
         NX.UI.field('整体难度', sel(...Object.entries(NX.Diff.PRESETS).map(([k, v]) => [k, v.name]))(st.diffPreset || 'standard', v => { st.diffPreset = v; st.difficulty = NX.Diff.PRESETS[v].matchAI; opt(); }), '控制成长、收入、成本、伤病等；生涯中可随时修改'),
         NX.UI.field('比赛 AI 难度', sel(['casual', '休闲'], ['normal', '普通'], ['hard', '困难'], ['expert', '专家'], ['legend', '传奇'])(st.difficulty, v => st.difficulty = v), '高难度提升 AI 决策质量，不增加隐藏属性'));
-      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common,
+      body.appendChild(h('div', { class: 'panel' }, h('h3', null, '世界参数'), common, NX.UI.field('开局年份 · 平行历史',sel(['auto','按球队档案'], ...[1998,2004,2008,2012,2016,2019,2022,2026].map(y=>[String(y),String(y)]))(st.startDate||'auto',v=>st.startDate=v),'仅更改世界起始年份，阵容以所选球队档案为准。'),
         st.mode==='sandbox'?NX.UI.field('联赛体系', sel(['nexus', 'NEXUS 全球联赛'], ['spain', '西甲 / 西乙 · NEXUS'])(st.pyramid || 'nexus', v => { st.pyramid = v; st.realClub = 'BAR'; st.realEra = null; opt(); }), '沙盒保留原联赛选择。'):h('p',{class:'hint'},'欧洲五大联赛、中超及其他国内联赛 · 俱乐部、欧冠和国家队共用赛季日历。')));
       if (st.mode === 'real') {
         const grid = h('div', { class: 'grid g4' });
@@ -139,7 +139,7 @@
         if (st.mode === 'scratch' && !st.custom.city) st.custom.city = NX.REGIONS[st.custom.region].cities[0];
         settings.classic=st.mode!=='sandbox';
         const year=settings.classic&&st.mode==='real'?(st.realEra||NX.ClubArchive.club(st.realClub).era):undefined;
-        const w = NX.World.create({ seed: st.seed, year, name: st.name || undefined, settings, now: Date.now() });
+        const w = NX.World.create({ seed: st.seed, year: Number(st.startDate)||year, name: st.name || undefined, settings, now: Date.now() });
         busy(true, '写入存档…', 0.8); await nextFrame();
         if (NX.Account.current()?.user !== user) return;
         const rec = await NX.Save.save(w, null, w.name);

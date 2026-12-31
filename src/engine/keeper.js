@@ -111,7 +111,7 @@
     else margin = avail - need / vd - (need > R1 ? (need - R1) / 2.2 : 0);
     const close = setup.d < 7 ? clamp((g(gk, 'out') + mod(S, gk, 'oneOnOne') * 3 - 70) / 90, -0.3, 0.3) : 0; // 近距离：出击/单刀能力只做温和修正
     const p = clamp(sigmoid(margin * 6.5 + (skill - 72) / 26 + close + (NX.TUNE.gk0 || 0)), 0.02, 0.97);
-    return { p, margin, lateral, yi, zi, tPlane, need };
+    return { p, margin, lateral, yi, zi, tPlane, need, px };
   }
   // 射门结果（onTarget 由射手精度决定；门将只对实际轨迹做出反应）
   function shotPoint(S, setup, onTarget) {

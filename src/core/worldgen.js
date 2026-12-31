@@ -25,6 +25,7 @@
     const pos = o.pos;
     const region = Object.hasOwn(NX.REGIONS,o.region) ? o.region : NX.pickRegion(rng);
     const R = NX.REGIONS[region];
+    w._names ||= new Set(Object.values(w.players).map(p=>p.name+p.nat));
     let nm, guard = 0;
     do { nm = NX.makeName(rng, region); guard++; } while ((w._names || (w._names = new Set())).has(nm.full + region) && guard < 20);
     w._names.add(nm.full + region);
@@ -336,6 +337,7 @@
     NX.LivingWorld.init(w);
     if(w.mode!=='national'){NX.Empire.initProfile(w);NX.Empire.initGroup(w);NX.World2.initCollect(w);NX.Boss.state(w);}
     NX.News.add(w, 'world', `新的足球世界诞生：${w.name}`, `随机种子 ${seed}。${w.leagues.length} 个联赛、${Object.keys(w.clubs).length} 家俱乐部已开始运转。你执掌 ${user.name}。`);
+    NX.Glory?.seed(w);
     return w;
   }
   function rngOf(w) { const r = new NX.RNG(1); r.s = w.rngState >>> 0; return { r, save: () => { w.rngState = r.s; } }; }
