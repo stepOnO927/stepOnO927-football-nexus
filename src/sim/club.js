@@ -115,7 +115,10 @@
     const order = slots.map((s, i) => i).sort((a, b) => (slots[a][0] === 'GK' ? -1 : 0) - (slots[b][0] === 'GK' ? -1 : 0));
     for (const i of order) {
       let best = null, bv = -1;
-      for (const p of pool) { if (used.has(p.id)) continue; const v = M.ratingAt(p, slots[i][0]) + (p.fitness || 100) / 50; if (v > bv) { bv = v; best = p; } }
+      for (const p of pool) { if (used.has(p.id)) continue; const fit=p.fitness??100;
+        // Use the same fatigue curve as Match.fat when rotating AI squads.
+        const ready=c.id===w.userClub?1:.72+.28*Math.min(1,Math.max(30,fit)/80);
+        const v = M.ratingAt(p, slots[i][0])*ready + fit/50; if (v > bv) { bv = v; best = p; } }
       if (best) { pick[i] = best.id; used.add(best.id); }
     }
     const bench = pool.filter(p => !used.has(p.id)).sort((a, b) => b.ovr - a.ovr);
@@ -415,4 +418,5 @@
   NX.Youth = Youth;
   NX.Club = { sponsorGoals, claimSponsorGoal, STAFF_ROLES, ROLE, ATTR_KEYS, ATTR_CN, staffRating, staffOf, sr, staffEffects, staffImpact, staffProject, staffPower, staffEffectText, recoverPlayer, FAC, facilityCost, upgradeFacility, autoLineup, validateLineup, teamSpec, strength, available, formationSlots, book, assignSponsor, weeklyFinance, finalizeWeek, weeklyGrowth, addXP, afterChange, applyTraining, autoTrain, TRAIN_MAP, grade, DAILY_LIMIT, tierOf, mgrMods };
 })(globalThis.NX = globalThis.NX || {});
+
 

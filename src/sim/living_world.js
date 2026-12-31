@@ -754,7 +754,8 @@
       const c = w.clubs[T.id];
       if (!c) continue;
       const history = c.matchScouting ||= [];
-      history.push({ formation: T.formation, press: T.tactics.press, passing: T.tactics.passing, tendency: { ...T.tendency }, score: T.score, conceded: S.teams[1 - T.idx]?.score || 0 });
+      const start=T.openingPlan||T.tactics;
+      history.push({ opening:{press:start.press,line:start.line,defWidth:start.defWidth,passing:start.passing},formation:T.originalShape||T.formation,press:start.press,passing:start.passing, tendency: { ...T.tendency }, score: T.score, conceded: S.teams[1 - T.idx]?.score || 0 });
       if (history.length > 10) history.shift();
     }
   }
@@ -777,7 +778,8 @@
     const oppStyle = history.filter(h => h.formation === '4-2-3-1').length;
     if (history.length >= 3 && technical >= 62 && oppStyle >= history.length * 0.66 && !tactics.counter) tactics.marking = 'man';
     if (history.length >= 3 && coach >= 69 && history.reduce((sum, h) => sum + (h.conceded || 0), 0) / history.length >= 2) tactics.tempo = Math.max(tactics.tempo, 4);
-    return { ...spec, tactics, coach, mgr: {} };
+    const plan=NX.Dynasty.prepare(w,c,opp,spec,tactics);
+    return { ...spec,...plan,coach,mgr:{} };
   }
 
   function intel(w, p) {
@@ -792,4 +794,5 @@
 
   NX.LivingWorld = { init, weekly, stamp, liveFor, reserve, validate, playerBid, recoverPlayerBids, finishPlayerBid, resolveInbox, resolveStaff, termsText, settle, defer, eligible, phases, registerPrecontracts, recordMatch, prepareMatch, parseRevision, previewReply, confirmReply, intel };
 })(globalThis.NX = globalThis.NX || {});
+
 

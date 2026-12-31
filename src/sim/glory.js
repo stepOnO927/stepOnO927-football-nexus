@@ -34,7 +34,8 @@ function result(w,f,S){
    const left=wide?((last.left??.5)*.4+.6*ten.left/wide):last.left??.5;
    const vertical=(ten.through||0)+(ten.long||0),total=vertical+(ten.short||0);
    const direct=total?((last.direct??.3)*.4+.6*vertical/total):last.direct??.3;
-   const blend=k=>Math.round(((last[k]??t.tactics?.[k]??3)+2*(t.tactics?.[k]??3))/3);
+   const start=t.openingPlan||t.tactics;
+   const blend=k=>Math.round(((last[k]??start?.[k]??3)+2*(start?.[k]??3))/3);
    g.reports[ids[j]]={left,direct,threat:.6*(last.threat??1)+.4*(t.stats?.xg??1),line:blend('line'),press:blend('press'),star:goal?.pid||last.star||null,games:(last.games||0)+1};
  }
  if(i<0)return;
