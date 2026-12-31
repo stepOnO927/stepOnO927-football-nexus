@@ -32,6 +32,9 @@
     if (buyer && NX.Diff && buyer.id === w.userClub) mul(NX.Diff.get(w).transfer, '难度：转会要价');
     if (buyer && NX.Social) mul(NX.Social.terms(w, c, buyer).multiplier, '俱乐部外交信任');
     for (const [, k] of F) v *= k;
+    if(buyer?.id&&p.buyback?.club===buyer.id&&p.buyback.until>=w.year&&p.buyback.fee>0&&v>p.buyback.fee){
+      v=p.buyback.fee;F.push(['原队回购权',1]);
+    }
     if (p.releaseClause && v > p.releaseClause) { v = p.releaseClause; F.push(['解约金封顶', 1]); }
     return { fee: Math.max(50000, Math.round(v / 10000) * 10000), base: p.value || M.value(p), factors: F };
   }
@@ -132,6 +135,7 @@
   function clubVerdict(w, p, buyer, fee) {
     const c = clubOf(w, p); if (!c) return { ok: true };
     if (c.id === buyer.id) return { ok: false, why: '已是本队球员' };
+    if(p.buyback?.club===buyer.id&&p.buyback.until>=w.year&&p.buyback.fee>0&&fee>=p.buyback.fee)return {ok:true,clause:true};
     if (p.untouchable) return { ok: false, why: '对方将其列为非卖品' };
     const ask = askingPrice(w, p, buyer);
     if (p.releaseClause && fee >= p.releaseClause) return { ok: true, clause: true };
@@ -182,6 +186,7 @@
     if (opts.txid) { w.txDone = w.txDone || {}; w.txDone[opts.txid] = w.year; }
     if (buyer.id === w.userClub || (seller && seller.id === w.userClub) || fee >= 20e6 || p.ovr >= 85)
       NX.News.add(w, 'transfer', seller ? `转会完成：${p.name} 加盟 ${buyer.name}` : `${buyer.name} 签下自由球员 ${p.name}`, seller ? `${seller.name} 以 ${NX.U.money(fee)} 的价格出售了这名 ${M.POS_CN[p.pos]}。` : `合同 ${offer.years} 年，周薪 ${NX.U.money(offer.wage)}。`, { player: p.id, club: buyer.id });
+    NX.Glory?.deal(w,p,seller,buyer,fee);
     registerRecruit(w, buyer, p);
     return { ok: true, fee };
   }

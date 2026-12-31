@@ -134,5 +134,22 @@
     return false;
   }
   const KIND_CN = { tackle: '抢断犯规', slide: '滑铲犯规', pull: '拉拽', push: '推人', tactical: '战术犯规', press: '上抢犯规', block: '阻挡', shove: '身体对抗犯规' };
-  NX.Referee = { ATTR, normalize, gen, setup, judgeFoul, judgeClean, varPenalty, varMissedPenalty, offsideCall, varGoal, handball, KIND_CN };
+  // Signed depth is measured from the back edge of the line to the ball centre.
+  function hawkeye(depth, radius = .11) {
+    if (!Number.isFinite(depth) || !(radius > 0 && Number.isFinite(radius))) throw RangeError('门线数据异常');
+    return { crossed: depth > radius, mm: Math.round((depth-radius)*1000) };
+  }
+  function reviewShot(out) {
+    if (!out.save || !out.setup || !Number.isFinite(out.save.px)) return null;
+    // Only shots already classified as inside the goal mouth reach this point.
+    // Project a loose save until the keeper arrests its forward motion.
+    const s=out.setup, sc=out.save;
+    const delay=out.result==='fumble'?.085:out.result==='parryDanger'?.045:out.result==='catch'?.012:0;
+    if(out.result==='goal')return null;
+    const depth=
+      Math.max(0,delay)*s.v - Math.abs(s.gx-sc.px);
+    if(depth < -.45) return null;
+    return hawkeye(depth);
+  }
+  NX.Referee = { hawkeye, reviewShot, ATTR, normalize, gen, setup, judgeFoul, judgeClean, varPenalty, varMissedPenalty, offsideCall, varGoal, handball, KIND_CN };
 })(globalThis.NX = globalThis.NX || {});

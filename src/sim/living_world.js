@@ -128,7 +128,7 @@
     const markets = [...new Set(all.map(p => region(p, w)))];
     const picks = [...new Set([c.country, 'free', 'lower', ...r.shuffle(markets.slice()).slice(0, scouts.length + 2)])];
     const level = NX.Diff?.get(w).matchAI;
-    const capacity = (level === 'casual' ? 3 : level === 'hard' || level === 'expert' ? 7 : 5) + scouts.length * 3 + Math.floor((s?.rating || 35) / 23);
+    const capacity = (level === 'casual' ? 3 : level === 'legend' ? 10 : level === 'expert' ? 9 : level === 'hard' ? 7 : 5) + scouts.length * 3 + Math.floor((s?.rating || 35) / 23);
     const tracked = Object.values(d.targets).filter(t => t.pos === need.pos && t.phase >= 1).sort((a, b) => b.priority - a.priority).slice(0, 5);
     const tracking = new Set(tracked.map(t => t.pid));
     const samples = all.filter(p => picks.includes(region(p, w)) || tracking.has(p.id)).map(p => {
@@ -154,7 +154,12 @@
       const rivals = liveFor(w, p.id).filter(o => o.buyer !== c.id && (skills.intelligence || 38) >= 45).length;
       const willingness = measure('personality', 56 + c.reputation - (w.clubs[p.club]?.reputation || c.reputation - 5) + (p.ambition - 50) / 5);
       const commercial = Math.round(clamp(p.ovr + (p.real ? 8 : -8), 1, 99));
-      const priority = (estimate - (c.level || c.reputation)) * 1.6 + Math.max(0, potential - estimate) * d.strategy.youth * 0.65
+      // Compare three seasons of ownership cost, cover for expiring deals and competitive pressure.
+      const planning = level==='legend'||level==='expert'?1:level==='hard'?.65:level==='normal'?.3:0;
+      const spend = (Math.max(0,value)+wage*156)/Math.max(1e6,c.money);
+      const urgency = Math.min(4,rivals*1.5)*(willingness>45?1:-1);
+      const security = p.age>=31?Math.min(7,(p.age-30)*1.25):0;
+      const priority = planning*(urgency-security-Math.min(15,spend*4)+Math.max(-4,Math.min(4,(fit-estimate)*.8))) + (estimate - (c.level || c.reputation)) * 1.6 + Math.max(0, potential - estimate) * d.strategy.youth * 0.65
         + (fit - 65) * d.strategy.fit * 0.18 + (commercial - 65) * d.strategy.stars * 0.25
         + need.score * 0.5 + (p.nat === c.country ? d.strategy.home * 3 : 0)
         - value / Math.max(c.money, 1e6) * 10 * d.strategy.bargain - (p.injury || 0)

@@ -74,7 +74,8 @@
   "src/sim/dynasty.js",
   "src/sim/development.js",
   "src/data/crossroads.js",
-  "src/sim/crossroads.js"
+  "src/sim/crossroads.js",
+  "src/sim/glory.js"
  ],
  "ui": [
   "src/ui/core.js",
@@ -83,6 +84,7 @@
   "src/ui/menu.js",
   "src/ui/season-worker.js",
   "src/ui/career.js",
+  "src/ui/glory.js",
   "src/ui/lineup.js",
   "src/ui/matchview.js",
   "src/ui/training.js",

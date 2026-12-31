@@ -49,6 +49,7 @@
     S.teams.forEach((T, i) => { if (T.mgr.oppShot) { S.teams[1 - i].mgr.shot = (S.teams[1 - i].mgr.shot || 0) + T.mgr.oppShot; } });
     { const all = S.teams.flatMap(T => T.on.map(id => S.P[id].ref.ovr)); const mean = all.reduce((a, b) => a + b, 0) / all.length; S.lvlAdj = spec.noLevelNorm ? 0 : (75 - mean) * 0.85; }
     S.teams.forEach(T => { T.dayForm = U_clamp(rng.normal(0, spec.formSd != null ? spec.formSd : NX.TUNE.formSd), -5, 5); });
+    S.reports=spec.reports||[{},{}];
     applyBonds(S, spec.dynBonds || {});
     if(spec.userClub&&S.teams.some(t=>t.id===spec.userClub))S.trace={ids:[],names:[],frames:[]};
     const prevCur = CUR; CUR = S;
@@ -1045,7 +1046,15 @@
       return { ok: true };
     }
     T.stats.onTarget++;
-    if (out.result === 'goal') return goal(S, a, header, ty);
+    const line = NX.Referee?.reviewShot(out);
+    if(line){
+      shotRec.line=line;if(line.crossed)shotRec.result='goal';
+      const message='鹰眼 · '+(line.crossed?'全球越线 +':'未完全越线 ')+line.mm+' mm';
+      (S.lineReviews ||= []).push({...line,minute:S.minute,player:a.ref.id});
+      log(S,'var',message,{team:a.team});
+      if(out.result!=='goal') anim(S,{t:'banner',text:message});
+    }
+    if (line ? line.crossed : out.result === 'goal') return goal(S, a, header, ty);
     // 扑救：足球先飞到门将处，然后出现扑救效果
     D.stats.saves++;
     const gp = out.gkTo || { x: gx - dir, y: ty };

@@ -12,8 +12,14 @@
     return sigmoid(ang * 2.0 - 0.07 * d - 1.3) * sigmoid(3.0 - d / 6);
   }
   function posValue(S, team, x, y, self) {
-    let open = 8;
-    for (const o of MG.onPitch(S, 1 - team)) { const d = Math.hypot(o.x - x, o.y - y); if (d < open) open = d; }
+    // Only the closest defender matters. Avoid two arrays and 11 square roots per candidate.
+    let d2=64;
+    for(const id of S.teams[1-team].on){
+      const o=S.P[id];if(o.off)continue;
+      const dx=o.x-x,dy=o.y-y,dd=dx*dx+dy*dy;
+      if(dd<d2)d2=dd;
+    }
+    const open=Math.sqrt(d2);
     const pr = MG.prog(team, x) / 105;
     const edge = (y < 2 || y > 66) ? -0.01 : 0;
     return 0.02 + 0.06 * Math.pow(pr, 1.5) + NX.TUNE.vShot * shotQ(team, x, y) * (0.5 + 0.5 * open / 8) + open / 8 * 0.008 + edge;
@@ -79,15 +85,16 @@
     const r = S.rng;
     const opts = [];
     const reactF = D.react > 0 ? 0.9 : 1;
-    const cur = posValue(S, team, c.x, c.y, c) + (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(NX.Space.build(S, team), c.x, c.y).control - 0.5);
+    const space = NX.Space.build(S,team);
+    const cur = posValue(S, team, c.x, c.y, c) + (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(space, c.x, c.y).control - 0.5);
     const loss = lossCost(S, team, c.x, c.y, cur);
     const disc = (cost, x) => (T.ap - cost >= NX.Match.AP.shot || MG.prog(team, x == null ? c.x : x) < 70 ? 1 : 0.8);
     const late = S.minute >= 80 && T.score < D.score;
     const safeMul = (0.75 + 0.25 * pr.safety * (1.5 - st.risk)) * LPm.safeK;
     const wMul = w => 0.75 + 0.25 * w;
-    const SPM = NX.Space.build(S, team);
+    const SPM = space;
     const ctl = (x, y) => (NX.TUNE.ctlK != null ? NX.TUNE.ctlK : 0.035) * (NX.Space.cellAt(SPM, x, y).control - 0.5);
-    const depth = S.fast ? 0 : level >= 3 ? 3 : level >= 1 ? 2 : 0;
+    const depth = S.fast ? 0 : level >= 3 ? 4 : level >= 1 ? 2 : 0;
     const look = (rec, x, y, cost, aerial) => {
       let v = posValue(S, team, x, y, rec) + ctl(x, y);
       if (level >= 1 && T.ap - cost >= NX.Match.AP.shot && (!S.fast || MG.goalDist(team, x, y) < 24)) v = Math.max(v, shotPot(S, rec, x, y, aerial, LPm) * 0.95);
@@ -235,12 +242,28 @@
     const holdEv = cur * LPm.holdK * (S.stallCount[team] >= 2 ? 0.5 : st.mode === 'slowDown' ? 0.8 : 0.65) * (urg > 1.5 ? 0.7 : 1) - (MG.nearestOpp(S, c).d < 3 ? cur * 0.15 : 0);
     opts.push({ a: { type: 'end' }, ev: holdEv, kind: 'end', label: '控球等待队友跑位', p: 1 });
     for (const o of opts) o.ev += r.normal(0, noise) * Math.max(0.02, Math.abs(o.ev));
+    if(level>=1){
+      const report=S.reports?.[team]||{}, late=S.minute>=72, chase=late&&T.score<D.score;
+      for(const o of opts){
+        if(!o.to || !Number.isFinite(o.p)) continue;
+        const gain=MG.prog(team,o.to.x)-cp;
+        const split=o.kind==='through'||o.kind==='longPass';
+        const forward=Math.max(0,Math.min(1,gain/18));
+        if(pressed && split && o.p>.56) o.ev+=.016*forward;
+        if(report.press>=4 && split) o.ev+=.021*forward*o.p;
+        if(report.line>=4 && o.kind==='through') o.ev+=.024*forward*o.p;
+        if(chase) o.ev+=.026*forward*o.p;
+        if(late&&T.score>D.score&&!pressed) o.ev-=.038*(1-o.p);
+      }
+    }
     if (depth && opts.length) {
       const shortlist = opts.filter(o => o.to && ['pass', 'longPass', 'through'].includes(o.kind)).sort((a, b) => b.ev - a.ev).slice(0, depth);
       for (const o of shortlist) {
         const point = o.a.type === 'through' ? o.a : NX.Match.leadPoint(S, c, o.to);
         const cost = o.kind === 'pass' ? 1 : 2;
         if (T.ap - cost < 1 || o.p < 0.45) continue;
+        // Prune branches whose maximum future bonus cannot change the decision.
+        if(o.ev + .03 < shortlist[0].ev) break;
         const future = nextBest(S, o.to, point.x, point.y, team);
         o.ev += Math.min(0.03, Math.max(0, future - posValue(S, team, point.x, point.y)) * o.p * 0.18);
       }
@@ -287,11 +310,14 @@
     const D = S.teams[team], c = NX.Match.carrier(S);
     if (!c) return { type: 'dend' };
     if (D.dp > 0) {
-      const tackle = MG.onPitch(S, team).filter(m => dist(m, c) <= 3.2).map(m => {
+      let tackle;
+      for (const m of MG.onPitch(S, team)) {
+        if(dist(m,c)>3.2) continue;
         const action = { type: 'standTackle', id: m.id };
         const pv = NX.Match.defPreview(S, action);
-        return { action, value: pv.ok ? pv.p - (pv.foulP || 0) - (m.yellow ? 0.07 : 0) : 0 };
-      }).sort((a, b) => b.value - a.value)[0];
+        const value=pv.ok ? pv.p-(pv.foulP||0)*(MG.inBox(c.team,c.x,c.y)?2:1)-(m.yellow?.10:0) : 0;
+        if(!tackle||value>tackle.value)tackle={action,value};
+      }
       if (tackle && tackle.value >= 0.38) return tackle.action;
     }
     if (NX.Control) { const lv = { casual: 0, normal: 1, hard: 2, expert: 3, legend: 4 }[S.teams[team].difficulty || S.difficulty] ?? 1; const x = NX.Control.aiDefenseExtras(S, team, lv); if (x && NX.Match.defPreview(S, x).ok) return x; }
@@ -311,7 +337,7 @@
       if (best && (bp > th || (danger > 0.55 && bp > th - 0.14))) { D._used[best.id] = 1; return { type: 'press', id: best.id }; }
     }
     // 盯防最危险的无人看管球员
-    const threats = MG.onPitch(S, c.team).filter(m => m !== c && m.ref.pos !== 'GK').map(m => ({ m, v: posValue(S, c.team, m.x, m.y) })).sort((a, b) => b.v - a.v);
+    const threats = MG.onPitch(S, c.team).filter(m => m !== c && m.ref.pos !== 'GK').map(m => ({ m, v: posValue(S, c.team, m.x, m.y)+(S.reports?.[team]?.star===m.ref.id?.038:0) })).sort((a, b) => b.v - a.v);
     for (const th of threats.slice(0, 3)) {
       if (th.v < 0.035) break;
       const marked = MG.onPitch(S, team).some(d => d.mark === th.m.id || d.markOn === th.m.id);

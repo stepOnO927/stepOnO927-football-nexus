@@ -63,7 +63,7 @@
   }
   function newTable(ids) { const t = {}; ids.forEach(id => { t[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, form: [] }; }); return t; }
   function init(w) {
-    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);NX.Classic.normalizeRegional(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w);}
+    if(w.classic){NX.Heritage.ensure(w);NX.Europe.ensureRealClubs(w);NX.Elite.ensure(w);NX.Classic.normalizeRegional(w);NX.ArchiveMarket.balance(w);NX.ArchiveMarket.intake(w,720,280);}
     const rng = new NX.RNG(w.seed + ':season:' + w.year);
     w.week = 0;
     w.season = { year: w.year, fixtures: {}, tables: {}, results: [], scorers: {}, cup: null, played: {} };
@@ -159,7 +159,7 @@
     const br = w.discipline && w.discipline.bribes[f.key];
     const home = NX.LivingWorld.prepareMatch(w, hc, ac, NX.Club.teamSpec(w, hc, ctrlHome, { gearCtx }));
     const away = NX.LivingWorld.prepareMatch(w, ac, hc, NX.Club.teamSpec(w, ac, ctrlAway, { gearCtx, away: true }));
-    return { ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home, away, seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3 || !!f.knockout || !!aggregate, aggregate, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: !!f.neutral || f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
+    return { reports:NX.Glory?.reports(w,f), ref: NX.Referee ? NX.Referee.normalize(ref) : null, rules: (w.settings && w.settings.rules) || 'modern', refBias: br && !br.refused ? { team: br.team, k: br.k } : null, weather, surface: gearCtx.surface, home, away, seed: `${w.seed}:${w.year}:${f.key}`, knockout: f.comp === 'cup' || f.comp === 'continental' && f.round >= 3 || !!f.knockout || !!aggregate, aggregate, refStrict: ref.strict, refName: ref.name, difficulty: (NX.Diff ? NX.Diff.get(w).matchAI : w.settings.difficulty) || 'normal', injuryK: NX.Diff && (f.home === w.userClub || f.away === w.userClub) ? NX.Diff.get(w).injury : 1, userClub: w.userClub, neutral: !!f.neutral || f.comp === 'cup' && f.round === 5 || f.comp === 'continental' && f.round >= 3, dynBonds: relBonds(w, f) };
   }
   function simFixture(w, f) {
     const S = NX.Match.create(matchSpec(w, f));
@@ -179,6 +179,7 @@
     NX.Discipline?.settlePrediction(w,f,S);
     const hc = w.clubs[f.home], ac = w.clubs[f.away];
     const hs = S.teams[0].score, as = S.teams[1].score;
+    NX.Glory?.result(w,f,S);
     const userSide = f.home === w.userClub ? 0 : f.away === w.userClub ? 1 : -1;
     if (w.mode !== 'national') NX.Boss.matchResult(w, f, S);
     if (userSide >= 0) NX.Theychat.recordMatch(w, S.teams[userSide].startingPlayers||[], S.weather,{key:w.year+':'+f.key,stats:(S._quick?S._ps:NX.Match.playerStats(S)).filter(ps=>ps.team===userSide),unavailable});
@@ -216,6 +217,10 @@
       const p = w.players[ps.pid]; if (!p) continue;
       const club = ps.team === 0 ? hc : ac;
       if (ps.st.mins > 0) {
+        if(ps.st.goals>0&&p.goalBonus>0&&Number.isFinite(p.goalBonus)){
+          const bonus=ps.st.goals*p.goalBonus;
+          club.money-=bonus;NX.Club.book(club,'expense','wages',bonus);
+        }
         p.stats.apps++; p.stats.goals += ps.st.goals; p.stats.assists += ps.st.assists; p.stats.rsum += ps.st.rating; p.stats.minsRecent = (p.stats.minsRecent || 0) + ps.st.mins;
         if(club.id===w.userClub&&p.career.apps===0&&p.age<=21){
           NX.Crossroads.remember(w,p,'一线队首秀 · '+hc.short+' '+hs+'–'+as+' '+ac.short);
@@ -333,6 +338,7 @@
     const homes = new Set(fx.map(f => f.home));
     NX.Development?.weekly(w);
     NX.Crossroads.weekly(w);
+    NX.Glory?.week(w);
     for (const c of Object.values(w.clubs)) {
       NX.Club.weeklyFinance(w, c, homes.has(c.id));
       const staff = NX.Club.staffEffects(w,c);
@@ -466,6 +472,7 @@
     }
     w.history.seasons.push(summary);
     // 老化、退役、合同
+    NX.Glory?.year(w,summary);
     const retired = [];
     for (const p of Object.values(w.players)) {
       if (p.retired) continue;
@@ -532,6 +539,7 @@
     const c = p.club ? w.clubs[p.club] : null;
     if (c) { c.squad = c.squad.filter(id => id !== p.id); c.youth = c.youth.filter(id => id !== p.id); }
     const fi = w.freeAgents.indexOf(p.id); if (fi >= 0) w.freeAgents.splice(fi, 1);
+    NX.Glory?.retire(w,p,c);
     p.retired = true; p.retiredYear = w.year; p.club = null;
     const legend = p.career.apps >= 150 || p.honors.length >= 4 || p.ovr >= 88;
     if(c&&c.id===w.userClub&&legend&&p.professionalism>=65){
@@ -542,7 +550,7 @@
     if (legend) { w.history.legends.push({ id: p.id, name: p.name, y: w.year, apps: p.career.apps, goals: p.career.goals, honors: p.honors.length }); }
     if (legend || (c && c.id === w.userClub)) NX.News.add(w, 'retire', `${p.name} 宣布退役`, `生涯出场 ${p.career.apps} 次，进球 ${p.career.goals}，荣誉 ${p.honors.length} 项。`, { player: p.id });
     // 退役球员转职
-    if (p.leadership >= 55 && p.age <= 39 && rng.chance(0.45)) {
+    if (!(c&&c.id===w.userClub&&legend&&p.professionalism>=65) && p.leadership >= 55 && p.age <= 39 && rng.chance(0.45)) {
       const role = p.pos === 'GK' ? 'gk' : rng.pick(['head', 'assistant', 'attack', 'defense', 'scout', 'youthCoach']);
       const s = NX.World.genStaff(w, rng, role, clamp(Math.round(45 + p.leadership * 0.25 + p.ovr * 0.15), 40, 85));
       s.name = p.name; s.nat = p.nat; s.flag = p.flag; s.age = p.age; s.formerPlayer = p.id; s.attrs.exp = clamp(40 + Math.round(p.career.apps / 10), 30, 95); s.rating = NX.Club.staffRating(s);
