@@ -182,6 +182,7 @@
     const owner=w.clubs[c.id], emergency=[];
     if(owner&&matchIds.some(id=>!id||!w.players[id])){
       const healthy=(owner.youth||[]).map(id=>w.players[id]).filter(p=>p&&!p.retired&&p.age>=16&&!p.injury&&!p.ban&&!used.has(p.id));
+      const initialCount=healthy.length;
       const rng=new NX.RNG(w.seed+':academy-cover:'+w.year+':'+w.week+':'+c.id);
       for(let i=0;i<matchIds.length;i++)if(!matchIds[i]||!w.players[matchIds[i]]){
         const pos=slots[i][0];
@@ -189,9 +190,22 @@
         if(!p){
           p=NX.World.genPlayer(w,rng,{pos,age:17,ovr:clamp(Math.round((owner.level||owner.reputation||50)-20),30,60),region:owner.country,wonderChance:0});
           p.club=owner.id;p.youth=true;p.level='U19';p.wage=300;p.contractEnd=w.year+2;
-          (owner.youth ||= []).push(p.id);NX.Elite?.tag(w,p,owner);
+          (owner.youth ||= []).push(p.id);NX.Elite?.tag(w,p,owner);healthy.push(p);
         }
         used.add(p.id);matchIds[i]=p.id;emergency.push(p.id);
+      }
+      // The first pass may have enlarged the eligible pool. Select from the
+      // complete list in slot order, exactly as a second preview would.
+      if(healthy.length!==initialCount){
+        used.clear();for(const id of L.slots)if(id&&w.players[id])used.add(id);
+        emergency.length=0;
+        for(let i=0;i<L.slots.length;i++){
+          if(L.slots[i]&&w.players[L.slots[i]])continue;
+          const pos=slots[i][0];
+          const p=healthy.filter(p=>!used.has(p.id)&&(pos==='GK')===(p.pos==='GK'))
+            .sort((a,b)=>M.ratingAt(b,pos)-M.ratingAt(a,pos))[0];
+          used.add(p.id);matchIds[i]=p.id;emergency.push(p.id);
+        }
       }
       delete w._names;
     }
