@@ -50,6 +50,12 @@
     { const all = S.teams.flatMap(T => T.on.map(id => S.P[id].ref.ovr)); const mean = all.reduce((a, b) => a + b, 0) / all.length; S.lvlAdj = spec.noLevelNorm ? 0 : (75 - mean) * 0.85; }
     S.teams.forEach(T => { T.dayForm = U_clamp(rng.normal(0, spec.formSd != null ? spec.formSd : NX.TUNE.formSd), -5, 5); });
     S.reports=spec.reports||[{},{}];
+    for(const t of S.teams){
+      const report=S.reports[t.idx];
+      if(t.ctrl!=='ai'||!report||report.games<2||S.difficulty==='casual')continue;
+      if(report.direct>.48)t.tactics.line=Math.max(1,t.tactics.line-1);
+      if(report.left>.65||report.left<.35)t.tactics.coverFlank=report.left>.65?'right':'left';
+    }
     applyBonds(S, spec.dynBonds || {});
     if(spec.userClub&&S.teams.some(t=>t.id===spec.userClub))S.trace={ids:[],names:[],frames:[]};
     const prevCur = CUR; CUR = S;

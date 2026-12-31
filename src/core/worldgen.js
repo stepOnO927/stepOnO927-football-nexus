@@ -25,6 +25,7 @@
     const pos = o.pos;
     const region = Object.hasOwn(NX.REGIONS,o.region) ? o.region : NX.pickRegion(rng);
     const R = NX.REGIONS[region];
+    w._names ||= new Set(Object.values(w.players).map(p=>p.name+p.nat));
     let nm, guard = 0;
     do { nm = NX.makeName(rng, region); guard++; } while ((w._names || (w._names = new Set())).has(nm.full + region) && guard < 20);
     w._names.add(nm.full + region);

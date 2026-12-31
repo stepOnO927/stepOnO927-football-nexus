@@ -29,9 +29,13 @@ function result(w,f,S){
  const g=state(w),ids=[f.home,f.away],i=ids.indexOf(w.userClub);
  for(const [j,t] of S.teams.entries()){
    const last=g.reports[ids[j]]||{},scores=S.hl?.goals||[];
-   const goal=scores.find(x=>w.players[x.pid]?.club===ids[j]);
+   const goal=scores.find(x=>w.players[x.pid]?.club===ids[j])||S._ps?.find(x=>x.team===j&&x.st.goals);
+   const ten=t.tendency||{},wide=(ten.left||0)+(ten.right||0);
+   const left=wide?((last.left??.5)*.4+.6*ten.left/wide):last.left??.5;
+   const vertical=(ten.through||0)+(ten.long||0),total=vertical+(ten.short||0);
+   const direct=total?((last.direct??.3)*.4+.6*vertical/total):last.direct??.3;
    const blend=k=>Math.round(((last[k]??t.tactics?.[k]??3)+2*(t.tactics?.[k]??3))/3);
-   g.reports[ids[j]]={line:blend('line'),press:blend('press'),star:goal?.pid||last.star||null,games:(last.games||0)+1};
+   g.reports[ids[j]]={left,direct,line:blend('line'),press:blend('press'),star:goal?.pid||last.star||null,games:(last.games||0)+1};
  }
  if(i<0)return;
  const c=w.clubs[w.userClub],opp=w.clubs[ids[1-i]],d=Math.sign(S.teams[i].score-S.teams[1-i].score);
@@ -103,21 +107,25 @@ function bid(w,p,years,bonus,sell,terms={}){
  if(!p||p.youth||w.players[p.id]!==p||![1,2,3,4,5].includes(years)||![0,.1,.2].includes(sell)||![0,5000,20000].includes(bonus)||p.club===c.id||p.retired||p.loan)return '报价无效';
  const q=quote(w,p),a=g.clock;
  if(a?.key===w.year+'-'+w.week&&a.hours<=0)return '本轮谈判已结束';
- if(q.wage>NX.Market.wageRoom(w,c))return '超出工资空间';
+ const buyback=terms.buyback&&p.club?Math.round(q.fee*1.5):0;
+ const invalid=NX.LivingWorld.validate(w,p,c,{kind:'buy',fee:q.fee,wage:q.wage,signOn:q.signOn,bonus:0,upfront:1,installments:1,years,buyback,sellOn:sell});
+ if(invalid)return invalid;
+ if(NX.LivingWorld.liveFor(w,p.id).length)return '已有竞争报价，请通过转会邮件参与竞价';
  if(c.money-(NX.LivingWorld?.reserve(w,c.id)?.cash||0)<q.fee+q.signOn+q.commission)return '可用资金不足';
- const r=NX.Market.negotiate(w,p,c,{releaseClause:terms.release?Math.round(p.value*1.4):null,titleBonus:terms.title?50000:0,buyback:terms.buyback&&p.club?Math.round(q.fee*1.5):0,fee:q.fee,wage:q.wage,years,goalBonus:bonus,sellOn:sell,signOn:q.signOn,playtime:'rotation'});
+ const r=NX.Market.negotiate(w,p,c,{releaseClause:terms.release?Math.round(p.value*1.4):null,titleBonus:terms.title?50000:0,buyback,fee:q.fee,wage:q.wage,years,goalBonus:bonus,sellOn:sell,signOn:q.signOn,playtime:'rotation'});
  if(!r.ok)return r.why||r.reasons?.join(' · ')||'谈判未果';
  p.gloryClause={club:c.id,relegation:!!terms.relegation};
  spend(w,q.commission);return '签约成功 · '+p.name;
 }
-function tick(w){
+function tick(w,step=3){
  const g=state(w),key=w.year+'-'+w.week;
  if(!NX.Classic.windows(w).some(x=>x[1]===w.week))return '仅限转会窗最后一周';
  if(g.clock?.key!==key)g.clock={key,hours:24};
  const a=g.clock;if(!a.hours)return '截止日已结束';
- a.hours-=3;
+ a.hours=Math.max(0,a.hours-(step===1?1:3));
  const p=w.players[Object.keys(g.scouts).find(id=>w.players[id]?.club&&w.players[id].club!==w.userClub&&!w.players[id].retired)];
  if(p&&a.hours%6===0){p.value=Math.round(p.value*1.03);note(w,'截止日 · '+p.name+' 市场估值上涨 3%')}
+ if(a.hours===0)note(w,'本轮截止日谈判结束');
  return '距离关窗 '+a.hours+' 小时';
 }
 // Keep U15 prospects out of the senior transfer pool until the academy registers them.
@@ -225,7 +233,7 @@ function year(w,s){
 }
 function retire(w,p,c){
  if(c?.id!==w.userClub&&!p.formerClubs?.includes(w.userClub))return;
- const a=state(w).alumni;a.unshift({name:p.name,year:w.year,clubs:p.history.slice(-8).map(x=>[x.year,x.club,x.note].filter(Boolean).join(' · ')),honors:p.honors.length,apps:p.career.apps,goals:p.career.goals,assists:p.career.assists,job:['球探','青训教练','助教'][NX.hashStr(p.id)%3]});a.length=Math.min(a.length,50);
+ const a=state(w).alumni;a.unshift({name:p.name,year:w.year,clubs:(p.history||[]).slice(-8).map(x=>[x.year,x.club,x.note].filter(Boolean).join(' · ')),honors:p.honors.length,apps:p.career.apps,goals:p.career.goals,assists:p.career.assists,job:['球探','青训教练','助教'][NX.hashStr(p.id)%3]});a.length=Math.min(a.length,50);
 }
 function branch(w,id){
  const b=JSON.parse(NX.Save.serialize(w).data);

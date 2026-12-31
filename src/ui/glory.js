@@ -6,6 +6,7 @@ G.screen=function(w,c){
  const {h,toast,sel}=NX.UI,g=G.state(w),money=NX.U.money;
  const root=h('div',{class:'col'}),body=h('div',{class:'col'});
  const terms={};
+ let timer=null;
  let page=0,term='',years=3,bonus=0,sell=0,locked=false;
  const panel=(title,...kids)=>h('section',{class:'panel col'},h('h3',null,title),...kids);
  const row=(...kids)=>h('div',{class:'row',style:{flexWrap:'wrap',gap:'8px'}},...kids);
@@ -18,10 +19,24 @@ G.screen=function(w,c){
  const choose=(items,v,fn)=>sel(...items.map(x=>[String(x),String(x)]))(String(v),x=>fn(+x));
  const idSelect=(arr,v,fn)=>sel(['','请选择'],...arr.map(p=>[p.id,p.name+' · '+p.age]))(v||'',fn);
  const tabs=['管理团队','球探与签约','青训与名宿','看台与议会','比赛情报','历史与分支'];
+ function pause(){if(timer!==null)clearInterval(timer);timer=null}
+ function toggleClock(){
+   if(timer!==null){pause();return '已暂停'}
+   if(!NX.Classic.windows(w).some(x=>x[1]===w.week))return '仅限转会窗最后一周';
+   const week=w.week,year=w.year;
+   if(g.clock?.key===year+'-'+week&&!g.clock.hours)return '截止日已结束';
+   timer=setInterval(()=>{
+     if(!root.isConnected||page!==1||w.week!==week||w.year!==year||NX.UI.App.w!==w){pause();return}
+     if(locked||document.hidden)return;
+     G.tick(w,1);if(!g.clock?.hours)pause();
+     draw();
+   },10000);
+   return '每 10 秒推进一小时，离开本页自动暂停';
+ }
  function draw(){
    body.replaceChildren();
    const add=(...kids)=>body.append(...kids);
-   add(row(...tabs.map((t,i)=>h('button',{class:'btn'+(i===page?' primary':''),onclick:()=>{page=i;draw()}},t))));
+   add(row(...tabs.map((t,i)=>h('button',{class:'btn'+(i===page?' primary':''),onclick:()=>{pause();page=i;draw()}},t))));
    if(!page){
      add(panel('本周身份 · '+G.roles[g.role],row(...G.roles.map((x,i)=>btn(x,()=>{g.role=i},i===g.role))),
        txt('老板保留经营权。球探总监考察费用降低 25%，经纪人代表佣金率降低两个百分点。主教练可申请晋升。'),
@@ -50,7 +65,7 @@ G.screen=function(w,c){
        row('年限',choose([1,2,3,4,5],years,v=>years=v),'进球奖',choose([0,5000,20000],bonus,v=>bonus=v),'二转 %',choose([0,10,20],sell*100,v=>sell=v/100)),
        row(...Object.entries({release:'解约金为身价 1.4 倍',buyback:'原队可按 1.5 倍回购',title:'冠军奖 5 万',relegation:'降级解约'}).map(([key,name])=>h('label',null,h('input',{type:'checkbox',checked:terms[key],onchange:e=>terms[key]=e.target.checked}),name))),
        txt('默认展示新增球员和关注对象。报价获双方接受后立即签约，球员角色为轮换。'),
-       row(btn('截止日推进 3 小时',()=>G.tick(w)),txt(g.clock?.key===w.year+'-'+w.week?'余 '+g.clock.hours+' 小时':'转会窗最后一周可用')),
+       row(btn(timer===null?'启动倒计时':'暂停倒计时',toggleClock),btn('截止日推进 3 小时',()=>G.tick(w),timer!==null),txt(g.clock?.key===w.year+'-'+w.week?'余 '+g.clock.hours+' 小时':'转会窗最后一周可用')),
        h('input',{value:term,placeholder:'搜索姓名、位置、俱乐部或国家',oninput:e=>{term=e.target.value.trim();search()}})),list);search();
    }else if(page===2){
      const pool=c.youth.concat(c.squad).map(id=>w.players[id]).filter(Boolean);
@@ -67,7 +82,7 @@ G.screen=function(w,c){
      panel('联赛提案 · 季末表决',row(...['弃权','青训设施升级','小俱乐部补助'].map((n,i)=>btn(n,()=>{g.policy=i},g.policy===i)))));
      if(g.case)add(panel(['匿名泄密','更衣室抗议','票价争议'][g.case.type],txt('两周内未回应视为搁置。'),row(btn('独立调查 · 3万',()=>G.resolve(w,true)),btn('搁置',()=>G.resolve(w,false)))));
    }else if(page===4){
-     add(panel('对手档案 · 最近战术倾向',txt('根据已结束比赛更新。高压时寻找长传出口，高位时增加直塞，重点限制近期射手。'),...Object.entries(g.reports).filter(([id])=>id!==c.id&&w.clubs[id]?.league===c.league).map(([id,r])=>txt(w.clubs[id].name+' · '+r.games+' 场 / 压迫 '+r.press+' / 防线 '+r.line+' / '+(w.players[r.star]?.name||'暂无射手记录')))),
+     add(panel('对手档案 · 最近战术倾向',txt('根据已结束比赛更新。高压时寻找长传出口，高位时增加直塞，重点限制近期射手。'),...Object.entries(g.reports).filter(([id])=>id!==c.id&&w.clubs[id]?.league===c.league).map(([id,r])=>txt(w.clubs[id].name+' · '+r.games+' 场 / 压迫 '+r.press+' / 防线 '+r.line+' / 左路 '+Math.round((r.left??.5)*100)+'% / 纵向 '+Math.round((r.direct??.3)*100)+'% / '+(w.players[r.star]?.name||'暂无射手记录')))),
        panel('鹰眼 · 门线复核',txt('正值表示整球越线，进球仍须通过 VAR。快速结算没有射门轨迹。'),...g.line.map(txt)));
    }else{
      add(panel('平行世界',txt('创建独立手动存档，从读档菜单进入。当前生涯保留。'),btn('保存新分支',async()=>{const b=G.branch(w,Date.now().toString(36));await NX.Save.save(b,null,b.name,'manual');return '已保存 '+b.name})),

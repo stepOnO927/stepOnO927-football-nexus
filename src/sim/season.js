@@ -331,6 +331,9 @@
     return S;
   }
   function finishWeek(w) {
+    // _names is a transient generator cache, stripped by saves and workers.
+    // Rebuild lazily from the same world on both sides of a round trip.
+    delete w._names;
     const { r: rng, save } = NX.World.rngOf(w);
     const fx = weekFixtures(w);
     const ci = w.classic?-1:CUP_WEEKS.indexOf(w.week); if (ci >= 0 && w.season.cup.rounds[ci] && !w.season.cup.rounds[ci + 1] && ci < 5) advanceCup(w, ci, rng); else if (ci === 5 && !w.season.cup.winner) advanceCup(w, ci, rng);
