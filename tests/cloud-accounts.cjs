@@ -32,13 +32,138 @@ async function login(page, email) {
   throw Error('OTP delivery timeout');
 }
 
+// Same-origin tabs share a real IndexedDB. Pause only the listing tab at two
+// source locations, so the writer can commit on either side of the snapshot.
+// No sleeps, replaced IDB methods, or test hooks in the shipped game.
+async function crossTabPruning(device, context, remote) {
+  const { readFileSync } = require('node:fs');
+  const { once } = require('node:events');
+  const source = readFileSync('src/sim/cloud-saves.js', 'utf8').split('\n');
+  const listing = await device(context);
+  const writer = await device(context);
+  const put = (page, id, data) => page.evaluate(([id, data]) =>
+    NX.CloudSaves.put({ id, name: id, updated: Date.now(), data }), [id, data]);
+  const get = (page, id) => page.evaluate(async id => (await NX.CloudSaves.get(id))?.data, id);
+  const remove = (page, id) => page.evaluate(id => NX.CloudSaves.del(id), id);
+  const ids = ['tabs-early', 'tabs-late', 'tabs-revised', 'tabs-gone', 'tabs-stale'];
+
+  // The second device removes the cloud rows, leaving clean local entries.
+  for (const id of ids) {
+    assert.equal((await put(writer, id, 'original')).id, id);
+    assert.equal(await get(remote, id), 'original');
+    await remove(remote, id);
+  }
+  // Both tabs normally serialize on the same Web Lock. Exercise the fallback
+  // on the writer only, while the listing tab still holds the real lock.
+  await writer.evaluate(() => { Object.defineProperty(navigator, 'locks', { value: undefined }); });
+  const cdp = await context.newCDPSession(listing);
+  async function stopAt(marker) {
+    const lineNumber = source.findIndex(line => line.includes(marker));
+    assert.notEqual(lineNumber, -1, 'Missing list boundary: ' + marker);
+    const { breakpointId, locations } = await cdp.send('Debugger.setBreakpointByUrl', {
+      urlRegex: 'cloud-saves\\.js$', lineNumber, columnNumber: source[lineNumber].indexOf(marker),
+    });
+    assert.equal(locations.length, 1, 'Unbound list boundary: ' + marker);
+    return breakpointId;
+  }
+  async function queueOffline(id, data) {
+    await context.setOffline(true);
+    try {
+      assert.equal((await put(writer, id, data)).syncPending, true);
+    } finally {
+      await context.setOffline(false);
+    }
+  }
+
+  try {
+    await cdp.send('Debugger.enable');
+    const before = await stopAt('new Set(rows.map');
+    const after = await stopAt('ids.has(entry.id)');
+    const paused = () => once(cdp, 'Debugger.paused', { signal: AbortSignal.timeout(30000) });
+    const first = paused();
+    const result = listing.evaluate(() => NX.CloudSaves.list());
+    async function checkStop(event, breakpointId) {
+      const [pause] = await Promise.race([event, result.then(() => assert.fail('Missed list boundary'))]);
+      assert.ok(pause.hitBreakpoints.includes(breakpointId));
+      await cdp.send('Debugger.removeBreakpoint', { breakpointId });
+    }
+    await checkStop(first, before);
+    await queueOffline('tabs-early', 'pending before snapshot');
+    const second = paused();
+    await cdp.send('Debugger.resume');
+    await checkStop(second, after);
+    await queueOffline('tabs-late', 'pending after snapshot');
+    await put(remote, 'tabs-revised', 'new server revision');
+    assert.equal(await get(writer, 'tabs-revised'), 'new server revision');
+    await remove(writer, 'tabs-gone');
+    await cdp.send('Debugger.resume');
+    assert.deepEqual((await result).filter(row => ids.includes(row.id)), []);
+  } finally {
+    await cdp.detach();
+    await writer.close();
+    await listing.close();
+  }
+
+  // Read back offline so that a cloud fetch cannot hide a bad prune.
+  const reopened = await device(context);
+  await context.setOffline(true);
+  try {
+    const rows = await reopened.evaluate(() => NX.CloudSaves.list());
+    const status = id => rows.find(row => row.id === id)?.syncPending;
+    assert.equal(status('tabs-late'), true, 'Pruned an edit made after the snapshot');
+    assert.equal(status('tabs-early'), true, 'Pruned an already pending edit');
+    assert.equal(status('tabs-revised'), false, 'Pruned a newer clean revision');
+    assert.equal(await get(reopened, 'tabs-late'), 'pending after snapshot');
+    assert.equal(await get(reopened, 'tabs-early'), 'pending before snapshot');
+    assert.equal(await get(reopened, 'tabs-revised'), 'new server revision');
+    for (const id of ['tabs-gone', 'tabs-stale']) {
+      assert.ok(!rows.some(row => row.id === id), 'Unexpected cached row: ' + id);
+      await assert.rejects(get(reopened, id), /未缓存/);
+    }
+  } finally {
+    await context.setOffline(false);
+  }
+  console.log('PASS shared IndexedDB: pending before/after snapshot, revised, gone, stale and offline reopen');
+
+  await reopened.reload();
+  await installModules(reopened);
+  await context.setOffline(true);
+  try {
+    assert.equal(await get(reopened, 'tabs-late'), 'pending after snapshot');
+  } finally {
+    await context.setOffline(false);
+  }
+
+  // Reconnect with normal Web Locks. Concurrent sync from both tabs must
+  // preserve each deleted slot as exactly one independently readable copy.
+  const peer = await device(context);
+  assert.ok(await peer.evaluate(() => !!navigator.locks));
+  const sync = page => page.evaluate(() => NX.CloudSaves.sync());
+  await Promise.all([sync(reopened), sync(peer)]);
+  await sync(peer);
+  const copies = await remote.evaluate(async () => (await NX.CloudSaves.list())
+    .filter(row => row.id.startsWith('conflict_') && row.name.startsWith('tabs-')));
+  assert.equal(copies.length, 2);
+  const data = await Promise.all(copies.map(row => get(remote, row.id)));
+  assert.deepEqual(data.sort(), ['pending after snapshot', 'pending before snapshot']);
+  assert.equal(await get(remote, 'tabs-revised'), 'new server revision');
+  await peer.close();
+  await reopened.close();
+  console.log('PASS reload and shared-tab reconnect: two offline edits, exactly two conflict copies after repeated sync');
+}
+
+async function installModules(page) {
+  await page.evaluate(config => { window.NX = { PUBLIC_AUTH: config }; }, { url, key });
+  for (const path of ['src/core/account.js', 'src/sim/cloud-saves.js'])
+    await page.addScriptTag({ path });
+}
+
 async function run(browser, origin) {
-  async function device() {
-    const page = await browser.newPage();
+  async function device(context) {
+    context ??= await browser.newContext();
+    const page = await context.newPage();
     await page.goto(origin);
-    await page.evaluate(config => { window.NX = { PUBLIC_AUTH: config }; }, { url, key });
-    for (const path of ['src/core/account.js', 'src/sim/cloud-saves.js'])
-      await page.addScriptTag({ path });
+    await installModules(page);
     return page;
   }
   const put = (page, data) => page.evaluate(data =>
@@ -97,6 +222,8 @@ async function run(browser, origin) {
   assert.equal(await read(other, resumed.id), 'locally queued');
   assert.equal(await read(other), 'other device');
   console.log('PASS temporary server failure, recovery, concurrent change and independent cloud copies');
+
+  await crossTabPruning(device, a.context(), other);
 
   await a.evaluate(() => NX.Account.signOut());
   assert.equal(await a.evaluate(() => NX.Account.current()), null);

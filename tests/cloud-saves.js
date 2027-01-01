@@ -6,6 +6,7 @@ const { webcrypto } = require('node:crypto');
 const rows = new Map(), local = new Map(), sessions = new Map(), conflicts = [];
 const navigator = { onLine: true };
 const clone = value => structuredClone(value);
+let beforeCacheRead;
 function idb() {
   return { open() {
     const req = {};
@@ -14,14 +15,18 @@ function idb() {
         createObjectStore: () => ({ createIndex() {} }),
         transaction() {
           const tx = { objectStore: () => ({
-            get: key => finish(local.get(String(key))),
+            get: key => {
+              beforeCacheRead?.(String(key));
+              return finish(local.get(String(key)));
+            },
             put: entry => { local.set(String([entry.user, entry.id]), clone(entry)); return finish(entry.id); },
             delete: key => { local.delete(String(key)); return finish(); },
             index: () => ({ getAll: user => finish([...local.values()].filter(entry => entry.user === user)) }),
           }) };
           function finish(result) {
-            queueMicrotask(() => tx.oncomplete());
-            return { result: clone(result) };
+            const request = { result: clone(result) };
+            queueMicrotask(() => { request.onsuccess?.(); tx.oncomplete(); });
+            return request;
           }
           return tx;
         },
@@ -109,6 +114,19 @@ async function run() {
   assert.equal(Account.current().user, 'a');
   await CloudSaves.put(record);
   assert.equal((await CloudSaves.get(record.id)).data, 'original');
+
+  // A second tab edits a clean entry between listing and the delete transaction.
+  const stale = { user: 'a', id: 'missing', pending: false, base: 'old', rec: record };
+  local.set('a,missing', stale);
+  beforeCacheRead = key => {
+    if (key === 'a,missing') local.set(key, { ...stale, pending: true });
+  };
+  await CloudSaves.list();
+  assert.equal(local.get('a,missing')?.pending, true);
+  beforeCacheRead = undefined;
+  local.set('a,missing', stale);
+  await CloudSaves.list();
+  assert.equal(local.has('a,missing'), false);
 
   // Refresh is scoped to the same account.
   sessions.set(Account.scope, JSON.stringify({ ...Account.current(), expires: 0 }));

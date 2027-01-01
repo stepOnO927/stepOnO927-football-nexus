@@ -7,6 +7,12 @@ NX.UI = { Settings: { theychatAI: true } };
 async function test() {
   const input = '还愿意和我们谈半年租借吗？';
   const plan = { text: input, contact: '对方代表', role: '俱乐部代表', identity: { type: 'rep', pride: 91, confidence: 87 }, player: { injuredWeeks: 2 }, previousReplies: [], recent: [] };
+  const message = { role: 'assistant', content: '我会先参加恢复训练，再考虑出场。' };
+  const runLocal = data => NX.TheychatUI.generate(plan, '简短回答', async () => ({ok:true,json:async()=>data}), true);
+  for (const data of [{done:false}, {done_reason:'length'}, {model:'wrong:7b'}, {error:'incomplete'}, {message:{...message,role:'user'}}]) {
+    assert.deepEqual(await runLocal({message,...data}), {invalid:true});
+  }
+  assert.equal((await runLocal({model:'qwen3:4b',done:true,message})).response,message.content);
   const example = NX.ChatCoaching.roles.rep.lesson[0][1];
   for (const bad of [input, example, 'I do not know.']) {
     const requests = [];
