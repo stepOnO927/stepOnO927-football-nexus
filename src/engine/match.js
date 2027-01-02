@@ -218,6 +218,15 @@
     S.aclock = 0;
     if (!S.setPiece && S.phase !== 'halftime') NX.Brain.reshape(S, 3);
     if(S.forfeit!=null){const loser=S.teams[S.forfeit],winner=S.teams[opp(S.forfeit)];winner.score=Math.max(winner.score,loser.score+3);finish(S);return;}
+    // Capture completed phases once, independently of the review cadence.
+    for(const t of S.teams){
+      if(!t.scout)continue;
+      const other=S.teams[1-t.idx];
+      if(S.minute>=30 && !t.openingReview)t.openingReview={
+        created:t.stats.xg,against:other.stats.xg,margin:t.score-other.score,
+        uneven:t.on.length!==other.on.length};
+      if(S.minute>=45 && !t.halfTime)t.halfTime={created:t.stats.xg,against:other.stats.xg};
+    }
     aiManage(S);
     traceFrame(S);
     const ends = { 1: 45, 2: 90, 3: 105, 4: 120 };
@@ -1013,6 +1022,19 @@
     const rd = decideReaction(S, a, id => calcShot(S, a, header, id).p, cands, 1);
     if (rd) useReact(S, rd, a, '飞身封堵');
     const c = calcShot(S, a, header, rd ? rd.id : null);
+    // Include blocked attempts in the learning sample, even in fast mode.
+    const map=T.shotMap ||= {shots:0,xg:0,inside:0,insideXg:0,central:0};
+    map.shots++;map.xg+=c.p;
+    if(c.d<=16){map.inside++;map.insideXg+=c.p;}
+    if(Math.abs(a.y-W/2)<8)map.central+=c.p;
+    let attempt;
+    if(!header && !a.fromCross && !S.setPiece){
+      const zone=c.d<=16?'near':'far';
+      const style=S._shotOpts?.technique||'normal';
+      const row=(T.finishes ||= {})[zone] ||= {};
+      attempt=row[style] ||= {n:0,residual:0};
+      attempt.n++;attempt.residual-=c.p;
+    }
     T.stats.shots++; a.st.shots++; T.stats.xg += c.xg * c.keep; drain(S, a, 2);
     if (S._dbgShots) S._dbgShots.push({ d: c.d.toFixed(1), pOT: c.pOT.toFixed(2), pG: c.pG.toFixed(2), keep: c.keep.toFixed(2), sk: c.sk.toFixed(0), gs: c.gs.toFixed(0), team: a.team });
     const gx = MG.goalX(a.team), dir = gx === L ? 1 : -1;
@@ -1055,8 +1077,12 @@
       log(S,'var',message,{team:a.team});
       if(out.result!=='goal') anim(S,{t:'banner',text:message});
     }
-    if (line ? line.crossed : out.result === 'goal') return goal(S, a, header, ty);
+    if (line ? line.crossed : out.result === 'goal') {
+      if(attempt)attempt.residual++;
+      return goal(S, a, header, ty);
+    }
     // 扑救：足球先飞到门将处，然后出现扑救效果
+    if(attempt)attempt.saved=(attempt.saved||0)+1;
     D.stats.saves++;
     const gp = out.gkTo || { x: gx - dir, y: ty };
     anim(S, { t: 'ball', fx: a.x, fy: a.y, x: gp.x, y: gp.y, shot: true, dur: out.T });
@@ -1374,6 +1400,16 @@
       if(high && min>12 && base.passing!=='short' && !beaten)tac.counter=true;
     }
     tac.line=deep?Math.max(1,Math.min(3,base.line-1)):base.line;
+    const lesson=T.scout?.lesson;
+    if(lesson && min>=46 && !chase && !protect && !shortHanded){
+      // Don't repeat a second-half collapse when the current game also
+      // shows danger. An old report alone cannot overrule the live play.
+      if(lesson.lateRisk>.12 && (beaten || deep || allowed>created+.08)){
+        tac.line=Math.min(2,tac.line);
+        if(!stalled)tac.press=Math.min(tac.press,3);
+      }
+      if(high && lesson.pressure>.6 && (stalled || beaten))tac.passing='long';
+    }
     if(flank){tac.coverFlank=flank;tac.defWidth=Math.max(4,base.defWidth);}
     if(high && (base.passing!=='short'||stalled||beaten)) tac.passing='long';
     if(beaten) tac.line=Math.min(2,tac.line); if(stalled && !protect) tac.style=O.tactics.defWidth<=3?'wings':'central';

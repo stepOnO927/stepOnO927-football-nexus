@@ -258,6 +258,53 @@
         if(late&&T.score>D.score&&!pressed) o.ev-=.038*(1-o.p);
       }
     }
+    // Compare legal finishes using the same preview as a human. The
+    // coach's record corrects systematic over/underestimates in each zone.
+    const lesson=T.ctrl==='ai' && T.scout?.lesson;
+    if(lesson && !S.setPiece && !c.fromCross && NX.Control && T.ap>=2){
+      const shot=opts.find(o=>o.a.type==='shot');
+      const distance=MG.goalDist(team,c.x,c.y);
+      if(shot && shot.ev>0 && distance<=29 && shot.p>.012){
+        const zone=distance<=16?'near':'far';
+        const table=lesson.finishing?.[zone];
+        if(table){
+          let best=shot.p+(table.normal||0);
+          let choice=null;
+          for(const style of ['finesse','chip','knuckle','power','placed']){
+            const a={type:'shot2',from:c.id,style};
+            const pv=NX.Match.preview(S,a);
+            if(!pv.ok || pv.p<shot.p*.75)continue;
+            const value=pv.p+(table[style]||0);
+            if(value>best){best=value;choice={a,pv};}
+          }
+          if(choice){
+            shot.ev*=clamp(best/shot.p,.85,1.5);
+            shot.a=choice.a;shot.p=choice.pv.p;shot.xg=choice.pv.xg;
+            shot.label=NX.Control.SHOTS[choice.a.style].name;
+          }
+        }
+      }
+    }
+    // When a coach has seen a lot of possession without shots, also
+    // consider beating the first line by sprinting into a clear channel.
+    // Use the normal action, stamina cost and defender reactions.
+    if(lesson?.penetration>.16 && !protect && !S.setPiece && NX.Control &&
+       c.stamina>36 && cp>22 && cp<90 && !c.carries){
+      const reach=NX.Match.carryRange(S,c)*1.43;
+      const centre=Math.atan2(34-c.y,105-cp);
+      for(const angle of [centre,centre-.53,centre+.53]){
+        const x=clamp(c.x+Math.cos(angle)*dir*reach,1,104);
+        const y=clamp(c.y+Math.sin(angle)*reach,1.5,66.5);
+        const a={type:'carry2',style:'sprint',from:c.id,x,y};
+        const pv=NX.Match.preview(S,a);
+        if(!pv.ok || pv.p<.72 || MG.prog(team,x)<cp+4)continue;
+        const p=pv.p*(D.react>0 ? .92 : 1);
+        const value=posValue(S,team,x,y)+ctl(x,y);
+        const gain=MG.goalDist(team,c.x,c.y)-MG.goalDist(team,x,y);
+        const fit=(.64*lesson.penetration+.36*lesson.turnovers)*.027*clamp(gain/9,0,1);
+        opts.push({a,kind:'carry',label:'加速突入空当',p,ev:util(p,value,pr.progress,loss,1,x,fit)});
+      }
+    }
     if (depth && opts.length) {
       const shortlist = opts.filter(o => o.to && ['pass', 'longPass', 'through'].includes(o.kind)).sort((a, b) => b.ev - a.ev).slice(0, depth);
       for (const o of shortlist) {

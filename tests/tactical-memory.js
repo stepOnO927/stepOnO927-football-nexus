@@ -38,3 +38,4 @@ assert(post(120,100,0)<post(90,100,0));
 assert.equal(post(90,20,0),20);
 assert.equal(post(90,67,85,true),67);
 console.log('Match load PASS');
+require('./coach-learning');

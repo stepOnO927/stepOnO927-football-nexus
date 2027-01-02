@@ -222,16 +222,16 @@
         if (r.chance(p)) { if (d) { d.beaten = S.turnIdx + 1; i.setPos(S, d, d.x + (r.chance(0.5) ? 1.5 : -1.5), d.y + 1.5, 0, 0.5); } const g = i.gkOf(S, 1 - a.team); if (g) NX.Keeper.setState(S, g, 'set', 1, '被假射晃动，提前倒地'); a.buffs.push({ stat: 'shot', value: 10, until: S.turnIdx }); i.log(S, 'dribble', `${a.ref.short} 一记假射晃倒了${d ? ' ' + d.ref.short : '防守'}！`, { team: a.team }); return { ok: true, success: true }; }
         i.log(S, 'dribble', `${a.ref.short} 的假射没有骗过对手`, { team: a.team }); return { ok: true };
       }
-      if (st.sk) a.buffs.push({ stat: 'shot', value: st.sk, until: S.turnIdx });
-      S._shotOpts = { power: st.power, acc: st.acc, curl: st.curl, extraReact: st.extraReact, chip: st.chip, style: st.name };
       i.log(S, 'shot', `${a.ref.short} 选择${st.name}`, { team: a.team, minor: true });
-      const res = i.doShot(S, a, !!st.header);
-      S._shotOpts = null;
-      return res;
+      return withShotMods(S,a,st,()=>{
+        S._shotOpts.style=st.name;
+        S._shotOpts.technique=act.style;
+        return i.doShot(S,a,!!st.header);
+      });
     },
     time: () => 1.4,
   };
-  function withShotMods(S, a, st, fn) { const b = st.sk ? { stat: 'shot', value: st.sk, until: S.turnIdx } : null; if (b) a.buffs.push(b); S._shotOpts = { power: st.power, acc: st.acc, curl: st.curl, extraReact: st.extraReact, chip: st.chip }; try { return fn(); } finally { if (b) a.buffs.splice(a.buffs.indexOf(b), 1); S._shotOpts = null; } }
+  function withShotMods(S, a, st, fn) { const b = st.sk ? { stat: 'shot', value: st.sk, until: S.turnIdx } : null; if (b) a.buffs.push(b); S._shotOpts = { power: st.power, acc: st.acc, curl: st.curl, extraReact: st.extraReact, chip: st.chip }; try { return fn(); } finally { if (b && a.buffs.includes(b)) a.buffs.splice(a.buffs.indexOf(b), 1); S._shotOpts = null; } }
   // ---- 传球方式：地面 / 高空（过顶） / 低平快速 ----
   const PASS_STYLE = { ground: { name: '地面传球' }, lofted: { name: '高空传球（过顶）', air: true }, driven: { name: '低平快速传球', fast: true } };
   ATTACK.pass2 = {

@@ -269,6 +269,17 @@
       for (const k in ctx) { let v = ctx[k]; if (!v) continue; v *= 1 + S.rng.normal(0, noise); if (cur === k) v += 0.45; else if (cur) v -= 0.2; scores[k] = +v.toFixed(2); if (v > bv) { bv = v; best = k; } }
       decided.push({ m, best: best || 'hold', scores, cur });
     }
+    // When wide/long efforts repeatedly underperform, send a runner
+    // between the centre backs earlier. Keep two outlets and rest defence.
+    const finish=T.ctrl==='ai' && T.scout?.lesson?.finish;
+    if(finish>.15 && cp>50 && st.mode!=='slowDown'){
+      const forwards=decided.filter(d=>fam(d.m)==='A' && !rest.has(d.m.id) &&
+        d.m.stamina>=30 && d.best!=='boxAttack')
+        .sort((a,b)=>Math.abs(a.m.y-W/2)-Math.abs(b.m.y-W/2));
+      for(const d of forwards.slice(0,finish>.55?2:1)){
+        d.best=cp>=68?'boxAttack':'runInBehind';
+      }
+    }
     // 3. 小组协同
     const byBeh = b => decided.filter(d => d.best === b);
     // 包抄人数限制为 3，分配近门柱/点球点/远门柱
@@ -327,11 +338,15 @@
     const counter = ps === 'counterpress';
     const low = st.inMode === 'lowBlock' && cDist > 38;
     const first = order[0];
+    // Coaches who repeatedly conceded central chances close the shooting
+    // angle first. Preserve the wide trap further away from goal.
+    const screen=T.ctrl==='ai' ? T.scout?.lesson?.screen||0 : 0;
+    const block=screen*clamp((34-cDist)/10,0,1);
     if (first) {
       if (low && !counter) plan(first, 'contain', goalSide(4.5), 3, '低位防守：延缓推进，不轻易上抢');
-      else plan(first, counter ? 'counterPress' : 'press', goalSide(1.6, (c.y < W / 2 ? -1 : 1) * 0.8), counter ? 4 : 3, counter ? '刚丢球，立即反抢' : '离持球人最近，负责施压并逼向边路');
+      else plan(first, counter ? 'counterPress' : 'press', goalSide(1.6+block*.4, (c.y < W / 2 ? -1 : 1) * 0.8*(1-block)), counter ? 4 : 3, counter ? '刚丢球，立即反抢' : '离持球人最近，负责施压并逼向边路');
     }
-    if (order[1]) plan(order[1], counter ? 'counterPress' : 'cover', counter ? goalSide(3) : goalSide(7.5, (W / 2 - c.y) * 0.1), 4, counter ? '协同反抢' : '在第一防守人身后协防，防止被直接突破');
+    if (order[1]) plan(order[1], counter ? 'counterPress' : 'cover', counter ? goalSide(3) : goalSide(7.5-3*block, (W / 2 - c.y) * 0.1*(1-block)), 4, counter ? '协同反抢' : '在第一防守人身后协防，防止被直接突破');
     // 第三防守人：封堵最危险的传球线路
     const threats = MG.onPitch(S, c.team).filter(o => o !== c && !isKeeper(o)).map(o => ({ o, v: dangerOf(S, c.team, o) })).sort((a, b) => b.v - a.v);
     if(cDist<29 && Math.abs(c.y-W/2)>10){
