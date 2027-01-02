@@ -197,6 +197,17 @@ function recordMatch(w,f,S){
   r.matches++;r.wins+=+win;r.draws+=+draw;r.losses+=+(!win&&!draw);r.goals+=T.score;r.against+=O.score;r.styles[st]=(r.styles[st]||0)+1;
   const term=r.clubs[id]||={first:w.year,last:w.year,matches:0,wins:0};term.last=w.year;term.matches++;term.wins+=+win;
   const rival=r.rivals[opp.id]||={matches:0,wins:0,draws:0,losses:0};rival.matches++;rival.wins+=+win;rival.draws+=+draw;rival.losses+=+(!win&&!draw);
+  // Only the background engine supplies six completed quarter-hours.
+  // Keep two compact half-by-half profiles for repeat opponents.
+  if(!S.forced && S.forfeit==null && S._quick && T.scout && O.phases){
+   const history=rival.phases ||= [{},{}];
+   for(const [h,sample] of O.phases.entries()){
+    const row=history[h];
+    for(const k of ['games','press','high','long','counter','short']){
+     row[k]=.8*(row[k]||0)+sample[k];
+    }
+   }
+  }
   r.recent.push({key,year:w.year,week:w.week,club:id,opp:opp.id,gf:T.score,ga:O.score,style:st});if(r.recent.length>24)r.recent.shift();
   for(const pid of T.startingPlayers||[]){const p=w.players[pid];if(!p||p.retired||p.club!==id||p.age>24&&!r.pupils[pid])continue;
    const pupil=r.pupils[pid]||={first:w.year,matches:0,trust:0};pupil.matches++;pupil.trust=clamp(pupil.trust+(win?2:1),0,100);}

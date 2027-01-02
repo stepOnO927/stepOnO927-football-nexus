@@ -77,3 +77,20 @@ for(const fast of [false,true]){
 }
 assert.equal(JSON.stringify(r),frozen);
 console.log('Coach learning, attribution, history isolation and replay determinism PASS');
+
+// Opponent-specific observations must be recorded once, from the other
+// side, and must not change when the same fixture is opened again.
+const phases=[
+ {games:1,press:1,high:1,long:0,counter:0,short:1},
+ {games:1,press:0,high:0,long:1,counter:1,short:0}
+];
+const quick={_quick:true,teams:[{...failed.teams[0],phases:phases.slice().reverse()},
+ {...failed.teams[1],phases}]};
+record(100,quick);record(100,quick);
+assert.deepEqual(r.rivals.b.phases,phases);
+record(101,quick);
+assert.equal(r.rivals.b.phases[1].games,1.8);
+assert.equal(r.rivals.b.phases[0].long,0);
+assert.equal(r.rivals.b.phases[1].long,1.8);
+assert.equal(phases[1].games,1);
+console.log('Half-by-half rematch profiles PASS');

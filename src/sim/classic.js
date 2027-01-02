@@ -322,10 +322,12 @@
     const states=specs.map((spec,i)=>{
       const c=clubs[i],stats=new Map(),tactics=spec.tactics||{},active=spec.players.map((p,j)=>({p,role:spec.slots[j][0]})),bench=spec.bench.slice();
       const T={score:0,id:c.id,idx:i,scout:spec.scout,openingPlan:{...tactics},stats:{xg:0},formation:c.formation,tactics,tendency:{short:0,long:0,through:0,left:0,right:0},startingPlayers:active.map(x=>x.p.id)};
+      T.phases=Array.from({length:2},()=>({games:1,press:0,high:0,long:0,counter:0,short:0}));
+      const history=spec.scout && NX.Dynasty.record(w,c)?.rivals[clubs[1-i].id]?.phases;
       S.teams.push(T);
       const register=(x)=>{let z=stats.get(x.p.id);if(!z){z={pid:x.p.id,role:x.role,team:i,st:{mins:0,goals:0,assists:0,rating:6.2+(NX.M.ratingAt(x.p,x.role)-70)/40+rng.float(0,.8)},stamina:x.p.fitness??100,injured:false,red:false,yellow:0};stats.set(x.p.id,z);}return z;};
       active.forEach(register);
-      return {c,T,active,bench,stats,register,sync:NX.Crossroads.report(w,c).bonus,subs:0,safety:NX.Club.staffEffects(w,c).injurySafety};
+      return {c,T,history,active,bench,stats,register,sync:NX.Crossroads.report(w,c).bonus,subs:0,safety:NX.Club.staffEffects(w,c).injurySafety};
     });
     const push=(s,type,min,x,extra={})=>S.events.push({type,min,team:s.T.idx,text:(x?.p?.name||'球员')+' · '+({goal:'进球',sub:'换人',injury:'受伤',red:'红牌',yellow:'黄牌'}[type]||type),...extra});
     const sub=(s,idx,min)=>{
@@ -371,6 +373,7 @@
       }
       // Reassess both teams from the same completed phase, before drawing goals.
       const str=states.map(strength);
+      const previous=states.map(s=>s.T.tactics);
       for(const [i,s] of states.entries()){
         const other=states[1-i],lead=s.T.score-other.T.score;
         const t=s.T.tactics={...s.T.openingPlan};
@@ -400,6 +403,26 @@
           if(min>=45 && lesson.lateRisk>.08 && lead>=0 && other.T.stats.xg>s.T.stats.xg)
             t.line=Math.min(3,t.line);
         }
+        // Predict a rematch from the corresponding half of earlier
+        // meetings. Shrink toward no change with two matches of prior
+        // weight, then mix in what was actually seen this afternoon.
+        const past=s.history?.[min<45?0:1];
+        if(past && lesson && !fatigue){
+          const live=min>0 ? 1 : 0;
+          const opening=previous[1-i];
+          const rate=(k,seen)=>(past[k]+live*Number(seen))/(past.games+2+live);
+          const press=rate('press',opening.press>=4);
+          const high=rate('high',opening.line>=4);
+          const direct=rate('long',opening.passing==='long');
+          const counter=rate('counter',!!opening.counter);
+          const short=rate('short',opening.passing==='short');
+          if(press>.32)t.passing='long';
+          if(high>.40 && t.press<4)t.counter=true;
+          if(counter>.28)t.line=Math.min(3,t.line);
+          if(direct>.42)t.press=Math.min(3,t.press);
+          else if((short>.32 || past.games>2 && direct<.24) && (!t.counter || min>=15))t.press=Math.max(4,t.press);
+          if(Math.max(press,high,direct,counter,short)>.42 && lead<=0)t.tempo=5;
+        }
         if(min>=30 && s.T.stats.xg<min/120 && lead<=0){t.tempo=5;if(!fatigue)t.press=4;}
         if(min>=60 && lead<0){t.tempo=5;t.press=5;t.line=Math.min(5,t.line+1);}
         if(min>=75 && lead>0){t.line=Math.min(2,t.line);t.counter=true;t.tempo=3;t.press=Math.min(3,t.press);}
@@ -407,6 +430,13 @@
       }
       for(let i=0;i<2;i++){
         const s=states[i],o=states[1-i],t=s.T.tactics;
+        if(min===0)s.T.openingPlan={...t};
+        const phase=s.T.phases[min<45?0:1];
+        if(t.press>=4)phase.press+=1/3;
+        if(t.line>=4)phase.high+=1/3;
+        if(t.passing==='long')phase.long+=1/3;
+        if(t.passing==='short')phase.short+=1/3;
+        if(t.counter)phase.counter+=1/3;
         const manpower=clamp(1+(s.active.length-o.active.length)*.16,.45,1.6);
         const base=i===0?1.4+(f.final?0:.18):1.15;
         const lam=clamp(base*Math.exp((str[i]-str[1-i])/14+tactical(s,o))*manpower,.15,4.5)/6;
