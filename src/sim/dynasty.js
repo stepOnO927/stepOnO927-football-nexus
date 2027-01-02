@@ -13,8 +13,82 @@ function record(w,c,create=false){
  return all[s.id]||(create?(all[s.id]={id:s.id,matches:0,wins:0,draws:0,losses:0,goals:0,against:0,styles:{},clubs:{},rivals:{},pupils:{},recent:[]}):null);
 }
 function philosophy(r,t){if(!r||r.matches<5)return style(t);const counts=r.identityCounts||{};return Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b))[0]||style(t);}
-// A coach learns which opening worked against a similar opponent. Keep
-// identity separate from one-off match plans and late score protection.
+// Learn goal conversion relative to chance quality, not raw goals per
+// technique. Shrink low counts and only try legal shot types in play.
+const finishes=['normal','finesse','chip','knuckle','power','placed'];
+function finishTable(r){
+ const result={};
+ for(const zone of ['near','far']){
+  const rows=r?.finishes?.[zone];
+  if(!rows || Object.values(rows).reduce((s,x)=>s+x.n,0)<6)continue;
+  const table=result[zone]={};
+  for(const k of finishes){
+   const e=rows[k];
+   // If the keeper has been saving repeated efforts, experiment with
+   // different flight paths. Successful results replace this small prior.
+   const saved=rows.normal?.saved||0;
+   const variety=k==='finesse' || (zone==='far' && k==='knuckle');
+   const prior=variety ? .035*saved/(saved+3) : 0;
+   table[k]=clamp(((e?.residual||0)+24*prior)/((e?.n||0)+24),-.055,.055);
+  }
+ }
+ return result;
+}
+function studyFinishing(r,T){
+ for(const zone of ['near','far']){
+  if(!T.finishes?.[zone])continue;
+  const dest=(r.finishes ||= {})[zone] ||= {};
+  for(const k of finishes){
+   const sample=T.finishes[zone][k];
+   if(!sample && !dest[k])continue;
+   const e=dest[k] ||= {n:0,residual:0};
+   e.saved=.98*(e.saved||0)+(sample?.saved||0);
+   e.n=.98*e.n+(sample?.n||0);
+   e.residual=.98*e.residual+(sample?.residual||0);
+  }
+ }
+}
+// Store only aggregates. One row per opponent profile plus a small shared
+// sample lets a coach generalise without memorising individual fixtures.
+function lessonFor(r,context){
+ const all=r?.lessons?.all, local=r?.lessons?.[context];
+ if(!all || context==='unknown')return null;
+ const count=k=>(local?.[k]||0)+.28*Math.max(0,(all[k]||0)-(local?.[k]||0));
+ const games=count('games');
+ if(games<2)return null;
+ const confidence=games/(games+5);
+ const shots=count('shots'),inside=count('inside'),outside=shots-inside;
+ const central=count('central'),other=count('threat')-central;
+ // Estimate the opportunity cost of settling for a poor shot and the
+ // exposure to central runs. Zero evidence must give zero advice.
+ const finish=clamp((count('insideXg')/(inside+3)-
+   (count('xg')-count('insideXg'))/(outside+3))*9,0,1)*confidence;
+ const screen=clamp((central-.5*other)/(count('threat')+1)*1.55,0,1)*confidence;
+ const penetration=clamp((count('possessions')-5*shots)/(count('possessions')+10)*2,0,1)*confidence;
+ const turnovers=clamp(count('lost')/(count('passes')+10)*3.5,0,1)*confidence;
+ return {finishing:finishTable(r),finish,screen,penetration,turnovers,confidence,
+  counterRate:count('counter')/games,pressure:count('pressure')/games,advanced:count('advanced')/games,
+  lateRisk:clamp((count('lateAgainst')-count('lateFor'))/(games+3),-1,1)};
+}
+function study(r,p,T,O){
+ studyFinishing(r,T);
+ const log=r.lessons ||= {};
+ const start=O.openingPlan||O.tactics||{};
+ const stats=T.stats||{},own=T.shotMap||{},against=O.shotMap||{};
+ const half=T.halfTime;
+ const data={games:1,counter:+!!start.counter,pressure:+(start.press>=4),advanced:+(start.line>=4),
+  lateAgainst:half?Math.max(0,O.stats.xg-half.against):0,
+  lateFor:half?Math.max(0,stats.xg-half.created):0,
+  shots:own.shots||0,inside:own.inside||0,xg:own.xg||0,insideXg:own.insideXg||0,
+  central:against.central||0,threat:against.xg||0,
+  possessions:stats.possTurns||0,passes:stats.passes||0,lost:Math.max(0,(stats.passes||0)-(stats.passOk||0))};
+ for(const key of ['all',p.context]){
+  const row=log[key] ||= {};
+  const decay=key==='all' ? .988 : .966;
+  for(const stat in data)row[stat]=(row[stat]||0)*decay+data[stat];
+ }
+}
+// Keep club identity separate from one-off plans and late score protection.
 function prepare(w,c,opp,spec,tactics){
  const r=record(w,c),base=spec.tactics,seen=(opp.matchScouting||[]).filter(h=>h.opening).slice(-8);
  const ready=seen.length>=3;
@@ -22,6 +96,7 @@ function prepare(w,c,opp,spec,tactics){
  const high=ready&&mean(h=>h.opening.press)>=3.8;
  const line=mean(h=>h.opening.line),narrow=mean(h=>h.opening.defWidth)<3;
  const context=!ready?'unknown':line>=3.65?'advanced':high?'pressure':line<2.65?'block':'middle';
+ const lesson=lessonFor(r,context);
  const identity=style(base),fit=spec.players.reduce((n,p)=>n+(p.fitness??100),0)/spec.players.length;
  const scores={home:.54,break:0,squeeze:0,width:0,control:0};
  if(ready){
@@ -36,7 +111,9 @@ function prepare(w,c,opp,spec,tactics){
   if(fit<70)scores.squeeze-=.8;
   for(const k of Object.keys(scores)){
    const m=r?.plans?.[context]?.[k];
-   if(m)scores[k]+=.65*m.sum/(3+m.weight);
+   if(m)scores[k]+=.95*m.sum/(4+m.weight);
+   // Try a close alternative after repeated disappointing starts.
+   if(m && m.weight>=3 && m.sum<0)scores[k]-=Math.min(.14,-m.sum*.035);
   }
  }
  const plan=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
@@ -54,18 +131,34 @@ function prepare(w,c,opp,spec,tactics){
   if(fit>=72 && t.passing!=='short' && plan==='home')t.tempo=5;
  }
  if(fit<60){t.press=Math.min(3,t.press);t.tempo=Math.min(4,t.tempo);}
- return {tactics:t,scout:{context,plan,identity,samples:seen.length}};
-}
-function remember(r,T,O){
- const p=T.scout;
- if(!p || p.context==='unknown')return;
- const book=r.plans ||= {};
- for(const context of Object.values(book))for(const entry of Object.values(context)){
-  entry.sum*=.97;entry.weight*=.97;
+ if(lesson){
+  if(lesson.pressure>.62 && lesson.confidence>.42 && plan!=='control')t.passing='long';
+  if(lesson.advanced>.58 && lesson.confidence>.42 && plan!=='width' && plan!=='control' && fit>=65){
+   t.counter=true;t.press=Math.min(3,t.press);t.tempo=5;
+  }
  }
- const row=book[p.context] ||= {},m=row[p.plan] ||= {sum:0,weight:0};
+ return {tactics:t,scout:{context,plan,identity,samples:seen.length,lesson}};
+}
+function remember(r,T,O,expected){
+ const p=T.scout;
+ if(!p || !['advanced','pressure','block','middle'].includes(p.context) ||
+   !['home','break','squeeze','width','control'].includes(p.plan))return;
+ study(r,p,T,O);
+ const book=r.plans ||= {};
+ const row=book[p.context] ||= {};
+ // Age by encounters with this profile, not by unrelated fixtures.
+ for(const entry of Object.values(row)){
+  entry.sum*=.965;entry.weight*=.965;
+ }
+ const m=row[p.plan] ||= {sum:0,weight:0};
+ const opening=T.openingReview;
  const gd=T.score-O.score,quality=(T.stats?.xg??T.score)-(O.stats?.xg??O.score);
- m.sum+=clamp(.35*gd+.65*quality,-1.5,1.5);m.weight++;
+ // Credit the first half hour, before score protection and late changes.
+ // Older replays without an interval snapshot use a bounded fallback.
+ const value=opening?2.4*(opening.created-opening.against)+.42*opening.margin-expected:
+   .25*gd+.75*quality-expected;
+ const weight=opening?.uneven ? .2 : 1;
+ m.sum+=weight*clamp(value,-1.5,1.5);m.weight+=weight;
 }
 
 function report(w,c,opp){
@@ -87,13 +180,20 @@ function report(w,c,opp){
  return {coach:coach?.name||'代理教练',rating:coach?.rating||50,philosophy:own,label:styles[own],sample:history.length,notes,tactics:t,rival:opp&&r?.rivals[opp.id]||null};
 }
 function apply(w,c,opp){if(c?.id!==w.userClub||!opp)return false;c.tactics={...c.tactics,...report(w,c,opp).tactics};return true;}
+function kickoffStrength(w,T){
+ const rated=(T.startingPlayers||[]).map(id=>w.players[id]?.ovr).filter(Number.isFinite);
+ return rated.length?NX.U.avg(rated):null;
+}
 function recordMatch(w,f,S){
  if(w.mode==='national')return;
  [f.home,f.away].forEach((id,i)=>{
   const c=w.clubs[id],opp=w.clubs[i?f.home:f.away],r=record(w,c,true);if(!r||!opp)return;
   const key=w.year+':'+f.key;if(r.recent.some(x=>x.key===key))return;
   const T=S.teams[i],O=S.teams[1-i],t=T.openingPlan||T.tactics||c.tactics,st=T.scout?.identity||style(t),win=T.score>O.score,draw=T.score===O.score;
-  const identities=r.identityCounts ||= {}; identities[st]=(identities[st]||0)+1;remember(r,T,O);
+  const identities=r.identityCounts ||= {}; identities[st]=(identities[st]||0)+1;
+  const a=kickoffStrength(w,T),b=kickoffStrength(w,O);
+  const expected=a==null||b==null?0:clamp((a-b)*.055+(f.final||f.neutral ? 0 : i ? -.12 : .12),-.85,.85);
+  if(!S.forced && S.forfeit==null)remember(r,T,O,expected);
   r.matches++;r.wins+=+win;r.draws+=+draw;r.losses+=+(!win&&!draw);r.goals+=T.score;r.against+=O.score;r.styles[st]=(r.styles[st]||0)+1;
   const term=r.clubs[id]||={first:w.year,last:w.year,matches:0,wins:0};term.last=w.year;term.matches++;term.wins+=+win;
   const rival=r.rivals[opp.id]||={matches:0,wins:0,draws:0,losses:0};rival.matches++;rival.wins+=+win;rival.draws+=+draw;rival.losses+=+(!win&&!draw);

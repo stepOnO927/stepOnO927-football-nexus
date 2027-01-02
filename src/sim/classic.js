@@ -374,7 +374,32 @@
       for(const [i,s] of states.entries()){
         const other=states[1-i],lead=s.T.score-other.T.score;
         const t=s.T.tactics={...s.T.openingPlan};
+        if(min===30)s.T.openingReview={created:s.T.stats.xg,against:other.T.stats.xg,
+          margin:lead,uneven:s.active.length!==other.active.length};
+        if(min===45)s.T.halfTime={created:s.T.stats.xg,against:other.T.stats.xg};
         const fatigue=NX.U.avg(s.active.map(x=>s.register(x).stamina))<55;
+        // Both sides see the same completed opening, never the other
+        // coach's pending choice. Emergency instructions still take priority.
+        const lesson=s.T.scout?.lesson;
+        if(min>=15 && lesson && lesson.confidence>.35){
+          const opening=other.T.openingPlan;
+          const expectingPress=lesson.pressure>.24;
+          const expectingHeight=lesson.advanced>.16;
+          if(opening.press>=4 && expectingPress){
+            t.passing='long';
+            if(!fatigue)t.tempo=5;
+          }
+          if(opening.line>=4 && expectingHeight){t.counter=true;t.tempo=5;}
+          // Adapt the line to an observed counter and the press to the
+          // opponent's buildup. Do not spend tired legs chasing a long ball.
+          if(opening.counter && lesson.counterRate>.2)t.line=Math.min(3,t.line);
+          if(opening.passing==='long' && expectingPress && !t.counter && lead>=0)
+            t.press=Math.min(3,t.press);
+          if(opening.passing!=='long' && lesson.counterRate<.55 && !fatigue && !t.counter)
+            t.press=Math.max(4,t.press);
+          if(min>=45 && lesson.lateRisk>.08 && lead>=0 && other.T.stats.xg>s.T.stats.xg)
+            t.line=Math.min(3,t.line);
+        }
         if(min>=30 && s.T.stats.xg<min/120 && lead<=0){t.tempo=5;if(!fatigue)t.press=4;}
         if(min>=60 && lead<0){t.tempo=5;t.press=5;t.line=Math.min(5,t.line+1);}
         if(min>=75 && lead>0){t.line=Math.min(2,t.line);t.counter=true;t.tempo=3;t.press=Math.min(3,t.press);}
